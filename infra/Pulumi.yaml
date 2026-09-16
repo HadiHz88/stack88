@@ -1,0 +1,3 @@
+name: monostack-kit
+runtime: nodejs
+description: Foundational Pulumi workspace with no cloud resources defined.

@@ -1,0 +1,4 @@
+{
+  "extends": "@monostack-kit/ts-config/node.json",
+  "include": ["index.ts"]
+}

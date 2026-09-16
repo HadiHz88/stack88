@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# A newer push to the same ref makes an in-flight run obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # The seven steps of `pnpm check`, as parallel jobs: each shows up as its
+    # own status and one failure does not hide the others.
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [format:check, lint, build, typecheck, test, knip, depcruise]
+    steps:
+      - uses: actions/checkout@v5
+
+      # Reads the pnpm version from the "packageManager" field in package.json.
+      - uses: pnpm/action-setup@v4
+
+      # Caches the pnpm store, not node_modules: every job installs, but from a
+      # warm store, which is mostly symlinking.
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # dependency-cruiser resolves @monostack-kit/schemas through its dist.
+      # typecheck and test get their dependencies built by turbo itself.
+      - name: Build packages
+        if: matrix.task == 'depcruise'
+        run: pnpm exec turbo run build --filter='./packages/*'
+
+      - name: ${{ matrix.task }}
+        run: pnpm ${{ matrix.task }}
+        env:
+          # Placeholder for the web build: the bundle is only compiled here, never served.
+          VITE_API_URL: http://localhost:3000

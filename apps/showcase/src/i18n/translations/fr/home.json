@@ -1,0 +1,13 @@
+{
+  "seo": {
+    "title": "Vitrine monostack-kit",
+    "description": "Une base Astro avec traductions Paraglide et collections de contenu localisées."
+  },
+  "heading": "Vitrine",
+  "intro": "Un point d'entrée Astro dédié aux pages publiques, à la documentation et au récit produit.",
+  "posts": {
+    "heading": "Articles d'exemple",
+    "count": "{{count}} entrées dans cette langue",
+    "empty": "Aucun article dans cette langue pour le moment."
+  }
+}

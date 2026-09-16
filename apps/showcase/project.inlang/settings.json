@@ -1,0 +1,14 @@
+{
+  "$schema": "https://inlang.com/schema/project-settings",
+  "baseLocale": "en",
+  "locales": ["en", "fr"],
+  "modules": ["./node_modules/@inlang/plugin-i18next/dist/index.js"],
+  "plugin.inlang.i18next": {
+    "pathPattern": {
+      "common": "./src/i18n/translations/{locale}/common.json",
+      "home": "./src/i18n/translations/{locale}/home.json",
+      "posts": "./src/i18n/translations/{locale}/posts.json"
+    },
+    "variableReferencePattern": ["{{", "}}"]
+  }
+}

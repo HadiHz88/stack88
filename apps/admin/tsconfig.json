@@ -1,0 +1,4 @@
+{
+  "extends": "@monostack-kit/ts-config/web.json",
+  "include": ["src", "vite.config.ts"]
+}

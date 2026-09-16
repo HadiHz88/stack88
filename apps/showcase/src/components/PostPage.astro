@@ -1,0 +1,46 @@
+---
+import { render } from 'astro:content';
+
+import type { PostEntry } from '$/features/posts/types';
+import { useMessages } from '$/i18n/messages';
+import { localeFromUrl, localizedHref } from '$/i18n/routes';
+import RootLayout from '$/layouts/RootLayout.astro';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+
+const locale = localeFromUrl(Astro.url);
+const t = useMessages(locale);
+const { Content } = await render(post);
+const published = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
+  post.data.publishedAt,
+);
+---
+
+<RootLayout title={post.data.title} description={post.data.description}>
+  <article class="max-w-2xl">
+    <a class="text-sm text-muted hover:text-ink" href={localizedHref('/', { locale })}>
+      {t['posts:backToHome']()}
+    </a>
+    <h1 class="mt-6 text-3xl font-semibold tracking-tight sm:text-5xl">{post.data.title}</h1>
+    <p class="mt-3 text-sm text-muted">{t['posts:publishedOn']({ date: published })}</p>
+    <div class="mt-10 space-y-4 leading-7 text-muted">
+      <Content />
+    </div>
+    {
+      post.data.tags.length > 0 && (
+        <footer class="mt-10 border-t border-line pt-6">
+          <p class="text-xs text-muted uppercase">{t['posts:tagsLabel']()}</p>
+          <ul class="mt-2 flex flex-wrap gap-2 text-sm">
+            {post.data.tags.map((tag) => (
+              <li class="rounded-full border border-line bg-surface px-3 py-1">{tag}</li>
+            ))}
+          </ul>
+        </footer>
+      )
+    }
+  </article>
+</RootLayout>

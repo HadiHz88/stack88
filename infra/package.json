@@ -1,0 +1,20 @@
+{
+  "name": "@monostack-kit/infra",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "lint": "pnpm exec oxlint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pulumi/pulumi": "^3.259.0"
+  },
+  "devDependencies": {
+    "@monostack-kit/oxlint-config": "workspace:*",
+    "@monostack-kit/ts-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.2"
+  }
+}

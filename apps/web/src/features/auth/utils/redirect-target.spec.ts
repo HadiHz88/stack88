@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+
+import { parseRedirectTarget } from './redirect-target';
+
+const HOME = { pathname: '/', search: {} };
+
+describe('parseRedirectTarget', () => {
+  it('keeps a path and its query', () => {
+    expect(parseRedirectTarget('/posts?tag=news')).toEqual({
+      pathname: '/posts',
+      search: { tag: 'news' },
+    });
+  });
+
+  it('falls back home for a missing or relative target', () => {
+    expect(parseRedirectTarget(undefined)).toEqual(HOME);
+    expect(parseRedirectTarget('posts')).toEqual(HOME);
+  });
+
+  it('rejects foreign origins', () => {
+    expect(parseRedirectTarget('https://evil.example/steal')).toEqual(HOME);
+    expect(parseRedirectTarget('//evil.example/steal')).toEqual(HOME);
+    expect(parseRedirectTarget('/\\evil.example/steal')).toEqual(HOME);
+  });
+
+  it('rejects auth routes so the guard cannot loop', () => {
+    expect(parseRedirectTarget('/sign-in')).toEqual(HOME);
+  });
+});

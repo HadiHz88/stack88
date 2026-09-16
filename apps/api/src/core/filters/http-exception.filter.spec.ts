@@ -1,0 +1,102 @@
+import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
+import type { ArgumentsHost } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { HttpExceptionFilter } from './http-exception.filter.js';
+
+function createHost() {
+  const json = vi.fn();
+  const status = vi.fn(() => ({ json }));
+  const host = {
+    switchToHttp: () => ({ getResponse: () => ({ status }) }),
+  } as unknown as ArgumentsHost;
+
+  return { host, status, json };
+}
+
+describe('HttpExceptionFilter', () => {
+  let filter: HttpExceptionFilter;
+
+  beforeEach(() => {
+    filter = new HttpExceptionFilter();
+    vi.spyOn(filter['logger'], 'error').mockImplementation(() => undefined);
+  });
+
+  it('normalizes a Nest HttpException', () => {
+    const { host, status, json } = createHost();
+
+    filter.catch(new NotFoundException('No such post'), host);
+
+    expect(status).toHaveBeenCalledWith(404);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 404,
+      error: 'Not Found',
+      message: 'No such post',
+    });
+  });
+
+  it('passes a ctx payload through untouched', () => {
+    const { host, json } = createHost();
+    const validationErrors = [{ field: 'title', message: 'Required' }];
+
+    filter.catch(
+      new BadRequestException({
+        statusCode: 400,
+        error: 'Bad Request',
+        message: 'Invalid payload',
+        ctx: { validationErrors },
+      }),
+      host,
+    );
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Invalid payload',
+      ctx: { validationErrors },
+    });
+  });
+
+  it('falls back to the status reason phrase when no message is given', () => {
+    const { host, json } = createHost();
+
+    filter.catch(new HttpException({}, 409), host);
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 409,
+      error: 'Conflict',
+      message: 'Conflict',
+    });
+  });
+
+  it('picks the first string out of a message array', () => {
+    const { host, json } = createHost();
+
+    filter.catch(new BadRequestException({ message: ['title must not be empty'] }), host);
+
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'title must not be empty' }),
+    );
+  });
+
+  it('hides an unexpected error behind a 500', () => {
+    const { host, status, json } = createHost();
+
+    filter.catch(new Error('connection terminated: password authentication failed'), host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 500,
+      error: 'Internal Server Error',
+      message: 'Internal server error',
+    });
+  });
+
+  it('hides a non-Error throw behind a 500 too', () => {
+    const { host, status } = createHost();
+
+    filter.catch('boom', host);
+
+    expect(status).toHaveBeenCalledWith(500);
+  });
+});

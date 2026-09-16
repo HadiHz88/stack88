@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": [
+    "@monostack-kit/oxlint-config",
+    "@monostack-kit/tailwind-config",
+    "@pulumi/pulumi",
+    "expo-updates",
+    "tailwindcss"
+  ],
+  "workspaces": {
+    "apps/api": {
+      "entry": ["src/main.ts!", "src/lib/better-auth/better-auth.generator.ts", "**/*.spec.ts"]
+    }
+  }
+}

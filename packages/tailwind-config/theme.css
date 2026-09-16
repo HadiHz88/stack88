@@ -1,0 +1,9 @@
+@theme {
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: oklch(0.985 0.002 247.839);
+  --color-surface: oklch(1 0 0);
+  --color-ink: oklch(0.21 0.034 264.665);
+  --color-muted: oklch(0.446 0.03 256.802);
+  --color-line: oklch(0.928 0.006 264.531);
+  --color-accent: oklch(0.546 0.245 262.881);
+}

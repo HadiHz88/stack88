@@ -1,0 +1,6 @@
+{
+  "material-icon-theme.activeIconPack": "nest",
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "prettier.configPath": ".prettierrc.json"
+}

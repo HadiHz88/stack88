@@ -1,0 +1,10 @@
+---
+import PostPage from '$/components/PostPage.astro';
+import { getPostPaths } from '$/features/posts/data';
+
+export const getStaticPaths = () => getPostPaths('fr');
+
+const { post } = Astro.props;
+---
+
+<PostPage post={post} />

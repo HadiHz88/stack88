@@ -1,0 +1,22 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  - infra
+
+# pnpm 11 quarantines packages published in the last 24h by default.
+# This workspace deliberately tracks prereleases (Expo 57, Vite 8,
+# TypeScript 6), so the quarantine blocks every install.
+minimumReleaseAge: 0
+
+# pnpm 11 requires postinstall scripts to be approved explicitly. better-auth
+# and drizzle-orm declare an optional peer for every database driver they
+# support, and pnpm installs those peers; this stack only ever talks to Postgres
+# through `pg`, so the other drivers are denied their native build instead.
+# `@scarf/scarf` arrives under swagger-ui-dist and its script only reports the
+# install home; nothing needs it to run.
+allowBuilds:
+  '@prisma/client': false
+  '@scarf/scarf': false
+  better-sqlite3: false
+  esbuild: true
+  protobufjs: true

@@ -1,0 +1,39 @@
+---
+import PostCard from '$/features/posts/components/PostCard.astro';
+import { getPosts } from '$/features/posts/data';
+import { useMessages } from '$/i18n/messages';
+import { localeFromUrl } from '$/i18n/routes';
+import RootLayout from '$/layouts/RootLayout.astro';
+
+const locale = localeFromUrl(Astro.url);
+const t = useMessages(locale);
+const posts = await getPosts(locale);
+---
+
+<RootLayout title={t['home:seo.title']()} description={t['home:seo.description']()}>
+  <section class="max-w-2xl space-y-6">
+    <p class="text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+      {t['common:tagline']()}
+    </p>
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-6xl">{t['home:heading']()}</h1>
+    <p class="max-w-xl text-lg leading-8 text-muted">{t['home:intro']()}</p>
+  </section>
+
+  <section class="mt-16">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 class="text-2xl font-semibold tracking-tight">{t['home:posts.heading']()}</h2>
+      <p class="text-sm text-muted">{t['home:posts.count']({ count: posts.length })}</p>
+    </div>
+    {
+      posts.length === 0 ? (
+        <p class="mt-6 text-muted">{t['home:posts.empty']()}</p>
+      ) : (
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          {posts.map((post) => (
+            <PostCard post={post} locale={locale} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+</RootLayout>

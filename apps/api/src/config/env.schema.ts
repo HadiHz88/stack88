@@ -1,0 +1,77 @@
+import { z } from 'zod';
+
+const optional = z
+  .string()
+  .optional()
+  .transform((value) => (value !== undefined && value.trim() !== '' ? value : undefined));
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+    DATABASE_URL: z.string().min(1),
+    BETTER_AUTH_SECRET: z.string().min(32),
+    BETTER_AUTH_URL: z.url(),
+    WEB_URL: z.url().transform((value) => new URL(value).origin),
+    OBSERVE_APP_KEY: optional,
+    OBSERVE_APP_SECRET: optional,
+    EMAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
+    EMAIL_FROM: optional,
+    RESEND_API_KEY: optional,
+    STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().min(1).default('.storage'),
+    S3_BUCKET: optional,
+    S3_REGION: optional,
+    S3_ACCESS_KEY_ID: optional,
+    S3_SECRET_ACCESS_KEY: optional,
+    S3_ENDPOINT: optional,
+    CACHE_PROVIDER: z.enum(['memory', 'redis']).default('memory'),
+    REDIS_URL: optional,
+  })
+  .refine(
+    (value) => (value.OBSERVE_APP_KEY === undefined) === (value.OBSERVE_APP_SECRET === undefined),
+    {
+      error: 'OBSERVE_APP_KEY and OBSERVE_APP_SECRET must be set together, or both left unset',
+      path: ['OBSERVE_APP_KEY'],
+    },
+  )
+  .superRefine((value, ctx) => {
+    const requireAll = (names: readonly (keyof typeof value)[], because: string): void => {
+      for (const name of names) {
+        if (value[name] === undefined) {
+          ctx.addIssue({
+            code: 'custom',
+            error: `${name} is required when ${because}`,
+            path: [name],
+          });
+        }
+      }
+    };
+
+    if (value.EMAIL_PROVIDER === 'resend') {
+      requireAll(['EMAIL_FROM', 'RESEND_API_KEY'], 'EMAIL_PROVIDER is "resend"');
+    }
+
+    if (value.STORAGE_PROVIDER === 's3') {
+      requireAll(
+        ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'],
+        'STORAGE_PROVIDER is "s3"',
+      );
+    }
+
+    if (value.CACHE_PROVIDER === 'redis') {
+      requireAll(['REDIS_URL'], 'CACHE_PROVIDER is "redis"');
+    }
+  });
+
+export type Env = Readonly<z.infer<typeof envSchema>>;
+
+export function parseEnv(source: Record<string, unknown>): Env {
+  const result = envSchema.safeParse(source);
+
+  if (!result.success) {
+    throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
+  }
+
+  return Object.freeze(result.data);
+}

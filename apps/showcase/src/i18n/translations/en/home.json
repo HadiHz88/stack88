@@ -1,0 +1,13 @@
+{
+  "seo": {
+    "title": "monostack-kit showcase",
+    "description": "An Astro foundation with Paraglide translations and localized content collections."
+  },
+  "heading": "Showcase",
+  "intro": "A focused Astro entry point for public pages, documentation, and product storytelling.",
+  "posts": {
+    "heading": "Sample posts",
+    "count": "{{count}} entries in this locale",
+    "empty": "No posts in this locale yet."
+  }
+}
