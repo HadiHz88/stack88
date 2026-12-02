@@ -16,7 +16,7 @@ export class MailComposer {
   constructor(
     private readonly mailer: Mailer,
     private readonly i18n: I18nService,
-  ) { }
+  ) {}
 
   async sendVerificationEmail(input: AuthActionMailInput): Promise<void> {
     const locale = this.resolveLocale(input.locale);
