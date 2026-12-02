@@ -1,42 +1,67 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { DrizzleModule, getDrizzleToken } from '@nestjs/drizzle';
+import { ThrottlerGuard, ThrottlerModule, ThrottlerStorageService } from '@nestjs/throttler';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 
 import { HealthModule } from './api/health/health.module.js';
 import { UsersModule } from './api/users/users.module.js';
 import { appConfig } from './config/app.config.js';
 import { betterAuthConfig } from './config/better-auth.config.js';
-import { CacheModule } from './core/cache/cache.module.js';
-import { CacheService } from './core/cache/cache.service.js';
-import { EmailModule } from './core/email/email.module.js';
-import { StorageModule } from './core/storage/storage.module.js';
-import { DatabaseModule } from './database/database.module.js';
-import { DatabaseService } from './database/database.service.js';
+import { databaseConfig } from './config/database.config.js';
+import { AppCacheModule } from './core/cache/cache.module.js';
+import { AppMailModule } from './core/mail/mail.module.js';
+import { AppStorageModule } from './core/storage/storage.module.js';
+import { createDrizzleDb, type DrizzleDb } from './database/drizzle.factory.js';
 import { createAuth } from './lib/better-auth/better-auth.factory.js';
 import { observeImports } from './lib/observe/observe.factory.js';
+import { createRedisSecondaryStorage } from './lib/redis/redis-secondary.storage.js';
+import { RedisThrottlerStorage } from './lib/redis/redis-throttler.storage.js';
+import { RedisConnection } from './lib/redis/redis.connection.js';
+import { RedisModule } from './lib/redis/redis.module.js';
 
 const JSON_BODY_LIMIT = '1mb';
+const DEFAULT_THROTTLE_TTL_MS = 60_000;
+const DEFAULT_THROTTLE_LIMIT = 100;
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       ignoreEnvFile: true,
-      load: [appConfig, betterAuthConfig],
+      load: [appConfig, betterAuthConfig, databaseConfig],
     }),
     ...observeImports,
-    DatabaseModule,
-    CacheModule,
+    DrizzleModule.forRootAsync({
+      inject: [databaseConfig.KEY],
+      useFactory: (config: ConfigType<typeof databaseConfig>) => ({
+        db: createDrizzleDb(config),
+      }),
+    }),
+    RedisModule,
+    AppCacheModule,
+    AppMailModule,
+    AppStorageModule,
+    ThrottlerModule.forRootAsync({
+      inject: [RedisConnection],
+      useFactory: (redis: RedisConnection) => ({
+        throttlers: [{ ttl: DEFAULT_THROTTLE_TTL_MS, limit: DEFAULT_THROTTLE_LIMIT }],
+        ...(redis.client
+          ? { storage: new RedisThrottlerStorage(redis, new ThrottlerStorageService()) }
+          : {}),
+      }),
+    }),
     AuthModule.forRootAsync({
-      inject: [DatabaseService, CacheService, betterAuthConfig.KEY],
+      inject: [getDrizzleToken(), RedisConnection, betterAuthConfig.KEY],
       useFactory: (
-        database: DatabaseService,
-        cache: CacheService,
+        db: DrizzleDb,
+        redis: RedisConnection,
         config: ConfigType<typeof betterAuthConfig>,
       ) => ({
         auth: createAuth({
-          db: database.db,
-          cache,
+          db,
+          secondaryStorage: createRedisSecondaryStorage(redis),
           secret: config.secret,
           baseURL: config.baseURL,
           trustedOrigins: config.trustedOrigins,
@@ -46,10 +71,13 @@ const JSON_BODY_LIMIT = '1mb';
         bodyParser: { json: { limit: JSON_BODY_LIMIT } },
       }),
     }),
-    EmailModule,
-    StorageModule,
     HealthModule,
     UsersModule,
+  ],
+  providers: [
+    // Registered ahead of AuthModule's guard so anonymous floods are rate-limited
+    // before spending a session lookup.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}

@@ -96,6 +96,21 @@ describe('HttpExceptionFilter', () => {
     );
   });
 
+  it('preserves a Terminus 503 health check report untouched', () => {
+    const { host, status, json } = createHost();
+    const report = {
+      status: 'error',
+      info: {},
+      error: { database: { status: 'down', message: 'unreachable' } },
+      details: { database: { status: 'down', message: 'unreachable' } },
+    };
+
+    filter.catch(new HttpException(report, 503), host);
+
+    expect(status).toHaveBeenCalledWith(503);
+    expect(json).toHaveBeenCalledWith(report);
+  });
+
   it('hides an unexpected error behind a 500', () => {
     const { host, status, json } = createHost();
 

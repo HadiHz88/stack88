@@ -1,0 +1,31 @@
+import { Global, Module } from '@nestjs/common';
+import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { LogMailTransport, MailModule as NestMailModule, ResendTransport } from '@nestjs/mail';
+
+import { emailConfig } from '../../config/email.config.js';
+
+const DEFAULT_FROM = 'noreply@localhost';
+const RESEND_TIMEOUT = '10s';
+
+@Global()
+@Module({
+  imports: [
+    ConfigModule.forFeature(emailConfig),
+    NestMailModule.forRootAsync({
+      imports: [ConfigModule.forFeature(emailConfig)],
+      inject: [emailConfig.KEY],
+      useFactory: (config: ConfigType<typeof emailConfig>) => ({
+        from: config.from ?? DEFAULT_FROM,
+        transport:
+          config.provider === 'resend'
+            ? new ResendTransport({
+                apiKey: config.resend.apiKey ?? '',
+                timeout: RESEND_TIMEOUT,
+              })
+            : new LogMailTransport(),
+      }),
+    }),
+  ],
+  exports: [NestMailModule],
+})
+export class AppMailModule {}

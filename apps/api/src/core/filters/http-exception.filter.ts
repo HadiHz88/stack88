@@ -76,6 +76,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
       const statusCode = exception.getStatus();
       const raw = exception.getResponse();
       const body: ExceptionBody = typeof raw === 'string' || isRecord(raw) ? raw : undefined;
+
+      // Terminus 503 health check failures carry their own structured report.
+      if (
+        statusCode === HttpStatus.SERVICE_UNAVAILABLE &&
+        isRecord(body) &&
+        body.status === 'error' &&
+        isRecord(body.details)
+      ) {
+        response.status(statusCode).json(body);
+        return;
+      }
+
       const errorCode = getErrorCode(exception, body);
       const ctx = getErrorContext(body);
 

@@ -3,7 +3,12 @@
   "ignoreDependencies": ["@monostack-kit/oxlint-config", "@pulumi/pulumi", "expo-updates"],
   "workspaces": {
     "apps/api": {
-      "entry": ["src/main.ts!", "src/lib/better-auth/better-auth.generator.ts", "**/*.spec.ts"]
+      "entry": [
+        "src/main.ts!",
+        "src/database/migrate.ts!",
+        "src/lib/better-auth/better-auth.generator.ts",
+        "**/*.spec.ts"
+      ]
     },
     "apps/showcase": {
       "entry": ["tests/**/*.test.ts"]

@@ -1,46 +1,54 @@
+import { resolve } from 'node:path';
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { LocalDisk, StorageModule as NestStorageModule, S3Disk } from '@nestjs/storage';
 
 import { storageConfig } from '../../config/storage.config.js';
-import { S3Service } from '../../lib/s3/s3.service.js';
-import { LocalStorageService } from './local-storage.service.js';
-import { StorageService } from './storage.service.js';
-
-function createStorageService(config: ConfigType<typeof storageConfig>): StorageService {
-  if (config.provider === 'local') {
-    return new LocalStorageService({
-      directory: config.local.directory,
-      baseUrl: config.local.baseUrl,
-      uploadUrl: config.local.uploadUrl,
-    });
-  }
-
-  const { bucket, region, accessKeyId, secretAccessKey, endpoint } = config.s3;
-
-  // The environment schema already refuses this combination; the check is what
-  // narrows the optional variables for the compiler.
-  if (
-    bucket === undefined ||
-    region === undefined ||
-    accessKeyId === undefined ||
-    secretAccessKey === undefined
-  ) {
-    throw new Error('STORAGE_PROVIDER is "s3" but the S3 credentials are incomplete');
-  }
-
-  return new S3Service({ bucket, region, accessKeyId, secretAccessKey, endpoint });
-}
 
 @Global()
 @Module({
-  imports: [ConfigModule.forFeature(storageConfig)],
-  providers: [
-    {
-      provide: StorageService,
+  imports: [
+    ConfigModule.forFeature(storageConfig),
+    NestStorageModule.forRootAsync({
+      imports: [ConfigModule.forFeature(storageConfig)],
       inject: [storageConfig.KEY],
-      useFactory: createStorageService,
-    },
+      useFactory: (config: ConfigType<typeof storageConfig>) => {
+        if (config.provider === 's3') {
+          if (
+            !config.s3.bucket ||
+            !config.s3.region ||
+            !config.s3.accessKeyId ||
+            !config.s3.secretAccessKey
+          ) {
+            throw new Error('Missing required S3 storage configuration');
+          }
+
+          return {
+            default: 'default',
+            disks: {
+              default: new S3Disk({
+                bucket: config.s3.bucket,
+                region: config.s3.region,
+                endpoint: config.s3.endpoint,
+                forcePathStyle: Boolean(config.s3.endpoint),
+                credentials: {
+                  accessKeyId: config.s3.accessKeyId,
+                  secretAccessKey: config.s3.secretAccessKey,
+                },
+              }),
+            },
+          };
+        }
+
+        return {
+          default: 'default',
+          disks: {
+            default: new LocalDisk({ root: resolve(config.local.directory) }),
+          },
+        };
+      },
+    }),
   ],
-  exports: [StorageService],
+  exports: [NestStorageModule],
 })
-export class StorageModule {}
+export class AppStorageModule {}

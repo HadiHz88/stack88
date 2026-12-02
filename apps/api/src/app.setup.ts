@@ -12,7 +12,6 @@ import { appConfig } from './config/app.config.js';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter.js';
 import { RequestLoggingInterceptor } from './core/interceptors/request-logging.interceptor.js';
 import { createValidationPipe } from './core/pipes/validation.pipe.js';
-import { mountStorageHandler } from './core/storage/storage.handler.js';
 import { AUTH_BASE_PATH } from './lib/better-auth/better-auth.factory.js';
 import { setupSwagger } from './lib/swagger/swagger.factory.js';
 
@@ -64,8 +63,6 @@ export async function configureApp(app: NestNodeApplication): Promise<void> {
 
     res.status(body.statusCode).json(body);
   });
-
-  mountStorageHandler(app);
 
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalInterceptors(new RequestLoggingInterceptor());

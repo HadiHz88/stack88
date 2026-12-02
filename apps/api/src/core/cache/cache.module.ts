@@ -1,35 +1,56 @@
-import { Global, Module } from '@nestjs/common';
-import { ConfigModule, type ConfigType } from '@nestjs/config';
+import { createKeyv } from '@keyv/redis';
+import { CacheModule as NestCacheModule } from '@nestjs/cache-manager';
+import { Global, Injectable, Logger, Module } from '@nestjs/common';
+import Keyv from 'keyv';
 
-import { cacheConfig } from '../../config/cache.config.js';
-import { KeyvRedisCacheService } from '../../lib/keyv-redis/keyv-redis.service.js';
-import { CacheService } from './cache.service.js';
-import { MemoryCacheService } from './memory-cache.service.js';
+import { describeError, RedisConnection } from '../../lib/redis/redis.connection.js';
+import { CacheHealthProbe } from './cache-health.probe.js';
 
-function createCacheService(config: ConfigType<typeof cacheConfig>): CacheService {
-  if (config.provider === 'memory') {
-    return new MemoryCacheService();
+const DEFAULT_TTL_MS = 60_000;
+const logger = new Logger('Cache');
+
+@Injectable()
+class RedisCacheHealthProbe extends CacheHealthProbe {
+  constructor(private readonly redis: RedisConnection) {
+    super();
   }
 
-  // The environment schema already refuses this combination; the check is what
-  // narrows the optional variable for the compiler.
-  if (config.redis.url === undefined) {
-    throw new Error('CACHE_PROVIDER is "redis" but REDIS_URL is missing');
+  get isRedisConfigured(): boolean {
+    return this.redis.client !== null;
   }
 
-  return new KeyvRedisCacheService({ url: config.redis.url });
+  async ping(timeoutMs: number): Promise<void> {
+    if (!this.redis.client) {
+      return;
+    }
+
+    await this.redis.client.withAbortSignal(AbortSignal.timeout(timeoutMs)).ping();
+  }
 }
 
 @Global()
 @Module({
-  imports: [ConfigModule.forFeature(cacheConfig)],
-  providers: [
-    {
-      provide: CacheService,
-      inject: [cacheConfig.KEY],
-      useFactory: createCacheService,
-    },
+  imports: [
+    NestCacheModule.registerAsync({
+      inject: [RedisConnection],
+      useFactory: (redis: RedisConnection) => {
+        const store = redis.client
+          ? createKeyv(redis.client, {
+              namespace: 'cache',
+              throwOnConnectError: false,
+              throwOnErrors: false,
+            })
+          : new Keyv();
+
+        store.on('error', (error: unknown) => {
+          logger.debug(`Cache store failed: ${describeError(error)}`);
+        });
+
+        return { stores: [store], ttl: DEFAULT_TTL_MS };
+      },
+    }),
   ],
-  exports: [CacheService],
+  providers: [{ provide: CacheHealthProbe, useClass: RedisCacheHealthProbe }],
+  exports: [NestCacheModule, CacheHealthProbe],
 })
-export class CacheModule {}
+export class AppCacheModule {}

@@ -1,24 +1,42 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import { ApiOperation } from '@nestjs/swagger';
+import { HealthCheck, HealthCheckService, type HealthCheckResult } from '@nestjs/terminus';
+import { SkipThrottle } from '@nestjs/throttler';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
-import { z } from 'zod';
 
-const healthSchema = z.object({
-  status: z.literal('ok'),
-});
-
-type Health = z.infer<typeof healthSchema>;
+import { DatabaseHealthIndicator } from './database.health.js';
+import { RedisHealthIndicator } from './redis.health.js';
 
 @Controller('health')
+@AllowAnonymous()
+@SkipThrottle()
 export class HealthController {
+  constructor(
+    private readonly health: HealthCheckService,
+    private readonly database: DatabaseHealthIndicator,
+    private readonly redis: RedisHealthIndicator,
+  ) {}
+
   @Get()
-  @AllowAnonymous()
+  @HealthCheck()
+  @ApiOperation({
+    summary: 'Readiness probe',
+    description: 'Checks database connectivity and Redis connectivity when configured.',
+  })
+  check(): Promise<HealthCheckResult> {
+    return this.health.check([
+      () => this.database.isHealthy('database'),
+      () => this.redis.isHealthy('redis'),
+    ]);
+  }
+
+  @Get('live')
+  @HealthCheck()
   @ApiOperation({
     summary: 'Liveness probe',
-    description: 'Answers without touching the database, so it cannot detect an outage there.',
+    description: 'Answers without touching external backing services.',
   })
-  @ApiOkResponse({ description: 'The process is up.', standardSchema: healthSchema })
-  check(): Health {
-    return { status: 'ok' };
+  live(): Promise<HealthCheckResult> {
+    return this.health.check([]);
   }
 }

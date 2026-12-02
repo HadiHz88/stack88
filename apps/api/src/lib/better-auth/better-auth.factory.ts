@@ -1,21 +1,16 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
-import { betterAuth, type BetterAuthOptions } from 'better-auth';
+import { betterAuth, type BetterAuthOptions, type SecondaryStorage } from 'better-auth';
 import { openAPI } from 'better-auth/plugins';
 
-import type { CacheService } from '../../core/cache/cache.service.js';
 import type { DrizzleDb } from '../../database/drizzle.factory.js';
 import * as schema from '../../database/schema/index.js';
 
 export const AUTH_BASE_PATH = '/api/auth';
 
-// Everything better-auth caches shares one prefix, so its keys are told apart
-// from the rest of the cache at a glance and can be dropped as a group.
-const CACHE_PREFIX = 'better-auth::';
-
 export type BetterAuthFactoryOptions = {
   describeRoutes: boolean;
   db: DrizzleDb;
-  cache: CacheService;
+  secondaryStorage?: SecondaryStorage;
   secret: string;
   baseURL: string;
   trustedOrigins: string[];
@@ -37,17 +32,10 @@ export function createAuth(options: BetterAuthFactoryOptions) {
       enabled: true,
       requireEmailVerification: false,
     },
-    secondaryStorage: {
-      get: (key) => options.cache.get(`${CACHE_PREFIX}${key}`),
-      set: (key, value, ttl) => options.cache.set(`${CACHE_PREFIX}${key}`, value, ttl),
-      delete: (key) => options.cache.delete(`${CACHE_PREFIX}${key}`),
-      getAndDelete: (key) => options.cache.getAndDelete(`${CACHE_PREFIX}${key}`),
-      increment: (key, ttl) => options.cache.increment(`${CACHE_PREFIX}${key}`, ttl),
-    },
-    // better-auth stops writing sessions and verifications to Postgres as soon
-    // as a secondary storage exists — it even drops `verifications` from the
-    // generated schema. Keeping both rows makes the cache a cache: losing it
-    // costs a database read, not everyone's session and every pending reset.
+    ...(options.secondaryStorage ? { secondaryStorage: options.secondaryStorage } : {}),
+    // Keep Postgres as the source of truth even when Redis secondary storage is
+    // enabled, so losing the cache costs one database read rather than signing
+    // everyone out or voiding pending verifications.
     session: {
       storeSessionInDatabase: true,
     },
@@ -60,8 +48,7 @@ export function createAuth(options: BetterAuthFactoryOptions) {
         generateId: 'uuid',
       },
     },
-    // Only for the schema this hands to /docs. Its Scalar page is off: one
-    // OpenAPI surface is the point, and a second one would load from a CDN.
+    // Only for the schema handed to /docs; its Scalar page stays off.
     plugins: options.describeRoutes ? [openAPI({ disableDefaultReference: true })] : [],
   } as const satisfies BetterAuthOptions;
 
