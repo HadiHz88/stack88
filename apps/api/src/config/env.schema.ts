@@ -5,6 +5,54 @@ const optional = z
   .optional()
   .transform((value) => (value !== undefined && value.trim() !== '' ? value : undefined));
 
+const optionalBoolean = optional.pipe(
+  z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value === 'true')),
+);
+
+const originEntrySchema = z.string().transform((entry, ctx) => {
+  if (/^https?:\/\//.test(entry)) {
+    const parsed = URL.parse(entry);
+    if (!parsed) {
+      ctx.addIssue({ code: 'custom', error: `Invalid origin URL: "${entry}"` });
+      return z.NEVER;
+    }
+    return parsed.origin;
+  }
+
+  // Allow custom URL schemes for native mobile apps (e.g. `myapp://`).
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(entry)) {
+    return entry;
+  }
+
+  ctx.addIssue({
+    code: 'custom',
+    error: `Origin "${entry}" must be an http(s) URL or a custom URL scheme`,
+  });
+  return z.NEVER;
+});
+
+const trustedOriginsSchema = z
+  .string()
+  .transform((value) =>
+    value
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.length > 0),
+  )
+  .pipe(z.array(originEntrySchema).min(1, { error: 'At least one trusted origin is required' }));
+
+const trustedProxiesSchema = optional.transform((value) =>
+  value === undefined
+    ? []
+    : value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0),
+);
+
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -12,7 +60,9 @@ export const envSchema = z
     DATABASE_URL: z.string().min(1),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
-    WEB_URL: z.url().transform((value) => new URL(value).origin),
+    TRUSTED_ORIGINS: trustedOriginsSchema,
+    TRUSTED_PROXIES: trustedProxiesSchema,
+    API_DOCS: optionalBoolean,
     OBSERVE_APP_KEY: optional,
     OBSERVE_APP_SECRET: optional,
     EMAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),

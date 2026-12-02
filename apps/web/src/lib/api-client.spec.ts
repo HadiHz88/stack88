@@ -27,6 +27,7 @@ describe('apiFetch', () => {
           {
             statusCode: 409,
             error: 'Conflict',
+            errorCode: 'EMAIL_TAKEN',
             message: 'Email already used.',
             ctx: { field: 'email' },
           },
@@ -41,6 +42,7 @@ describe('apiFetch', () => {
     expect(error).toMatchObject({
       status: 409,
       error: 'Conflict',
+      errorCode: 'EMAIL_TAKEN',
       message: 'Email already used.',
       ctx: { field: 'email' },
     });

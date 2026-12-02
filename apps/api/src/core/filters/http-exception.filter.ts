@@ -7,7 +7,7 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { NodeResponse } from '@nestjs/platform-node';
 
 import type { ApiErrorBody } from '@monostack-kit/schemas';
 
@@ -45,6 +45,18 @@ function getNormalizedMessage(body: ExceptionBody, statusCode: number): string {
   return getReasonPhrase(statusCode);
 }
 
+function getErrorCode(exception: HttpException, body: ExceptionBody): string | undefined {
+  if (typeof exception.errorCode === 'string' && exception.errorCode.length > 0) {
+    return exception.errorCode;
+  }
+
+  if (isRecord(body) && typeof body.errorCode === 'string' && body.errorCode.length > 0) {
+    return body.errorCode;
+  }
+
+  return undefined;
+}
+
 function getErrorContext(body: ExceptionBody): Record<string, unknown> | undefined {
   if (!isRecord(body)) {
     return undefined;
@@ -58,24 +70,27 @@ export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+    const response = host.switchToHttp().getResponse<NodeResponse>();
 
     if (exception instanceof HttpException) {
       const statusCode = exception.getStatus();
       const raw = exception.getResponse();
       const body: ExceptionBody = typeof raw === 'string' || isRecord(raw) ? raw : undefined;
+      const errorCode = getErrorCode(exception, body);
       const ctx = getErrorContext(body);
 
-      const envelope: Omit<ApiErrorBody, 'ctx'> = {
+      const envelope: ApiErrorBody = {
         statusCode,
         error:
           isRecord(body) && typeof body.error === 'string'
             ? body.error
             : getReasonPhrase(statusCode),
+        ...(errorCode ? { errorCode } : {}),
         message: getNormalizedMessage(body, statusCode),
+        ...(ctx ? { ctx } : {}),
       };
 
-      response.status(statusCode).json({ ...envelope, ...(ctx ? { ctx } : {}) });
+      response.status(statusCode).json(envelope);
 
       return;
     }

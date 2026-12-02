@@ -7,6 +7,7 @@ import { env } from './env';
 type ApiErrorInit = {
   status: number;
   error: string;
+  errorCode?: string;
   message: string;
   ctx?: ApiErrorBody['ctx'];
   cause?: unknown;
@@ -15,14 +16,16 @@ type ApiErrorInit = {
 export class ApiError extends Error {
   readonly status: number;
   readonly error: string;
+  readonly errorCode?: string;
   // Only ever what the API sent. Local failures go on `cause`.
   readonly ctx: ApiErrorBody['ctx'];
 
-  constructor({ status, error, message, ctx, cause }: ApiErrorInit) {
+  constructor({ status, error, errorCode, message, ctx, cause }: ApiErrorInit) {
     super(message, { cause });
     this.name = 'ApiError';
     this.status = status;
     this.error = error;
+    this.errorCode = errorCode;
     this.ctx = ctx;
   }
 
@@ -40,6 +43,7 @@ export class ApiError extends Error {
     return new ApiError({
       status,
       error: parsed.data.error,
+      errorCode: parsed.data.errorCode,
       message: parsed.data.message,
       ctx: parsed.data.ctx,
     });

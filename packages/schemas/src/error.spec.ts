@@ -25,6 +25,12 @@ describe('apiErrorSchema', () => {
     expect(parsed.ctx).toEqual({ field: 'email' });
   });
 
+  it('accepts an optional machine-readable errorCode', () => {
+    const parsed = apiErrorSchema.parse({ ...minimal, errorCode: 'SESSION_EXPIRED' });
+
+    expect(parsed.errorCode).toBe('SESSION_EXPIRED');
+  });
+
   it('rejects a body missing the envelope fields', () => {
     expect(apiErrorSchema.safeParse({ statusCode: 500 }).success).toBe(false);
   });

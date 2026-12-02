@@ -7,7 +7,7 @@ const valid = {
   DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/monostack_kit',
   BETTER_AUTH_SECRET: 'a'.repeat(32),
   BETTER_AUTH_URL: 'http://localhost:3000',
-  WEB_URL: 'http://localhost:5174',
+  TRUSTED_ORIGINS: 'http://localhost:5174',
 };
 
 const s3 = {
@@ -23,12 +23,39 @@ describe('parseEnv', () => {
 
     expect(env.NODE_ENV).toBe('development');
     expect(env.PORT).toBe(3000);
+    expect(env.TRUSTED_PROXIES).toEqual([]);
+    expect(env.API_DOCS).toBeUndefined();
   });
 
-  it('normalizes WEB_URL to a bare origin', () => {
-    expect(parseEnv({ ...valid, WEB_URL: 'https://app.example.com/dashboard/' }).WEB_URL).toBe(
+  it('normalizes http(s) origins and preserves custom URL schemes in TRUSTED_ORIGINS', () => {
+    const env = parseEnv({
+      ...valid,
+      TRUSTED_ORIGINS: 'https://app.example.com/dashboard/, http://localhost:5173, monostack://',
+    });
+
+    expect(env.TRUSTED_ORIGINS).toEqual([
       'https://app.example.com',
+      'http://localhost:5173',
+      'monostack://',
+    ]);
+  });
+
+  it('rejects an empty or malformed TRUSTED_ORIGINS value', () => {
+    expect(() => parseEnv({ ...valid, TRUSTED_ORIGINS: ' , ' })).toThrow(/TRUSTED_ORIGINS/);
+    expect(() => parseEnv({ ...valid, TRUSTED_ORIGINS: 'not-an-origin' })).toThrow(
+      /TRUSTED_ORIGINS/,
     );
+  });
+
+  it('parses TRUSTED_PROXIES and API_DOCS overrides', () => {
+    const env = parseEnv({
+      ...valid,
+      TRUSTED_PROXIES: 'loopback, 10.0.0.0/8',
+      API_DOCS: 'true',
+    });
+
+    expect(env.TRUSTED_PROXIES).toEqual(['loopback', '10.0.0.0/8']);
+    expect(env.API_DOCS).toBe(true);
   });
 
   it('rejects a secret shorter than 32 characters', () => {

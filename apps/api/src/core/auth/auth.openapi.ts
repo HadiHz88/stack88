@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import type { OpenAPIObject } from '@nestjs/swagger';
+import { AuthService } from '@thallesp/nestjs-better-auth';
 
-import { AUTH_BASE_PATH } from '../../lib/better-auth/better-auth.factory.js';
-import { BetterAuthService } from '../../lib/better-auth/better-auth.service.js';
+import { AUTH_BASE_PATH, type Auth } from '../../lib/better-auth/better-auth.factory.js';
 
 export type AuthOpenApiFragment = {
   paths: OpenAPIObject['paths'];
@@ -18,13 +18,8 @@ const SCHEMA_PREFIX = 'Auth';
 
 const SCHEMA_REF = '#/components/schemas/';
 
-/**
- * The mounted better-auth routes, described for the OpenAPI document. Nest's
- * generator reads controller metadata and these routes have none, so asking
- * better-auth to describe itself is the only way they reach `/docs`.
- */
 export async function getAuthOpenApiFragment(app: INestApplication): Promise<AuthOpenApiFragment> {
-  const document = await app.get(BetterAuthService).instance.api.generateOpenAPISchema();
+  const document = await app.get<AuthService<Auth>>(AuthService).api.generateOpenAPISchema();
 
   const paths: Record<string, unknown> = {};
 
@@ -48,12 +43,6 @@ export async function getAuthOpenApiFragment(app: INestApplication): Promise<Aut
   return toOpenApi30(fragment) as AuthOpenApiFragment;
 }
 
-/**
- * Rewrites OpenAPI 3.1 nullable unions (`type: ['object', 'null']`) into the 3.0
- * spelling. better-auth generates 3.1 and `@nestjs/swagger` generates 3.0, so
- * without this one document carries both dialects and validates as neither —
- * Swagger UI renders it either way, a client generator does not.
- */
 function toOpenApi30(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(toOpenApi30);

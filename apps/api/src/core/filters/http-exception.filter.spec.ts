@@ -35,6 +35,23 @@ describe('HttpExceptionFilter', () => {
     });
   });
 
+  it('forwards Nest 12 errorCode from HttpExceptionOptions', () => {
+    const { host, status, json } = createHost();
+
+    filter.catch(
+      new BadRequestException('Email already in use', { errorCode: 'EMAIL_TAKEN' }),
+      host,
+    );
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      error: 'Bad Request',
+      errorCode: 'EMAIL_TAKEN',
+      message: 'Email already in use',
+    });
+  });
+
   it('passes a ctx payload through untouched', () => {
     const { host, json } = createHost();
     const validationErrors = [{ field: 'title', message: 'Required' }];
