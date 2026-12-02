@@ -2,35 +2,30 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import { DEFAULT_LOCALE, matchLocale, SUPPORTED_LOCALES, type Locale } from '@monostack-kit/i18n';
-import enAuth from '@monostack-kit/i18n/locales/en/auth.json';
-import enCommon from '@monostack-kit/i18n/locales/en/common.json';
-import frAuth from '@monostack-kit/i18n/locales/fr/auth.json';
-import frCommon from '@monostack-kit/i18n/locales/fr/common.json';
 
-const resources = {
-  en: { common: enCommon, auth: enAuth },
-  fr: { common: frCommon, auth: frAuth },
-} as const;
+import {
+  I18N_DEFAULT_NS,
+  I18N_INTERPOLATION_PREFIX,
+  I18N_INTERPOLATION_SUFFIX,
+  I18N_NAMESPACES,
+  I18N_RESOURCES,
+} from './i18n.constants';
+import type { MobileI18nNamespace } from './i18n.types';
 
-declare module 'i18next' {
-  interface CustomTypeOptions {
-    defaultNS: 'common';
-    resources: (typeof resources)['en'];
-  }
-}
+const defaultNamespace: MobileI18nNamespace = I18N_DEFAULT_NS;
 
 void i18n.use(initReactI18next).init({
-  resources,
+  resources: I18N_RESOURCES,
   lng: DEFAULT_LOCALE,
   fallbackLng: DEFAULT_LOCALE,
   supportedLngs: [...SUPPORTED_LOCALES],
-  defaultNS: 'common',
-  ns: ['common', 'auth'],
+  defaultNS: defaultNamespace,
+  ns: [...I18N_NAMESPACES],
   // Match @nestjs/i18n single-brace `{var}` placeholders in @monostack-kit/i18n.
   interpolation: {
     escapeValue: false,
-    prefix: '{',
-    suffix: '}',
+    prefix: I18N_INTERPOLATION_PREFIX,
+    suffix: I18N_INTERPOLATION_SUFFIX,
   },
   initAsync: false,
 });
@@ -40,7 +35,9 @@ export function getLocale(): Locale {
 }
 
 export async function setLocale(next: Locale): Promise<void> {
-  if (next === getLocale()) return;
+  if (next === getLocale()) {
+    return;
+  }
   await i18n.changeLanguage(next);
 }
 

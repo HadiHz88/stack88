@@ -1,17 +1,19 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import './src/lib/i18n';
+import '@/lib/i18n/i18n';
 
-import { authClient } from './src/features/auth/api/auth-client';
-import { AuthScreen } from './src/features/auth/screens/AuthScreen';
-import { ProfileScreen } from './src/features/users/screens/ProfileScreen';
+import { AuthScreen } from '@/features/auth/screens/AuthScreen';
+import { ProfileScreen } from '@/features/users/screens/ProfileScreen';
+import { authClient } from '@/lib/auth-client';
+
+import { appStyles } from './app.styles';
 
 export default function App() {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
     return (
-      <View style={styles.center}>
+      <View style={appStyles.center}>
         <ActivityIndicator />
       </View>
     );
@@ -19,12 +21,3 @@ export default function App() {
 
   return session?.user ? <ProfileScreen /> : <AuthScreen />;
 }
-
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fafafa',
-  },
-});

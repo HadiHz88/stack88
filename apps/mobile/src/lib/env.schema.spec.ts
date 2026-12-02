@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseMobileEnv } from './env';
+import { parseMobileEnv } from './env.schema';
 
 describe('parseMobileEnv', () => {
   it('defaults to http://localhost:3000 when unset', () => {

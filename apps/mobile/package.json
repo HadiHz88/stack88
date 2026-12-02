@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "pnpm exec oxlint .",
+    "lint": "pnpm exec oxlint --type-aware .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf .expo"
