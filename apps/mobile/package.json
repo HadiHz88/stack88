@@ -9,18 +9,31 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "pnpm exec oxlint .",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf .expo"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.29",
+    "@monostack-kit/contracts": "workspace:*",
+    "@monostack-kit/i18n": "workspace:*",
+    "@monostack-kit/schemas": "workspace:*",
+    "better-auth": "^1.7.29",
     "expo": "~57.0.16",
+    "expo-constants": "~57.0.14",
+    "expo-linking": "~57.0.7",
+    "expo-network": "~57.0.1",
+    "expo-secure-store": "~57.0.1",
+    "expo-web-browser": "~57.0.2",
     "react": "19.2.8",
-    "react-native": "0.86.2"
+    "react-native": "0.86.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@monostack-kit/oxlint-config": "workspace:*",
     "@monostack-kit/ts-config": "workspace:*",
     "@types/react": "~19.2.2",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

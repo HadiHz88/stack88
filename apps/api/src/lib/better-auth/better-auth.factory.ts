@@ -1,4 +1,5 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { expo } from '@better-auth/expo';
 import { betterAuth, type BetterAuthOptions, type SecondaryStorage } from 'better-auth';
 import { admin, openAPI } from 'better-auth/plugins';
 
@@ -101,6 +102,7 @@ export function createAuth(options: BetterAuthFactoryOptions) {
     },
     plugins: [
       admin(),
+      expo(),
       // Only for the schema handed to /docs; its Scalar page stays off.
       ...(options.describeRoutes ? [openAPI({ disableDefaultReference: true })] : []),
     ],

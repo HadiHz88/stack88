@@ -2,6 +2,7 @@
   "expo": {
     "name": "monostack-kit",
     "slug": "monostack-kit",
+    "scheme": "monostack-kit",
     "version": "0.0.0"
   }
 }

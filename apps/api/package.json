@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",
+    "@better-auth/expo": "^1.7.29",
     "@keyv/redis": "^5.1.6",
     "@monostack-kit/contracts": "workspace:*",
     "@monostack-kit/i18n": "workspace:*",

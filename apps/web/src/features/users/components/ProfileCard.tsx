@@ -46,9 +46,11 @@ export function ProfileCard() {
     <Card title={title}>
       <div className="flex items-center gap-2">
         <p className="text-lg font-medium">{user.name}</p>
-        <span className="rounded border border-line px-2 py-0.5 text-xs font-medium text-muted uppercase">
-          {user.role}
-        </span>
+        {user.role ? (
+          <span className="rounded border border-line px-2 py-0.5 text-xs font-medium text-muted uppercase">
+            {user.role}
+          </span>
+        ) : null}
       </div>
       <p className="text-sm text-muted">{user.email}</p>
       <p className="text-sm text-muted">

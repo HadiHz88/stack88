@@ -22,7 +22,7 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/monostack_kit_test';
 process.env.BETTER_AUTH_SECRET = 'test-secret-with-at-least-32-characters-0000';
 process.env.BETTER_AUTH_URL = 'http://localhost:3000';
-process.env.TRUSTED_ORIGINS = 'http://localhost:5174';
+process.env.TRUSTED_ORIGINS = 'http://localhost:5174,monostack-kit://';
 process.env.STORAGE_PROVIDER = 'local';
 process.env.STORAGE_LOCAL_DIR = storageDir;
 process.env.EMAIL_PROVIDER = 'log';
@@ -213,5 +213,24 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
 
     const invalidMethod = await adapter.inject({ method: 'POST', url: '/docs-json' });
     expect(invalidMethod.statusCode).toBe(404);
+  });
+
+  it('accepts mobile auth requests with expo-origin matching the trusted scheme', async () => {
+    const signIn = await adapter.inject({
+      method: 'POST',
+      url: '/api/auth/sign-in/email',
+      headers: {
+        'content-type': 'application/json',
+        'expo-origin': 'monostack-kit://',
+      },
+      payload: JSON.stringify({
+        email: 'ada@example.com',
+        password: 'super-secure-password',
+      }),
+    });
+
+    expect(signIn.statusCode).toBe(200);
+    const cookie = extractCookies(signIn.headers['set-cookie']);
+    expect(cookie).toContain('better-auth.session_token=');
   });
 });
