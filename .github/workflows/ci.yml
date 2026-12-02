@@ -5,6 +5,9 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
 # A newer push to the same ref makes an in-flight run obsolete.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

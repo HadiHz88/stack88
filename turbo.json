@@ -4,27 +4,34 @@
   "globalDependencies": [
     "pnpm-lock.yaml",
     "packages/oxlint-config/*.json",
+    "packages/oxlint-config/plugins/*",
     "packages/tailwind-config/*.css",
     "packages/ts-config/*.json"
   ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["VITE_API_URL"],
-      "outputs": ["dist/**"]
+      "env": ["VITE_API_URL", "EXPO_PUBLIC_API_URL"],
+      "outputs": [
+        "dist/**",
+        ".astro/**",
+        "src/.generated/**",
+        "src/routeTree.gen.ts",
+        "tsconfig.tsbuildinfo"
+      ]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
     "lint": {
-      "dependsOn": ["^build", "^lint"]
+      "dependsOn": ["^build"]
     },
     "test": {
-      "dependsOn": ["^build", "^test"]
+      "dependsOn": ["^build"]
     },
     "typecheck": {
-      "dependsOn": ["^build", "^typecheck"]
+      "dependsOn": ["^build"]
     },
     "clean": {
       "cache": false

@@ -3,6 +3,7 @@
   "printWidth": 100,
   "singleQuote": true,
   "trailingComma": "all",
+  "endOfLine": "lf",
   "plugins": [
     "@ianvs/prettier-plugin-sort-imports",
     "prettier-plugin-astro",
@@ -16,10 +17,12 @@
     "",
     "^\\$paraglide/(.*)$",
     "^\\$/(.*)$",
+    "^@/(.*)$",
     "",
     "^[.]"
   ],
   "importOrderParserPlugins": ["typescript", "jsx", "decorators-legacy"],
+  "importOrderTypeScriptVersion": "5.0.0",
   "overrides": [
     {
       "files": "apps/web/**",
@@ -31,6 +34,12 @@
       "files": "apps/showcase/**",
       "options": {
         "tailwindStylesheet": "./apps/showcase/src/styles/global.css"
+      }
+    },
+    {
+      "files": "packages/ui/**",
+      "options": {
+        "tailwindStylesheet": "./packages/tailwind-config/theme.css"
       }
     }
   ]
