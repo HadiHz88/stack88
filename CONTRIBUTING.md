@@ -54,9 +54,9 @@ pnpm --filter @monostack-kit/web typecheck
 ```
 
 Two things that catch people out. `pnpm build` needs `VITE_API_URL`, so copy `apps/web/.env.example`
-before running the gate. And tests are **unit-only** — Vitest, no database, no network, because CI
-has neither. Pure helpers, pipes, filters and i18n/content helpers are worth testing; framework
-wiring is not. Do not add e2e tests or fixtures that need a live server.
+before running the gate. And tests are **Docker-free and network-free** — Vitest (including the
+in-process PGlite + `NodeAdapter.inject()` API smoke suite), because CI starts no external services.
+Do not add fixtures that need a live database or running server.
 
 If you changed `packages/schemas`, `packages/contracts`, or `packages/i18n`, rebuild them —
 consumers resolve their `dist/`, and `pnpm dev` at the root watches them for you.

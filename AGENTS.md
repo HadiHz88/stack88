@@ -12,44 +12,97 @@ apps/web        React 19 + Vite 8, TanStack Router + Query, @monostack-kit/i18n
 apps/showcase   Astro 7, en/fr through Paraglide JS
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
 infra           Pulumi program, no resources
-packages        schemas (Zod 4), contracts (REST descriptors), i18n (JSON catalogs + helpers), ui,
-                utils, ts-config, oxlint-config, tailwind-config
+packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
+                catalogs + helpers), ui, utils, ts-config, oxlint-config, tailwind-config
 ```
 
 ## Where code goes
 
 **`apps/api/src`** — `api/<domain>/` one folder per domain, split by responsibility with the role in
-the file name (`*.controller.ts`, `*.service.ts`, `*.loader.ts`, …); `core/` framework concerns and
-Nest module bindings with no domain knowledge (`auth/`, `cache/`, `i18n/`, `mail/`, `storage/`,
-`filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party integrations, one folder per SDK
-(`better-auth/`, `observe/`, `swagger/`); `database/` `DatabaseModule`, the Drizzle factory, relations,
-schema (`schema/columns.ts`, `schema/users.ts`, `schema/auth.ts`, `schema/index.ts`), and
-standalone migrator; `config/` the validated environment and injectable config slices. Every table
-lives under `database/schema/<table>.ts` (re-exported from `database/schema/index.ts`) so
-`database/` stays acyclic and never imports `api/`.
-
-Two `depcruise` rules hold the arrows down — `api/` may not import `lib/`, and `core/` may not
-import `api/`. `core/` importing `lib/` is the binding, and is the point.
+the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …); `core/` framework
+concerns and Nest module bindings with no domain knowledge (`auth/`, `cache/`, `http/`, `i18n/`,
+`mail/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
+integrations, one folder per SDK (`better-auth/`, `observe/`, `swagger/`); `database/`
+`DatabaseModule`, the Drizzle factory, relations, schema (`schema/columns.ts`, `schema/users.ts`,
+`schema/auth.ts`, `schema/index.ts`), and standalone migrator; `config/` the validated environment
+and injectable config slices. Every table lives under `database/schema/<table>.ts` (re-exported
+explicitly from `database/schema/index.ts`) so `database/` stays acyclic and never imports `api/`.
 
 **`apps/web/src`** — `routes/` is URL structure only and composes features, never implements them;
 `features/<domain>/{api,components,hooks,model,utils,queries,store}` is where product code goes, one
-concern per folder; `shared/` is for genuinely cross-feature UI; `lib/` for app-wide infrastructure
-(env, API client).
+concern per folder; `shared/` is for genuinely cross-feature UI and utilities; `lib/` for app-wide
+infrastructure (env, API client, i18n, query client).
 
-**`apps/showcase/src`** — `i18n/` locale config, catalogs and routing helpers; `features/<domain>/`
-schema, data reads and components for one domain; `content/` and `content.config.ts` the collections;
-`lib/` cross-feature helpers; `layouts/` html shells; `pages/` one file per locale.
+**`apps/mobile/src`** — same feature-sliced layout as `apps/web` (`lib/`, `shared/`,
+`features/<domain>/{api,components,hooks,model,screens,utils}`), with `@/*` resolving to `./src/*`.
 
-**Boundaries** (enforced by `pnpm depcruise`, so a violation fails the build):
+**`apps/showcase/src`** — `i18n/` locale constants, types, route & message utilities;
+`features/<domain>/` `*.schema.ts`, `*.data.ts`, `*.types.ts`, and `components/`; `content/` and
+`content.config.ts` the collections; `lib/` cross-feature helpers; `layouts/` html shells;
+`components/` cross-feature page shells; `pages/` one thin file per locale.
 
-- Packages never import apps. Apps never import each other.
-- Nothing app-specific goes in a package. Promote code out of an app only when a second app needs it.
-- In `apps/api`, a domain reads a capability from `core/` or official `@nestjs/*` modules, never a
-  vendor wrapper in `lib/`.
-- `$/*` resolves to `./src/*` in `apps/web` and `apps/showcase`. Use it for every cross-folder
-  import; keep relative imports for siblings in one folder. In `apps/web` the alias is declared in
-  three files that must stay in sync (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`) — and in
-  `tsconfig.depcruise.json` at the root, which lists every app declaring it.
+## File roles, naming & separation (`*.<role>.ts`)
+
+Keep every file small, focused, and single-responsibility. Do not mix constants, types, options,
+helpers, and classes into one file — extract them into sibling role-suffixed files:
+
+- **`*.constants.ts`** — `UPPER_SNAKE_CASE` immutable constants only (`as const`). Leaf modules: may
+  import only other `*.constants.ts`, `*.types.ts`, or leaf packages (`@monostack-kit/schemas`,
+  `@monostack-kit/i18n`).
+- **`*.types.ts`** — `type` aliases and `declare module` augmentations only. Zero runtime imports
+  (`import type` only). Prefer `type` over `interface` globally (`consistent-type-definitions`).
+- **`*.schema.ts`** — Zod 4 schemas only; numeric bounds come from `*.constants.ts`.
+- **`*.contract.ts`** — `defineEndpoint` REST descriptors only.
+- **`*.options.ts`** — Nest `forRootAsync`/`registerAsync` option builders and SDK/client option
+  bags.
+- **`*.utils.ts`** — pure, stateless helper functions (or dedicated static helper classes).
+- **`*.error.ts`** — custom `Error` class (one class per file).
+- **`*.factory.ts`** — `create*()` factories only (never eager side-effect modules or imperative
+  bootstraps — those use `*.setup.ts`).
+- **`*.config.ts`** — pure NestJS `registerAs` config slices exporting `export type FooConfig =
+ConfigType<typeof fooConfig>`.
+- **`*.styles.ts`** — React Native `StyleSheet.create(...)` definitions, referencing theme tokens.
+- **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
+  `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
+  `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per file), `PascalCase.tsx` / `PascalCase.astro`
+  (one component per file).
+- **Tests** — colocated `*.spec.ts` / `*.spec.tsx` beside the module under test across every
+  workspace.
+
+**Export & barrel hygiene**:
+
+- No wildcard re-exports (`export * from '...'`) anywhere — always write explicit named exports with
+  inline `type` modifiers.
+- No barrel `index.ts` files inside apps (`oxc/no-barrel-file`), except package public entrypoints
+  (`packages/*/src/index.ts`, `packages/contracts/src/client.ts`) and
+  `apps/api/src/database/schema/index.ts`.
+- Named exports everywhere (`import/no-default-export`), except framework-mandated config files and
+  Expo's `App.tsx`.
+
+## Boundaries (enforced by `pnpm depcruise` and `pnpm lint`)
+
+- Packages never import apps or `infra`. Apps never import each other or `infra`.
+- Shared package DAG: `schemas`, `i18n`, `utils` are pure leaves; `contracts` may depend only on
+  `schemas`.
+- Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
+  it (for example `@monostack-kit/contracts/client` shared by `web` and `mobile`).
+- In `apps/api`:
+  - `api/` domains read capabilities from `core/` or official `@nestjs/*` modules, never `lib/` or
+    vendor auth SDKs (`@thallesp/nestjs-better-auth`, `better-auth`).
+  - `api/<domainA>/` does not import sibling `api/<domainB>/`, and `*.controller.ts` never imports
+    `database/` or `drizzle-orm`.
+  - `core/` never imports `api/`. `lib/` never imports `core/`, `api/`, or sibling `lib/<vendor>/`.
+  - `database/` and `config/` are pure leaves (never import `api/`, `core/`, `lib/`).
+  - `core/auth` uses `core/cache` (`CacheKvService`), never `@keyv/redis` or `storage.config.ts`.
+- In `apps/web`, `apps/mobile`, and `apps/showcase`:
+  - `lib/` never imports `shared/`, `features/`, or `routes/`. `shared/` never imports `features/`
+    or `routes/`. `features/` never imports `routes/`.
+  - No cross-feature imports; promote shared primitives into `shared/` or `lib/`.
+  - `model/` and `utils/` never import `components/`, `screens/`, `hooks/`, `queries/`, or `api/`.
+  - No parent relative imports (`../`) in apps (`import/no-relative-parent-imports`): use `$/*` in
+    `apps/web` and `apps/showcase` and `@/*` in `apps/mobile` for every cross-folder import; keep
+    `./` relative imports strictly for siblings in the same folder. Keep aliases in sync across
+    each app's `tsconfig.json`, bundler/Vitest config, and root `tsconfig.depcruise.json`.
 
 ## Commands and the quality bar
 
@@ -61,18 +114,19 @@ the end.
 Postgres and Redis come from `compose.yaml` at the root: `pnpm services:up` starts both and waits
 until they answer, `pnpm services:down` stops them. Nothing else in the repo needs Docker.
 
-Tests are **Docker-free and network-free**: Vitest 5 across all workspaces, including an in-process
-PGlite + `NodeAdapter.inject()` smoke suite in `apps/api` (`src/app.smoke.spec.ts`) that runs real
-Drizzle migrations and exercises auth, health probes, versioning, storage signed URLs, mail/i18n,
-and OpenAPI docs without opening sockets or starting containers. Never leave a dev server running
-after verifying something by hand, and bring Docker containers back down with `pnpm services:down`.
+Tests are **Docker-free and network-free**: Vitest 5 across all workspaces (and Node's built-in test
+runner for `packages/oxlint-config` plugin tests), including an in-process PGlite +
+`NodeAdapter.inject()` smoke suite in `apps/api` (`src/app.smoke.spec.ts`) that runs real Drizzle
+migrations and exercises auth, health probes, versioning, storage signed URLs, mail/i18n, and
+OpenAPI docs without opening sockets or starting containers. Never leave a dev server running after
+verifying something by hand, and bring Docker containers back down with `pnpm services:down`.
 
 ## Style
 
-Prettier owns formatting: 100 columns, single quotes, trailing commas. Import groups are builtins,
-third-party, `@monostack-kit/*`, then `$paraglide/*` and `$/*`, then relative — the plugin does this,
-do not hand-sort. PascalCase components, `useCamelCase` hooks, camelCase functions, role-suffixed
-server files (`users.service.ts`).
+Prettier owns formatting: 100 columns, single quotes, trailing commas, LF line endings (`.editorconfig`
+aligned). Import groups are builtins, third-party, `@monostack-kit/*`, then `$paraglide/*`, `$/*`,
+and `@/*`, then relative — the plugin does this, do not hand-sort. PascalCase components,
+`useCamelCase` hooks, camelCase functions, `kebab-case.<role>.ts` modules.
 
 Comments: **default to none**. Code needing a sentence to be understood usually needs a better name
 or a smaller function. Write one only when it carries what the code cannot — a non-obvious
@@ -100,23 +154,26 @@ leave them alone.
   (`@nestjs/i18n`), health probes (`@nestjs/terminus`), and rate limiting (`@nestjs/throttler`) are
   wired in `AppModule` / `core/*` with zero-credential defaults for local development.
 - **Environment access goes through the app's own `env.ts`** (`apps/api/src/config/env.ts`,
-  `apps/web/src/lib/env.ts`). Both validate with Zod at import time so a bad variable stops the
-  process at startup. Reaching for `process.env` or `import.meta.env` anywhere else breaks that
-  guarantee. A new variable is added to the schema _and_ to the app's `.env.example` — a test in
-  `apps/api` fails when the two drift.
+  `apps/web/src/lib/env.ts`, `apps/mobile/src/lib/env.ts`). All validate with Zod at import time so
+  a bad variable stops the process at startup. `node/no-process-env` and `arch/no-import-meta-env`
+  block reading `process.env` or `import.meta.env` anywhere else. A new variable is added to the
+  schema _and_ to the app's `.env.example` — a test in `apps/api` fails when the two drift.
 - **In `apps/api`, a service reads a config slice, not `env`.** `config/configs/*.config.ts`
   register one narrow object each through `@nestjs/config`'s `registerAs`; the owning module imports
-  `ConfigModule.forFeature(...)` and the constructor injects `ConfigType<typeof thatConfig>`. Only
-  the slices themselves, `database/migrate.ts`, and `lib/observe` import `env` directly.
+  `ConfigModule.forFeature(...)` and the constructor injects the exported `FooConfig` type. Only
+  `config/`, `lib/observe/`, and `main.ts` may import `config/env.ts` directly (`database/migrate.ts`
+  reads only `process.env.DATABASE_URL` directly so migrations run without app secrets).
 - **Cross-app contracts live in `@monostack-kit/schemas` and `@monostack-kit/contracts`**, not in an
   app. Consumers resolve their `dist/`, so rebuild after changing them (`pnpm dev` at the root
-  watches them). The exception is the session user in `apps/web`, which is typed from the
-  better-auth client's inference — better-auth owns that shape.
+  watches them). The exception is the session user in `apps/web` and `apps/mobile`, which is typed
+  from the better-auth client's inference — better-auth owns that shape.
 - **Generated files are never hand-edited**: `apps/web/src/routeTree.gen.ts` (committed, rewritten on
-  every dev and build run) and anything under `src/.generated/`. Change the source and regenerate.
+  every dev and build run), `apps/api/drizzle/`, `apps/api/src/database/schema/.auth.generated.ts`,
+  and anything under `src/.generated/`. Change the source and regenerate.
 - **oxlint config files must be named `.oxlintrc.json`.** oxlint 1.x auto-discovers only that name
   and the lint scripts pass no `--config`. TypeScript workspaces run `oxlint --type-aware`; Astro
-  keeps plain `oxlint` alongside `astro check`.
+  uses the `astro.json` preset (`typeAware: false`) alongside `astro check`. Warnings fail lint
+  (`denyWarnings: true`).
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.
 
 ## Keep it simple

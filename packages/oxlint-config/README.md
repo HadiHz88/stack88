@@ -1,12 +1,20 @@
 # @monostack-kit/oxlint-config
 
-Shared oxlint presets. `base.json` holds the rules and the ignore list (`dist`, `.astro`, `.expo`,
-`coverage`); the other three only add the globals for an environment:
+Shared Oxlint presets and custom architecture lint rules (`plugins/architecture.plugin.mjs`).
+`base.json` sets strict type-aware correctness, complexity/size caps (`max-lines: 150`,
+`max-lines-per-function: 60`, `complexity: 10`, `max-classes-per-file: 1`), `denyWarnings: true`,
+`reportUnusedDisableDirectives: "error"`, and the four custom `arch/*` rules (`no-wildcard-reexport`,
+`no-import-meta-env`, `role-file-purity`, `no-inline-defs-in-role-files`). The environment presets
+extend it:
 
-- `node.json` — `env.node`; used by the API and `infra`.
-- `web.json` — `env.browser` and `env.node` (config files in a web app run in Node); used by web,
-  admin and showcase.
-- `react-native.json` — no env of its own; used by mobile.
+- `node.json` — `env.node`, `node/no-process-env`, `unicorn/no-process-exit`, kebab-case filenames;
+  used by the API, `infra`, and `packages/i18n`.
+- `web.json` — `env.browser` + `env.node`, `react`, `react-perf`, `jsx-a11y`,
+  `import/no-relative-parent-imports`, and role-based filename casing; used by `apps/web`.
+- `astro.json` — `env.browser` + `env.node`, `typeAware: false` (paired with `astro check`),
+  `import/no-relative-parent-imports`, and `.astro` PascalCase rules; used by `apps/showcase`.
+- `react-native.json` — `react`, `react-perf`, `node/no-process-env`,
+  `import/no-relative-parent-imports`, and role-based filename casing; used by `apps/mobile`.
 
 A workspace extends one with a relative path, because oxlint resolves `extends` as a file path, not
 as a package specifier:
@@ -16,12 +24,9 @@ as a package specifier:
 ```
 
 **The file name is load-bearing.** oxlint 1.x auto-discovers only `.oxlintrc.json`, and the lint
-scripts are a plain `oxlint .` (or `oxlint src`) with no `--config` flag. A config named anything
-else — `oxlint.json`, `oxlintrc.json` — is silently ignored: the command still exits 0, having
-checked nothing but oxlint's defaults. If a rule in `base.json` seems not to fire, check the file
-name first.
+scripts pass no `--config` flag. A config named anything else — `oxlint.json`, `oxlintrc.json` — is
+silently ignored: the command still exits 0, having checked nothing but oxlint's defaults.
 
-Rules are deliberately few: two TypeScript rules on top of oxlint's defaults. Add one here only when
-it should apply everywhere; an app-specific rule goes in that app's own `.oxlintrc.json`. Turborepo
-tracks `packages/oxlint-config/*.json` in `globalDependencies`, so editing a preset invalidates every
-cached `lint` result.
+Run the architecture plugin's `RuleTester` suite with `pnpm --filter @monostack-kit/oxlint-config test`.
+Turborepo tracks `packages/oxlint-config/*.json` and `packages/oxlint-config/plugins/*` in
+`globalDependencies`, so editing a preset or rule invalidates every cached `lint` result.

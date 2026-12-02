@@ -25,58 +25,60 @@ project.inlang/settings.json inlang project: locales and the catalog path patter
 vitest.config.ts             Astro's `getViteConfig`, so tests resolve the same aliases as a build
 src/
   i18n/
-    config.ts                Locale, locales, defaultLocale -- the source of truth
-    messages.ts              useMessages(locale): the catalogue bound to one locale
-    routes.ts                localeFromUrl, localizedHref, alternateHrefs -- no generated imports
+    i18n.constants.ts        SHOWCASE_LOCALES, DEFAULT_SHOWCASE_LOCALE -- source of truth
+    i18n.types.ts            Locale and Messages types
+    i18n.utils.ts            isLocale type guard
+    messages.utils.ts        getMessages(locale): the catalogue bound to one locale
+    routes.utils.ts          localeFromUrl, localizedHref, alternateHrefs -- no generated imports
     translations/{en,fr}/    namespaced JSON catalogs (common, home, posts)
   .generated/paraglide/      compiled messages -- gitignored, written by the Paraglide Vite plugin
   content.config.ts          the collection manifest
   content/posts/{en,fr}/     sample markdown; locale is the first path segment
-  features/posts/            schema.ts, data.ts, types.ts, components/PostCard.astro
-  lib/content.ts             byLocale(locale), toSlug(id)
+  features/posts/            posts.schema.ts, posts.data.ts, posts.types.ts, components/{PostCard,PostPage}.astro
+  lib/                       content.utils.ts, date.constants.ts, date.utils.ts
   layouts/RootLayout.astro   html shell, header, locale switcher
-  components/                page bodies shared by the per-locale page files
+  components/                cross-feature page bodies (HomePage.astro)
   pages/                     index.astro, fr/index.astro, posts/[slug].astro, fr/posts/[slug].astro
   styles/global.css          tailwind entry
-tests/                       unit tests for the i18n and content helpers
 ```
 
-`features/<domain>/` owns everything about one domain: `schema.ts` (the zod shape),
-`data.ts` (collection reads), `types.ts`, `components/`. `lib/` holds cross-feature helpers,
-`components/` holds components shared across features, `layouts/` the html shells.
+`features/<domain>/` owns everything about one domain: `<domain>.schema.ts` (the zod shape),
+`<domain>.data.ts` (collection reads), `<domain>.types.ts`, `components/`. `lib/` holds
+cross-feature helpers, `components/` holds components shared across features, `layouts/` the html
+shells. Tests are colocated beside source as `*.spec.ts`.
 
 ## Path alias
 
 `$/*` maps to `./src/*` (`tsconfig.json`; Astro honors tsconfig paths). Use it for every
-cross-folder import; keep relative imports inside a single feature. `$paraglide/*` maps to
-`./src/.generated/paraglide/*` and is only for the generated output.
+cross-folder import; keep relative `./` imports strictly for siblings in the same folder.
+`$paraglide/*` maps to `./src/.generated/paraglide/*` and is only for the generated output.
 
 ## Internationalization
 
-`src/i18n/config.ts` is the single source of truth for `Locale`, `locales` and `defaultLocale`.
-`astro.config.mjs` imports it, and `project.inlang/settings.json` must stay aligned with it by
-hand; `tests/i18n/settings.test.ts` fails the run if the two drift apart.
+`src/i18n/i18n.constants.ts` is the single source of truth for `SHOWCASE_LOCALES` and
+`DEFAULT_SHOWCASE_LOCALE`. `astro.config.mjs` imports it, and `project.inlang/settings.json` must
+stay aligned with it by hand; `src/i18n/settings.spec.ts` fails the run if the two drift apart.
 
 Rules, all of which exist for a reason:
 
-- **`.astro` files read messages through `useMessages(locale)`** from `$/i18n/messages`, keyed by
-  `<namespace>:<nested.key>` -- `t['home:posts.heading']()`. The same goes for `.ts` modules only
+- **`.astro` files read messages through `getMessages(locale)`** from `$/i18n/messages.utils`, keyed
+  by `<namespace>:<nested.key>` -- `t['home:posts.heading']()`. The same goes for `.ts` modules only
   `.astro` files reach.
 - **Never call `setLocale()`.** It is process-global state and Astro renders pages concurrently, so
   two locales would race for one variable. The locale is passed explicitly, always.
 - **Anything shipped to the browser imports the exact generated message modules it needs** and
-  passes `{ locale }` itself, because `useMessages` wraps a barrel that re-exports every message in
+  passes `{ locale }` itself, because `getMessages` wraps a barrel that re-exports every message in
   every locale. There are no islands here yet -- when the first one arrives, give it a `locale` prop
-  and keep `$/i18n/messages` out of its import graph.
+  and keep `$/i18n/messages.utils` out of its import graph.
 - Paraglide's strategy is `['url', 'baseLocale']`. `urlPatterns` is deliberately unset: Paraglide's
   default already leaves the base locale unprefixed and prefixes every other locale with
   `/{locale}`, which is exactly the Astro routing below, and it also skips the `URLPattern`
   polyfill.
-- A missing key throws at build time with the key name, from the `useMessages` proxy.
+- A missing key throws at build time with the key name, from the `getMessages` proxy.
 
 ### Adding a locale
 
-1. Add it to `locales` in `src/i18n/config.ts`.
+1. Add it to `SHOWCASE_LOCALES` in `src/i18n/i18n.constants.ts`.
 2. Add it to `locales` in `project.inlang/settings.json`.
 3. Create `src/i18n/translations/<locale>/` with every namespace file and every key translated.
 4. Add the `languageNames` entry in `src/layouts/RootLayout.astro` (message keys are literals, so
