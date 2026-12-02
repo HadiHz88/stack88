@@ -7,6 +7,8 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SELF_RELATIVE = 'scripts/init-template.mjs';
 
 const SKIP_DIRS = new Set([
+  '.agents',
+  '.claude',
   '.git',
   '.turbo',
   '.astro',

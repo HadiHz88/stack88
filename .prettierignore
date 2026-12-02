@@ -18,3 +18,8 @@ apps/showcase/src/.generated/
 apps/showcase/project.inlang/cache/
 apps/showcase/project.inlang/.meta.json
 apps/showcase/project.inlang/README.md
+
+# Third-party agent skills and lockfile managed by `npx skills`.
+.agents/skills/
+.claude/skills/
+skills-lock.json
