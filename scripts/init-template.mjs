@@ -112,6 +112,7 @@ const replacements = [
   ['@monostack-kit', `@${name}`],
   ['monostack-kit', name],
   ['monostack_kit', snakeName],
+  ['monostack', name],
 ];
 
 const files = walk(ROOT);
@@ -156,5 +157,6 @@ if (!dryRun) {
   console.log('  3. cp apps/web/.env.example apps/web/.env');
   console.log('  4. cp apps/mobile/.env.example apps/mobile/.env');
   console.log('  5. pnpm services:up && pnpm --filter @' + name + '/api db:migrate');
-  console.log('  6. pnpm check');
+  console.log('  6. pnpm exec prettier --write .   # renamed tables change column padding');
+  console.log('  7. pnpm check');
 }
