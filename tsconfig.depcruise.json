@@ -2,8 +2,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "$/*": ["apps/web/src/*", "apps/showcase/src/*"]
+      "$/*": ["apps/web/src/*", "apps/showcase/src/*"],
+      "@/*": ["apps/mobile/src/*"]
     }
   },
-  "include": ["apps/*/src"]
+  "include": ["apps/*/src", "packages/*/src", "infra"]
 }

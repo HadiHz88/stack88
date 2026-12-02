@@ -1,17 +1,44 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreDependencies": ["@monostack-kit/oxlint-config", "@pulumi/pulumi", "expo-updates"],
+  "treatConfigHintsAsErrors": true,
+  "ignoreDependencies": ["@monostack-kit/oxlint-config"],
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "unlisted": "error",
+    "unresolved": "error",
+    "exports": "error",
+    "types": "error",
+    "nsExports": "error",
+    "nsTypes": "error",
+    "enumMembers": "error",
+    "duplicates": "error"
+  },
   "workspaces": {
     "apps/api": {
       "entry": [
         "src/main.ts!",
         "src/database/migrate.ts!",
-        "src/lib/better-auth/better-auth.generator.ts",
-        "**/*.spec.ts"
+        "src/lib/better-auth/better-auth.generator.ts!",
+        "src/**/*.spec.ts"
       ]
     },
+    "apps/web": {
+      "entry": ["src/routes/**/*.tsx!", "src/**/*.spec.{ts,tsx}"]
+    },
+    "apps/mobile": {
+      "entry": ["src/**/*.spec.{ts,tsx}"],
+      "ignoreDependencies": ["expo-updates"]
+    },
     "apps/showcase": {
-      "entry": ["tests/**/*.test.ts"]
+      "entry": ["src/**/*.spec.ts"]
+    },
+    "infra": {
+      "ignoreDependencies": ["@pulumi/pulumi"]
+    },
+    "packages/oxlint-config": {
+      "entry": ["plugins/*.mjs!", "plugins/*.spec.mjs"]
     }
   }
 }
