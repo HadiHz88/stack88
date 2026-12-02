@@ -1,0 +1,28 @@
+{
+  "extends": ["./base.json"],
+  "options": {
+    "typeAware": false
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "rules": {
+    "import/no-relative-parent-imports": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.astro"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "pascalCase" }]
+      }
+    },
+    {
+      "files": ["**/pages/**/*.astro"],
+      "rules": {
+        "unicorn/filename-case": "off"
+      }
+    }
+  ]
+}

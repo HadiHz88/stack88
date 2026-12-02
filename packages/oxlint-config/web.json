@@ -1,7 +1,46 @@
 {
   "extends": ["./base.json"],
+  "plugins": [
+    "typescript",
+    "import",
+    "unicorn",
+    "promise",
+    "oxc",
+    "react",
+    "react-perf",
+    "jsx-a11y"
+  ],
   "env": {
     "browser": true,
     "node": true
-  }
+  },
+  "rules": {
+    "import/no-relative-parent-imports": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-multi-comp": "error",
+    "react/button-has-type": "error",
+    "react/jsx-curly-brace-presence": ["error", { "props": "never", "children": "never" }],
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }]
+  },
+  "overrides": [
+    {
+      "files": ["**/components/**/*.tsx"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "pascalCase" }]
+      }
+    },
+    {
+      "files": ["**/hooks/use*.ts"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "camelCase" }]
+      }
+    },
+    {
+      "files": ["**/routes/**/*.tsx"],
+      "rules": {
+        "unicorn/filename-case": "off"
+      }
+    }
+  ]
 }

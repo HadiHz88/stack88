@@ -1,6 +1,26 @@
 {
   "extends": ["./base.json"],
+  "plugins": ["typescript", "import", "unicorn", "promise", "oxc", "node"],
   "env": {
     "node": true
-  }
+  },
+  "rules": {
+    "node/no-process-env": "error",
+    "unicorn/no-process-exit": "error",
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }]
+  },
+  "overrides": [
+    {
+      "files": ["**/env.ts", "**/migrate.ts", "**/drizzle.config.ts", "**/*.spec.ts"],
+      "rules": {
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      "files": ["**/main.ts", "**/migrate.ts"],
+      "rules": {
+        "unicorn/no-process-exit": "off"
+      }
+    }
+  ]
 }

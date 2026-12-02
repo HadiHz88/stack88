@@ -1,0 +1,310 @@
+const UPPER_SNAKE_PATTERN = /^[A-Z][A-Z0-9_]+$/;
+const CONSTANTS_NAME_PATTERN = /^[A-Z][A-Z0-9_]*$/;
+
+const ROLE_FILE_PATTERN =
+  /[.](?:service|controller|module|guard|pipe|filter|interceptor|middleware|health-indicator|probe|factory|setup|api|queries|error)[.]ts$/;
+
+const CLASS_ONLY_ROLE_PATTERN =
+  /[.](?:service|controller|module|guard|pipe|filter|interceptor|middleware|health-indicator|probe|error)[.]ts$/;
+
+const SPEC_FILE_PATTERN = /[.](?:spec|test)[.]tsx?$/;
+const ENV_ALLOWED_PATTERN = /(?:^|[/\\])(?:env[.]ts|vite[.]config[.]ts)$/;
+
+function isSpecFile(filename) {
+  return SPEC_FILE_PATTERN.test(filename);
+}
+
+function isFunctionInit(init) {
+  return (
+    init !== null &&
+    init !== undefined &&
+    (init.type === 'ArrowFunctionExpression' || init.type === 'FunctionExpression')
+  );
+}
+
+function isTypeOnlyImport(node) {
+  if (node.importKind === 'type') {
+    return true;
+  }
+
+  return (
+    node.specifiers.length > 0 &&
+    node.specifiers.every(
+      (specifier) => specifier.type === 'ImportSpecifier' && specifier.importKind === 'type',
+    )
+  );
+}
+
+function isTypeOnlyExport(node) {
+  if (node.exportKind === 'type') {
+    return true;
+  }
+
+  if (node.declaration) {
+    return (
+      node.declaration.type === 'TSTypeAliasDeclaration' ||
+      node.declaration.type === 'TSInterfaceDeclaration' ||
+      node.declaration.type === 'TSModuleDeclaration'
+    );
+  }
+
+  if (node.specifiers.length === 0) {
+    return true;
+  }
+
+  return node.specifiers.every((specifier) => specifier.exportKind === 'type');
+}
+
+const noWildcardReexport = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow wildcard `export *` re-exports in favor of explicit named exports.',
+    },
+    messages: {
+      forbidden:
+        'Avoid wildcard re-exports; use explicit named exports (with inline `type` modifiers) instead.',
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      ExportAllDeclaration(node) {
+        context.report({ node, messageId: 'forbidden' });
+      },
+    };
+  },
+};
+
+const noImportMetaEnv = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Disallow reading `import.meta.env` outside validated `env.ts` modules.',
+    },
+    messages: {
+      forbidden:
+        'Do not read `import.meta.env` outside `env.ts`; import the validated `env` module instead.',
+    },
+    schema: [],
+  },
+  create(context) {
+    const filename = context.filename ?? '';
+
+    if (isSpecFile(filename) || ENV_ALLOWED_PATTERN.test(filename)) {
+      return {};
+    }
+
+    return {
+      MemberExpression(node) {
+        if (
+          node.object.type === 'MetaProperty' &&
+          node.object.meta.name === 'import' &&
+          node.object.property.name === 'meta' &&
+          !node.computed &&
+          node.property.type === 'Identifier' &&
+          node.property.name === 'env'
+        ) {
+          context.report({ node, messageId: 'forbidden' });
+        }
+      },
+    };
+  },
+};
+
+const roleFilePurity = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Enforce strict declaration purity inside `*.constants.ts` and `*.types.ts`.',
+    },
+    messages: {
+      constantsOnlyConst:
+        '`*.constants.ts` files may only contain `const` declarations (move helpers to `*.utils.ts` and types to `*.types.ts`).',
+      constantsNoFunction:
+        '`*.constants.ts` files must not define functions; move helpers to `*.utils.ts`.',
+      constantsUpperSnake:
+        'Constants in `*.constants.ts` must use `UPPER_SNAKE_CASE` (found `{{name}}`).',
+      typesOnlyTypes:
+        '`*.types.ts` files may only contain type declarations, module augmentations, and `import type` statements.',
+    },
+    schema: [],
+  },
+  create(context) {
+    const filename = context.filename ?? '';
+
+    if (isSpecFile(filename)) {
+      return {};
+    }
+
+    const isConstantsFile = filename.endsWith('.constants.ts');
+    const isTypesFile = filename.endsWith('.types.ts');
+
+    if (!isConstantsFile && !isTypesFile) {
+      return {};
+    }
+
+    return {
+      Program(program) {
+        for (const statement of program.body) {
+          if (isConstantsFile) {
+            checkConstantsStatement(context, statement);
+          } else {
+            checkTypesStatement(context, statement);
+          }
+        }
+      },
+    };
+  },
+};
+
+function checkConstantsStatement(context, statement) {
+  if (statement.type === 'ImportDeclaration') {
+    return;
+  }
+
+  const declaration =
+    statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
+
+  if (!declaration) {
+    return;
+  }
+
+  if (declaration.type !== 'VariableDeclaration' || declaration.kind !== 'const') {
+    context.report({ node: statement, messageId: 'constantsOnlyConst' });
+    return;
+  }
+
+  for (const declarator of declaration.declarations) {
+    if (isFunctionInit(declarator.init)) {
+      context.report({ node: declarator, messageId: 'constantsNoFunction' });
+      continue;
+    }
+
+    if (declarator.id.type === 'Identifier' && !CONSTANTS_NAME_PATTERN.test(declarator.id.name)) {
+      context.report({
+        node: declarator.id,
+        messageId: 'constantsUpperSnake',
+        data: { name: declarator.id.name },
+      });
+    }
+  }
+}
+
+function checkTypesStatement(context, statement) {
+  if (statement.type === 'ImportDeclaration') {
+    if (!isTypeOnlyImport(statement)) {
+      context.report({ node: statement, messageId: 'typesOnlyTypes' });
+    }
+    return;
+  }
+
+  if (
+    statement.type === 'TSTypeAliasDeclaration' ||
+    statement.type === 'TSInterfaceDeclaration' ||
+    statement.type === 'TSModuleDeclaration'
+  ) {
+    return;
+  }
+
+  if (statement.type === 'ExportNamedDeclaration' && isTypeOnlyExport(statement)) {
+    return;
+  }
+
+  context.report({ node: statement, messageId: 'typesOnlyTypes' });
+}
+
+const noInlineDefsInRoleFiles = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Disallow inline types, UPPER_SNAKE_CASE constants, and helper functions inside behavioral role files.',
+    },
+    messages: {
+      noInlineType: 'Extract type declarations out of role files into a sibling `*.types.ts` file.',
+      noInlineConstant:
+        'Extract `{{name}}` out of this role file into a sibling `*.constants.ts` file.',
+      noInlineHelper:
+        'Extract helper function `{{name}}` into a sibling `*.utils.ts` file or a dedicated class.',
+    },
+    schema: [],
+  },
+  create(context) {
+    const filename = context.filename ?? '';
+
+    if (isSpecFile(filename) || !ROLE_FILE_PATTERN.test(filename)) {
+      return {};
+    }
+
+    const isClassOnlyRole = CLASS_ONLY_ROLE_PATTERN.test(filename);
+
+    return {
+      Program(program) {
+        for (const statement of program.body) {
+          const isExported = statement.type === 'ExportNamedDeclaration';
+          const declaration = isExported ? statement.declaration : statement;
+
+          if (!declaration) {
+            continue;
+          }
+
+          if (
+            declaration.type === 'TSTypeAliasDeclaration' ||
+            declaration.type === 'TSInterfaceDeclaration'
+          ) {
+            context.report({ node: statement, messageId: 'noInlineType' });
+            continue;
+          }
+
+          if (declaration.type === 'FunctionDeclaration') {
+            if (!isExported || isClassOnlyRole) {
+              context.report({
+                node: statement,
+                messageId: 'noInlineHelper',
+                data: { name: declaration.id?.name ?? 'anonymous' },
+              });
+            }
+            continue;
+          }
+
+          if (declaration.type === 'VariableDeclaration') {
+            for (const declarator of declaration.declarations) {
+              if (declarator.id.type !== 'Identifier') {
+                continue;
+              }
+
+              const { name } = declarator.id;
+
+              if (UPPER_SNAKE_PATTERN.test(name)) {
+                context.report({
+                  node: declarator,
+                  messageId: 'noInlineConstant',
+                  data: { name },
+                });
+              } else if (isFunctionInit(declarator.init) && (!isExported || isClassOnlyRole)) {
+                context.report({
+                  node: declarator,
+                  messageId: 'noInlineHelper',
+                  data: { name },
+                });
+              }
+            }
+          }
+        }
+      },
+    };
+  },
+};
+
+export default {
+  meta: {
+    name: 'arch',
+  },
+  rules: {
+    'no-wildcard-reexport': noWildcardReexport,
+    'no-import-meta-env': noImportMetaEnv,
+    'role-file-purity': roleFilePurity,
+    'no-inline-defs-in-role-files': noInlineDefsInRoleFiles,
+  },
+};

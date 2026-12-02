@@ -1,3 +1,54 @@
 {
-  "extends": ["../../packages/oxlint-config/node.json"]
+  "extends": ["../../packages/oxlint-config/node.json"],
+  "ignorePatterns": ["dist", "coverage", "src/database/schema/.auth.generated.ts"],
+  "rules": {
+    "@typescript-eslint/consistent-type-imports": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/database/schema/index.ts"],
+      "rules": {
+        "oxc/no-barrel-file": "off"
+      }
+    },
+    {
+      "files": ["src/database/migrate.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["src/lib/better-auth/better-auth.generator.ts"],
+      "rules": {
+        "@typescript-eslint/no-unsafe-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["**/*.filter.spec.ts"],
+      "rules": {
+        "promise/valid-params": "off",
+        "promise/prefer-await-to-then": "off"
+      }
+    },
+    {
+      "files": ["src/api/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@thallesp/nestjs-better-auth",
+                "message": "Import auth decorators from core/auth instead of the vendor package."
+              },
+              {
+                "name": "better-auth",
+                "message": "Domains must not import better-auth directly."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

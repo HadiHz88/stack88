@@ -1,4 +1,4 @@
 {
-  "extends": ["../../packages/oxlint-config/web.json"],
+  "extends": ["../../packages/oxlint-config/astro.json"],
   "ignorePatterns": ["dist", ".astro", "coverage", "src/.generated"]
 }

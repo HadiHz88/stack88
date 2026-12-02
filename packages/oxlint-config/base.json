@@ -1,8 +1,113 @@
 {
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["dist", ".astro", ".expo", "coverage"],
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "plugins": ["typescript", "import", "unicorn", "promise", "oxc"],
+  "jsPlugins": ["./plugins/architecture.plugin.mjs"],
+  "ignorePatterns": ["dist", ".astro", ".expo", ".tanstack", "coverage"],
   "rules": {
+    "arch/no-wildcard-reexport": "error",
+    "arch/no-import-meta-env": "error",
+    "arch/role-file-purity": "error",
+    "arch/no-inline-defs-in-role-files": "error",
     "@typescript-eslint/no-explicit-any": "error",
-    "@typescript-eslint/no-floating-promises": "warn"
-  }
+    "@typescript-eslint/no-floating-promises": "error",
+    "@typescript-eslint/no-misused-promises": "error",
+    "@typescript-eslint/await-thenable": "error",
+    "@typescript-eslint/return-await": ["error", "in-try-catch"],
+    "@typescript-eslint/require-await": "error",
+    "@typescript-eslint/only-throw-error": "error",
+    "@typescript-eslint/use-unknown-in-catch-callback-variable": "error",
+    "@typescript-eslint/switch-exhaustiveness-check": "error",
+    "@typescript-eslint/no-non-null-assertion": "error",
+    "@typescript-eslint/no-empty-object-type": "error",
+    "@typescript-eslint/no-unnecessary-type-assertion": "error",
+    "@typescript-eslint/no-unnecessary-condition": "error",
+    "@typescript-eslint/no-unsafe-argument": "error",
+    "@typescript-eslint/no-unsafe-assignment": "error",
+    "@typescript-eslint/no-unsafe-call": "error",
+    "@typescript-eslint/no-unsafe-member-access": "error",
+    "@typescript-eslint/no-unsafe-return": "error",
+    "@typescript-eslint/no-unsafe-type-assertion": "error",
+    "@typescript-eslint/consistent-type-imports": [
+      "error",
+      { "prefer": "type-imports", "fixStyle": "inline-type-imports" }
+    ],
+    "@typescript-eslint/consistent-type-exports": [
+      "error",
+      { "fixMixedExportsWithInlineTypeSpecifier": true }
+    ],
+    "@typescript-eslint/no-import-type-side-effects": "error",
+    "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+    "@typescript-eslint/prefer-readonly": "error",
+    "eqeqeq": ["error", "always"],
+    "curly": ["error", "all"],
+    "no-console": "error",
+    "no-shadow": "error",
+    "prefer-const": "error",
+    "no-var": "error",
+    "max-classes-per-file": ["error", 1],
+    "max-lines": ["error", { "max": 150, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": [
+      "error",
+      { "max": 60, "skipBlankLines": true, "skipComments": true }
+    ],
+    "max-params": ["error", 4],
+    "complexity": ["error", 10],
+    "no-magic-numbers": [
+      "error",
+      {
+        "ignore": [-1, 0, 1, 2],
+        "ignoreArrayIndexes": true,
+        "ignoreDefaultValues": true,
+        "enforceConst": true
+      }
+    ],
+    "oxc/no-barrel-file": "error",
+    "import/no-duplicates": "error",
+    "import/no-default-export": "error",
+    "import/no-mutable-exports": "error",
+    "import/no-self-import": "error",
+    "unicorn/no-nested-ternary": "error",
+    "unicorn/no-array-sort": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "promise/prefer-await-to-then": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.constants.ts", "**/*.config.ts", "**/*.styles.ts", "**/env.schema.ts"],
+      "rules": {
+        "no-magic-numbers": "off"
+      }
+    },
+    {
+      "files": ["**/*.schema.ts"],
+      "rules": {
+        "promise/prefer-await-to-then": "off",
+        "promise/valid-params": "off"
+      }
+    },
+    {
+      "files": ["*.config.{ts,mts,mjs,js}", "**/*.config.{ts,mts,mjs,js}"],
+      "rules": {
+        "import/no-default-export": "off",
+        "no-magic-numbers": "off"
+      }
+    },
+    {
+      "files": ["**/*.spec.{ts,tsx}", "**/*.test.{ts,tsx}"],
+      "plugins": ["typescript", "import", "unicorn", "promise", "oxc", "vitest"],
+      "rules": {
+        "vitest/consistent-test-filename": ["error", { "pattern": ".*\\.spec\\.tsx?$" }],
+        "max-lines": "off",
+        "max-lines-per-function": "off",
+        "no-magic-numbers": "off",
+        "complexity": "off",
+        "@typescript-eslint/no-unsafe-type-assertion": "off"
+      }
+    }
+  ]
 }

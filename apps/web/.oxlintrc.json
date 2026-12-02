@@ -1,3 +1,4 @@
 {
-  "extends": ["../../packages/oxlint-config/web.json"]
+  "extends": ["../../packages/oxlint-config/web.json"],
+  "ignorePatterns": ["dist", "coverage", ".tanstack", "src/routeTree.gen.ts"]
 }

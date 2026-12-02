@@ -1,0 +1,116 @@
+import { describe, it } from 'node:test';
+import { RuleTester } from 'oxlint/plugins-dev';
+
+import plugin from './architecture.plugin.mjs';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const tester = new RuleTester();
+
+tester.run('no-wildcard-reexport', plugin.rules['no-wildcard-reexport'], {
+  valid: [
+    {
+      code: "export { userSchema, type User } from './user.schema.js';",
+      filename: 'index.ts',
+    },
+    { code: 'export const value = 1;', filename: 'index.ts' },
+  ],
+  invalid: [
+    {
+      code: "export * from './error.js';",
+      filename: 'index.ts',
+      errors: [{ messageId: 'forbidden' }],
+    },
+  ],
+});
+
+tester.run('no-import-meta-env', plugin.rules['no-import-meta-env'], {
+  valid: [
+    { code: 'const dev = import.meta.env.DEV;', filename: 'apps/web/src/lib/env.ts' },
+    { code: 'const dev = import.meta.env.DEV;', filename: 'apps/web/vite.config.ts' },
+    { code: 'const url = import.meta.url;', filename: 'apps/web/src/lib/foo.ts' },
+  ],
+  invalid: [
+    {
+      code: 'const dev = import.meta.env.DEV;',
+      filename: 'apps/web/src/routes/__root.tsx',
+      errors: [{ messageId: 'forbidden' }],
+    },
+  ],
+});
+
+tester.run('role-file-purity', plugin.rules['role-file-purity'], {
+  valid: [
+    {
+      code: 'export const HEALTH_TIMEOUT_MS = 3_000;',
+      filename: 'apps/api/src/api/health/health.constants.ts',
+    },
+    {
+      code: "import type { DrizzleDb } from './database.types.js';\nexport type Foo = { db: DrizzleDb };",
+      filename: 'apps/api/src/api/users/users.types.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: 'export const timeout = 3_000;',
+      filename: 'apps/api/src/api/health/health.constants.ts',
+      errors: [{ messageId: 'constantsUpperSnake' }],
+    },
+    {
+      code: 'export type Bad = string;',
+      filename: 'apps/api/src/api/health/health.constants.ts',
+      errors: [{ messageId: 'constantsOnlyConst' }],
+    },
+    {
+      code: 'export const helper = () => 1;',
+      filename: 'apps/api/src/api/health/health.constants.ts',
+      errors: [{ messageId: 'constantsNoFunction' }],
+    },
+    {
+      code: 'export const NOT_A_TYPE = 1;',
+      filename: 'apps/api/src/api/users/users.types.ts',
+      errors: [{ messageId: 'typesOnlyTypes' }],
+    },
+    {
+      code: "import { foo } from './foo.js';\nexport type Bar = typeof foo;",
+      filename: 'apps/api/src/api/users/users.types.ts',
+      errors: [{ messageId: 'typesOnlyTypes' }],
+    },
+  ],
+});
+
+tester.run('no-inline-defs-in-role-files', plugin.rules['no-inline-defs-in-role-files'], {
+  valid: [
+    {
+      code: 'export class UsersService {}',
+      filename: 'apps/api/src/api/users/users.service.ts',
+    },
+    {
+      code: 'export function createAuth() { return {}; }',
+      filename: 'apps/api/src/lib/better-auth/better-auth.factory.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: 'const HEALTH_TIMEOUT_MS = 3_000;\nexport class DatabaseHealthIndicator {}',
+      filename: 'apps/api/src/api/health/database.health-indicator.ts',
+      errors: [{ messageId: 'noInlineConstant' }],
+    },
+    {
+      code: 'type LocalOptions = { a: number };\nexport function createAuth(o: LocalOptions) { return o; }',
+      filename: 'apps/api/src/lib/better-auth/better-auth.factory.ts',
+      errors: [{ messageId: 'noInlineType' }],
+    },
+    {
+      code: 'function helper() { return 1; }\nexport function createAuth() { return helper(); }',
+      filename: 'apps/api/src/lib/better-auth/better-auth.factory.ts',
+      errors: [{ messageId: 'noInlineHelper' }],
+    },
+    {
+      code: 'export function helper() { return 1; }\nexport class UsersService {}',
+      filename: 'apps/api/src/api/users/users.service.ts',
+      errors: [{ messageId: 'noInlineHelper' }],
+    },
+  ],
+});
