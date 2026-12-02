@@ -20,7 +20,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
-import { STORAGE_SIGNED_PATH } from '../../config/storage.config.js';
+import { STORAGE_SIGNED_PATH } from '../../config/configs/storage.config.js';
 
 @ApiExcludeController()
 @Controller({ path: STORAGE_SIGNED_PATH, version: VERSION_NEUTRAL })

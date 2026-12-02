@@ -15,10 +15,10 @@ src/
   config/
     env.schema.ts          Zod 4 schema over the whole environment, side-effect free
     env.ts                 parses process.env once at import time
-    *.config.ts            narrow injectable registerAs slices
+    configs/*.config.ts    narrow injectable registerAs slices
   core/                    framework concerns and Nest module bindings; no domain knowledge
-    auth/                  session types and better-auth OpenAPI merger
-    cache/                 AppCacheModule (@nestjs/cache-manager) + CacheHealthProbe port
+    auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
+    cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
     filters/               HttpExceptionFilter (ApiErrorBody + errorCode + Terminus 503 pass-through)
     i18n/                  AppI18nModule (@nestjs/i18n) over @monostack-kit/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
@@ -28,9 +28,9 @@ src/
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (email/password + admin plugin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
-    redis/                 shared RedisConnection, better-auth secondaryStorage, throttler storage
     swagger/               @nestjs/swagger OpenAPI document + Scalar reference at /docs
   database/
+    database.module.ts     DatabaseModule wrapping @nestjs/drizzle
     drizzle.factory.ts     pg.Pool (with error listener & timeouts) + Drizzle client
     relations.ts           Drizzle 1.0 defineRelations registry
     migrate.ts             standalone production migrator (`node dist/database/migrate.js`)
@@ -141,15 +141,15 @@ fails if a variable is added to the schema without being documented in `.env.exa
 
 ## Official NestJS modules
 
-| Capability    | Module                  | Local default (zero credentials)                | Production provider                  |
-| ------------- | ----------------------- | ----------------------------------------------- | ------------------------------------ |
-| Database      | `@nestjs/drizzle`       | Postgres via `DATABASE_URL`                     | Postgres (`@InjectDrizzle()`)        |
-| Cache         | `@nestjs/cache-manager` | in-memory Keyv (`CACHE_MANAGER`)                | Redis via shared `RedisConnection`   |
-| Mail          | `@nestjs/mail`          | `LogMailTransport` (`Mailer`)                   | `ResendTransport`                    |
-| Storage       | `@nestjs/storage`       | `LocalDisk` under `STORAGE_LOCAL_DIR`           | `S3Disk` (AWS / R2 / MinIO / B2)     |
-| i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@monostack-kit/i18n` | same, `missingKey: 'fallback'`       |
-| Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live`     | same, driver errors sanitized        |
-| Rate limiting | `@nestjs/throttler`     | per-process memory storage                      | `RedisThrottlerStorage` (Lua script) |
+| Capability    | Module                  | Local default (zero credentials)                | Production provider                     |
+| ------------- | ----------------------- | ----------------------------------------------- | --------------------------------------- |
+| Database      | `@nestjs/drizzle`       | Postgres via `DATABASE_URL`                     | Postgres (`@InjectDrizzle()`)           |
+| Cache         | `@nestjs/cache-manager` | in-memory Keyv (`CACHE_MANAGER`)                | `@keyv/redis` (`createKeyvNonBlocking`) |
+| Mail          | `@nestjs/mail`          | `LogMailTransport` (`Mailer`)                   | `ResendTransport`                       |
+| Storage       | `@nestjs/storage`       | `LocalDisk` under `STORAGE_LOCAL_DIR`           | `S3Disk` (AWS / R2 / MinIO / B2)        |
+| i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@monostack-kit/i18n` | same, `missingKey: 'fallback'`          |
+| Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live`     | same, driver errors sanitized           |
+| Rate limiting | `@nestjs/throttler`     | per-process memory storage                      | swap `storage` for multi-instance Redis |
 
 ## API documentation
 

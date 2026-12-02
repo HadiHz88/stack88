@@ -3,7 +3,7 @@ import type { ConfigType } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
-import type { databaseConfig } from '../config/database.config.js';
+import type { databaseConfig } from '../config/configs/database.config.js';
 import { relations } from './relations.js';
 
 const CONNECT_TIMEOUT_MS = 5_000;

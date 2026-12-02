@@ -5,7 +5,7 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 
 import { AppModule } from './app.module.js';
 import { configureApp, createHttpAdapter } from './app.setup.js';
-import { appConfig } from './config/app.config.js';
+import { appConfig } from './config/configs/app.config.js';
 import { isProduction } from './config/env.js';
 import { observeInstrument } from './lib/observe/observe.factory.js';
 import { DOCS_PATH } from './lib/swagger/swagger.factory.js';

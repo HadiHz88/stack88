@@ -21,14 +21,22 @@ export class RedisHealthIndicator {
       return indicator.up({ configured: false });
     }
 
-    try {
-      await this.cache.ping(HEALTH_TIMEOUT_MS);
-      return indicator.up({ configured: true });
-    } catch (error: unknown) {
-      this.logger.debug(
-        `Redis health check failed: ${error instanceof Error ? error.name : 'UnknownError'}`,
-      );
-      return indicator.down({ configured: true, reason: 'unreachable' });
-    }
+    const result = await indicator
+      .attempt(async () => {
+        try {
+          await this.cache.ping();
+        } catch (error: unknown) {
+          this.logger.debug(
+            `Redis health check failed: ${error instanceof Error ? error.name : 'UnknownError'}`,
+          );
+          throw new Error('unreachable');
+        }
+      })
+      .withTimeout(HEALTH_TIMEOUT_MS);
+
+    const status = result[key];
+    return status?.status === 'up'
+      ? indicator.up({ configured: true })
+      : indicator.down({ configured: true, reason: 'unreachable' });
   }
 }

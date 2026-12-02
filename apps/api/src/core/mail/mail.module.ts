@@ -2,7 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { LogMailTransport, MailModule as NestMailModule, ResendTransport } from '@nestjs/mail';
 
-import { emailConfig } from '../../config/email.config.js';
+import { emailConfig } from '../../config/configs/email.config.js';
 import { MailComposer } from './mail.composer.js';
 
 const DEFAULT_FROM = 'noreply@localhost';

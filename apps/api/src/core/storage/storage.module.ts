@@ -3,7 +3,7 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { LocalDisk, StorageModule as NestStorageModule, S3Disk } from '@nestjs/storage';
 
-import { storageConfig } from '../../config/storage.config.js';
+import { storageConfig } from '../../config/configs/storage.config.js';
 import { StorageSignedController } from './storage.controller.js';
 
 @Global()

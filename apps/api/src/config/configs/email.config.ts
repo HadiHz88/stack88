@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-import { env } from './env.js';
+import { env } from '../env.js';
 
 export const emailConfig = registerAs('email', () => ({
   provider: env.EMAIL_PROVIDER,

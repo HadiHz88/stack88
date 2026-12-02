@@ -22,7 +22,7 @@ packages        schemas (Zod 4), contracts (REST descriptors), i18n (JSON catalo
 the file name (`*.controller.ts`, `*.service.ts`, `*.loader.ts`, …); `core/` framework concerns and
 Nest module bindings with no domain knowledge (`auth/`, `cache/`, `i18n/`, `mail/`, `storage/`,
 `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party integrations, one folder per SDK
-(`better-auth/`, `observe/`, `redis/`, `swagger/`); `database/` the Drizzle factory, relations,
+(`better-auth/`, `observe/`, `swagger/`); `database/` `DatabaseModule`, the Drizzle factory, relations,
 schema (`schema/columns.ts`, `schema/users.ts`, `schema/auth.ts`, `schema/index.ts`), and
 standalone migrator; `config/` the validated environment and injectable config slices. Every table
 lives under `database/schema/<table>.ts` (re-exported from `database/schema/index.ts`) so
@@ -104,8 +104,8 @@ leave them alone.
   process at startup. Reaching for `process.env` or `import.meta.env` anywhere else breaks that
   guarantee. A new variable is added to the schema _and_ to the app's `.env.example` — a test in
   `apps/api` fails when the two drift.
-- **In `apps/api`, a service reads a config slice, not `env`.** `config/*.config.ts` register one
-  narrow object each through `@nestjs/config`'s `registerAs`; the owning module imports
+- **In `apps/api`, a service reads a config slice, not `env`.** `config/configs/*.config.ts`
+  register one narrow object each through `@nestjs/config`'s `registerAs`; the owning module imports
   `ConfigModule.forFeature(...)` and the constructor injects `ConfigType<typeof thatConfig>`. Only
   the slices themselves, `database/migrate.ts`, and `lib/observe` import `env` directly.
 - **Cross-app contracts live in `@monostack-kit/schemas` and `@monostack-kit/contracts`**, not in an

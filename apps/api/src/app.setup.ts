@@ -10,7 +10,7 @@ import {
 
 import { ERROR_CODES, type ApiErrorBody } from '@monostack-kit/schemas';
 
-import { appConfig } from './config/app.config.js';
+import { appConfig } from './config/configs/app.config.js';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter.js';
 import { RequestLoggingInterceptor } from './core/interceptors/request-logging.interceptor.js';
 import { createValidationPipe } from './core/pipes/validation.pipe.js';
