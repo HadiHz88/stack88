@@ -1,0 +1,7 @@
+{
+  "appName": "monostack-kit",
+  "errors": {
+    "unexpected": "Une erreur est survenue. Veuillez réessayer.",
+    "unauthorized": "Veuillez vous connecter pour continuer."
+  }
+}

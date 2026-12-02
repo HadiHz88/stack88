@@ -1,7 +1,8 @@
-import { userSchema, type User } from '@monostack-kit/schemas';
+import { usersContract } from '@monostack-kit/contracts';
+import type { User } from '@monostack-kit/schemas';
 
-import { apiFetch } from '$/lib/api-client';
+import { callEndpoint } from '$/lib/api-client';
 
 export function getMe(signal?: AbortSignal): Promise<User> {
-  return apiFetch('/users/me', { schema: userSchema, signal });
+  return callEndpoint(usersContract.me, { signal });
 }

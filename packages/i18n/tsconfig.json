@@ -1,0 +1,8 @@
+{
+  "extends": "@monostack-kit/ts-config/node.json",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["tests/**/*.ts", "vitest.config.ts"]
+}

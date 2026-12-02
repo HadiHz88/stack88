@@ -6,6 +6,7 @@
     "experimentalDecorators": true,
     "incremental": true,
     "outDir": "./dist",
+    "resolveJsonModule": true,
     "strictPropertyInitialization": false,
     "types": ["node", "vitest/globals"]
   },

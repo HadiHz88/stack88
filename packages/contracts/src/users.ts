@@ -1,0 +1,11 @@
+import { userSchema } from '@monostack-kit/schemas';
+
+import { defineEndpoint } from './endpoint.js';
+
+export const usersContract = {
+  me: defineEndpoint({
+    method: 'GET',
+    path: '/users/me',
+    response: userSchema,
+  }),
+} as const;

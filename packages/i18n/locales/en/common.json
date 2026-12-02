@@ -1,0 +1,7 @@
+{
+  "appName": "monostack-kit",
+  "errors": {
+    "unexpected": "Something went wrong. Please try again.",
+    "unauthorized": "Please sign in to continue."
+  }
+}

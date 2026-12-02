@@ -1,0 +1,10 @@
+{
+  "welcome": {
+    "subject": "Bienvenue sur {appName}",
+    "greeting": "Bonjour {name},"
+  },
+  "resetPassword": {
+    "subject": "Réinitialisez votre mot de passe {appName}",
+    "action": "Réinitialiser le mot de passe"
+  }
+}

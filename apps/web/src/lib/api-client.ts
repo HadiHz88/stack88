@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+import {
+  resolvePath,
+  type EndpointBody,
+  type EndpointContract,
+  type EndpointParams,
+  type EndpointQuery,
+  type EndpointResponse,
+  type HttpMethod,
+} from '@monostack-kit/contracts';
 import { apiErrorSchema, type ApiErrorBody } from '@monostack-kit/schemas';
 
 import { env } from './env';
@@ -52,7 +61,7 @@ export class ApiError extends Error {
 
 type RequestOptions<T> = {
   schema: z.ZodType<T>;
-  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  method?: HttpMethod;
   body?: unknown;
   signal?: AbortSignal;
 };
@@ -99,4 +108,28 @@ export async function apiFetch<T>(path: string, options: RequestOptions<T>): Pro
   }
 
   return parsed.data;
+}
+
+type CallEndpointOptions<T extends EndpointContract> = {
+  signal?: AbortSignal;
+} & ([EndpointBody<T>] extends [never] ? { body?: never } : { body: EndpointBody<T> }) &
+  ([EndpointQuery<T>] extends [never] ? { query?: never } : { query?: EndpointQuery<T> }) &
+  ([EndpointParams<T>] extends [never] ? { params?: never } : { params: EndpointParams<T> });
+
+export function callEndpoint<T extends EndpointContract>(
+  endpoint: T,
+  options?: CallEndpointOptions<T>,
+): Promise<EndpointResponse<T>> {
+  const path = resolvePath(
+    endpoint.path,
+    options?.params as Record<string, string | number> | undefined,
+    options?.query as Record<string, string | number | boolean | undefined> | undefined,
+  );
+
+  return apiFetch(path, {
+    method: endpoint.method,
+    schema: endpoint.response as z.ZodType<EndpointResponse<T>>,
+    body: options?.body,
+    signal: options?.signal,
+  });
 }

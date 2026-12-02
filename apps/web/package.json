@@ -13,6 +13,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@monostack-kit/contracts": "workspace:*",
     "@monostack-kit/schemas": "workspace:*",
     "@tanstack/react-query": "^5.108.2",
     "@tanstack/react-router": "^1.170.46",

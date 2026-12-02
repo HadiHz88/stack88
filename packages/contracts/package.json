@@ -1,0 +1,34 @@
+{
+  "name": "@monostack-kit/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed REST endpoint contracts pairing paths, methods, and Zod 4 schemas across apps.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "lint": "pnpm exec oxlint --type-aware src",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@monostack-kit/schemas": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@monostack-kit/oxlint-config": "workspace:*",
+    "@monostack-kit/ts-config": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

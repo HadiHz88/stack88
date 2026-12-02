@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { ApiError, apiFetch } from './api-client';
+import { defineEndpoint } from '@monostack-kit/contracts';
+
+import { ApiError, apiFetch, callEndpoint } from './api-client';
 
 const schema = z.object({ id: z.string() });
 
@@ -93,5 +95,36 @@ describe('apiFetch', () => {
 
     expect(error).toMatchObject({ error: 'InvalidResponse' });
     expect(error.ctx).toBeUndefined();
+  });
+});
+
+describe('callEndpoint', () => {
+  it('resolves params, query, method, and parses the response from the contract', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ id: '42', name: 'Ada' })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const endpoint = defineEndpoint({
+      method: 'POST',
+      path: '/teams/:teamId/items',
+      params: z.object({ teamId: z.string() }),
+      query: z.object({ draft: z.boolean().optional() }),
+      body: z.object({ name: z.string() }),
+      response: z.object({ id: z.string(), name: z.string() }),
+    });
+
+    const result = await callEndpoint(endpoint, {
+      params: { teamId: 'acme' },
+      query: { draft: true },
+      body: { name: 'Ada' },
+    });
+
+    expect(result).toEqual({ id: '42', name: 'Ada' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/teams/acme/items?draft=true',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ name: 'Ada' }),
+      }),
+    );
   });
 });

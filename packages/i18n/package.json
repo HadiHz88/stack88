@@ -1,0 +1,23 @@
+{
+  "name": "@monostack-kit/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared JSON translation catalogs consumed by the API and product apps.",
+  "exports": {
+    "./package.json": "./package.json",
+    "./locales/*": "./locales/*"
+  },
+  "scripts": {
+    "lint": "pnpm exec oxlint --type-aware tests",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@monostack-kit/oxlint-config": "workspace:*",
+    "@monostack-kit/ts-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -7,7 +7,8 @@ import {
 } from '@nestjs/swagger';
 import { Session } from '@thallesp/nestjs-better-auth';
 
-import { userSchema, type User } from '@monostack-kit/schemas';
+import { usersContract } from '@monostack-kit/contracts';
+import type { User } from '@monostack-kit/schemas';
 
 import type { AuthSession } from '../../core/auth/auth.types.js';
 import { UsersService } from './users.service.js';
@@ -20,7 +21,7 @@ export class UsersController {
 
   @Get('me')
   @ApiOperation({ summary: 'The signed-in user' })
-  @ApiOkResponse({ description: 'The session user.', standardSchema: userSchema })
+  @ApiOkResponse({ description: 'The session user.', standardSchema: usersContract.me.response })
   me(@Session() session: AuthSession): User {
     return this.usersService.toResponse(session.user);
   }
