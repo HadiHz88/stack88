@@ -1,12 +1,14 @@
 import { Link, type ErrorComponentProps } from '@tanstack/react-router';
 
+import { useI18n } from '$/lib/i18n';
+
 export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
+  const { t } = useI18n();
+
   return (
     <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
-      <p className="leading-7 text-muted">
-        This page could not be displayed. Try again in a moment.
-      </p>
+      <h1 className="text-2xl font-semibold tracking-tight">{t('common.errors.pageErrorTitle')}</h1>
+      <p className="leading-7 text-muted">{t('common.errors.pageErrorBody')}</p>
       {import.meta.env.DEV ? (
         <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-left text-xs text-muted">
           {error instanceof Error ? error.message : String(error)}
@@ -17,19 +19,21 @@ export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
         onClick={reset}
         type="button"
       >
-        Try again
+        {t('common.retry')}
       </button>
     </section>
   );
 }
 
 export function RouteNotFoundFallback() {
+  const { t } = useI18n();
+
   return (
     <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
-      <p className="leading-7 text-muted">This page does not exist or is no longer available.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{t('common.errors.notFoundTitle')}</h1>
+      <p className="leading-7 text-muted">{t('common.errors.notFoundBody')}</p>
       <Link className="text-sm font-medium text-accent" to="/">
-        Back home
+        {t('common.backHome')}
       </Link>
     </section>
   );

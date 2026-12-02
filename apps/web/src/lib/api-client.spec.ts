@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { defineEndpoint } from '@monostack-kit/contracts';
 
 import { ApiError, apiFetch, callEndpoint } from './api-client';
+import { setLocale } from './i18n';
 
 const schema = z.object({ id: z.string() });
 
@@ -12,6 +13,7 @@ function stubFetch(implementation: () => Promise<Response>) {
 }
 
 afterEach(() => {
+  setLocale('en');
   vi.unstubAllGlobals();
 });
 
@@ -112,6 +114,8 @@ describe('callEndpoint', () => {
       response: z.object({ id: z.string(), name: z.string() }),
     });
 
+    setLocale('fr');
+
     const result = await callEndpoint(endpoint, {
       params: { teamId: 'acme' },
       query: { draft: true },
@@ -123,6 +127,10 @@ describe('callEndpoint', () => {
       'http://localhost:3000/teams/acme/items?draft=true',
       expect.objectContaining({
         method: 'POST',
+        headers: {
+          'accept-language': 'fr',
+          'content-type': 'application/json',
+        },
         body: JSON.stringify({ name: 'Ada' }),
       }),
     );

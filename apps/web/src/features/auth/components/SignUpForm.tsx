@@ -1,17 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import { z } from 'zod';
 
+import { useI18n } from '$/lib/i18n';
+
 import { useSignUp } from '../hooks/useSignUp';
-import { signUpFormSchema } from '../model/auth-form-schemas';
+import { signUpFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
 import { FormField } from './FormField';
 
 type Props = {
   redirect: string | undefined;
 };
 
-type FieldErrors = Partial<Record<'name' | 'email' | 'password', string>>;
+type FieldErrors = Partial<Record<'name' | 'email' | 'password', AuthValidationKey>>;
 
 export function SignUpForm({ redirect }: Props) {
+  const { t } = useI18n();
   const [values, setValues] = useState({ name: '', email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const { signUp, isPending, errorMessage } = useSignUp(redirect);
@@ -25,9 +28,9 @@ export function SignUpForm({ redirect }: Props) {
       const { fieldErrors: issues } = z.flattenError(parsed.error);
 
       setFieldErrors({
-        name: issues.name?.[0],
-        email: issues.email?.[0],
-        password: issues.password?.[0],
+        name: issues.name?.[0] as AuthValidationKey | undefined,
+        email: issues.email?.[0] as AuthValidationKey | undefined,
+        password: issues.password?.[0] as AuthValidationKey | undefined,
       });
       return;
     }
@@ -40,16 +43,16 @@ export function SignUpForm({ redirect }: Props) {
     <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       <FormField
         autoComplete="name"
-        error={fieldErrors.name}
-        label="Name"
+        error={fieldErrors.name ? t(fieldErrors.name) : undefined}
+        label={t('auth.fields.name')}
         name="name"
         onChange={(name) => setValues((current) => ({ ...current, name }))}
         value={values.name}
       />
       <FormField
         autoComplete="email"
-        error={fieldErrors.email}
-        label="Email"
+        error={fieldErrors.email ? t(fieldErrors.email) : undefined}
+        label={t('auth.fields.email')}
         name="email"
         onChange={(email) => setValues((current) => ({ ...current, email }))}
         type="email"
@@ -57,8 +60,8 @@ export function SignUpForm({ redirect }: Props) {
       />
       <FormField
         autoComplete="new-password"
-        error={fieldErrors.password}
-        label="Password"
+        error={fieldErrors.password ? t(fieldErrors.password) : undefined}
+        label={t('auth.fields.password')}
         name="password"
         onChange={(password) => setValues((current) => ({ ...current, password }))}
         type="password"
@@ -76,7 +79,7 @@ export function SignUpForm({ redirect }: Props) {
         disabled={isPending}
         type="submit"
       >
-        {isPending ? 'Creating account…' : 'Create account'}
+        {isPending ? t('auth.signUp.submitting') : t('auth.signUp.submit')}
       </button>
     </form>
   );

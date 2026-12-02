@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+FROM node:24-slim AS base
+ENV TURBO_TELEMETRY_DISABLED=1
+
+FROM base AS prune
+WORKDIR /repo
+COPY . .
+RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.replace(/^[^0-9]+/, "")')" prune @monostack-kit/web --docker
+
+FROM base AS build
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+WORKDIR /repo
+COPY --from=prune /repo/out/json/ .
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
+RUN pnpm install --frozen-lockfile
+COPY --from=prune /repo/out/full/ .
+RUN pnpm --filter @monostack-kit/web... build
+
+FROM nginx:1.27-alpine AS runtime
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

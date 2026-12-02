@@ -413,6 +413,9 @@ importers:
       '@monostack-kit/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@monostack-kit/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@monostack-kit/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas

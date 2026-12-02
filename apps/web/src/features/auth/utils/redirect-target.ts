@@ -8,7 +8,7 @@ const HOME: RedirectTarget = { pathname: '/', search: {} };
 // Any base works: a target is rejected unless it resolves back to it.
 const SAME_ORIGIN_BASE = 'http://redirect.invalid';
 
-const AUTH_PATHS = ['/sign-in', '/sign-up'];
+const AUTH_PATHS = ['/sign-in', '/sign-up', '/forgot-password', '/reset-password'];
 
 export function parseRedirectTarget(redirect: string | undefined): RedirectTarget {
   if (redirect === undefined || !redirect.startsWith('/')) return HOME;

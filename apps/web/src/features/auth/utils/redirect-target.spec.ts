@@ -25,5 +25,8 @@ describe('parseRedirectTarget', () => {
 
   it('rejects auth routes so the guard cannot loop', () => {
     expect(parseRedirectTarget('/sign-in')).toEqual(HOME);
+    expect(parseRedirectTarget('/sign-up')).toEqual(HOME);
+    expect(parseRedirectTarget('/forgot-password')).toEqual(HOME);
+    expect(parseRedirectTarget('/reset-password?token=abc')).toEqual(HOME);
   });
 });

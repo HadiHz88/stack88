@@ -48,9 +48,11 @@ src/
     __root.tsx          Router context type, app-wide providers, devtools in DEV
     _app.tsx            Authenticated shell: header + session guard
     _app/index.tsx      `/` — greets the signed-in user, renders `ProfileCard`
-    _auth.tsx           Centered layout for signed-out visitors, `redirect` search param
-    _auth/sign-in.tsx   `/sign-in`
-    _auth/sign-up.tsx   `/sign-up`
+    _auth.tsx                     Centered layout for signed-out visitors, `redirect` search param, locale switcher
+    _auth/sign-in.tsx             `/sign-in`
+    _auth/sign-up.tsx             `/sign-up`
+    _auth/forgot-password.tsx     `/forgot-password`
+    _auth/reset-password.tsx      `/reset-password?token=...`
   features/<domain>/    Product code, one folder per domain
     api/                Transport: clients and request functions
     components/         Rendering; components do not own workflows
@@ -59,9 +61,10 @@ src/
     queries/            TanStack Query `queryOptions` factories and query keys
     utils/              Pure helpers
   features/users/       api/users.api.ts, queries/users.queries.ts, components/ProfileCard.tsx
-  shared/components/    Genuinely cross-feature UI (layout, route fallbacks)
-  lib/                  App-wide infrastructure: env, API client
+  shared/components/    Genuinely cross-feature UI (layout, locale switcher, route fallbacks)
+  lib/                  App-wide infrastructure: env, API client, i18n store
   styles/global.css     Tailwind entry + shared theme import
+Dockerfile              Multi-stage static build served by nginx with SPA fallback
 ```
 
 One folder from the reference layout does not exist yet because nothing needs it:
@@ -101,12 +104,32 @@ Prettier skip it (see the root `.prettierignore`).
 2. `_auth.tsx` does the mirror image: a visitor who already has a session is sent to the parsed
    redirect target. `utils/redirect-target.ts` keeps only same-origin, path-absolute targets, and
    drops auth routes so a stale param cannot loop the guard.
-3. `SignInForm` / `SignUpForm` validate with the Zod schemas in `model/auth-form-schemas.ts`, then
-   call `useSignIn` / `useSignUp`. Each hook is a TanStack Query mutation that owns its pending and
-   error state, clears the query cache (the cached data belonged to another identity) and navigates
-   to the redirect target. `useSignOut` does the same in reverse, landing on `/sign-in`.
-4. `features/auth/api/auth-client.ts` is the only place that talks to better-auth. Sessions are
-   cookie-based, so every request sends credentials and the API must allow this origin.
+3. `SignInForm` / `SignUpForm` / `ForgotPasswordForm` / `ResetPasswordForm` validate with the Zod
+   schemas in `model/auth-form-schemas.ts`, then call their focused hooks (`useSignIn`, `useSignUp`,
+   `useForgotPassword`, `useResetPassword`). Sign-in and sign-up clear the query cache (the cached
+   data belonged to another identity) and navigate to the redirect target. `useSignOut` does the
+   same in reverse, landing on `/sign-in`.
+4. `features/auth/api/auth-client.ts` is the only place that talks to better-auth. It registers
+   `adminClient()` so `session.user.role` and admin fields match the API's `admin()` plugin, sends
+   cookies (`credentials: 'include'`), and forwards the active locale in `Accept-Language` so
+   transactional auth emails match the user's chosen language.
+5. `QueryCache` in `main.tsx` listens for `401` / `ERROR_CODES.UNAUTHORIZED` responses, clears
+   cached data, and redirects to `/sign-in` when a session expires mid-use.
+
+## Internationalization
+
+`src/lib/i18n.ts` wraps `@monostack-kit/i18n` (`common` and `auth` namespaces in `en` and `fr`)
+behind a tiny `useSyncExternalStore` store persisted in `localStorage`. Both `lib/api-client.ts` and
+`auth-client.ts` forward `getLocale()` as `Accept-Language`, and `LocaleSwitcher` lets visitors
+switch locales from either the auth shell or the app header.
+
+## Docker
+
+Build from the repository root:
+
+```sh
+docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.example.com -t monostack-kit-web .
+```
 
 Type the session user from the client — `typeof authClient.$Infer.Session.user` — rather than from
 `@monostack-kit/schemas`: better-auth owns that shape, and the client's inference follows the API's

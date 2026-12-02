@@ -12,6 +12,7 @@ import {
 import { apiErrorSchema, type ApiErrorBody } from '@monostack-kit/schemas';
 
 import { env } from './env';
+import { getLocale } from './i18n';
 
 type ApiErrorInit = {
   status: number;
@@ -72,12 +73,17 @@ export async function apiFetch<T>(path: string, options: RequestOptions<T>): Pro
   let response: Response;
 
   try {
+    const headers: Record<string, string> = {
+      'accept-language': getLocale(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    };
+
     response = await fetch(`${env.VITE_API_URL}${path}`, {
       method,
       signal,
       // Session cookies are set by the API on another origin.
       credentials: 'include',
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
