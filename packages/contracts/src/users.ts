@@ -5,7 +5,7 @@ import { defineEndpoint } from './endpoint.js';
 export const usersContract = {
   me: defineEndpoint({
     method: 'GET',
-    path: '/users/me',
+    path: '/v1/users/me',
     response: userSchema,
   }),
 } as const;

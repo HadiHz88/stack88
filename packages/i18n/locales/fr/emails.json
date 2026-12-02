@@ -3,8 +3,14 @@
     "subject": "Bienvenue sur {appName}",
     "greeting": "Bonjour {name},"
   },
+  "verifyEmail": {
+    "subject": "Vérifiez votre adresse e-mail {appName}",
+    "body": "Confirmez votre adresse e-mail en ouvrant le lien ci-dessous.",
+    "action": "Vérifier l'adresse e-mail"
+  },
   "resetPassword": {
     "subject": "Réinitialisez votre mot de passe {appName}",
+    "body": "Réinitialisez votre mot de passe en ouvrant le lien ci-dessous.",
     "action": "Réinitialiser le mot de passe"
   }
 }

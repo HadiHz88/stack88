@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService, type HealthCheckResult } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -7,7 +7,7 @@ import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 import { DatabaseHealthIndicator } from './database.health.js';
 import { RedisHealthIndicator } from './redis.health.js';
 
-@Controller('health')
+@Controller({ path: 'health', version: VERSION_NEUTRAL })
 @AllowAnonymous()
 @SkipThrottle()
 export class HealthController {

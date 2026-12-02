@@ -3,6 +3,7 @@ import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { LogMailTransport, MailModule as NestMailModule, ResendTransport } from '@nestjs/mail';
 
 import { emailConfig } from '../../config/email.config.js';
+import { MailComposer } from './mail.composer.js';
 
 const DEFAULT_FROM = 'noreply@localhost';
 const RESEND_TIMEOUT = '10s';
@@ -26,6 +27,7 @@ const RESEND_TIMEOUT = '10s';
       }),
     }),
   ],
-  exports: [NestMailModule],
+  providers: [MailComposer],
+  exports: [NestMailModule, MailComposer],
 })
 export class AppMailModule {}

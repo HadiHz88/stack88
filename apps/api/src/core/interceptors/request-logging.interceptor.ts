@@ -20,8 +20,10 @@ export class RequestLoggingInterceptor implements NestInterceptor {
       tap(() => {
         const response = context.switchToHttp().getResponse<NodeResponse>();
         const durationMs = Date.now() - start;
+        const requestId = request.headers['x-request-id'];
 
         this.logger.log('HTTP request', {
+          ...(typeof requestId === 'string' ? { requestId } : {}),
           method: request.method,
           url: request.originalUrl ?? request.url,
           statusCode: response.statusCode,

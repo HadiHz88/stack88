@@ -3,8 +3,14 @@
     "subject": "Welcome to {appName}",
     "greeting": "Hi {name},"
   },
+  "verifyEmail": {
+    "subject": "Verify your {appName} email",
+    "body": "Confirm your email address by opening the link below.",
+    "action": "Verify email"
+  },
   "resetPassword": {
     "subject": "Reset your {appName} password",
+    "body": "Reset your password by opening the link below.",
     "action": "Reset password"
   }
 }

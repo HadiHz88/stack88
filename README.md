@@ -12,7 +12,6 @@ and CI so a feature can start in any of them without first deciding on infrastru
 apps/
   api/        NestJS 12.6 (@nestjs/platform-node), SWC, Drizzle 1.0 RC, better-auth — port 3000
   web/        React 19 + Vite 8 SPA, TanStack Router and Query — port 5174
-  admin/      React + Vite scaffold; renders nothing yet
   mobile/     Expo scaffold; renders nothing yet
   showcase/   Astro 7 static site, `en`/`fr` through Paraglide JS — port 4321
 infra/        Pulumi program; declares no resources yet
@@ -81,8 +80,8 @@ and clean up any cross-repo references for the app you dropped:
 - **`apps/web` or `apps/showcase`:** remove its path from `tsconfig.depcruise.json` (`paths["$/*"]`),
   its `tailwindStylesheet` override in `.prettierrc.json`, and its entry in `knip.json` (showcase)
   or `.github/workflows/ci.yml` (`VITE_API_URL` if dropping `web`).
-- **`apps/admin` or `apps/mobile`:** delete the folder and run `pnpm install` (and remove
-  `expo-updates` from `knip.json` if dropping `mobile`).
+- **`apps/mobile`:** delete the folder, remove `expo-updates` from `knip.json`, and run
+  `pnpm install`.
 - **`infra`:** delete `infra/`, remove `- infra` from `pnpm-workspace.yaml`, and remove
   `@pulumi/pulumi` from `knip.json`.
 - Always finish with `pnpm check` to confirm `knip` and `depcruise` are clean.
@@ -152,12 +151,12 @@ install, which is why all test suites are unit-only.
 
 ## Intentional limitations
 
-- **`apps/admin` and `apps/mobile` are empty scaffolds.** They build/lint/typecheck and render
-  nothing yet.
+- **`apps/mobile` is an empty scaffold.** It lints and typechecks and renders nothing yet.
 - **No native mobile builds.** EAS configuration is deferred until a product starts.
 - **`infra/` declares no resources and has no stacks.** It typechecks as a Pulumi program.
 - **`packages/ui` and `packages/utils` are empty boundaries**, waiting for the first code two apps
   genuinely share.
-- **No e2e tests anywhere**, keeping CI fast and self-contained.
+- **No external database required in CI.** Tests run under Vitest 5; `apps/api` includes a fast
+  in-process PGlite + `NodeAdapter.inject()` smoke suite with zero Docker or network dependencies.
 - **Nest Observe reports nothing without credentials.** `apps/api` registers the SDK only when
   `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` are both set.

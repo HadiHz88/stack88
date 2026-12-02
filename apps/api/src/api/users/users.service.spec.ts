@@ -9,6 +9,7 @@ const sessionUser = {
   name: 'Ada Lovelace',
   emailVerified: false,
   image: null,
+  role: 'user',
   createdAt: new Date('2026-08-25T10:00:00.000Z'),
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 } as unknown as SessionUser;
@@ -20,6 +21,7 @@ describe('UsersService', () => {
       email: 'ada@example.com',
       name: 'Ada Lovelace',
       image: null,
+      role: 'user',
       createdAt: '2026-08-25T10:00:00.000Z',
       updatedAt: '2026-08-25T11:30:00.000Z',
     });

@@ -12,6 +12,7 @@ import { betterAuthConfig } from './config/better-auth.config.js';
 import { databaseConfig } from './config/database.config.js';
 import { AppCacheModule } from './core/cache/cache.module.js';
 import { AppI18nModule } from './core/i18n/i18n.module.js';
+import { MailComposer } from './core/mail/mail.composer.js';
 import { AppMailModule } from './core/mail/mail.module.js';
 import { AppStorageModule } from './core/storage/storage.module.js';
 import { createDrizzleDb, type DrizzleDb } from './database/drizzle.factory.js';
@@ -55,15 +56,17 @@ const DEFAULT_THROTTLE_LIMIT = 100;
       }),
     }),
     AuthModule.forRootAsync({
-      inject: [getDrizzleToken(), RedisConnection, betterAuthConfig.KEY],
+      inject: [getDrizzleToken(), RedisConnection, MailComposer, betterAuthConfig.KEY],
       useFactory: (
         db: DrizzleDb,
         redis: RedisConnection,
+        mail: MailComposer,
         config: ConfigType<typeof betterAuthConfig>,
       ) => ({
         auth: createAuth({
           db,
           secondaryStorage: createRedisSecondaryStorage(redis),
+          mail,
           secret: config.secret,
           baseURL: config.baseURL,
           trustedOrigins: config.trustedOrigins,

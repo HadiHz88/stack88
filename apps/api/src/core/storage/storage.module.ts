@@ -4,6 +4,7 @@ import { ConfigModule, type ConfigType } from '@nestjs/config';
 import { LocalDisk, StorageModule as NestStorageModule, S3Disk } from '@nestjs/storage';
 
 import { storageConfig } from '../../config/storage.config.js';
+import { StorageSignedController } from './storage.controller.js';
 
 @Global()
 @Module({
@@ -43,12 +44,19 @@ import { storageConfig } from '../../config/storage.config.js';
         return {
           default: 'default',
           disks: {
-            default: new LocalDisk({ root: resolve(config.local.directory) }),
+            default: new LocalDisk({
+              root: resolve(config.local.directory),
+              signedUrls: {
+                baseUrl: config.local.signedUrlBaseUrl,
+                keys: [config.local.signedUrlKey],
+              },
+            }),
           },
         };
       },
     }),
   ],
+  controllers: [StorageSignedController],
   exports: [NestStorageModule],
 })
 export class AppStorageModule {}

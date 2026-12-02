@@ -10,7 +10,6 @@ the one you are about to touch.
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
 apps/web        React 19 + Vite 8, TanStack Router + Query
 apps/showcase   Astro 7, en/fr through Paraglide JS
-apps/admin      React + Vite scaffold, empty
 apps/mobile     Expo scaffold, empty
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors), i18n (JSON catalogs), ui, utils,
@@ -24,9 +23,10 @@ the file name (`*.controller.ts`, `*.service.ts`, `*.loader.ts`, …); `core/` f
 Nest module bindings with no domain knowledge (`auth/`, `cache/`, `i18n/`, `mail/`, `storage/`,
 `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party integrations, one folder per SDK
 (`better-auth/`, `observe/`, `redis/`, `swagger/`); `database/` the Drizzle factory, relations,
-schema, and standalone migrator; `config/` the validated environment and injectable config slices.
-Product tables live beside the domain that owns them and are re-exported from
-`database/schema/index.ts`.
+schema (`schema/columns.ts`, `schema/users.ts`, `schema/auth.ts`, `schema/index.ts`), and
+standalone migrator; `config/` the validated environment and injectable config slices. Every table
+lives under `database/schema/<table>.ts` (re-exported from `database/schema/index.ts`) so
+`database/` stays acyclic and never imports `api/`.
 
 Two `depcruise` rules hold the arrows down — `api/` may not import `lib/`, and `core/` may not
 import `api/`. `core/` importing `lib/` is the binding, and is the point.
@@ -61,11 +61,11 @@ the end.
 Postgres and Redis come from `compose.yaml` at the root: `pnpm services:up` starts both and waits
 until they answer, `pnpm services:down` stops them. Nothing else in the repo needs Docker.
 
-Tests are **unit-only**: Vitest 5, no database, no network — CI has neither. Pure helpers, pipes,
-filters, health indicators, contracts, i18n, and content helpers are worth testing; framework wiring
-is not. Do not add e2e tests, fixtures against a live database, or anything that needs a server
-running. Never leave a dev server running after verifying something by hand, and bring the
-containers back down with `pnpm services:down`.
+Tests are **Docker-free and network-free**: Vitest 5 across all workspaces, including an in-process
+PGlite + `NodeAdapter.inject()` smoke suite in `apps/api` (`src/app.smoke.spec.ts`) that runs real
+Drizzle migrations and exercises auth, health probes, versioning, storage signed URLs, mail/i18n,
+and OpenAPI docs without opening sockets or starting containers. Never leave a dev server running
+after verifying something by hand, and bring Docker containers back down with `pnpm services:down`.
 
 ## Style
 

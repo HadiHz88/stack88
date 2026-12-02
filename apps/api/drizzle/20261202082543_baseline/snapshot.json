@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "b780f8c8-d467-4c80-8eaa-a58093ace5f7",
+  "id": "99175b9c-b1e7-474d-8b76-d1fb9b1bb100",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
@@ -34,6 +34,19 @@
     },
     {
       "statementType": "create_table",
+      "statementTarget": ["table", "public", "verifications"],
+      "writes": [
+        "s|tbl|public.verifications",
+        "n|tbl|public.verifications",
+        "e|tbl|public.verifications",
+        "n|rel|public.verifications",
+        "n|type|public.verifications",
+        "n|rel|public.verifications_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
       "statementTarget": ["table", "public", "users"],
       "writes": [
         "s|tbl|public.users",
@@ -47,53 +60,24 @@
       "reads": ["n|sch|public"]
     },
     {
-      "statementType": "create_table",
-      "statementTarget": ["table", "public", "verifications"],
-      "writes": [
-        "s|tbl|public.verifications",
-        "n|tbl|public.verifications",
-        "e|tbl|public.verifications",
-        "n|rel|public.verifications",
-        "n|type|public.verifications",
-        "n|rel|public.verifications_pkey"
-      ],
-      "reads": ["n|sch|public"]
-    },
-    {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "accounts", "accounts_issuer_accountId_uidx"],
+      "statementTarget": ["index", "public", "accounts", "accounts_user_id_idx"],
       "writes": [
-        "s|idx|public.accounts_issuer_accountId_uidx",
-        "n|idx|public.accounts_issuer_accountId_uidx",
-        "e|idx|public.accounts_issuer_accountId_uidx",
-        "n|rel|public.accounts_issuer_accountId_uidx"
-      ],
-      "reads": [
-        "n|tbl|public.accounts",
-        "n|sch|public",
-        "n|col|public.accounts.issuer",
-        "n|col|public.accounts.account_id"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": ["index", "public", "accounts", "accounts_userId_idx"],
-      "writes": [
-        "s|idx|public.accounts_userId_idx",
-        "n|idx|public.accounts_userId_idx",
-        "e|idx|public.accounts_userId_idx",
-        "n|rel|public.accounts_userId_idx"
+        "s|idx|public.accounts_user_id_idx",
+        "n|idx|public.accounts_user_id_idx",
+        "e|idx|public.accounts_user_id_idx",
+        "n|rel|public.accounts_user_id_idx"
       ],
       "reads": ["n|tbl|public.accounts", "n|sch|public", "n|col|public.accounts.user_id"]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "sessions", "sessions_userId_idx"],
+      "statementTarget": ["index", "public", "sessions", "sessions_user_id_idx"],
       "writes": [
-        "s|idx|public.sessions_userId_idx",
-        "n|idx|public.sessions_userId_idx",
-        "e|idx|public.sessions_userId_idx",
-        "n|rel|public.sessions_userId_idx"
+        "s|idx|public.sessions_user_id_idx",
+        "n|idx|public.sessions_user_id_idx",
+        "e|idx|public.sessions_user_id_idx",
+        "n|rel|public.sessions_user_id_idx"
       ],
       "reads": ["n|tbl|public.sessions", "n|sch|public", "n|col|public.sessions.user_id"]
     },
@@ -166,13 +150,13 @@
     },
     {
       "schema": "public",
-      "name": "users",
+      "name": "verifications",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
     {
       "schema": "public",
-      "name": "verifications",
+      "name": "users",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -185,19 +169,6 @@
       "notNull": true,
       "dimensions": 0,
       "default": "pg_catalog.gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "accounts",
-      "name": "issuer",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -353,7 +324,7 @@
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
-      "default": null,
+      "default": "now()",
       "generated": null,
       "identity": null,
       "entityType": "columns"
@@ -389,32 +360,6 @@
       "table": "sessions",
       "name": "token",
       "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "sessions",
-      "name": "created_at",
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "sessions",
-      "name": "updated_at",
-      "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -464,60 +409,8 @@
     },
     {
       "schema": "public",
-      "table": "users",
-      "name": "id",
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "pg_catalog.gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "users",
-      "name": "name",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "users",
-      "name": "email",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "users",
-      "name": "email_verified",
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "false",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "public",
-      "table": "users",
-      "name": "image",
+      "table": "sessions",
+      "name": "impersonated_by",
       "type": "text",
       "typeSchema": null,
       "notNull": false,
@@ -529,7 +422,7 @@
     },
     {
       "schema": "public",
-      "table": "users",
+      "table": "sessions",
       "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -542,7 +435,7 @@
     },
     {
       "schema": "public",
-      "table": "users",
+      "table": "sessions",
       "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
@@ -633,35 +526,151 @@
     },
     {
       "schema": "public",
-      "table": "accounts",
-      "name": "accounts_issuer_accountId_uidx",
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "issuer",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "account_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "entityType": "indexes"
+      "table": "users",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "pg_catalog.gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "email_verified",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "image",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "role",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "banned",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "ban_reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "ban_expires",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
     },
     {
       "schema": "public",
       "table": "accounts",
-      "name": "accounts_userId_idx",
+      "name": "accounts_user_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -681,7 +690,7 @@
     {
       "schema": "public",
       "table": "sessions",
-      "name": "sessions_userId_idx",
+      "name": "sessions_user_id_idx",
       "nameExplicit": true,
       "columns": [
         {
@@ -762,16 +771,16 @@
     },
     {
       "schema": "public",
-      "table": "users",
-      "name": "users_pkey",
+      "table": "verifications",
+      "name": "verifications_pkey",
       "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "schema": "public",
-      "table": "verifications",
-      "name": "verifications_pkey",
+      "table": "users",
+      "name": "users_pkey",
       "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"

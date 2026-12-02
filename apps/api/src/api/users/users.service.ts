@@ -16,6 +16,7 @@ export class UsersService {
       email: user.email,
       name: user.name,
       image: user.image ?? null,
+      role: user.role ?? null,
       createdAt: toIsoString(user.createdAt),
       updatedAt: toIsoString(user.updatedAt),
     });

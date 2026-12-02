@@ -1,6 +1,6 @@
 import { BadRequestException, StandardSchemaValidationPipe } from '@nestjs/common';
 
-import type { ValidationError } from '@monostack-kit/schemas';
+import { ERROR_CODES, type ValidationError } from '@monostack-kit/schemas';
 
 export function createValidationPipe(): StandardSchemaValidationPipe {
   return new StandardSchemaValidationPipe({
@@ -16,6 +16,7 @@ export function createValidationPipe(): StandardSchemaValidationPipe {
       return new BadRequestException({
         statusCode: 400,
         error: 'Bad Request',
+        errorCode: ERROR_CODES.VALIDATION_FAILED,
         message: 'Invalid payload',
         ctx: { validationErrors },
       });

@@ -5,6 +5,7 @@ export const userSchema = z.object({
   email: z.email(),
   name: z.string().min(1).max(120),
   image: z.url().nullish(),
+  role: z.string().nullish(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

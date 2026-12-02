@@ -58,6 +58,7 @@ describe('the global validation pipe', () => {
     expect(error?.getResponse()).toMatchObject({
       statusCode: 400,
       error: 'Bad Request',
+      errorCode: 'VALIDATION_FAILED',
       message: 'Invalid payload',
       ctx: {
         validationErrors: [

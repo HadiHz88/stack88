@@ -22,11 +22,11 @@ src/
     filters/               HttpExceptionFilter (ApiErrorBody + errorCode + Terminus 503 pass-through)
     i18n/                  AppI18nModule (@nestjs/i18n) over @monostack-kit/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
-    mail/                  AppMailModule (@nestjs/mail: LogMailTransport / ResendTransport)
+    mail/                  AppMailModule (@nestjs/mail) + MailComposer (localized auth emails)
     pipes/                 global StandardSchemaValidationPipe with ApiErrorBody shape
-    storage/               AppStorageModule (@nestjs/storage: LocalDisk / S3Disk)
+    storage/               AppStorageModule (@nestjs/storage: LocalDisk signed URLs / S3Disk)
   lib/                     third-party SDK integration wrappers
-    better-auth/           createAuth factory and CLI schema generator
+    better-auth/           createAuth factory (email/password + admin plugin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
     redis/                 shared RedisConnection, better-auth secondaryStorage, throttler storage
     swagger/               @nestjs/swagger OpenAPI document + Scalar reference at /docs
@@ -34,10 +34,15 @@ src/
     drizzle.factory.ts     pg.Pool (with error listener & timeouts) + Drizzle client
     relations.ts           Drizzle 1.0 defineRelations registry
     migrate.ts             standalone production migrator (`node dist/database/migrate.js`)
-    schema/auth.ts         better-auth tables with timestamptz columns
+    schema/
+      columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
+      users.ts             users domain table (including Better Auth admin role/ban columns)
+      auth.ts              Better Auth plumbing tables (sessions, accounts, verifications)
+      index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
-    health/                GET /health (readiness) and GET /health/live (liveness)
-    users/                 GET /users/me
+    health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
+    users/                 GET /v1/users/me
+  app.smoke.spec.ts        Docker-free PGlite + NodeAdapter.inject() integration smoke suite
 drizzle/                   generated SQL migrations
 Dockerfile                 multi-stage production image (turbo prune + pnpm deploy)
 ```
@@ -102,13 +107,28 @@ fails if a variable is added to the schema without being documented in `.env.exa
   with `trustProxy` driven by `TRUSTED_PROXIES` and `return503OnClosing: true` for clean shutdowns.
   `express` remains a direct dependency only because `@thallesp/nestjs-better-auth` requires it for
   its body parser middleware.
+- **URI versioning & security headers:** All domain controllers default to `/v1/...`
+  (`VersioningType.URI`), while `/health`, `/health/live`, `/storage`, `/api/auth/*`, and `/docs`
+  stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated),
+  `x-content-type-options: nosniff`, `referrer-policy: no-referrer`, `x-frame-options: DENY`, and
+  `strict-transport-security` in production.
 - **CORS & Origin guard:** CORS allows only `http(s)://` entries from `TRUSTED_ORIGINS` with
   credentials. Non-safe HTTP writes (`POST`, `PUT`, `PATCH`, `DELETE`) carrying an untrusted
   `Origin` header outside `/api/auth/*` are rejected with `403 INVALID_ORIGIN`.
 - **Rate limiting & auth guards:** `ThrottlerGuard` (`@nestjs/throttler`) runs before
   `@thallesp/nestjs-better-auth`'s global guard so anonymous floods are throttled before spending a
-  session lookup. Every route is private by default; mark public routes `@AllowAnonymous()` and
+  session lookup. Better Auth enables email/password + the `admin()` plugin (`role`, `banned`) and
+  wires `sendResetPassword` / `sendVerificationEmail` through `MailComposer` (`@nestjs/mail` +
+  `@nestjs/i18n`). Every route is private by default; mark public routes `@AllowAnonymous()` and
   inject sessions with `@Session()`.
+- **Local signed storage URLs:** When `STORAGE_PROVIDER=local`, `LocalDisk` signs URLs with an
+  HMAC key derived from `BETTER_AUTH_SECRET`, and `StorageSignedController` serves `GET`/`PUT`
+  `/storage` via `serveSignedUrl` and `receiveSignedUpload` — matching `S3Disk` presigned URLs
+  without needing S3 locally.
+- **Drizzle schema conventions:** One file per domain/aggregate under `src/database/schema/`
+  (`users.ts` separate from `auth.ts`), using `uuidPrimaryKey()` and `timestamps()` (`timestamptz`)
+  from `schema/columns.ts`, `snake_case` SQL columns and index names (`<table>_<col>_idx`), and
+  explicit `onDelete` rules on every foreign key.
 - **Validation & contracts:** `StandardSchemaValidationPipe` validates `@Body({ schema })`,
   `@Query({ schema })`, and `@Param({ schema })` against Zod 4 schemas from `@monostack-kit/schemas`
   and `@monostack-kit/contracts`.
