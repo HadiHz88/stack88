@@ -2,19 +2,20 @@
 import '$/styles/global.css';
 
 import { getTextDirection } from '$paraglide/runtime.js';
-import { locales, type Locale } from '$/i18n/config';
-import { useMessages } from '$/i18n/messages';
-import { alternateHrefs, localeFromUrl, localizedHref } from '$/i18n/routes';
+import { SHOWCASE_LOCALES } from '$/i18n/i18n.constants';
+import type { Locale } from '$/i18n/i18n.types';
+import { getMessages } from '$/i18n/messages.utils';
+import { alternateHrefs, localeFromUrl, localizedHref } from '$/i18n/routes.utils';
 
-interface Props {
+type Props = {
   title: string;
   description: string;
-}
+};
 
 const { title, description } = Astro.props;
 
 const locale = localeFromUrl(Astro.url);
-const t = useMessages(locale);
+const t = getMessages(locale);
 const alternates = alternateHrefs(Astro.url);
 
 // Spelled out per locale: message keys must stay literals for Paraglide.
@@ -40,7 +41,7 @@ const languageNames: Record<Locale, string> = {
         </a>
         <nav aria-label={t['common:language.label']()} class="flex items-center gap-3 text-sm">
           {
-            locales.map((alternate) =>
+            SHOWCASE_LOCALES.map((alternate) =>
               alternate === locale ? (
                 <span aria-current="true" class="font-semibold text-accent">
                   {languageNames[alternate]}

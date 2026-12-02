@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { byLocale, toSlug } from '$/lib/content';
+import { byLocale, toSlug } from '$/lib/content.utils';
 
 describe('byLocale', () => {
   it('keeps only the entries whose id carries the locale prefix', () => {

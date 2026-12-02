@@ -3,7 +3,7 @@ import { getViteConfig } from 'astro/config';
 
 export default getViteConfig({
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['src/**/*.spec.ts'],
     environment: 'node',
   },
 });

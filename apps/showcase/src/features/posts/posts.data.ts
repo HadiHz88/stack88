@@ -1,13 +1,13 @@
 import { getCollection } from 'astro:content';
 
-import type { Locale } from '$/i18n/config';
-import { byLocale, toSlug } from '$/lib/content';
+import type { Locale } from '$/i18n/i18n.types';
+import { byLocale, toSlug } from '$/lib/content.utils';
 
-import type { PostEntry } from './types';
+import type { PostEntry } from './posts.types';
 
 export async function getPosts(locale: Locale): Promise<PostEntry[]> {
   const entries = await getCollection('posts', byLocale(locale));
-  return entries.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+  return entries.toSorted((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
 export const getPostSlug = (entry: PostEntry) => toSlug(entry.id);

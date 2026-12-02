@@ -1,12 +1,6 @@
 {
   "extends": ["astro/tsconfigs/strict", "@monostack-kit/ts-config/web.json"],
-  "include": [
-    ".astro/types.d.ts",
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "src/**/*.astro",
-    "tests/**/*.ts"
-  ],
+  "include": [".astro/types.d.ts", "src/**/*.ts", "src/**/*.tsx", "src/**/*.astro"],
   "compilerOptions": {
     "paths": {
       "$/*": ["./src/*"],

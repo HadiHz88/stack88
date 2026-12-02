@@ -1,12 +1,12 @@
 ---
 import PostCard from '$/features/posts/components/PostCard.astro';
-import { getPosts } from '$/features/posts/data';
-import { useMessages } from '$/i18n/messages';
-import { localeFromUrl } from '$/i18n/routes';
+import { getPosts } from '$/features/posts/posts.data';
+import { getMessages } from '$/i18n/messages.utils';
+import { localeFromUrl } from '$/i18n/routes.utils';
 import RootLayout from '$/layouts/RootLayout.astro';
 
 const locale = localeFromUrl(Astro.url);
-const t = useMessages(locale);
+const t = getMessages(locale);
 const posts = await getPosts(locale);
 ---
 

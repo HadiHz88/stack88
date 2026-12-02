@@ -1,25 +1,25 @@
 ---
-import type { Locale } from '$/i18n/config';
-import { useMessages } from '$/i18n/messages';
-import { localizedHref } from '$/i18n/routes';
+import { getPostSlug } from '$/features/posts/posts.data';
+import type { PostEntry } from '$/features/posts/posts.types';
+import type { Locale } from '$/i18n/i18n.types';
+import { getMessages } from '$/i18n/messages.utils';
+import { localizedHref } from '$/i18n/routes.utils';
+import { formatIsoDate } from '$/lib/date.utils';
 
-import { getPostSlug } from '../data';
-import type { PostEntry } from '../types';
-
-interface Props {
+type Props = {
   post: PostEntry;
   locale: Locale;
-}
+};
 
 const { post, locale } = Astro.props;
 
-const t = useMessages(locale);
+const t = getMessages(locale);
 const href = localizedHref(`/posts/${getPostSlug(post)}`, { locale });
-const published = post.data.publishedAt.toISOString().slice(0, 10);
+const published = formatIsoDate(post.data.publishedAt);
 ---
 
 <article class="rounded-lg border border-line bg-surface p-5">
-  <p class="text-xs text-muted uppercase">{published}</p>
+  <time class="block text-xs text-muted uppercase" datetime={published}>{published}</time>
   <h3 class="mt-2 text-lg font-semibold tracking-tight">
     <a class="hover:text-accent" href={href}>{post.data.title}</a>
   </h3>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { alternateHrefs, localeFromUrl, localizedHref } from '$/i18n/routes';
+import { alternateHrefs, localeFromUrl, localizedHref } from '$/i18n/routes.utils';
 
 describe('localeFromUrl', () => {
   it('reads a non-default locale from the first path segment', () => {
