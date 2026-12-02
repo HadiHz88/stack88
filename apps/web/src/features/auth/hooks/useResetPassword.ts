@@ -1,19 +1,17 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { authClient } from '../api/auth-client';
-import { authErrorMessage } from '../utils/auth-errors';
-
-type ResetPasswordInput = {
-  token: string;
-  newPassword: string;
-};
+import { authClient } from '$/features/auth/api/auth-client';
+import type { ResetPasswordInput } from '$/features/auth/model/auth.types';
+import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 
 export function useResetPassword() {
   const { mutate, isPending, isSuccess, error } = useMutation({
     mutationFn: async (input: ResetPasswordInput) => {
-      const { error } = await authClient.resetPassword(input);
+      const { error: authError } = await authClient.resetPassword(input);
 
-      if (error) throw new Error(authErrorMessage(error));
+      if (authError) {
+        throw new Error(authErrorMessage(authError));
+      }
     },
   });
 

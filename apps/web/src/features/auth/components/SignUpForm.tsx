@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
-import { useSignUp } from '../hooks/useSignUp';
-import { signUpFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
-import { FormField } from './FormField';
+import { useSignUp } from '$/features/auth/hooks/useSignUp';
+import { signUpFormSchema } from '$/features/auth/model/auth.schema';
+import type { AuthValidationKey } from '$/features/auth/model/auth.types';
+import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import { FormField } from '$/shared/components/FormField';
 
 type Props = {
   redirect: string | undefined;
@@ -24,13 +25,7 @@ export function SignUpForm({ redirect }: Props) {
     const parsed = signUpFormSchema.safeParse(values);
 
     if (!parsed.success) {
-      const { fieldErrors: issues } = z.flattenError(parsed.error);
-
-      setFieldErrors({
-        name: issues.name?.[0] as AuthValidationKey | undefined,
-        email: issues.email?.[0] as AuthValidationKey | undefined,
-        password: issues.password?.[0] as AuthValidationKey | undefined,
-      });
+      setFieldErrors(extractAuthFieldErrors(parsed.error, ['name', 'email', 'password']));
       return;
     }
 

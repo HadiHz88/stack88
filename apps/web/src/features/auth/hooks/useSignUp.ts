@@ -1,15 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
-import { authClient } from '../api/auth-client';
-import { authErrorMessage } from '../utils/auth-errors';
-import { parseRedirectTarget } from '../utils/redirect-target';
-
-type SignUpInput = {
-  name: string;
-  email: string;
-  password: string;
-};
+import { authClient } from '$/features/auth/api/auth-client';
+import type { SignUpInput } from '$/features/auth/model/auth.types';
+import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
 
 export function useSignUp(redirect: string | undefined) {
   const navigate = useNavigate();
@@ -17,9 +12,11 @@ export function useSignUp(redirect: string | undefined) {
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: async (input: SignUpInput) => {
-      const { error } = await authClient.signUp.email(input);
+      const { error: authError } = await authClient.signUp.email(input);
 
-      if (error) throw new Error(authErrorMessage(error));
+      if (authError) {
+        throw new Error(authErrorMessage(authError));
+      }
     },
     onSuccess: async () => {
       queryClient.clear();

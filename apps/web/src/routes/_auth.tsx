@@ -1,29 +1,22 @@
 import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
 import { useSession } from '$/features/auth/hooks/useSession';
-import { parseRedirectTarget } from '$/features/auth/utils/redirect-target';
+import { authRedirectSearchSchema } from '$/features/auth/model/auth.schema';
+import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
+import { LoadingScreen } from '$/shared/components/LoadingScreen';
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
 
 export const Route = createFileRoute('/_auth')({
   component: AuthLayout,
-  validateSearch: z.object({
-    redirect: z.string().optional().catch(undefined),
-  }),
+  validateSearch: authRedirectSearchSchema,
 });
 
 function AuthLayout() {
-  const { t } = useTranslation();
   const { redirect } = Route.useSearch();
   const { user, isPending } = useSession();
 
   if (isPending) {
-    return (
-      <main className="grid min-h-svh place-items-center bg-canvas text-sm text-muted">
-        {t('loading')}
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   if (user !== null) {

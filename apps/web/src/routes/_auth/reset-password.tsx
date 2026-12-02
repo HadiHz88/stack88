@@ -1,15 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
+import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ResetPasswordForm } from '$/features/auth/components/ResetPasswordForm';
+import { resetPasswordSearchSchema } from '$/features/auth/model/auth.schema';
 
 export const Route = createFileRoute('/_auth/reset-password')({
   component: ResetPasswordPage,
-  validateSearch: z.object({
-    token: z.string().min(1).optional().catch(undefined),
-    error: z.string().optional().catch(undefined),
-  }),
+  validateSearch: resetPasswordSearchSchema,
 });
 
 function ResetPasswordPage() {
@@ -36,15 +34,8 @@ function ResetPasswordPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('resetPassword.title')}</h1>
-        <p className="text-sm text-muted">{t('resetPassword.subtitle')}</p>
-      </div>
-
-      <div className="rounded-lg border border-line bg-surface p-6">
-        <ResetPasswordForm token={token} />
-      </div>
-    </div>
+    <AuthCard subtitle={t('resetPassword.subtitle')} title={t('resetPassword.title')}>
+      <ResetPasswordForm token={token} />
+    </AuthCard>
   );
 }

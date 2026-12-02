@@ -1,4 +1,4 @@
-import { authClient } from '../api/auth-client';
+import { authClient } from '$/features/auth/api/auth-client';
 
 export function useSession() {
   const { data, isPending, error, refetch } = authClient.useSession();
@@ -9,14 +9,4 @@ export function useSession() {
     error,
     refetch,
   };
-}
-
-export function useRequiredSession() {
-  const session = useSession();
-
-  if (session.user === null) {
-    throw new Error('useRequiredSession must be used behind the /_app route guard.');
-  }
-
-  return { ...session, user: session.user };
 }

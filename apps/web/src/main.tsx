@@ -1,74 +1,30 @@
-import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createRouter, RouterProvider } from '@tanstack/react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { ERROR_CODES } from '@monostack-kit/schemas';
+import '$/lib/i18n/i18n';
+import '$/styles/global.css';
 
-import { ApiError } from '$/lib/api-client';
+import { createAppQueryClient } from '$/lib/query-client.factory';
+import { createAppRouter } from '$/router.factory';
 
-import '$/lib/i18n';
-
-import { RouteErrorFallback, RouteNotFoundFallback } from '$/shared/components/route-fallbacks';
-
-import { routeTree } from './routeTree.gen';
-
-import './styles/global.css';
-
-const AUTH_PREFIXES = ['/sign-in', '/sign-up', '/forgot-password', '/reset-password'];
-
-function isUnauthorizedError(error: unknown): boolean {
-  return (
-    error instanceof ApiError &&
-    (error.status === 401 || error.errorCode === ERROR_CODES.UNAUTHORIZED)
-  );
-}
-
-const queryClient = new QueryClient({
-  queryCache: new QueryCache({
-    onError: (error) => {
-      if (!isUnauthorizedError(error)) return;
-
-      const pathname = window.location.pathname;
-      if (AUTH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return;
-
-      queryClient.clear();
-      void router.navigate({
-        to: '/sign-in',
-        search: { redirect: `${pathname}${window.location.search}` },
-        replace: true,
-      });
-    },
-  }),
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000,
-      retry: (failureCount, error) => {
-        if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
-          return false;
-        }
-        return failureCount < 1;
-      },
-    },
-  },
+const queryClient = createAppQueryClient((redirect) => {
+  void router.navigate({
+    to: '/sign-in',
+    search: { redirect },
+    replace: true,
+  });
 });
 
-const router = createRouter({
-  routeTree,
-  context: { queryClient },
-  defaultPreload: 'intent',
-  scrollRestoration: true,
-  defaultErrorComponent: RouteErrorFallback,
-  defaultNotFoundComponent: RouteNotFoundFallback,
-});
+const router = createAppRouter(queryClient);
+const rootElement = document.getElementById('root');
 
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router;
-  }
+if (!rootElement) {
+  throw new Error('Root mount element #root not found.');
 }
 
-createRoot(document.getElementById('root')!).render(
+createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
-import { useForgotPassword } from '../hooks/useForgotPassword';
-import { forgotPasswordFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
-import { FormField } from './FormField';
+import { useForgotPassword } from '$/features/auth/hooks/useForgotPassword';
+import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
+import type { AuthValidationKey } from '$/features/auth/model/auth.types';
+import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import { FormField } from '$/shared/components/FormField';
 
 export function ForgotPasswordForm() {
   const { t } = useTranslation('auth');
@@ -18,8 +19,7 @@ export function ForgotPasswordForm() {
     const parsed = forgotPasswordFormSchema.safeParse({ email });
 
     if (!parsed.success) {
-      const { fieldErrors } = z.flattenError(parsed.error);
-      setEmailError(fieldErrors.email?.[0] as AuthValidationKey | undefined);
+      setEmailError(extractAuthFieldErrors(parsed.error, ['email']).email);
       return;
     }
 
@@ -29,10 +29,10 @@ export function ForgotPasswordForm() {
 
   if (isSuccess) {
     return (
-      <div className="space-y-2 text-sm" role="status">
+      <output className="block space-y-2 text-sm">
         <p className="font-medium text-ink">{t('forgotPassword.sentTitle')}</p>
         <p className="text-muted">{t('forgotPassword.sentBody', { email: submittedEmail })}</p>
-      </div>
+      </output>
     );
   }
 

@@ -1,51 +1,40 @@
-import { useQuery } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ApiError } from '$/lib/api-client';
-import { getLocale } from '$/lib/i18n';
+import { ApiError } from '@monostack-kit/contracts/client';
 
-import { meQueryOptions } from '../queries/users.queries';
-
-function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3 rounded-md border border-line bg-surface p-6">
-      <h2 className="text-xs font-semibold tracking-[0.2em] text-muted uppercase">{title}</h2>
-      {children}
-    </section>
-  );
-}
+import { useMe } from '$/features/users/hooks/useMe';
+import { getLocale } from '$/lib/i18n/i18n';
+import { SurfaceCard } from '$/shared/components/SurfaceCard';
+import { formatLongDate } from '$/shared/utils/date.utils';
 
 export function ProfileCard() {
   const { t } = useTranslation();
   const locale = getLocale();
-  const { data: user, isPending, error } = useQuery(meQueryOptions);
+  const { data: user, isPending, error } = useMe();
   const title = t('profile.title');
 
   if (isPending) {
     return (
-      <Card title={title}>
+      <SurfaceCard title={title}>
         <p className="text-sm text-muted">{t('loading')}</p>
-      </Card>
+      </SurfaceCard>
     );
   }
 
   if (error !== null) {
     return (
-      <Card title={title}>
+      <SurfaceCard title={title}>
         <p className="text-sm text-red-600" role="alert">
           {error instanceof ApiError ? error.message : t('profile.loadError')}
         </p>
-      </Card>
+      </SurfaceCard>
     );
   }
 
-  const formattedDate = new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(
-    new Date(user.createdAt),
-  );
+  const formattedDate = formatLongDate(user.createdAt, locale);
 
   return (
-    <Card title={title}>
+    <SurfaceCard title={title}>
       <div className="flex items-center gap-2">
         <p className="text-lg font-medium">{user.name}</p>
         {user.role ? (
@@ -56,6 +45,6 @@ export function ProfileCard() {
       </div>
       <p className="text-sm text-muted">{user.email}</p>
       <p className="text-sm text-muted">{t('profile.memberSince', { date: formattedDate })}</p>
-    </Card>
+    </SurfaceCard>
   );
 }

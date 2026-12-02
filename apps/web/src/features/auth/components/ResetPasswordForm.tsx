@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
-import { useResetPassword } from '../hooks/useResetPassword';
-import { resetPasswordFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
-import { FormField } from './FormField';
+import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
+import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
+import type { AuthValidationKey } from '$/features/auth/model/auth.types';
+import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import { FormField } from '$/shared/components/FormField';
 
 type Props = {
   token: string;
@@ -23,8 +24,7 @@ export function ResetPasswordForm({ token }: Props) {
     const parsed = resetPasswordFormSchema.safeParse({ newPassword });
 
     if (!parsed.success) {
-      const { fieldErrors } = z.flattenError(parsed.error);
-      setPasswordError(fieldErrors.newPassword?.[0] as AuthValidationKey | undefined);
+      setPasswordError(extractAuthFieldErrors(parsed.error, ['newPassword']).newPassword);
       return;
     }
 
@@ -34,7 +34,7 @@ export function ResetPasswordForm({ token }: Props) {
 
   if (isSuccess) {
     return (
-      <div className="space-y-4 text-sm" role="status">
+      <output className="block space-y-4 text-sm">
         <div className="space-y-1.5">
           <p className="font-medium text-ink">{t('resetPassword.successTitle')}</p>
           <p className="text-muted">{t('resetPassword.successBody')}</p>
@@ -45,7 +45,7 @@ export function ResetPasswordForm({ token }: Props) {
         >
           {t('resetPassword.signInNow')}
         </Link>
-      </div>
+      </output>
     );
   }
 

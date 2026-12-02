@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useSession } from '$/features/auth/hooks/useSession';
 import { Header } from '$/shared/components/layout/Header';
+import { LoadingScreen } from '$/shared/components/LoadingScreen';
 
 export const Route = createFileRoute('/_app')({
   component: AppLayout,
@@ -13,11 +14,7 @@ function AppLayout() {
   const { user, isPending, error, refetch } = useSession();
 
   if (isPending) {
-    return (
-      <main className="grid min-h-svh place-items-center bg-canvas text-sm text-muted">
-        {t('loading')}
-      </main>
-    );
+    return <LoadingScreen />;
   }
 
   // A failed request is not a signed-out visitor; redirecting would evict them.

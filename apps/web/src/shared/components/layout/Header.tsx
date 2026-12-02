@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { LocaleSwitcher } from '../LocaleSwitcher';
+import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
 
 export function Header() {
   const { t } = useTranslation();
@@ -13,10 +13,7 @@ export function Header() {
           {t('appName')}
         </Link>
         <div className="flex items-center gap-4">
-          <nav
-            aria-label="Primary navigation"
-            className="flex items-center gap-4 text-sm text-muted"
-          >
+          <nav aria-label={t('appName')} className="flex items-center gap-4 text-sm text-muted">
             <Link activeOptions={{ exact: true }} activeProps={{ className: 'text-ink' }} to="/">
               {t('home')}
             </Link>

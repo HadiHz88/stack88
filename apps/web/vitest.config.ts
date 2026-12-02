@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { $: fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
-    include: ['src/**/*.spec.ts'],
+    include: ['src/**/*.spec.{ts,tsx}'],
     passWithNoTests: true,
     env: { VITE_API_URL: 'http://localhost:3000' },
   },

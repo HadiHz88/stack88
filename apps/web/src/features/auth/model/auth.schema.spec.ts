@@ -5,7 +5,7 @@ import {
   resetPasswordFormSchema,
   signInFormSchema,
   signUpFormSchema,
-} from './auth-form-schemas';
+} from './auth.schema';
 
 describe('auth form schemas', () => {
   it('validates sign-in and sign-up payloads with translation keys on errors', () => {

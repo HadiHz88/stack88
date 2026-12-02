@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { useRequiredSession } from '$/features/auth/hooks/useSession';
+import { useRequiredSession } from '$/features/auth/hooks/useRequiredSession';
 import { useSignOut } from '$/features/auth/hooks/useSignOut';
 import { ProfileCard } from '$/features/users/components/ProfileCard';
 

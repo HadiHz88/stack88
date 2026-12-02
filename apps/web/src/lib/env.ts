@@ -11,4 +11,7 @@ if (!parsed.success) {
   throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
 }
 
-export const env = parsed.data;
+export const env = Object.freeze({
+  ...parsed.data,
+  isDev: Boolean(import.meta.env.DEV),
+});

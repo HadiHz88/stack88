@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ForgotPasswordForm } from '$/features/auth/components/ForgotPasswordForm';
 
 export const Route = createFileRoute('/_auth/forgot-password')({
@@ -11,21 +12,16 @@ function ForgotPasswordPage() {
   const { t } = useTranslation('auth');
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('forgotPassword.title')}</h1>
-        <p className="text-sm text-muted">{t('forgotPassword.subtitle')}</p>
-      </div>
-
-      <div className="rounded-lg border border-line bg-surface p-6">
-        <ForgotPasswordForm />
-      </div>
-
-      <p className="text-center text-sm text-muted">
+    <AuthCard
+      footer={
         <Link className="font-medium text-accent" to="/sign-in">
           {t('forgotPassword.backToSignIn')}
         </Link>
-      </p>
-    </div>
+      }
+      subtitle={t('forgotPassword.subtitle')}
+      title={t('forgotPassword.title')}
+    >
+      <ForgotPasswordForm />
+    </AuthCard>
   );
 }

@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
-import { authClient } from '../api/auth-client';
-import { authErrorMessage } from '../utils/auth-errors';
+import { authClient } from '$/features/auth/api/auth-client';
+import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 
 export function useSignOut() {
   const navigate = useNavigate();
@@ -10,9 +10,11 @@ export function useSignOut() {
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: async () => {
-      const { error } = await authClient.signOut();
+      const { error: authError } = await authClient.signOut();
 
-      if (error) throw new Error(authErrorMessage(error));
+      if (authError) {
+        throw new Error(authErrorMessage(authError));
+      }
     },
     // A failed sign-out must still not leave the previous identity cached.
     onSettled: async () => {

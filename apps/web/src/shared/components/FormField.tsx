@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 type Props = {
   label: string;
   name: string;
@@ -17,11 +19,12 @@ export function FormField({
   autoComplete,
   error,
 }: Props) {
-  const errorId = `${name}-error`;
+  const inputId = useId();
+  const errorId = `${inputId}-error`;
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium" htmlFor={name}>
+      <label className="text-sm font-medium" htmlFor={inputId}>
         {label}
       </label>
       <input
@@ -29,7 +32,7 @@ export function FormField({
         aria-invalid={error === undefined ? undefined : true}
         autoComplete={autoComplete}
         className="rounded-md border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
-        id={name}
+        id={inputId}
         name={name}
         onChange={(event) => onChange(event.target.value)}
         type={type}

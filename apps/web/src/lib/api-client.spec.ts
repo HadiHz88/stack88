@@ -2,14 +2,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { defineEndpoint } from '@monostack-kit/contracts';
+import { ApiError } from '@monostack-kit/contracts/client';
 
-import { ApiError, apiFetch, callEndpoint } from './api-client';
-import { setLocale } from './i18n';
+import { setLocale } from '$/lib/i18n/i18n';
+
+import { apiFetch, callEndpoint } from './api-client';
 
 const schema = z.object({ id: z.string() });
 
-function stubFetch(implementation: () => Promise<Response>) {
-  vi.stubGlobal('fetch', vi.fn(implementation));
+function stubFetch(implementation: () => Promise<Response>): void {
+  vi.stubGlobal('fetch', vi.fn<() => Promise<Response>>(implementation));
+}
+
+async function expectReject(promise: Promise<unknown>): Promise<unknown> {
+  try {
+    await promise;
+    throw new Error('Expected promise to reject.');
+  } catch (reason: unknown) {
+    return reason;
+  }
 }
 
 afterEach(async () => {
@@ -40,7 +51,7 @@ describe('apiFetch', () => {
       ),
     );
 
-    const error = await apiFetch('/things', { schema }).catch((reason: unknown) => reason);
+    const error = await expectReject(apiFetch('/things', { schema }));
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({
@@ -67,9 +78,7 @@ describe('apiFetch', () => {
       ),
     );
 
-    const error = (await apiFetch('/things', { schema }).catch(
-      (reason: unknown) => reason,
-    )) as ApiError;
+    const error = (await expectReject(apiFetch('/things', { schema }))) as ApiError;
 
     expect(error.ctx?.validationErrors).toEqual([{ field: 'tags.0', message: 'Expected string' }]);
   });
@@ -78,9 +87,7 @@ describe('apiFetch', () => {
     const cause = new TypeError('Failed to fetch');
     stubFetch(() => Promise.reject(cause));
 
-    const error = (await apiFetch('/things', { schema }).catch(
-      (reason: unknown) => reason,
-    )) as ApiError;
+    const error = (await expectReject(apiFetch('/things', { schema }))) as ApiError;
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 0, error: 'NetworkError' });
@@ -91,9 +98,7 @@ describe('apiFetch', () => {
   it('reports a response that does not match its schema', async () => {
     stubFetch(() => Promise.resolve(Response.json({ id: 42 })));
 
-    const error = (await apiFetch('/things', { schema }).catch(
-      (reason: unknown) => reason,
-    )) as ApiError;
+    const error = (await expectReject(apiFetch('/things', { schema }))) as ApiError;
 
     expect(error).toMatchObject({ error: 'InvalidResponse' });
     expect(error.ctx).toBeUndefined();
@@ -102,7 +107,9 @@ describe('apiFetch', () => {
 
 describe('callEndpoint', () => {
   it('resolves params, query, method, and parses the response from the contract', async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ id: '42', name: 'Ada' })));
+    const fetchMock = vi.fn<() => Promise<Response>>(() =>
+      Promise.resolve(Response.json({ id: '42', name: 'Ada' })),
+    );
     vi.stubGlobal('fetch', fetchMock);
 
     const endpoint = defineEndpoint({

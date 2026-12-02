@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseRedirectTarget } from './redirect-target';
+import { parseRedirectTarget } from './redirect-target.utils';
 
 const HOME = { pathname: '/', search: {} };
 
