@@ -2,8 +2,9 @@
   "extends": "@monostack-kit/ts-config/node.json",
   "compilerOptions": {
     "declaration": true,
+    "erasableSyntaxOnly": true,
     "outDir": "./dist",
-    "types": ["vitest/globals"]
+    "types": []
   },
   "include": ["src/**/*.ts", "vitest.config.ts"],
   "exclude": ["node_modules", "dist"]

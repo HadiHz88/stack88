@@ -1,6 +1,6 @@
 import { userSchema } from '@monostack-kit/schemas';
 
-import { defineEndpoint } from './endpoint.js';
+import { defineEndpoint } from './endpoint.factory.js';
 
 export const usersContract = {
   me: defineEndpoint({

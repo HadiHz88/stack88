@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { apiErrorSchema } from './error.js';
+import { apiErrorSchema } from './error.schema.js';
 
 const minimal = { statusCode: 401, error: 'Unauthorized', message: 'Unauthorized' };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { userSchema } from './user.js';
+import { userSchema } from './user.schema.js';
 
 const validUser = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',

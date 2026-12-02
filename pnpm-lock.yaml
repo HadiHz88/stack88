@@ -553,9 +553,6 @@ importers:
       '@monostack-kit/schemas':
         specifier: workspace:*
         version: link:../schemas
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
     devDependencies:
       '@monostack-kit/oxlint-config':
         specifier: workspace:*
@@ -569,6 +566,9 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(vite@8.4.1(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1))
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/i18n:
     devDependencies:

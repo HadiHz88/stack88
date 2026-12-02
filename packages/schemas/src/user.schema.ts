@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
+import { USER_NAME_MAX_LENGTH, USER_NAME_MIN_LENGTH } from './user.constants.js';
+
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.email(),
-  name: z.string().min(1).max(120),
+  name: z.string().min(USER_NAME_MIN_LENGTH).max(USER_NAME_MAX_LENGTH),
   image: z.url().nullish(),
   role: z.string().nullish(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
-
-export type User = z.infer<typeof userSchema>;

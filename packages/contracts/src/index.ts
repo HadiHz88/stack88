@@ -1,11 +1,11 @@
-export {
-  defineEndpoint,
-  resolvePath,
-  type EndpointBody,
-  type EndpointContract,
-  type EndpointParams,
-  type EndpointQuery,
-  type EndpointResponse,
-  type HttpMethod,
-} from './endpoint.js';
-export { usersContract } from './users.js';
+export { defineEndpoint } from './endpoint.factory.js';
+export type {
+  EndpointBody,
+  EndpointContract,
+  EndpointParams,
+  EndpointQuery,
+  EndpointResponse,
+  HttpMethod,
+} from './endpoint.types.js';
+export { resolvePath } from './endpoint.utils.js';
+export { usersContract } from './users.contract.js';

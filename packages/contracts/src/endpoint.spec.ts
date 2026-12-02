@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { defineEndpoint, resolvePath } from './endpoint.js';
+import { defineEndpoint } from './endpoint.factory.js';
+import { resolvePath } from './endpoint.utils.js';
 
 describe('defineEndpoint', () => {
   it('freezes the contract descriptor', () => {

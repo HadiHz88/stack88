@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_LOCALE, isLocale, matchLocale, SUPPORTED_LOCALES } from '../src/index.js';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale.constants.js';
+import { isLocale, matchLocale } from './locale.utils.js';
 
 describe('@monostack-kit/i18n locale helpers', () => {
   it('validates and matches supported locales from BCP-47 tags', () => {
