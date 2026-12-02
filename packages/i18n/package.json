@@ -5,16 +5,24 @@
   "type": "module",
   "description": "Shared JSON translation catalogs consumed by the API and product apps.",
   "files": [
+    "dist",
     "locales"
   ],
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json",
     "./locales/*": "./locales/*"
   },
   "scripts": {
-    "lint": "pnpm exec oxlint --type-aware tests",
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "lint": "pnpm exec oxlint --type-aware src tests",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "devDependencies": {
     "@monostack-kit/oxlint-config": "workspace:*",

@@ -1,7 +1,26 @@
 {
   "appName": "monostack-kit",
+  "loading": "Chargement…",
+  "retry": "Réessayer",
+  "home": "Accueil",
+  "backHome": "Retour à l'accueil",
+  "language": "Langue",
   "errors": {
     "unexpected": "Une erreur est survenue. Veuillez réessayer.",
-    "unauthorized": "Veuillez vous connecter pour continuer."
+    "unauthorized": "Veuillez vous connecter pour continuer.",
+    "network": "Le serveur est inaccessible. Vérifiez votre connexion et réessayez.",
+    "serviceUnavailable": "Le service est momentanément indisponible. Réessayez dans un instant.",
+    "sessionLoadTitle": "Impossible de charger votre session",
+    "sessionLoadBody": "L'API n'a pas répondu. Réessayez dans un instant.",
+    "pageErrorTitle": "Une erreur est survenue",
+    "pageErrorBody": "Cette page n'a pas pu être affichée. Réessayez dans un instant.",
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "Cette page n'existe pas ou n'est plus disponible."
+  },
+  "profile": {
+    "title": "Votre profil",
+    "memberSince": "Membre depuis le {date}",
+    "role": "Rôle : {role}",
+    "loadError": "Impossible de charger votre profil."
   }
 }

@@ -1,20 +1,24 @@
 # @monostack-kit/i18n
 
-Shared JSON translation catalogs consumed by `apps/api` (`@nestjs/i18n`) and product applications.
+Shared JSON translation catalogs and tiny zero-dependency translation helpers consumed by `apps/api`
+(`@nestjs/i18n`), `apps/web`, and `apps/mobile`.
+
+## Layout
 
 ```text
 locales/
   en/
-    common.json
-    emails.json
+    common.json   shared UI chrome, labels, and generic errors
+    auth.json     sign-in, sign-up, password reset, and signed-in copy
+    emails.json   transactional email copy (single-brace `{var}` placeholders)
   fr/
     common.json
+    auth.json
     emails.json
+src/
+  index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, matchLocale, interpolate, createTranslator
 ```
 
-## Conventions
-
-- One JSON file per namespace (`common`, `emails`, …) under `locales/<locale>/`.
-- `en` is the reference locale; `tests/catalogs.spec.ts` fails if any locale drifts on namespaces or nested keys.
-- In `apps/api`, `src/core/i18n/i18n.catalogs.ts` imports the catalogs with JSON import attributes (`with { type: 'json' }`) and binds them into `@nestjs/i18n`'s `InMemoryI18nLoader`, giving compile-time typed translation keys.
-- `apps/showcase` keeps its own Paraglide catalogs for static marketing pages; product/transactional strings belong here.
+`tests/catalogs.spec.ts` enforces that every locale ships the exact same namespaces and nested keys.
+`apps/showcase` intentionally keeps its own compile-time Paraglide catalogs so marketing pages ship
+zero i18n runtime overhead.

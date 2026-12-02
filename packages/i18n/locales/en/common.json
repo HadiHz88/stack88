@@ -1,7 +1,26 @@
 {
   "appName": "monostack-kit",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "home": "Home",
+  "backHome": "Back home",
+  "language": "Language",
   "errors": {
     "unexpected": "Something went wrong. Please try again.",
-    "unauthorized": "Please sign in to continue."
+    "unauthorized": "Please sign in to continue.",
+    "network": "The server could not be reached. Check your connection and try again.",
+    "serviceUnavailable": "The service is momentarily unavailable. Please try again shortly.",
+    "sessionLoadTitle": "Could not load your session",
+    "sessionLoadBody": "The API did not answer. Try again in a moment.",
+    "pageErrorTitle": "Something went wrong",
+    "pageErrorBody": "This page could not be displayed. Try again in a moment.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page does not exist or is no longer available."
+  },
+  "profile": {
+    "title": "Your profile",
+    "memberSince": "Member since {date}",
+    "role": "Role: {role}",
+    "loadError": "Your profile could not be loaded."
   }
 }
