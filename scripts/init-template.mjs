@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +24,7 @@ const SKIP_FILES = new Set(['pnpm-lock.yaml', SELF_RELATIVE]);
 const TEXT_EXTENSIONS = new Set([
   '',
   '.cjs',
+  '.conf',
   '.css',
   '.dockerignore',
   '.example',
@@ -32,6 +33,7 @@ const TEXT_EXTENSIONS = new Set([
   '.json',
   '.md',
   '.mjs',
+  '.mts',
   '.sql',
   '.ts',
   '.tsx',
@@ -67,7 +69,11 @@ function walk(dir, results = []) {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     const rel = relative(ROOT, full);
-    const stats = statSync(full);
+    const stats = lstatSync(full);
+
+    if (stats.isSymbolicLink()) {
+      continue;
+    }
 
     if (stats.isDirectory()) {
       if (!SKIP_DIRS.has(entry)) {
@@ -127,6 +133,12 @@ for (const { full, rel } of files) {
 
 if (removeSelf && !dryRun) {
   unlinkSync(join(ROOT, SELF_RELATIVE));
+  const pkgPath = join(ROOT, 'package.json');
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+  if (pkg.scripts && 'template:init' in pkg.scripts) {
+    delete pkg.scripts['template:init'];
+    writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
+  }
 }
 
 const verb = dryRun ? 'Would update' : 'Updated';
@@ -140,6 +152,7 @@ if (!dryRun) {
   console.log('  1. pnpm install');
   console.log('  2. cp apps/api/.env.example apps/api/.env   # set BETTER_AUTH_SECRET');
   console.log('  3. cp apps/web/.env.example apps/web/.env');
-  console.log('  4. pnpm services:up && pnpm --filter @' + name + '/api db:migrate');
-  console.log('  5. pnpm check');
+  console.log('  4. cp apps/mobile/.env.example apps/mobile/.env');
+  console.log('  5. pnpm services:up && pnpm --filter @' + name + '/api db:migrate');
+  console.log('  6. pnpm check');
 }

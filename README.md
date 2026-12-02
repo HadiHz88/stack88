@@ -11,14 +11,14 @@ and CI so a feature can start in any of them without first deciding on infrastru
 ```text
 apps/
   api/        NestJS 12.6 (@nestjs/platform-node), SWC, Drizzle 1.0 RC, better-auth — port 3000
-  web/        React 19 + Vite 8 SPA, TanStack Router and Query — port 5174
-  mobile/     Expo scaffold; renders nothing yet
+  web/        React 19 + Vite 8 SPA, TanStack Router and Query, i18n — port 5174
+  mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr` through Paraglide JS — port 4321
 infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
-  i18n/             Shared JSON translation catalogs (`en`, `fr`) for API and product apps
+  i18n/             Shared JSON translation catalogs (`en`, `fr`) and typed helpers for product apps
   ui/               reserved boundary for components two apps need
   utils/            reserved boundary for framework-independent helpers
   ts-config/        TypeScript presets: base, node, web, react-native
@@ -134,7 +134,9 @@ The working apps and packages document their own conventions:
   modules (`@nestjs/drizzle`, `@nestjs/cache-manager`, `@nestjs/mail`, `@nestjs/storage`,
   `@nestjs/i18n`, `@nestjs/terminus`, `@nestjs/throttler`), better-auth, Scalar `/docs`, and Docker.
 - [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, `$/*`, auth
-  flow, and contract-typed `callEndpoint`.
+  & password-reset flows, `@monostack-kit/i18n`, contract-typed `callEndpoint`, and Docker.
+- [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
+  shared contracts, `@monostack-kit/i18n`, and auth/profile screens.
 - [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, locale-prefixed routing,
   and localized content collections.
 - [`packages/contracts/README.md`](packages/contracts/README.md) — REST endpoint descriptors over
@@ -151,7 +153,6 @@ install, which is why all test suites are unit-only.
 
 ## Intentional limitations
 
-- **`apps/mobile` is an empty scaffold.** It lints and typechecks and renders nothing yet.
 - **No native mobile builds.** EAS configuration is deferred until a product starts.
 - **`infra/` declares no resources and has no stacks.** It typechecks as a Pulumi program.
 - **`packages/ui` and `packages/utils` are empty boundaries**, waiting for the first code two apps

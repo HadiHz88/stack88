@@ -58,8 +58,8 @@ before running the gate. And tests are **unit-only** — Vitest, no database, no
 has neither. Pure helpers, pipes, filters and i18n/content helpers are worth testing; framework
 wiring is not. Do not add e2e tests or fixtures that need a live server.
 
-If you changed `packages/schemas`, rebuild it — consumers resolve its `dist/`, and `pnpm dev` at the
-root watches it for you.
+If you changed `packages/schemas`, `packages/contracts`, or `packages/i18n`, rebuild them —
+consumers resolve their `dist/`, and `pnpm dev` at the root watches them for you.
 
 ## Opening the PR
 
@@ -95,12 +95,11 @@ Beyond the gate passing, a reviewer is asking the questions `AGENTS.md` sets out
 - **Are the comments carrying their weight?** The default is none. Write one only when it says what
   the code cannot — a non-obvious constraint, an ordering requirement, a library quirk. Why, never
   what. Roughly twenty comments across the whole repo is the expected order of magnitude.
-- **Did anything generated get hand-edited?** `apps/web/src/routeTree.gen.ts`,
-  `apps/api/src/database/schema/auth.ts` and anything under `src/.generated/` are regenerated, never
-  edited.
+- **Did anything generated get hand-edited?** `apps/web/src/routeTree.gen.ts` and anything under
+  `src/.generated/` are regenerated, never edited.
 
 ## Reporting a bug
 
 Open an issue with the app it affects, what you expected, what happened, and the smallest repro you
 can manage. Include your Node and pnpm versions if the problem looks environmental — the repo pins
-Node 24 and pnpm 11, and mismatches there account for a fair share of surprises.
+Node 24 and pnpm 12, and mismatches there account for a fair share of surprises.

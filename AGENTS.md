@@ -8,12 +8,12 @@ the one you are about to touch.
 
 ```text
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
-apps/web        React 19 + Vite 8, TanStack Router + Query
+apps/web        React 19 + Vite 8, TanStack Router + Query, @monostack-kit/i18n
 apps/showcase   Astro 7, en/fr through Paraglide JS
-apps/mobile     Expo scaffold, empty
+apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
 infra           Pulumi program, no resources
-packages        schemas (Zod 4), contracts (REST descriptors), i18n (JSON catalogs), ui, utils,
-                ts-config, oxlint-config, tailwind-config
+packages        schemas (Zod 4), contracts (REST descriptors), i18n (JSON catalogs + helpers), ui,
+                utils, ts-config, oxlint-config, tailwind-config
 ```
 
 ## Where code goes

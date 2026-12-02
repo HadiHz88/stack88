@@ -12,7 +12,7 @@ pnpm --filter @monostack-kit/showcase test       # vitest
 pnpm --filter @monostack-kit/showcase run clean  # dist, .astro, generated output, inlang cache
 ```
 
-`run` is required for `clean` only: pnpm 11 has a built-in `clean` command that shadows the script
+`run` is required for `clean` only: pnpm 12 has a built-in `clean` command that shadows the script
 under a filter.
 
 No env vars. There is no `.env.example` because nothing here reads the environment.
@@ -148,16 +148,15 @@ actually exercised. The same slug exists in both locales.
 
 Each of these is a documented seam, not an oversight.
 
-- **A route-generating integration and a translated-route manifest.** The reference repo
-  (`hadihz.me`) injects locale-prefixed routes from `src/pages/` and maps translated slugs
-  (`/projects/[slug]` -> `/fr/projets/[slug]`). Bring it in when translated slugs are wanted, or when
-  hand-writing one page file per locale stops being cheaper than validating a manifest -- roughly
-  past half a dozen pages.
-- **Remote/CMS content loaders.** `hadihz.me`'s `src/lib/content-loader.ts` has
-  `localizedCollectionLoader` / `localizedSingleLoader` factories that call a feature's `api.ts` over
-  `fetch` and write `<locale>/<key>` entries into the store. They are the drop-in replacement for the
-  `glob` loader in `content.config.ts` when posts come from the API -- `byLocale`, `data.ts` and the
-  pages do not change.
+- **A route-generating integration and a translated-route manifest.** An Astro integration can
+  inject locale-prefixed routes from `src/pages/` and map translated slugs
+  (`/projects/[slug]` -> `/fr/projets/[slug]`). Bring one in when translated slugs are wanted, or
+  when hand-writing one page file per locale stops being cheaper than validating a manifest --
+  roughly past half a dozen pages.
+- **Remote/CMS content loaders.** A `src/lib/content-loader.ts` helper can expose localized
+  collection loaders that call a feature's `api.ts` over `fetch` and write `<locale>/<key>` entries
+  into the store. They are the drop-in replacement for the `glob` loader in `content.config.ts` when
+  posts come from the API -- `byLocale`, `data.ts` and the pages do not change.
 - **Client islands.** No React integration, no `<script>` blocks. When the first island lands, pass
   it `locale` as a prop and import individual generated message modules inside it.
 - **RTL.** Both locales are LTR. `dir` already comes from `getTextDirection(locale)`, so adding an
