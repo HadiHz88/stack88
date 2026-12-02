@@ -9,9 +9,15 @@ import {
 } from '@nestjs/common';
 import type { NodeResponse } from '@nestjs/platform-node';
 
-import type { ApiErrorBody } from '@monostack-kit/schemas';
+import { ERROR_CODES, type ApiErrorBody } from '@monostack-kit/schemas';
 
 type ExceptionBody = string | Record<string, unknown> | undefined;
+
+const STATUS_ERROR_CODES: Partial<Record<number, string>> = {
+  [HttpStatus.UNAUTHORIZED]: ERROR_CODES.UNAUTHORIZED,
+  [HttpStatus.FORBIDDEN]: ERROR_CODES.FORBIDDEN,
+  [HttpStatus.NOT_FOUND]: ERROR_CODES.NOT_FOUND,
+};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -27,13 +33,14 @@ function getNormalizedMessage(body: ExceptionBody, statusCode: number): string {
   }
 
   if (isRecord(body)) {
-    if (typeof body.message === 'string') {
+    if (typeof body.message === 'string' && body.message.trim().length > 0) {
       return body.message;
     }
 
     if (Array.isArray(body.message)) {
       const firstStringMessage = body.message.find(
-        (message: unknown): message is string => typeof message === 'string',
+        (message: unknown): message is string =>
+          typeof message === 'string' && message.trim().length > 0,
       );
 
       if (firstStringMessage) {
@@ -45,7 +52,11 @@ function getNormalizedMessage(body: ExceptionBody, statusCode: number): string {
   return getReasonPhrase(statusCode);
 }
 
-function getErrorCode(exception: HttpException, body: ExceptionBody): string | undefined {
+function getErrorCode(
+  exception: HttpException,
+  body: ExceptionBody,
+  statusCode: number,
+): string | undefined {
   if (typeof exception.errorCode === 'string' && exception.errorCode.length > 0) {
     return exception.errorCode;
   }
@@ -54,7 +65,7 @@ function getErrorCode(exception: HttpException, body: ExceptionBody): string | u
     return body.errorCode;
   }
 
-  return undefined;
+  return STATUS_ERROR_CODES[statusCode];
 }
 
 function getErrorContext(body: ExceptionBody): Record<string, unknown> | undefined {
@@ -63,6 +74,14 @@ function getErrorContext(body: ExceptionBody): Record<string, unknown> | undefin
   }
 
   return isRecord(body.ctx) ? body.ctx : undefined;
+}
+
+function formatUnknownException(exception: unknown): string {
+  try {
+    return JSON.stringify(exception) ?? String(exception);
+  } catch {
+    return String(exception);
+  }
 }
 
 @Catch()
@@ -88,7 +107,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         return;
       }
 
-      const errorCode = getErrorCode(exception, body);
+      const errorCode = getErrorCode(exception, body, statusCode);
       const ctx = getErrorContext(body);
 
       const envelope: ApiErrorBody = {
@@ -110,12 +129,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof Error) {
       this.logger.error(exception.message, exception.stack);
     } else {
-      this.logger.error('Unhandled exception', JSON.stringify(exception));
+      this.logger.error('Unhandled exception', formatUnknownException(exception));
     }
 
     const envelope: Omit<ApiErrorBody, 'ctx'> = {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       error: getReasonPhrase(HttpStatus.INTERNAL_SERVER_ERROR),
+      errorCode: ERROR_CODES.INTERNAL_ERROR,
       message: 'Internal server error',
     };
 

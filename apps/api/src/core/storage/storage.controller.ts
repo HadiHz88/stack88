@@ -22,6 +22,8 @@ import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
 import { STORAGE_SIGNED_PATH } from '../../config/configs/storage.config.js';
 
+const MAX_SIGNED_UPLOAD_BYTES = 10 * 1024 * 1024;
+
 @ApiExcludeController()
 @Controller({ path: STORAGE_SIGNED_PATH, version: VERSION_NEUTRAL })
 @AllowAnonymous()
@@ -42,11 +44,14 @@ export class StorageSignedController {
   }
 
   @Put()
-  upload(@Req() req: NodeRequest): Promise<StorageWriteResult> {
+  upload(
+    @Req() req: NodeRequest,
+    @Res({ passthrough: true }) res: NodeResponse,
+  ): Promise<StorageWriteResult> {
     if (!(this.disk instanceof LocalDisk)) {
       throw new NotFoundException();
     }
 
-    return receiveSignedUpload(this.disk, { req });
+    return receiveSignedUpload(this.disk, { req, res, maxSize: MAX_SIGNED_UPLOAD_BYTES });
   }
 }

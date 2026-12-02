@@ -1,12 +1,28 @@
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
+import { z } from 'zod';
 
-import { env } from '../config/env.js';
+if (process.env.NODE_ENV !== 'production' && existsSync('.env')) {
+  process.loadEnvFile();
+}
+
+const migrateEnvSchema = z.object({
+  DATABASE_URL: z.string().min(1, { error: 'DATABASE_URL is required to run migrations' }),
+});
 
 async function runMigrations(): Promise<void> {
-  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  const { DATABASE_URL } = migrateEnvSchema.parse(process.env);
+  const pool = new Pool({
+    connectionString: DATABASE_URL,
+    connectionTimeoutMillis: 5_000,
+  });
+
+  pool.on('error', (error) => {
+    console.error('Migration pool error:', error);
+  });
 
   try {
     const db = drizzle({ client: pool });

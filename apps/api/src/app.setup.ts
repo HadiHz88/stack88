@@ -8,8 +8,6 @@ import {
   type NodeResponse,
 } from '@nestjs/platform-node';
 
-import { ERROR_CODES, type ApiErrorBody } from '@monostack-kit/schemas';
-
 import { appConfig } from './config/configs/app.config.js';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter.js';
 import { RequestLoggingInterceptor } from './core/interceptors/request-logging.interceptor.js';
@@ -17,7 +15,6 @@ import { createValidationPipe } from './core/pipes/validation.pipe.js';
 import { AUTH_BASE_PATH } from './lib/better-auth/better-auth.factory.js';
 import { setupSwagger } from './lib/swagger/swagger.factory.js';
 
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const REQUEST_ID_HEADER = 'x-request-id';
 const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{1,128}$/;
 
@@ -43,16 +40,15 @@ export async function configureApp(app: NestNodeApplication): Promise<void> {
     req.headers[REQUEST_ID_HEADER] = requestId;
     res.setHeader(REQUEST_ID_HEADER, requestId);
 
-    res.setHeader('x-content-type-options', 'nosniff');
-    res.setHeader('referrer-policy', 'no-referrer');
-    res.setHeader('x-frame-options', 'DENY');
-    res.setHeader('x-dns-prefetch-control', 'off');
-
-    if (isProduction) {
-      res.setHeader('strict-transport-security', 'max-age=31536000; includeSubDomains');
-    }
-
     next();
+  });
+
+  // Disable CSP so Scalar at /docs can load its bundle; allow cross-origin embeds for signed storage assets.
+  app.useSecurityHeaders({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    xFrameOptions: { action: 'deny' },
+    strictTransportSecurity: isProduction,
   });
 
   app.enableCors({
@@ -63,31 +59,13 @@ export async function configureApp(app: NestNodeApplication): Promise<void> {
     credentials: true,
   });
 
-  // CORS hides responses from untrusted origins but does not block same-site
-  // simple/form writes carrying Lax cookies. Better Auth checks `/api/auth/*` itself.
-  app.use((req: NodeRequest, res: NodeResponse, next: (error?: unknown) => void) => {
-    const path = req.originalUrl ?? req.url ?? '';
-    const { origin, host } = req.headers;
-
-    if (
-      SAFE_METHODS.has(req.method ?? '') ||
-      path.startsWith(AUTH_BASE_PATH) ||
-      origin === undefined ||
-      trustedOrigins.includes(origin) ||
-      URL.parse(origin)?.host === host
-    ) {
-      next();
-      return;
-    }
-
-    const body: ApiErrorBody = {
-      statusCode: 403,
-      error: 'Forbidden',
-      errorCode: ERROR_CODES.INVALID_ORIGIN,
-      message: `A write from ${origin} is refused: it is not a trusted origin.`,
-    };
-
-    res.status(body.statusCode).json(body);
+  // Fetch-metadata + Origin/Host CSRF protection; Better Auth enforces its own origin check on /api/auth.
+  app.enableCsrfProtection({
+    trustedOrigins: webOrigins,
+    exclude: (req: NodeRequest) => {
+      const path = (req.originalUrl ?? req.url ?? '').split('?')[0] ?? '';
+      return path === AUTH_BASE_PATH || path.startsWith(`${AUTH_BASE_PATH}/`);
+    },
   });
 
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });

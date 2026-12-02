@@ -31,6 +31,7 @@ describe('HttpExceptionFilter', () => {
     expect(json).toHaveBeenCalledWith({
       statusCode: 404,
       error: 'Not Found',
+      errorCode: 'NOT_FOUND',
       message: 'No such post',
     });
   });
@@ -120,14 +121,17 @@ describe('HttpExceptionFilter', () => {
     expect(json).toHaveBeenCalledWith({
       statusCode: 500,
       error: 'Internal Server Error',
+      errorCode: 'INTERNAL_ERROR',
       message: 'Internal server error',
     });
   });
 
-  it('hides a non-Error throw behind a 500 too', () => {
+  it('hides a non-Error throw (including circular objects) behind a 500 too', () => {
     const { host, status } = createHost();
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
 
-    filter.catch('boom', host);
+    filter.catch(circular, host);
 
     expect(status).toHaveBeenCalledWith(500);
   });

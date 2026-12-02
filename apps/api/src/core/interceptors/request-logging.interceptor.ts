@@ -1,4 +1,6 @@
 import {
+  HttpException,
+  HttpStatus,
   Injectable,
   Logger,
   type CallHandler,
@@ -15,20 +17,31 @@ export class RequestLoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler) {
     const request = context.switchToHttp().getRequest<NodeRequest>();
     const start = Date.now();
+    // Strip query parameters so signed-URL signatures are never logged.
+    const url = (request.originalUrl ?? request.url ?? '').split('?')[0];
+    const requestId = request.headers['x-request-id'];
+
+    const logRequest = (statusCode: number) => {
+      this.logger.log('HTTP request', {
+        ...(typeof requestId === 'string' ? { requestId } : {}),
+        method: request.method,
+        url,
+        statusCode,
+        durationMs: Date.now() - start,
+      });
+    };
 
     return next.handle().pipe(
-      tap(() => {
-        const response = context.switchToHttp().getResponse<NodeResponse>();
-        const durationMs = Date.now() - start;
-        const requestId = request.headers['x-request-id'];
-
-        this.logger.log('HTTP request', {
-          ...(typeof requestId === 'string' ? { requestId } : {}),
-          method: request.method,
-          url: request.originalUrl ?? request.url,
-          statusCode: response.statusCode,
-          durationMs,
-        });
+      tap({
+        next: () => {
+          const response = context.switchToHttp().getResponse<NodeResponse>();
+          logRequest(response.statusCode);
+        },
+        error: (error: unknown) => {
+          const statusCode =
+            error instanceof HttpException ? error.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+          logRequest(statusCode);
+        },
       }),
     );
   }

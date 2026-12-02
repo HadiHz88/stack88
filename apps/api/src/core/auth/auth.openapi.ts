@@ -7,6 +7,7 @@ import { AUTH_BASE_PATH, type Auth } from '../../lib/better-auth/better-auth.fac
 export type AuthOpenApiFragment = {
   paths: OpenAPIObject['paths'];
   schemas: Record<string, unknown>;
+  sessionCookieName: string;
 };
 
 const TAG = 'Auth';
@@ -19,7 +20,11 @@ const SCHEMA_PREFIX = 'Auth';
 const SCHEMA_REF = '#/components/schemas/';
 
 export async function getAuthOpenApiFragment(app: INestApplication): Promise<AuthOpenApiFragment> {
-  const document = await app.get<AuthService<Auth>>(AuthService).api.generateOpenAPISchema();
+  const auth = app.get<AuthService<Auth>>(AuthService);
+  const [document, context] = await Promise.all([
+    auth.api.generateOpenAPISchema(),
+    auth.instance.$context,
+  ]);
 
   const paths: Record<string, unknown> = {};
 
@@ -40,7 +45,10 @@ export async function getAuthOpenApiFragment(app: INestApplication): Promise<Aut
     serialized.replaceAll(SCHEMA_REF, `${SCHEMA_REF}${SCHEMA_PREFIX}`),
   );
 
-  return toOpenApi30(fragment) as AuthOpenApiFragment;
+  return {
+    ...(toOpenApi30(fragment) as Pick<AuthOpenApiFragment, 'paths' | 'schemas'>),
+    sessionCookieName: context.authCookies.sessionToken.name,
+  };
 }
 
 function toOpenApi30(value: unknown): unknown {
@@ -55,10 +63,13 @@ function toOpenApi30(value: unknown): unknown {
   const result: Record<string, unknown> = {};
 
   for (const [key, child] of Object.entries(value)) {
-    if (key === 'type' && Array.isArray(child) && child.length === 2 && child[1] === 'null') {
-      result.type = child[0];
-      result.nullable = true;
-      continue;
+    if (key === 'type' && Array.isArray(child) && child.length === 2 && child.includes('null')) {
+      const nonNullType: unknown = child.find((entry) => entry !== 'null');
+      if (typeof nonNullType === 'string') {
+        result.type = nonNullType;
+        result.nullable = true;
+        continue;
+      }
     }
 
     result[key] = toOpenApi30(child);

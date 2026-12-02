@@ -3,12 +3,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { getDrizzleToken } from '@nestjs/drizzle';
+import { Mailer } from '@nestjs/mail';
 import type { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { ERROR_CODES, userSchema } from '@monostack-kit/schemas';
 
@@ -126,27 +127,27 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     expect(user.role).toBe('user');
   });
 
-  it('refuses non-safe writes from untrusted origins with INVALID_ORIGIN', async () => {
+  it('refuses non-safe cross-origin writes from untrusted origins', async () => {
     const response = await adapter.inject({
       method: 'POST',
       url: '/v1/users/me',
-      headers: { origin: 'https://untrusted.example' },
+      headers: { origin: 'https://untrusted.example', host: 'localhost:3000' },
     });
 
     expect(response.statusCode).toBe(403);
     expect(response.json()).toMatchObject({
       statusCode: 403,
-      errorCode: ERROR_CODES.INVALID_ORIGIN,
+      errorCode: ERROR_CODES.FORBIDDEN,
     });
   });
 
-  it('supports signed upload and signed download through @nestjs/storage LocalDisk', async () => {
+  it('supports signed text and JSON uploads and signed downloads through @nestjs/storage LocalDisk', async () => {
     const disk = app.get(StorageDisk);
-    const content = 'hello monostack storage';
+    const content = JSON.stringify({ hello: 'monostack storage' });
 
-    const upload = await disk.signedUpload('smoke/hello.txt', {
+    const upload = await disk.signedUpload('smoke/payload.json', {
       expiresIn: '5m',
-      contentType: 'text/plain',
+      contentType: 'application/json',
       contentLength: Buffer.byteLength(content),
     });
 
@@ -158,8 +159,9 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
       payload: content,
     });
     expect(put.statusCode).toBe(200);
+    expect(put.headers.etag).toBeTruthy();
 
-    const downloadUrl = new URL(await disk.signedUrl('smoke/hello.txt', { expiresIn: '5m' }));
+    const downloadUrl = new URL(await disk.signedUrl('smoke/payload.json', { expiresIn: '5m' }));
     const get = await adapter.inject({
       method: 'GET',
       url: `${downloadUrl.pathname}${downloadUrl.search}`,
@@ -168,26 +170,48 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     expect(get.body).toBe(content);
   });
 
-  it('composes localized auth emails via MailComposer (@nestjs/mail + @nestjs/i18n)', async () => {
-    const { MailComposer } = await import('./core/mail/mail.composer.js');
-    const composer = app.get(MailComposer);
+  it('sends localized Better Auth emails matching Accept-Language via MailComposer', async () => {
+    const mailer = app.get(Mailer);
+    const sendSpy = vi.spyOn(mailer, 'send');
 
-    await expect(
-      composer.sendResetPassword({
-        to: 'ada@example.com',
-        name: 'Ada',
-        url: 'http://localhost:5174/reset?token=abc',
-        locale: 'fr',
+    const response = await adapter.inject({
+      method: 'POST',
+      url: '/api/auth/request-password-reset',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'http://localhost:5174',
+        'accept-language': 'fr-FR,fr;q=0.9,en;q=0.8',
+      },
+      payload: JSON.stringify({
+        email: 'ada@example.com',
+        redirectTo: 'http://localhost:5174/reset',
       }),
-    ).resolves.toBeUndefined();
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(sendSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'ada@example.com',
+        subject: 'Réinitialisez votre mot de passe monostack-kit',
+      }),
+    );
+
+    sendSpy.mockRestore();
   });
 
-  it('exposes /docs-json with both Nest /v1 routes and Better Auth routes', async () => {
+  it('exposes /docs-json and /docs on GET with Nest /v1 and Better Auth routes', async () => {
     const docs = await adapter.inject({ method: 'GET', url: '/docs-json' });
 
     expect(docs.statusCode).toBe(200);
     const spec = docs.json() as { paths: Record<string, unknown> };
     expect(spec.paths['/v1/users/me']).toBeDefined();
     expect(Object.keys(spec.paths).some((path) => path.startsWith('/api/auth/'))).toBe(true);
+
+    const htmlDocs = await adapter.inject({ method: 'GET', url: '/docs' });
+    expect(htmlDocs.statusCode).toBe(200);
+    expect(htmlDocs.headers['content-type']).toContain('text/html');
+
+    const invalidMethod = await adapter.inject({ method: 'POST', url: '/docs-json' });
+    expect(invalidMethod.statusCode).toBe(404);
   });
 });

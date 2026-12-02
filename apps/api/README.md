@@ -10,7 +10,7 @@ probes, and rate limiting, Scalar API reference at `/docs`, and optional traces 
 ```text
 src/
   main.ts                  bootstrap: ConsoleLogger (JSON in prod), route conflict policy, shutdown
-  app.setup.ts             createHttpAdapter (NodeAdapter + trustProxy), CORS, Origin guard, docs
+  app.setup.ts             createHttpAdapter (NodeAdapter + trustProxy), security headers, CSRF, CORS, docs
   app.module.ts            root module graph
   config/
     env.schema.ts          Zod 4 schema over the whole environment, side-effect free
@@ -68,13 +68,14 @@ pnpm --filter @monostack-kit/api dev
 | `db:migrate`      | applies pending migrations with `drizzle-kit`                                             |
 | `db:migrate:prod` | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
 | `db:studio`       | opens Drizzle Studio against `DATABASE_URL`                                               |
-| `auth:generate`   | generates auth tables from `better-auth.generator.ts`                                     |
+| `auth:generate`   | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
 
 ## Environment
 
 `.env` is loaded by Node (`process.loadEnvFile()`) outside production, parsed once at import time by
-`config/env.ts`, and exposed to services through `config/*.config.ts` slices. `env.schema.spec.ts`
-fails if a variable is added to the schema without being documented in `.env.example`.
+`config/env.ts`, and exposed to services through `config/configs/*.config.ts` slices.
+`env.schema.spec.ts` fails if a variable is added to the schema without being documented in
+`.env.example`.
 
 | Variable               | Notes                                                                         |
 | ---------------------- | ----------------------------------------------------------------------------- |
@@ -109,18 +110,20 @@ fails if a variable is added to the schema without being documented in `.env.exa
   its body parser middleware.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
   (`VersioningType.URI`), while `/health`, `/health/live`, `/storage`, `/api/auth/*`, and `/docs`
-  stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated),
-  `x-content-type-options: nosniff`, `referrer-policy: no-referrer`, `x-frame-options: DENY`, and
-  `strict-transport-security` in production.
-- **CORS & Origin guard:** CORS allows only `http(s)://` entries from `TRUSTED_ORIGINS` with
-  credentials. Non-safe HTTP writes (`POST`, `PUT`, `PATCH`, `DELETE`) carrying an untrusted
-  `Origin` header outside `/api/auth/*` are rejected with `403 INVALID_ORIGIN`.
+  stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated)
+  and NestJS 12.6's built-in `useSecurityHeaders()` (`x-content-type-options: nosniff`,
+  `referrer-policy: no-referrer`, `x-frame-options: DENY`, `strict-transport-security` in
+  production).
+- **CORS & CSRF protection:** CORS allows only `http(s)://` entries from `TRUSTED_ORIGINS` with
+  credentials. NestJS 12.6's built-in `enableCsrfProtection()` enforces Fetch Metadata
+  (`Sec-Fetch-Site`) + `Origin`/`Host` checks on state-changing requests outside `/api/auth/*`,
+  where Better Auth runs its own origin check.
 - **Rate limiting & auth guards:** `ThrottlerGuard` (`@nestjs/throttler`) runs before
   `@thallesp/nestjs-better-auth`'s global guard so anonymous floods are throttled before spending a
   session lookup. Better Auth enables email/password + the `admin()` plugin (`role`, `banned`) and
   wires `sendResetPassword` / `sendVerificationEmail` through `MailComposer` (`@nestjs/mail` +
-  `@nestjs/i18n`). Every route is private by default; mark public routes `@AllowAnonymous()` and
-  inject sessions with `@Session()`.
+  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Every route is private by
+  default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
 - **Local signed storage URLs:** When `STORAGE_PROVIDER=local`, `LocalDisk` signs URLs with an
   HMAC key derived from `BETTER_AUTH_SECRET`, and `StorageSignedController` serves `GET`/`PUT`
   `/storage` via `serveSignedUrl` and `receiveSignedUpload` — matching `S3Disk` presigned URLs

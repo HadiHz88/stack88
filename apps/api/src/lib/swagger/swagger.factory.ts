@@ -8,9 +8,9 @@ import { AUTH_BASE_PATH } from '../better-auth/better-auth.factory.js';
 export const DOCS_PATH = 'docs';
 const DOCS_JSON_PATH = `${DOCS_PATH}-json`;
 
-const SESSION_COOKIE_NAME = 'better-auth.session_token';
-
 export async function setupSwagger(app: NestNodeApplication): Promise<void> {
+  const auth = await getAuthOpenApiFragment(app);
+
   const config = new DocumentBuilder()
     .setTitle('monostack-kit API')
     .setDescription(
@@ -19,10 +19,9 @@ export async function setupSwagger(app: NestNodeApplication): Promise<void> {
         'cannot set it — sign in in this browser and "Try it out" will send it.',
     )
     .setVersion('0.0.0')
-    .addCookieAuth(SESSION_COOKIE_NAME)
+    .addCookieAuth(auth.sessionCookieName)
     .build();
 
-  const auth = await getAuthOpenApiFragment(app);
   const generated = SwaggerModule.createDocument(app, config);
 
   const document: OpenAPIObject = {
@@ -34,7 +33,9 @@ export async function setupSwagger(app: NestNodeApplication): Promise<void> {
     },
   } as OpenAPIObject;
 
-  app.use(`/${DOCS_JSON_PATH}`, (_req: NodeRequest, res: NodeResponse) => {
+  const adapter = app.getHttpAdapter();
+
+  adapter.get(`/${DOCS_JSON_PATH}`, (_req: NodeRequest, res: NodeResponse) => {
     res.json(document);
   });
 
@@ -47,9 +48,7 @@ export async function setupSwagger(app: NestNodeApplication): Promise<void> {
     showDeveloperTools: 'never',
   });
 
-  // NodeAdapter's send() defaults to text/plain unless the content type is set first.
-  app.use(`/${DOCS_PATH}`, (req: NodeRequest, res: NodeResponse) => {
-    res.type('html');
+  adapter.get(`/${DOCS_PATH}`, (req: NodeRequest, res: NodeResponse) => {
     reference(req, res);
   });
 }

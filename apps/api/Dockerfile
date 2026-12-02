@@ -5,7 +5,7 @@ ENV TURBO_TELEMETRY_DISABLED=1
 FROM base AS prune
 WORKDIR /repo
 COPY . .
-RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo')" prune @monostack-kit/api --docker
+RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.replace(/^[^0-9]+/, "")')" prune @monostack-kit/api --docker
 
 FROM base AS build
 WORKDIR /repo
@@ -25,6 +25,7 @@ COPY --from=build /bundle/node_modules ./node_modules
 COPY --from=build /bundle/package.json ./package.json
 COPY --from=build /repo/apps/api/dist ./dist
 COPY --from=build /repo/apps/api/drizzle ./drizzle
+RUN mkdir -p /app/.storage && chown node:node /app/.storage
 
 USER node
 EXPOSE 3000

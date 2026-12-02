@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Shared JSON translation catalogs consumed by the API and product apps.",
+  "files": [
+    "locales"
+  ],
   "exports": {
     "./package.json": "./package.json",
     "./locales/*": "./locales/*"

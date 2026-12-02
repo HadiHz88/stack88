@@ -11,7 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",
-    "auth:generate": "pnpm dlx auth@1.7.29 generate --config src/lib/better-auth/better-auth.generator.ts --output src/database/schema/auth.ts -y",
+    "auth:generate": "pnpm dlx auth@1.7.29 generate --config src/lib/better-auth/better-auth.generator.ts --output src/database/schema/.auth.generated.ts -y",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:prod": "node dist/database/migrate.js",
