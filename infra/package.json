@@ -5,7 +5,7 @@
   "type": "module",
   "main": "index.ts",
   "scripts": {
-    "lint": "pnpm exec oxlint .",
+    "lint": "pnpm exec oxlint --type-aware .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -15,6 +15,6 @@
     "@monostack-kit/oxlint-config": "workspace:*",
     "@monostack-kit/ts-config": "workspace:*",
     "@types/node": "^24.0.0",
-    "typescript": "^6.0.2"
+    "typescript": "~6.0.3"
   }
 }

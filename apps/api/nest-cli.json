@@ -4,6 +4,13 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
+    "builder": {
+      "type": "swc",
+      "options": {
+        "extensions": [".js", ".ts", ".tsx"]
+      }
+    },
+    "typeCheck": true,
     "tsConfigPath": "tsconfig.build.json"
   }
 }

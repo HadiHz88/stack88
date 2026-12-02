@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
@@ -19,7 +20,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tanstackRouter({
         target: 'react',
-        autoCodeSplitting: true,
+        // @tanstack/router-plugin interpolates the file path into single quotes unescaped.
+        autoCodeSplitting: !process.cwd().includes("'"),
         // Keeps the generated tree byte-identical to Prettier's output.
         semicolons: true,
       }),
@@ -28,7 +30,7 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       // Keep in sync with tsconfig.json and vitest.config.ts.
-      alias: { $: new URL('./src', import.meta.url).pathname },
+      alias: { $: fileURLToPath(new URL('./src', import.meta.url)) },
     },
   };
 });

@@ -17,6 +17,7 @@ minimumReleaseAge: 0
 allowBuilds:
   '@prisma/client': false
   '@scarf/scarf': false
+  '@swc/core': false
   better-sqlite3: false
   esbuild: true
   protobufjs: true

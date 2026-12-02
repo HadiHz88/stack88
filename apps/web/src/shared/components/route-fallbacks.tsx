@@ -9,7 +9,7 @@ export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
       </p>
       {import.meta.env.DEV ? (
         <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-left text-xs text-muted">
-          {error.message}
+          {error instanceof Error ? error.message : String(error)}
         </pre>
       ) : null}
       <button
