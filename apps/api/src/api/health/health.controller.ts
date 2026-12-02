@@ -2,10 +2,11 @@ import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { HealthCheck, HealthCheckService, type HealthCheckResult } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
-import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
-import { DatabaseHealthIndicator } from './database.health.js';
-import { RedisHealthIndicator } from './redis.health.js';
+import { AllowAnonymous } from '../../core/auth/auth.decorators.js';
+import { DatabaseHealthIndicator } from './database.health-indicator.js';
+import { HEALTH_INDICATOR_KEYS } from './health.constants.js';
+import { RedisHealthIndicator } from './redis.health-indicator.js';
 
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 @AllowAnonymous()
@@ -25,8 +26,8 @@ export class HealthController {
   })
   check(): Promise<HealthCheckResult> {
     return this.health.check([
-      () => this.database.isHealthy('database'),
-      () => this.redis.isHealthy('redis'),
+      () => this.database.isHealthy(HEALTH_INDICATOR_KEYS.DATABASE),
+      () => this.redis.isHealthy(HEALTH_INDICATOR_KEYS.REDIS),
     ]);
   }
 

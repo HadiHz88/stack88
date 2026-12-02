@@ -1,16 +1,14 @@
 import { ConsoleLogger, Logger } from '@nestjs/common';
-import type { ConfigType } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestNodeApplication } from '@nestjs/platform-node';
 
+import { REDACTED_LOG_FIELDS } from './app.constants.js';
 import { AppModule } from './app.module.js';
 import { configureApp, createHttpAdapter } from './app.setup.js';
-import { appConfig } from './config/configs/app.config.js';
+import { appConfig, type AppConfig } from './config/configs/app.config.js';
 import { isProduction } from './config/env.js';
-import { observeInstrument } from './lib/observe/observe.factory.js';
-import { DOCS_PATH } from './lib/swagger/swagger.factory.js';
-
-const REDACTED_LOG_FIELDS = ['password', 'token', 'secret', 'authorization', 'cookie'];
+import { observeInstrument } from './lib/observe/observe.setup.js';
+import { DOCS_PATH } from './lib/swagger/swagger.constants.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestNodeApplication>(AppModule, createHttpAdapter(), {
@@ -29,7 +27,7 @@ async function bootstrap(): Promise<void> {
 
   await configureApp(app);
 
-  const { nodeEnv, port, docs } = app.get<ConfigType<typeof appConfig>>(appConfig.KEY);
+  const { nodeEnv, port, docs } = app.get<AppConfig>(appConfig.KEY);
 
   await app.listen(port);
 
@@ -40,11 +38,13 @@ async function bootstrap(): Promise<void> {
   }
 }
 
-bootstrap().catch((error: unknown) => {
+try {
+  await bootstrap();
+} catch (error: unknown) {
   Logger.error(
     'Failed to start the API',
     error instanceof Error ? error.stack : String(error),
     'Bootstrap',
   );
   process.exit(1);
-});
+}

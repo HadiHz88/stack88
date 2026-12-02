@@ -3,10 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { userSchema, type User } from '@monostack-kit/schemas';
 
 import type { SessionUser } from '../../core/auth/auth.types.js';
-
-function toIsoString(value: Date | string): string {
-  return typeof value === 'string' ? new Date(value).toISOString() : value.toISOString();
-}
+import { toIsoString } from './users.utils.js';
 
 @Injectable()
 export class UsersService {

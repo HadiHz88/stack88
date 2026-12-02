@@ -1,4 +1,4 @@
-import { registerAs } from '@nestjs/config';
+import { registerAs, type ConfigType } from '@nestjs/config';
 
 import { env } from '../env.js';
 
@@ -8,3 +8,5 @@ export const cacheConfig = registerAs('cache', () => ({
     url: env.REDIS_URL,
   },
 }));
+
+export type CacheConfig = ConfigType<typeof cacheConfig>;

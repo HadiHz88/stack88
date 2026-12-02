@@ -5,11 +5,11 @@ import {
   ApiOperation,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Session } from '@thallesp/nestjs-better-auth';
 
 import { usersContract } from '@monostack-kit/contracts';
 import type { User } from '@monostack-kit/schemas';
 
+import { Session } from '../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../core/auth/auth.types.js';
 import { UsersService } from './users.service.js';
 

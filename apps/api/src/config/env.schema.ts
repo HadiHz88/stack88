@@ -3,13 +3,23 @@ import { z } from 'zod';
 const optional = z
   .string()
   .optional()
-  .transform((value) => (value !== undefined && value.trim() !== '' ? value : undefined));
+  .transform((value) => (value !== undefined && value.trim() !== '' ? value.trim() : undefined));
 
 const optionalBoolean = optional.pipe(
   z
     .enum(['true', 'false'])
     .optional()
     .transform((value) => (value === undefined ? undefined : value === 'true')),
+);
+
+const optionalUrl = optional.pipe(z.url().optional());
+
+const optionalEmail = optional.pipe(z.email().optional());
+
+const optionalRedisUrl = optional.pipe(
+  z
+    .url({ protocol: /^rediss?$/, error: 'REDIS_URL must be a redis:// or rediss:// URL' })
+    .optional(),
 );
 
 const originEntrySchema = z.string().transform((entry, ctx) => {
@@ -57,7 +67,10 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
-    DATABASE_URL: z.string().min(1),
+    DATABASE_URL: z.url({
+      protocol: /^postgres(?:ql)?$/,
+      error: 'DATABASE_URL must be a postgres:// or postgresql:// URL',
+    }),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
     TRUSTED_ORIGINS: trustedOriginsSchema,
@@ -66,7 +79,7 @@ export const envSchema = z
     OBSERVE_APP_KEY: optional,
     OBSERVE_APP_SECRET: optional,
     EMAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
-    EMAIL_FROM: optional,
+    EMAIL_FROM: optionalEmail,
     RESEND_API_KEY: optional,
     STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
     STORAGE_LOCAL_DIR: z.string().min(1).default('.storage'),
@@ -74,9 +87,9 @@ export const envSchema = z
     S3_REGION: optional,
     S3_ACCESS_KEY_ID: optional,
     S3_SECRET_ACCESS_KEY: optional,
-    S3_ENDPOINT: optional,
+    S3_ENDPOINT: optionalUrl,
     CACHE_PROVIDER: z.enum(['memory', 'redis']).default('memory'),
-    REDIS_URL: optional,
+    REDIS_URL: optionalRedisUrl,
   })
   .refine(
     (value) => (value.OBSERVE_APP_KEY === undefined) === (value.OBSERVE_APP_SECRET === undefined),
@@ -122,6 +135,9 @@ export function parseEnv(source: Record<string, unknown>): Env {
   if (!result.success) {
     throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
   }
+
+  Object.freeze(result.data.TRUSTED_ORIGINS);
+  Object.freeze(result.data.TRUSTED_PROXIES);
 
   return Object.freeze(result.data);
 }

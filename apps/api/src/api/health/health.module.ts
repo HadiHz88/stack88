@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 
-import { DatabaseHealthIndicator } from './database.health.js';
+import { DatabaseHealthIndicator } from './database.health-indicator.js';
 import { HealthController } from './health.controller.js';
-import { RedisHealthIndicator } from './redis.health.js';
+import { RedisHealthIndicator } from './redis.health-indicator.js';
 
 @Module({
   imports: [TerminusModule],

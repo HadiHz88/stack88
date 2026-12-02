@@ -1,4 +1,4 @@
-import type { DrizzleDb } from '../../database/drizzle.factory.js';
+import type { DrizzleDb } from '../../database/database.types.js';
 import { createAuth } from './better-auth.factory.js';
 
 // Built without a database for `pnpm auth:generate`, which reads only the

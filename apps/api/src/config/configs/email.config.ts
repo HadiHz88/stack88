@@ -1,4 +1,4 @@
-import { registerAs } from '@nestjs/config';
+import { registerAs, type ConfigType } from '@nestjs/config';
 
 import { env } from '../env.js';
 
@@ -9,3 +9,5 @@ export const emailConfig = registerAs('email', () => ({
     apiKey: env.RESEND_API_KEY,
   },
 }));
+
+export type EmailConfig = ConfigType<typeof emailConfig>;

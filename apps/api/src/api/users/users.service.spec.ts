@@ -32,8 +32,8 @@ describe('UsersService', () => {
   });
 
   it('rejects a session user the shared contract cannot describe', () => {
-    const invalid = { ...sessionUser, id: 'user_1' } as unknown as SessionUser;
+    const invalid: SessionUser = { ...sessionUser, id: 'user_1' };
 
-    expect(() => new UsersService().toResponse(invalid)).toThrow();
+    expect(() => new UsersService().toResponse(invalid)).toThrow(/UUID/i);
   });
 });

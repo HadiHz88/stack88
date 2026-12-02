@@ -1,9 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { HealthIndicatorService } from '@nestjs/terminus';
+import { HealthIndicatorService, type HealthIndicatorResult } from '@nestjs/terminus';
 
 import { CacheHealthProbe } from '../../core/cache/cache-health.probe.js';
-
-const HEALTH_TIMEOUT_MS = 2_000;
+import { HEALTH_UNREACHABLE_REASON, REDIS_HEALTH_TIMEOUT_MS } from './health.constants.js';
 
 @Injectable()
 export class RedisHealthIndicator {
@@ -14,7 +13,7 @@ export class RedisHealthIndicator {
     private readonly cache: CacheHealthProbe,
   ) {}
 
-  async isHealthy(key: string) {
+  async isHealthy(key: string): Promise<HealthIndicatorResult> {
     const indicator = this.health.check(key);
 
     if (!this.cache.isRedisConfigured) {
@@ -26,17 +25,17 @@ export class RedisHealthIndicator {
         try {
           await this.cache.ping();
         } catch (error: unknown) {
-          this.logger.debug(
+          this.logger.error(
             `Redis health check failed: ${error instanceof Error ? error.name : 'UnknownError'}`,
           );
-          throw new Error('unreachable');
+          throw new Error(HEALTH_UNREACHABLE_REASON);
         }
       })
-      .withTimeout(HEALTH_TIMEOUT_MS);
+      .withTimeout(REDIS_HEALTH_TIMEOUT_MS);
 
     const status = result[key];
     return status?.status === 'up'
       ? indicator.up({ configured: true })
-      : indicator.down({ configured: true, reason: 'unreachable' });
+      : indicator.down({ configured: true, reason: HEALTH_UNREACHABLE_REASON });
   }
 }

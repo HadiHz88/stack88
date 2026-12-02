@@ -1,12 +1,16 @@
-import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
-import type { ArgumentsHost } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  NotFoundException,
+  type ArgumentsHost,
+} from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { HttpExceptionFilter } from './http-exception.filter.js';
 
 function createHost() {
-  const json = vi.fn();
-  const status = vi.fn(() => ({ json }));
+  const json = vi.fn<(payload: unknown) => void>();
+  const status = vi.fn<(code: number) => { json: typeof json }>(() => ({ json }));
   const host = {
     switchToHttp: () => ({ getResponse: () => ({ status }) }),
   } as unknown as ArgumentsHost;
@@ -129,7 +133,7 @@ describe('HttpExceptionFilter', () => {
   it('hides a non-Error throw (including circular objects) behind a 500 too', () => {
     const { host, status } = createHost();
     const circular: Record<string, unknown> = {};
-    circular.self = circular;
+    circular['self'] = circular;
 
     filter.catch(circular, host);
 

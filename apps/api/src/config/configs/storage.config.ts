@@ -1,9 +1,8 @@
 import { createHmac } from 'node:crypto';
-import { registerAs } from '@nestjs/config';
+import { registerAs, type ConfigType } from '@nestjs/config';
 
 import { env } from '../env.js';
-
-export const STORAGE_SIGNED_PATH = 'storage';
+import { STORAGE_SIGNED_PATH, STORAGE_SIGNED_URL_HMAC_LABEL } from './storage.constants.js';
 
 export const storageConfig = registerAs('storage', () => ({
   provider: env.STORAGE_PROVIDER,
@@ -12,7 +11,7 @@ export const storageConfig = registerAs('storage', () => ({
     signedUrlBaseUrl: new URL(`/${STORAGE_SIGNED_PATH}`, env.BETTER_AUTH_URL).href,
     // Domain-separated HMAC key so local signed URLs need no extra env variable.
     signedUrlKey: createHmac('sha256', env.BETTER_AUTH_SECRET)
-      .update('storage-signed-url')
+      .update(STORAGE_SIGNED_URL_HMAC_LABEL)
       .digest(),
   },
   s3: {
@@ -23,3 +22,5 @@ export const storageConfig = registerAs('storage', () => ({
     endpoint: env.S3_ENDPOINT,
   },
 }));
+
+export type StorageConfig = ConfigType<typeof storageConfig>;

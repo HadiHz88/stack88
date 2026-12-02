@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { createValidationPipe } from './validation.pipe.js';
+import { createValidationPipe } from './validation.factory.js';
 
 const schema = z.object({
   title: z.string().min(1),
@@ -32,10 +32,8 @@ describe('the global validation pipe', () => {
   });
 
   it('lets no prototype-polluting key through, and leaves Object.prototype alone', async () => {
-    const parsed = await pipe.transform(
-      JSON.parse(
-        '{"title":"Hello","constructor":{"x":1},"__proto__":{"polluted":true}}',
-      ) as unknown,
+    const parsed: unknown = await pipe.transform(
+      JSON.parse('{"title":"Hello","constructor":{"x":1},"__proto__":{"polluted":true}}'),
       { type: 'body', schema },
     );
 
@@ -50,12 +48,15 @@ describe('the global validation pipe', () => {
   });
 
   it('reports one validation error per issue, addressed by dotted field path', async () => {
-    const error = await pipe
-      .transform({ title: '', tags: [1] }, { type: 'body', schema })
-      .then(() => undefined)
-      .catch((thrown: unknown) => thrown as BadRequestException);
+    let caught: unknown;
+    try {
+      await pipe.transform({ title: '', tags: [1] }, { type: 'body', schema });
+    } catch (thrown: unknown) {
+      caught = thrown;
+    }
 
-    expect(error?.getResponse()).toMatchObject({
+    expect(caught).toBeInstanceOf(BadRequestException);
+    expect((caught as BadRequestException).getResponse()).toMatchObject({
       statusCode: 400,
       error: 'Bad Request',
       errorCode: 'VALIDATION_FAILED',

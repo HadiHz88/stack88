@@ -18,11 +18,10 @@ import {
 } from '@nestjs/storage';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
-import { STORAGE_SIGNED_PATH } from '../../config/configs/storage.config.js';
-
-const MAX_SIGNED_UPLOAD_BYTES = 10 * 1024 * 1024;
+import { STORAGE_SIGNED_PATH } from '../../config/configs/storage.constants.js';
+import { AllowAnonymous } from '../auth/auth.decorators.js';
+import { MAX_SIGNED_UPLOAD_BYTES } from './storage.constants.js';
 
 @ApiExcludeController()
 @Controller({ path: STORAGE_SIGNED_PATH, version: VERSION_NEUTRAL })

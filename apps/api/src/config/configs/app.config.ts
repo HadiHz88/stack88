@@ -1,4 +1,4 @@
-import { registerAs } from '@nestjs/config';
+import { registerAs, type ConfigType } from '@nestjs/config';
 
 import { env, isProduction } from '../env.js';
 
@@ -10,3 +10,5 @@ export const appConfig = registerAs('app', () => ({
   isProduction,
   docs: env.API_DOCS ?? !isProduction,
 }));
+
+export type AppConfig = ConfigType<typeof appConfig>;

@@ -18,18 +18,20 @@ import { relations } from './database/relations.js';
 const storageDir = mkdtempSync(join(tmpdir(), 'monostack-kit-storage-'));
 
 // Set env before importing AppModule because config/env.ts parses at import time.
-process.env.NODE_ENV = 'test';
-process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/monostack_kit_test';
-process.env.BETTER_AUTH_SECRET = 'test-secret-with-at-least-32-characters-0000';
-process.env.BETTER_AUTH_URL = 'http://localhost:3000';
-process.env.TRUSTED_ORIGINS = 'http://localhost:5174,monostack-kit://';
-process.env.STORAGE_PROVIDER = 'local';
-process.env.STORAGE_LOCAL_DIR = storageDir;
-process.env.EMAIL_PROVIDER = 'log';
-process.env.CACHE_PROVIDER = 'memory';
+process.env['NODE_ENV'] = 'test';
+process.env['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/monostack_kit_test';
+process.env['BETTER_AUTH_SECRET'] = 'test-secret-with-at-least-32-characters-0000';
+process.env['BETTER_AUTH_URL'] = 'http://localhost:3000';
+process.env['TRUSTED_ORIGINS'] = 'http://localhost:5174,monostack-kit://';
+process.env['STORAGE_PROVIDER'] = 'local';
+process.env['STORAGE_LOCAL_DIR'] = storageDir;
+process.env['EMAIL_PROVIDER'] = 'log';
+process.env['CACHE_PROVIDER'] = 'memory';
 
 function extractCookies(setCookie: string | string[] | undefined): string {
-  if (!setCookie) return '';
+  if (!setCookie) {
+    return '';
+  }
   const list = Array.isArray(setCookie) ? setCookie : [setCookie];
   return list.map((cookie) => cookie.split(';')[0]).join('; ');
 }
@@ -64,8 +66,8 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
   });
 
   afterAll(async () => {
-    await app?.close();
-    await pglite?.close();
+    await app.close();
+    await pglite.close();
     rmSync(storageDir, { recursive: true, force: true });
   });
 
@@ -170,7 +172,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     expect(get.body).toBe(content);
   });
 
-  it('sends localized Better Auth emails matching Accept-Language via MailComposer', async () => {
+  it('sends localized Better Auth emails matching Accept-Language via MailService', async () => {
     const mailer = app.get(Mailer);
     const sendSpy = vi.spyOn(mailer, 'send');
 
@@ -203,7 +205,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     const docs = await adapter.inject({ method: 'GET', url: '/docs-json' });
 
     expect(docs.statusCode).toBe(200);
-    const spec = docs.json() as { paths: Record<string, unknown> };
+    const spec = docs.json<{ paths: Record<string, unknown> }>();
     expect(spec.paths['/v1/users/me']).toBeDefined();
     expect(Object.keys(spec.paths).some((path) => path.startsWith('/api/auth/'))).toBe(true);
 

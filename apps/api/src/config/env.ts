@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 
 import { parseEnv } from './env.schema.js';
 
-if (process.env.NODE_ENV !== 'production' && existsSync('.env')) {
+if (process.env['NODE_ENV'] !== 'production' && existsSync('.env')) {
   process.loadEnvFile();
 }
 

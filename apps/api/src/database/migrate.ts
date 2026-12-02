@@ -5,7 +5,9 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 import { z } from 'zod';
 
-if (process.env.NODE_ENV !== 'production' && existsSync('.env')) {
+import { DB_CONNECT_TIMEOUT_MS } from './database.constants.js';
+
+if (process.env['NODE_ENV'] !== 'production' && existsSync('.env')) {
   process.loadEnvFile();
 }
 
@@ -17,7 +19,7 @@ async function runMigrations(): Promise<void> {
   const { DATABASE_URL } = migrateEnvSchema.parse(process.env);
   const pool = new Pool({
     connectionString: DATABASE_URL,
-    connectionTimeoutMillis: 5_000,
+    connectionTimeoutMillis: DB_CONNECT_TIMEOUT_MS,
   });
 
   pool.on('error', (error) => {
@@ -32,7 +34,9 @@ async function runMigrations(): Promise<void> {
   }
 }
 
-runMigrations().catch((error: unknown) => {
+try {
+  await runMigrations();
+} catch (error: unknown) {
   console.error('Migration failed:', error);
   process.exit(1);
-});
+}

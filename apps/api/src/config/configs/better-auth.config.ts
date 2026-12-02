@@ -1,4 +1,4 @@
-import { registerAs } from '@nestjs/config';
+import { registerAs, type ConfigType } from '@nestjs/config';
 
 import { env, isProduction } from '../env.js';
 
@@ -11,3 +11,5 @@ export const betterAuthConfig = registerAs('betterAuth', () => ({
   // schema endpoint, so it follows the exact same flag as /docs.
   describeRoutes: env.API_DOCS ?? !isProduction,
 }));
+
+export type BetterAuthConfig = ConfigType<typeof betterAuthConfig>;
