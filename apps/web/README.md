@@ -117,15 +117,18 @@ plugins automatically.
 `lib/api-client.ts` is the seam for everything that is not auth: `apiFetch(path, { schema })` sends
 credentials, parses the response with a Zod schema and rejects with a typed `ApiError`. The envelope
 it parses is `apiErrorSchema` from `@monostack-kit/schemas` — the same definition the API's filter
-emits — so `error.ctx?.validationErrors` is typed rather than cast. Transport failures and responses
-that do not match their schema become `ApiError` too, so one `instanceof` check covers every failure;
-those carry their reason on `cause`, leaving `ctx` to mean only "what the API sent".
+emits — so `error.errorCode` and `error.ctx?.validationErrors` are typed rather than cast.
+Transport failures and responses that do not match their schema become `ApiError` too, so one
+`instanceof` check covers every failure; those carry their reason on `cause`, leaving `ctx` to mean
+only "what the API sent".
 
-`features/users` is the one consumer: `getMe()` calls `/users/me` with `userSchema` from
-`@monostack-kit/schemas` — the same schema the API validates the response with — `meQueryOptions`
-wraps it for TanStack Query, and `ProfileCard` reads it on `/`. It fetches from the component, not
-from a route loader, because the `/_app` session guard is a component: a loader would run before the
-redirect and get a 401. Move the guard to `beforeLoad` and the pattern becomes a route loader calling
+For endpoints declared in `@monostack-kit/contracts`, prefer `callEndpoint(contract, options)` — it
+derives the HTTP method, interpolated path params, query string, body type, and Zod response schema
+directly from the shared contract. `features/users` is the worked example: `getMe()` calls
+`callEndpoint(usersContract.me, { signal })`, `meQueryOptions` wraps it for TanStack Query, and
+`ProfileCard` reads it on `/`. It fetches from the component, not from a route loader, because the
+`/_app` session guard is a component: a loader would run before the redirect and get a 401. Move
+the guard to `beforeLoad` and the pattern becomes a route loader calling
 `queryClient.ensureQueryData(meQueryOptions)`, with the component reading the warm cache.
 
 ## Adding a feature

@@ -1,0 +1,14 @@
+.git
+.github
+.turbo
+node_modules
+**/node_modules
+**/dist
+**/.astro
+**/.expo
+**/.storage
+.env
+**/.env
+**/.env.*.local
+!apps/api/.env.example
+!apps/web/.env.example

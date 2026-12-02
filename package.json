@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "depcruise": "depcruise --config .dependency-cruiser.js apps packages infra",
+    "template:init": "node scripts/init-template.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm knip && pnpm depcruise"
   },
   "devDependencies": {
