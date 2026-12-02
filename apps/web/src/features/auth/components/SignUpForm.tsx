@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-
-import { useI18n } from '$/lib/i18n';
 
 import { useSignUp } from '../hooks/useSignUp';
 import { signUpFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
@@ -14,7 +13,7 @@ type Props = {
 type FieldErrors = Partial<Record<'name' | 'email' | 'password', AuthValidationKey>>;
 
 export function SignUpForm({ redirect }: Props) {
-  const { t } = useI18n();
+  const { t } = useTranslation('auth');
   const [values, setValues] = useState({ name: '', email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const { signUp, isPending, errorMessage } = useSignUp(redirect);
@@ -44,7 +43,7 @@ export function SignUpForm({ redirect }: Props) {
       <FormField
         autoComplete="name"
         error={fieldErrors.name ? t(fieldErrors.name) : undefined}
-        label={t('auth.fields.name')}
+        label={t('fields.name')}
         name="name"
         onChange={(name) => setValues((current) => ({ ...current, name }))}
         value={values.name}
@@ -52,7 +51,7 @@ export function SignUpForm({ redirect }: Props) {
       <FormField
         autoComplete="email"
         error={fieldErrors.email ? t(fieldErrors.email) : undefined}
-        label={t('auth.fields.email')}
+        label={t('fields.email')}
         name="email"
         onChange={(email) => setValues((current) => ({ ...current, email }))}
         type="email"
@@ -61,7 +60,7 @@ export function SignUpForm({ redirect }: Props) {
       <FormField
         autoComplete="new-password"
         error={fieldErrors.password ? t(fieldErrors.password) : undefined}
-        label={t('auth.fields.password')}
+        label={t('fields.password')}
         name="password"
         onChange={(password) => setValues((current) => ({ ...current, password }))}
         type="password"
@@ -79,7 +78,7 @@ export function SignUpForm({ redirect }: Props) {
         disabled={isPending}
         type="submit"
       >
-        {isPending ? t('auth.signUp.submitting') : t('auth.signUp.submit')}
+        {isPending ? t('signUp.submitting') : t('signUp.submit')}
       </button>
     </form>
   );

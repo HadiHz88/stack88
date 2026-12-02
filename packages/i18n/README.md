@@ -1,7 +1,7 @@
 # @monostack-kit/i18n
 
-Shared JSON translation catalogs and tiny zero-dependency translation helpers consumed by `apps/api`
-(`@nestjs/i18n`), `apps/web`, and `apps/mobile`.
+Shared JSON translation catalogs and locale constants consumed by `apps/api` (`@nestjs/i18n`),
+`apps/web` (`i18next` + `react-i18next`), and `apps/mobile` (`i18next` + `react-i18next`).
 
 ## Layout
 
@@ -16,9 +16,12 @@ locales/
     auth.json
     emails.json
 src/
-  index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, matchLocale, interpolate, createTranslator
+  index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, Locale, isLocale, matchLocale
 ```
 
-`tests/catalogs.spec.ts` enforces that every locale ships the exact same namespaces and nested keys.
+Both `@nestjs/i18n` and `i18next` (configured with `interpolation: { prefix: '{', suffix: '}' }`)
+consume the exact same single-brace `{var}` catalogs. `tests/catalogs.spec.ts` enforces that every
+locale ships identical namespaces and nested keys.
+
 `apps/showcase` intentionally keeps its own compile-time Paraglide catalogs so marketing pages ship
 zero i18n runtime overhead.

@@ -1,20 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 
 import { ForgotPasswordForm } from '$/features/auth/components/ForgotPasswordForm';
-import { useI18n } from '$/lib/i18n';
 
 export const Route = createFileRoute('/_auth/forgot-password')({
   component: ForgotPasswordPage,
 });
 
 function ForgotPasswordPage() {
-  const { t } = useI18n();
+  const { t } = useTranslation('auth');
 
   return (
     <div className="space-y-6">
       <div className="space-y-1.5 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('auth.forgotPassword.title')}</h1>
-        <p className="text-sm text-muted">{t('auth.forgotPassword.subtitle')}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t('forgotPassword.title')}</h1>
+        <p className="text-sm text-muted">{t('forgotPassword.subtitle')}</p>
       </div>
 
       <div className="rounded-lg border border-line bg-surface p-6">
@@ -23,7 +23,7 @@ function ForgotPasswordPage() {
 
       <p className="text-center text-sm text-muted">
         <Link className="font-medium text-accent" to="/sign-in">
-          {t('auth.forgotPassword.backToSignIn')}
+          {t('forgotPassword.backToSignIn')}
         </Link>
       </p>
     </div>

@@ -1,11 +1,16 @@
-import { useI18n } from '$/lib/i18n';
+import { useTranslation } from 'react-i18next';
+
+import { SUPPORTED_LOCALES } from '@monostack-kit/i18n';
+
+import { getLocale, setLocale } from '$/lib/i18n';
 
 export function LocaleSwitcher() {
-  const { locale, locales, setLocale, t } = useI18n();
+  const { t } = useTranslation();
+  const locale = getLocale();
 
   return (
-    <div aria-label={t('common.language')} className="inline-flex items-center gap-1" role="group">
-      {locales.map((code) => {
+    <div aria-label={t('language')} className="inline-flex items-center gap-1" role="group">
+      {SUPPORTED_LOCALES.map((code) => {
         const active = code === locale;
 
         return (
@@ -17,7 +22,7 @@ export function LocaleSwitcher() {
                 : 'rounded px-2 py-1 text-xs font-medium text-muted uppercase hover:text-ink'
             }
             key={code}
-            onClick={() => setLocale(code)}
+            onClick={() => void setLocale(code)}
             type="button"
           >
             {code}

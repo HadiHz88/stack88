@@ -1,9 +1,9 @@
 import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { useSession } from '$/features/auth/hooks/useSession';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target';
-import { useI18n } from '$/lib/i18n';
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
 
 export const Route = createFileRoute('/_auth')({
@@ -14,14 +14,14 @@ export const Route = createFileRoute('/_auth')({
 });
 
 function AuthLayout() {
-  const { t } = useI18n();
+  const { t } = useTranslation();
   const { redirect } = Route.useSearch();
   const { user, isPending } = useSession();
 
   if (isPending) {
     return (
       <main className="grid min-h-svh place-items-center bg-canvas text-sm text-muted">
-        {t('common.loading')}
+        {t('loading')}
       </main>
     );
   }

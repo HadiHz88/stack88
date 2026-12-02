@@ -1,14 +1,13 @@
 import { Link, type ErrorComponentProps } from '@tanstack/react-router';
-
-import { useI18n } from '$/lib/i18n';
+import { useTranslation } from 'react-i18next';
 
 export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
-  const { t } = useI18n();
+  const { t } = useTranslation();
 
   return (
     <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('common.errors.pageErrorTitle')}</h1>
-      <p className="leading-7 text-muted">{t('common.errors.pageErrorBody')}</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{t('errors.pageErrorTitle')}</h1>
+      <p className="leading-7 text-muted">{t('errors.pageErrorBody')}</p>
       {import.meta.env.DEV ? (
         <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-left text-xs text-muted">
           {error instanceof Error ? error.message : String(error)}
@@ -19,21 +18,21 @@ export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
         onClick={reset}
         type="button"
       >
-        {t('common.retry')}
+        {t('retry')}
       </button>
     </section>
   );
 }
 
 export function RouteNotFoundFallback() {
-  const { t } = useI18n();
+  const { t } = useTranslation();
 
   return (
     <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">{t('common.errors.notFoundTitle')}</h1>
-      <p className="leading-7 text-muted">{t('common.errors.notFoundBody')}</p>
+      <h1 className="text-2xl font-semibold tracking-tight">{t('errors.notFoundTitle')}</h1>
+      <p className="leading-7 text-muted">{t('errors.notFoundBody')}</p>
       <Link className="text-sm font-medium text-accent" to="/">
-        {t('common.backHome')}
+        {t('backHome')}
       </Link>
     </section>
   );

@@ -12,8 +12,8 @@ function stubFetch(implementation: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(implementation));
 }
 
-afterEach(() => {
-  setLocale('en');
+afterEach(async () => {
+  await setLocale('en');
   vi.unstubAllGlobals();
 });
 
@@ -114,7 +114,7 @@ describe('callEndpoint', () => {
       response: z.object({ id: z.string(), name: z.string() }),
     });
 
-    setLocale('fr');
+    await setLocale('fr');
 
     const result = await callEndpoint(endpoint, {
       params: { teamId: 'acme' },

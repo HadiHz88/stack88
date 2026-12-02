@@ -1,19 +1,19 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { getLocale, setLocale, t } from './i18n';
+import { getLocale, i18n, setLocale } from './i18n';
 
-afterEach(() => {
-  setLocale('en');
+afterEach(async () => {
+  await setLocale('en');
 });
 
-describe('mobile i18n store', () => {
-  it('switches locales and interpolates shared @monostack-kit/i18n catalogs', () => {
+describe('mobile i18next instance', () => {
+  it('switches locales and interpolates shared @monostack-kit/i18n catalogs', async () => {
     expect(getLocale()).toBe('en');
-    expect(t('auth.signIn.title')).toBe('Sign in');
+    expect(i18n.t('signIn.title', { ns: 'auth' })).toBe('Sign in');
 
-    setLocale('fr');
+    await setLocale('fr');
     expect(getLocale()).toBe('fr');
-    expect(t('auth.signIn.title')).toBe('Connexion');
-    expect(t('auth.signedIn.greeting', { name: 'Ada' })).toBe('Bonjour Ada.');
+    expect(i18n.t('signIn.title', { ns: 'auth' })).toBe('Connexion');
+    expect(i18n.t('signedIn.greeting', { ns: 'auth', name: 'Ada' })).toBe('Bonjour Ada.');
   });
 });

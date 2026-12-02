@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SUPPORTED_LOCALES } from '@monostack-kit/i18n';
 import type { User } from '@monostack-kit/schemas';
 
-import { useI18n } from '../../../lib/i18n';
+import { getLocale, setLocale } from '../../../lib/i18n';
 import { authClient } from '../../auth/api/auth-client';
 import { getMe } from '../api/users.api';
 
 export function ProfileScreen() {
-  const { locale, locales, setLocale, t } = useI18n();
+  const { t } = useTranslation(['auth', 'common']);
+  const locale = getLocale();
   const [profile, setProfile] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -26,7 +29,9 @@ export function ProfileScreen() {
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
-        setError(reason instanceof Error ? reason.message : t('common.profile.loadError'));
+        setError(
+          reason instanceof Error ? reason.message : t('profile.loadError', { ns: 'common' }),
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false);
@@ -46,10 +51,10 @@ export function ProfileScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.localeRow}>
-        {locales.map((code) => (
+        {SUPPORTED_LOCALES.map((code) => (
           <Pressable
             key={code}
-            onPress={() => setLocale(code)}
+            onPress={() => void setLocale(code)}
             style={[styles.localeButton, code === locale && styles.localeActive]}
           >
             <Text style={styles.localeText}>{code.toUpperCase()}</Text>
@@ -57,7 +62,7 @@ export function ProfileScreen() {
         ))}
       </View>
 
-      <Text style={styles.badge}>{t('auth.signedIn.badge').toUpperCase()}</Text>
+      <Text style={styles.badge}>{t('signedIn.badge').toUpperCase()}</Text>
 
       {isLoading ? (
         <ActivityIndicator />
@@ -65,10 +70,12 @@ export function ProfileScreen() {
         <Text style={styles.error}>{error}</Text>
       ) : profile ? (
         <View style={styles.card}>
-          <Text style={styles.name}>{t('auth.signedIn.greeting', { name: profile.name })}</Text>
+          <Text style={styles.name}>{t('signedIn.greeting', { name: profile.name })}</Text>
           <Text style={styles.meta}>{profile.email}</Text>
           {profile.role ? (
-            <Text style={styles.meta}>{t('common.profile.role', { role: profile.role })}</Text>
+            <Text style={styles.meta}>
+              {t('profile.role', { ns: 'common', role: profile.role })}
+            </Text>
           ) : null}
         </View>
       ) : null}
@@ -79,7 +86,7 @@ export function ProfileScreen() {
         style={styles.signOutButton}
       >
         <Text style={styles.signOutText}>
-          {isSigningOut ? t('auth.signedIn.signingOut') : t('auth.signedIn.signOut')}
+          {isSigningOut ? t('signedIn.signingOut') : t('signedIn.signOut')}
         </Text>
       </Pressable>
     </View>

@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-
-import { useI18n } from '$/lib/i18n';
 
 import { useForgotPassword } from '../hooks/useForgotPassword';
 import { forgotPasswordFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
 import { FormField } from './FormField';
 
 export function ForgotPasswordForm() {
-  const { t } = useI18n();
+  const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<AuthValidationKey | undefined>();
   const { requestReset, isPending, isSuccess, submittedEmail, errorMessage } = useForgotPassword();
@@ -31,8 +30,8 @@ export function ForgotPasswordForm() {
   if (isSuccess) {
     return (
       <div className="space-y-2 text-sm" role="status">
-        <p className="font-medium text-ink">{t('auth.forgotPassword.sentTitle')}</p>
-        <p className="text-muted">{t('auth.forgotPassword.sentBody', { email: submittedEmail })}</p>
+        <p className="font-medium text-ink">{t('forgotPassword.sentTitle')}</p>
+        <p className="text-muted">{t('forgotPassword.sentBody', { email: submittedEmail })}</p>
       </div>
     );
   }
@@ -42,7 +41,7 @@ export function ForgotPasswordForm() {
       <FormField
         autoComplete="email"
         error={emailError ? t(emailError) : undefined}
-        label={t('auth.fields.email')}
+        label={t('fields.email')}
         name="email"
         onChange={setEmail}
         type="email"
@@ -60,7 +59,7 @@ export function ForgotPasswordForm() {
         disabled={isPending}
         type="submit"
       >
-        {isPending ? t('auth.forgotPassword.submitting') : t('auth.forgotPassword.submit')}
+        {isPending ? t('forgotPassword.submitting') : t('forgotPassword.submit')}
       </button>
     </form>
   );

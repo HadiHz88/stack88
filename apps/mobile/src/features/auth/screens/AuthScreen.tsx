@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { z } from 'zod';
 
-import { useI18n } from '../../../lib/i18n';
+import { SUPPORTED_LOCALES } from '@monostack-kit/i18n';
+
+import { getLocale, setLocale } from '../../../lib/i18n';
 import { authClient } from '../api/auth-client';
 
 const signInSchema = z.object({
@@ -17,7 +20,8 @@ const signUpSchema = z.object({
 });
 
 export function AuthScreen() {
-  const { locale, locales, setLocale, t } = useI18n();
+  const { t } = useTranslation(['auth', 'common']);
+  const locale = getLocale();
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -31,36 +35,36 @@ export function AuthScreen() {
     if (mode === 'sign-in') {
       const parsed = signInSchema.safeParse({ email, password });
       if (!parsed.success) {
-        setErrorMessage(t('auth.validation.email'));
+        setErrorMessage(t('validation.email'));
         return;
       }
 
       setIsSubmitting(true);
       const { error } = await authClient.signIn.email(parsed.data);
       setIsSubmitting(false);
-      if (error) setErrorMessage(error.message ?? t('common.errors.unexpected'));
+      if (error) setErrorMessage(error.message ?? t('errors.unexpected', { ns: 'common' }));
       return;
     }
 
     const parsed = signUpSchema.safeParse({ name, email, password });
     if (!parsed.success) {
-      setErrorMessage(t('auth.validation.passwordMin'));
+      setErrorMessage(t('validation.passwordMin'));
       return;
     }
 
     setIsSubmitting(true);
     const { error } = await authClient.signUp.email(parsed.data);
     setIsSubmitting(false);
-    if (error) setErrorMessage(error.message ?? t('common.errors.unexpected'));
+    if (error) setErrorMessage(error.message ?? t('errors.unexpected', { ns: 'common' }));
   }
 
   return (
     <View style={styles.container}>
       <View style={styles.localeRow}>
-        {locales.map((code) => (
+        {SUPPORTED_LOCALES.map((code) => (
           <Pressable
             key={code}
-            onPress={() => setLocale(code)}
+            onPress={() => void setLocale(code)}
             style={[styles.localeButton, code === locale && styles.localeActive]}
           >
             <Text style={styles.localeText}>{code.toUpperCase()}</Text>
@@ -68,18 +72,16 @@ export function AuthScreen() {
         ))}
       </View>
 
-      <Text style={styles.title}>
-        {mode === 'sign-in' ? t('auth.signIn.title') : t('auth.signUp.title')}
-      </Text>
+      <Text style={styles.title}>{mode === 'sign-in' ? t('signIn.title') : t('signUp.title')}</Text>
       <Text style={styles.subtitle}>
-        {mode === 'sign-in' ? t('auth.signIn.subtitle') : t('auth.signUp.subtitle')}
+        {mode === 'sign-in' ? t('signIn.subtitle') : t('signUp.subtitle')}
       </Text>
 
       {mode === 'sign-up' ? (
         <TextInput
           autoCapitalize="words"
           onChangeText={setName}
-          placeholder={t('auth.fields.name')}
+          placeholder={t('fields.name')}
           style={styles.input}
           value={name}
         />
@@ -89,14 +91,14 @@ export function AuthScreen() {
         autoCapitalize="none"
         keyboardType="email-address"
         onChangeText={setEmail}
-        placeholder={t('auth.fields.email')}
+        placeholder={t('fields.email')}
         style={styles.input}
         value={email}
       />
 
       <TextInput
         onChangeText={setPassword}
-        placeholder={t('auth.fields.password')}
+        placeholder={t('fields.password')}
         secureTextEntry
         style={styles.input}
         value={password}
@@ -113,7 +115,7 @@ export function AuthScreen() {
           <ActivityIndicator color="#ffffff" />
         ) : (
           <Text style={styles.primaryButtonText}>
-            {mode === 'sign-in' ? t('auth.signIn.submit') : t('auth.signUp.submit')}
+            {mode === 'sign-in' ? t('signIn.submit') : t('signUp.submit')}
           </Text>
         )}
       </Pressable>
@@ -127,8 +129,8 @@ export function AuthScreen() {
       >
         <Text style={styles.switchText}>
           {mode === 'sign-in'
-            ? `${t('auth.signIn.noAccount')} ${t('auth.signIn.createOne')}`
-            : `${t('auth.signUp.hasAccount')} ${t('auth.signUp.signIn')}`}
+            ? `${t('signIn.noAccount')} ${t('signIn.createOne')}`
+            : `${t('signUp.hasAccount')} ${t('signUp.signIn')}`}
         </Text>
       </Pressable>
     </View>

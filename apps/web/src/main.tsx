@@ -6,6 +6,9 @@ import { createRoot } from 'react-dom/client';
 import { ERROR_CODES } from '@monostack-kit/schemas';
 
 import { ApiError } from '$/lib/api-client';
+
+import '$/lib/i18n';
+
 import { RouteErrorFallback, RouteNotFoundFallback } from '$/shared/components/route-fallbacks';
 
 import { routeTree } from './routeTree.gen';

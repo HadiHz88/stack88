@@ -1,14 +1,12 @@
-import { useSyncExternalStore } from 'react';
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
 
 import {
-  createTranslator,
   DEFAULT_LOCALE,
   isLocale,
   matchLocale,
   SUPPORTED_LOCALES,
   type Locale,
-  type MessageArgs,
-  type TranslationKey,
 } from '@monostack-kit/i18n';
 import enAuth from '@monostack-kit/i18n/locales/en/auth.json';
 import enCommon from '@monostack-kit/i18n/locales/en/common.json';
@@ -17,18 +15,19 @@ import frCommon from '@monostack-kit/i18n/locales/fr/common.json';
 
 const STORAGE_KEY = 'monostack-kit:locale';
 
-const WEB_CATALOGS = {
+const resources = {
   en: { common: enCommon, auth: enAuth },
   fr: { common: frCommon, auth: frAuth },
 } as const;
 
-export type WebTranslations = (typeof WEB_CATALOGS)['en'];
-export type WebTranslationKey = TranslationKey<WebTranslations>;
+declare module 'i18next' {
+  interface CustomTypeOptions {
+    defaultNS: 'common';
+    resources: (typeof resources)['en'];
+  }
+}
 
-const translate = createTranslator<WebTranslations>(WEB_CATALOGS);
-const listeners = new Set<() => void>();
-
-function readInitialLocale(): Locale {
+function detectInitialLocale(): Locale {
   try {
     if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
       const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -46,7 +45,23 @@ function readInitialLocale(): Locale {
   return DEFAULT_LOCALE;
 }
 
-let currentLocale: Locale = readInitialLocale();
+const initialLocale = detectInitialLocale();
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: initialLocale,
+  fallbackLng: DEFAULT_LOCALE,
+  supportedLngs: [...SUPPORTED_LOCALES],
+  defaultNS: 'common',
+  ns: ['common', 'auth'],
+  // Match @nestjs/i18n single-brace `{var}` placeholders in @monostack-kit/i18n.
+  interpolation: {
+    escapeValue: false,
+    prefix: '{',
+    suffix: '}',
+  },
+  initAsync: false,
+});
 
 function syncDocumentLang(locale: Locale): void {
   if (typeof document !== 'undefined') {
@@ -54,16 +69,10 @@ function syncDocumentLang(locale: Locale): void {
   }
 }
 
-syncDocumentLang(currentLocale);
+syncDocumentLang(initialLocale);
 
-export function getLocale(): Locale {
-  return currentLocale;
-}
-
-export function setLocale(next: Locale): void {
-  if (next === currentLocale) return;
-
-  currentLocale = next;
+i18n.on('languageChanged', (lng) => {
+  const next = matchLocale(lng) ?? DEFAULT_LOCALE;
   syncDocumentLang(next);
 
   try {
@@ -73,34 +82,15 @@ export function setLocale(next: Locale): void {
   } catch {
     // Ignore storage quota / privacy mode errors.
   }
+});
 
-  for (const listener of listeners) {
-    listener();
-  }
+export function getLocale(): Locale {
+  return matchLocale(i18n.resolvedLanguage ?? i18n.language) ?? DEFAULT_LOCALE;
 }
 
-function subscribeLocale(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+export async function setLocale(next: Locale): Promise<void> {
+  if (next === getLocale()) return;
+  await i18n.changeLanguage(next);
 }
 
-export function t(
-  key: WebTranslationKey,
-  args?: MessageArgs,
-  locale: Locale = currentLocale,
-): string {
-  return translate(locale, key, args);
-}
-
-export function useI18n() {
-  const locale = useSyncExternalStore(subscribeLocale, getLocale, () => DEFAULT_LOCALE);
-
-  return {
-    locale,
-    locales: SUPPORTED_LOCALES,
-    setLocale,
-    t: (key: WebTranslationKey, args?: MessageArgs) => translate(locale, key, args),
-  };
-}
+export { i18n };

@@ -5,8 +5,8 @@ import { usersContract } from '@monostack-kit/contracts';
 import { callEndpoint, MobileApiError } from './api-client';
 import { setLocale } from './i18n';
 
-afterEach(() => {
-  setLocale('en');
+afterEach(async () => {
+  await setLocale('en');
   vi.unstubAllGlobals();
 });
 
@@ -28,7 +28,7 @@ describe('mobile callEndpoint', () => {
       ),
     );
     vi.stubGlobal('fetch', fetchMock);
-    setLocale('fr');
+    await setLocale('fr');
 
     const user = await callEndpoint(usersContract.me, {
       cookie: 'better-auth.session_token=secret',

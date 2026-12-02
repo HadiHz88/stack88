@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-
-import { useI18n } from '$/lib/i18n';
 
 import { useResetPassword } from '../hooks/useResetPassword';
 import { resetPasswordFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
@@ -13,7 +12,7 @@ type Props = {
 };
 
 export function ResetPasswordForm({ token }: Props) {
-  const { t } = useI18n();
+  const { t } = useTranslation('auth');
   const [newPassword, setNewPassword] = useState('');
   const [passwordError, setPasswordError] = useState<AuthValidationKey | undefined>();
   const { resetPassword, isPending, isSuccess, errorMessage } = useResetPassword();
@@ -37,14 +36,14 @@ export function ResetPasswordForm({ token }: Props) {
     return (
       <div className="space-y-4 text-sm" role="status">
         <div className="space-y-1.5">
-          <p className="font-medium text-ink">{t('auth.resetPassword.successTitle')}</p>
-          <p className="text-muted">{t('auth.resetPassword.successBody')}</p>
+          <p className="font-medium text-ink">{t('resetPassword.successTitle')}</p>
+          <p className="text-muted">{t('resetPassword.successBody')}</p>
         </div>
         <Link
           className="inline-block rounded-md bg-accent px-4 py-2 font-medium text-white"
           to="/sign-in"
         >
-          {t('auth.resetPassword.signInNow')}
+          {t('resetPassword.signInNow')}
         </Link>
       </div>
     );
@@ -55,7 +54,7 @@ export function ResetPasswordForm({ token }: Props) {
       <FormField
         autoComplete="new-password"
         error={passwordError ? t(passwordError) : undefined}
-        label={t('auth.fields.newPassword')}
+        label={t('fields.newPassword')}
         name="newPassword"
         onChange={setNewPassword}
         type="password"
@@ -73,7 +72,7 @@ export function ResetPasswordForm({ token }: Props) {
         disabled={isPending}
         type="submit"
       >
-        {isPending ? t('auth.resetPassword.submitting') : t('auth.resetPassword.submit')}
+        {isPending ? t('resetPassword.submitting') : t('resetPassword.submit')}
       </button>
     </form>
   );

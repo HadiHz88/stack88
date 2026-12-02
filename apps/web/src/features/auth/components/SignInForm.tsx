@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-
-import { useI18n } from '$/lib/i18n';
 
 import { useSignIn } from '../hooks/useSignIn';
 import { signInFormSchema, type AuthValidationKey } from '../model/auth-form-schemas';
@@ -15,7 +14,7 @@ type Props = {
 type FieldErrors = Partial<Record<'email' | 'password', AuthValidationKey>>;
 
 export function SignInForm({ redirect }: Props) {
-  const { t } = useI18n();
+  const { t } = useTranslation('auth');
   const [values, setValues] = useState({ email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const { signIn, isPending, errorMessage } = useSignIn(redirect);
@@ -44,7 +43,7 @@ export function SignInForm({ redirect }: Props) {
       <FormField
         autoComplete="email"
         error={fieldErrors.email ? t(fieldErrors.email) : undefined}
-        label={t('auth.fields.email')}
+        label={t('fields.email')}
         name="email"
         onChange={(email) => setValues((current) => ({ ...current, email }))}
         type="email"
@@ -54,7 +53,7 @@ export function SignInForm({ redirect }: Props) {
         <FormField
           autoComplete="current-password"
           error={fieldErrors.password ? t(fieldErrors.password) : undefined}
-          label={t('auth.fields.password')}
+          label={t('fields.password')}
           name="password"
           onChange={(password) => setValues((current) => ({ ...current, password }))}
           type="password"
@@ -62,7 +61,7 @@ export function SignInForm({ redirect }: Props) {
         />
         <div className="text-right">
           <Link className="text-xs font-medium text-accent" to="/forgot-password">
-            {t('auth.signIn.forgotPassword')}
+            {t('signIn.forgotPassword')}
           </Link>
         </div>
       </div>
@@ -78,7 +77,7 @@ export function SignInForm({ redirect }: Props) {
         disabled={isPending}
         type="submit"
       >
-        {isPending ? t('auth.signIn.submitting') : t('auth.signIn.submit')}
+        {isPending ? t('signIn.submitting') : t('signIn.submit')}
       </button>
     </form>
   );

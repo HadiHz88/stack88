@@ -118,9 +118,10 @@ Prettier skip it (see the root `.prettierignore`).
 
 ## Internationalization
 
-`src/lib/i18n.ts` wraps `@monostack-kit/i18n` (`common` and `auth` namespaces in `en` and `fr`)
-behind a tiny `useSyncExternalStore` store persisted in `localStorage`. Both `lib/api-client.ts` and
-`auth-client.ts` forward `getLocale()` as `Accept-Language`, and `LocaleSwitcher` lets visitors
+`src/lib/i18n.ts` configures `i18next` + `react-i18next` over `@monostack-kit/i18n` (`common` and
+`auth` namespaces in `en` and `fr`, with `prefix: '{'` / `suffix: '}'` matching `@nestjs/i18n`),
+typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Both `lib/api-client.ts`
+and `auth-client.ts` forward `getLocale()` as `Accept-Language`, and `LocaleSwitcher` lets visitors
 switch locales from either the auth shell or the app header.
 
 ## Docker

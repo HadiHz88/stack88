@@ -38,7 +38,7 @@ App.tsx                            session gate between AuthScreen and ProfileSc
 src/
   lib/
     env.ts                         Zod-validated EXPO_PUBLIC_API_URL
-    i18n.ts                        @monostack-kit/i18n store (en/fr)
+    i18n.ts                        i18next + react-i18next over @monostack-kit/i18n (en/fr)
     api-client.ts                  contract-typed fetch client forwarding Better Auth cookies + Accept-Language
   features/
     auth/
