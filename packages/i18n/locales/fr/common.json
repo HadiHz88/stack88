@@ -5,6 +5,12 @@
   "home": "Accueil",
   "backHome": "Retour à l'accueil",
   "language": "Langue",
+  "theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
   "errors": {
     "unexpected": "Une erreur est survenue. Veuillez réessayer.",
     "unauthorized": "Veuillez vous connecter pour continuer.",

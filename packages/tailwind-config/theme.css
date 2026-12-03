@@ -1,9 +1,30 @@
-@theme {
+:root {
+  --canvas: oklch(0.985 0.002 247.839);
+  --surface: oklch(1 0 0);
+  --ink: oklch(0.21 0.034 264.665);
+  --muted: oklch(0.446 0.03 256.802);
+  --line: oklch(0.928 0.006 264.531);
+  --accent: oklch(0.546 0.245 262.881);
+  --danger: oklch(0.577 0.245 27.325);
+}
+
+.dark {
+  --canvas: oklch(0.145 0.015 264.665);
+  --surface: oklch(0.205 0.018 264.665);
+  --ink: oklch(0.96 0.004 247.839);
+  --muted: oklch(0.708 0.02 256.802);
+  --line: oklch(0.3 0.018 264.665);
+  --accent: oklch(0.65 0.22 262.881);
+  --danger: oklch(0.704 0.191 22.216);
+}
+
+@theme inline {
   --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --color-canvas: oklch(0.985 0.002 247.839);
-  --color-surface: oklch(1 0 0);
-  --color-ink: oklch(0.21 0.034 264.665);
-  --color-muted: oklch(0.446 0.03 256.802);
-  --color-line: oklch(0.928 0.006 264.531);
-  --color-accent: oklch(0.546 0.245 262.881);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
 }
