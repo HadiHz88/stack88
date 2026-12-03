@@ -1,69 +1,62 @@
-import { useState, type FormEvent } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useSignUp } from '$/features/auth/hooks/useSignUp';
 import { signUpFormSchema } from '$/features/auth/model/auth.schema';
-import type { AuthValidationKey } from '$/features/auth/model/auth.types';
-import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import type { SignUpInput } from '$/features/auth/model/auth.types';
+import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 import { FormField } from '$/shared/components/FormField';
 
 type Props = {
   redirect: string | undefined;
 };
 
-type FieldErrors = Partial<Record<'name' | 'email' | 'password', AuthValidationKey>>;
-
 export function SignUpForm({ redirect }: Props) {
   const { t } = useTranslation('auth');
-  const [values, setValues] = useState({ name: '', email: '', password: '' });
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const { signUp, isPending, errorMessage } = useSignUp(redirect);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignUpInput>({
+    resolver: zodResolver(signUpFormSchema),
+    defaultValues: { name: '', email: '', password: '' },
+  });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const parsed = signUpFormSchema.safeParse(values);
-
-    if (!parsed.success) {
-      setFieldErrors(extractAuthFieldErrors(parsed.error, ['name', 'email', 'password']));
-      return;
-    }
-
-    setFieldErrors({});
-    signUp(parsed.data);
-  }
+  const nameError = resolveAuthValidationKey(errors.name?.message);
+  const emailError = resolveAuthValidationKey(errors.email?.message);
+  const passwordError = resolveAuthValidationKey(errors.password?.message);
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(event) => void handleSubmit((data) => signUp(data))(event)}
+    >
       <FormField
+        {...register('name')}
         autoComplete="name"
-        error={fieldErrors.name ? t(fieldErrors.name) : undefined}
+        error={nameError ? t(nameError) : undefined}
         label={t('fields.name')}
-        name="name"
-        onChange={(name) => setValues((current) => ({ ...current, name }))}
-        value={values.name}
       />
       <FormField
+        {...register('email')}
         autoComplete="email"
-        error={fieldErrors.email ? t(fieldErrors.email) : undefined}
+        error={emailError ? t(emailError) : undefined}
         label={t('fields.email')}
-        name="email"
-        onChange={(email) => setValues((current) => ({ ...current, email }))}
         type="email"
-        value={values.email}
       />
       <FormField
+        {...register('password')}
         autoComplete="new-password"
-        error={fieldErrors.password ? t(fieldErrors.password) : undefined}
+        error={passwordError ? t(passwordError) : undefined}
         label={t('fields.password')}
-        name="password"
-        onChange={(password) => setValues((current) => ({ ...current, password }))}
         type="password"
-        value={values.password}
       />
 
       {errorMessage === null ? null : (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {errorMessage}
         </p>
       )}

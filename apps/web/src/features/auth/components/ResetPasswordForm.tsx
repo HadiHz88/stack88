@@ -1,11 +1,11 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
-import { useState, type FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
 import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
-import type { AuthValidationKey } from '$/features/auth/model/auth.types';
-import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 import { FormField } from '$/shared/components/FormField';
 
 type Props = {
@@ -14,23 +14,15 @@ type Props = {
 
 export function ResetPasswordForm({ token }: Props) {
   const { t } = useTranslation('auth');
-  const [newPassword, setNewPassword] = useState('');
-  const [passwordError, setPasswordError] = useState<AuthValidationKey | undefined>();
   const { resetPassword, isPending, isSuccess, errorMessage } = useResetPassword();
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const parsed = resetPasswordFormSchema.safeParse({ newPassword });
-
-    if (!parsed.success) {
-      setPasswordError(extractAuthFieldErrors(parsed.error, ['newPassword']).newPassword);
-      return;
-    }
-
-    setPasswordError(undefined);
-    resetPassword({ token, newPassword: parsed.data.newPassword });
-  }
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(resetPasswordFormSchema),
+    defaultValues: { newPassword: '' },
+  });
 
   if (isSuccess) {
     return (
@@ -49,20 +41,26 @@ export function ResetPasswordForm({ token }: Props) {
     );
   }
 
+  const passwordError = resolveAuthValidationKey(errors.newPassword?.message);
+
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(event) =>
+        void handleSubmit((data) => resetPassword({ token, newPassword: data.newPassword }))(event)
+      }
+    >
       <FormField
+        {...register('newPassword')}
         autoComplete="new-password"
         error={passwordError ? t(passwordError) : undefined}
         label={t('fields.newPassword')}
-        name="newPassword"
-        onChange={setNewPassword}
         type="password"
-        value={newPassword}
       />
 
       {errorMessage === null ? null : (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {errorMessage}
         </p>
       )}

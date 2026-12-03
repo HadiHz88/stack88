@@ -1,61 +1,55 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
-import { useState, type FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useSignIn } from '$/features/auth/hooks/useSignIn';
 import { signInFormSchema } from '$/features/auth/model/auth.schema';
-import type { AuthValidationKey } from '$/features/auth/model/auth.types';
-import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import type { SignInInput } from '$/features/auth/model/auth.types';
+import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 import { FormField } from '$/shared/components/FormField';
 
 type Props = {
   redirect: string | undefined;
 };
 
-type FieldErrors = Partial<Record<'email' | 'password', AuthValidationKey>>;
-
 export function SignInForm({ redirect }: Props) {
   const { t } = useTranslation('auth');
-  const [values, setValues] = useState({ email: '', password: '' });
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const { signIn, isPending, errorMessage } = useSignIn(redirect);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignInInput>({
+    resolver: zodResolver(signInFormSchema),
+    defaultValues: { email: '', password: '' },
+  });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const parsed = signInFormSchema.safeParse(values);
-
-    if (!parsed.success) {
-      setFieldErrors(extractAuthFieldErrors(parsed.error, ['email', 'password']));
-      return;
-    }
-
-    setFieldErrors({});
-    signIn(parsed.data);
-  }
+  const emailError = resolveAuthValidationKey(errors.email?.message);
+  const passwordError = resolveAuthValidationKey(errors.password?.message);
 
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(event) => void handleSubmit((data) => signIn(data))(event)}
+    >
       <FormField
+        {...register('email')}
         autoComplete="email"
-        error={fieldErrors.email ? t(fieldErrors.email) : undefined}
+        error={emailError ? t(emailError) : undefined}
         label={t('fields.email')}
-        name="email"
-        onChange={(email) => setValues((current) => ({ ...current, email }))}
         type="email"
-        value={values.email}
       />
       <div className="space-y-1.5">
         <FormField
+          {...register('password')}
           autoComplete="current-password"
-          error={fieldErrors.password ? t(fieldErrors.password) : undefined}
+          error={passwordError ? t(passwordError) : undefined}
           label={t('fields.password')}
-          name="password"
-          onChange={(password) => setValues((current) => ({ ...current, password }))}
           type="password"
-          value={values.password}
         />
-        <div className="text-right">
+        <div className="text-end">
           <Link className="text-xs font-medium text-accent" to="/forgot-password">
             {t('signIn.forgotPassword')}
           </Link>
@@ -63,7 +57,7 @@ export function SignInForm({ redirect }: Props) {
       </div>
 
       {errorMessage === null ? null : (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {errorMessage}
         </p>
       )}

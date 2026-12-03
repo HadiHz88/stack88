@@ -24,7 +24,7 @@ export function ProfileCard() {
   if (error !== null) {
     return (
       <SurfaceCard title={title}>
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {error instanceof ApiError ? error.message : t('profile.loadError')}
         </p>
       </SurfaceCard>

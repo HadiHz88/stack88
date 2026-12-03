@@ -1,31 +1,23 @@
-import { useState, type FormEvent } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useForgotPassword } from '$/features/auth/hooks/useForgotPassword';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
-import type { AuthValidationKey } from '$/features/auth/model/auth.types';
-import { extractAuthFieldErrors } from '$/features/auth/utils/auth-validation.utils';
+import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 import { FormField } from '$/shared/components/FormField';
 
 export function ForgotPasswordForm() {
   const { t } = useTranslation('auth');
-  const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState<AuthValidationKey | undefined>();
   const { requestReset, isPending, isSuccess, submittedEmail, errorMessage } = useForgotPassword();
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const parsed = forgotPasswordFormSchema.safeParse({ email });
-
-    if (!parsed.success) {
-      setEmailError(extractAuthFieldErrors(parsed.error, ['email']).email);
-      return;
-    }
-
-    setEmailError(undefined);
-    requestReset(parsed.data.email);
-  }
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(forgotPasswordFormSchema),
+    defaultValues: { email: '' },
+  });
 
   if (isSuccess) {
     return (
@@ -36,20 +28,24 @@ export function ForgotPasswordForm() {
     );
   }
 
+  const emailError = resolveAuthValidationKey(errors.email?.message);
+
   return (
-    <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+    <form
+      className="flex flex-col gap-4"
+      noValidate
+      onSubmit={(event) => void handleSubmit((data) => requestReset(data.email))(event)}
+    >
       <FormField
+        {...register('email')}
         autoComplete="email"
         error={emailError ? t(emailError) : undefined}
         label={t('fields.email')}
-        name="email"
-        onChange={setEmail}
         type="email"
-        value={email}
       />
 
       {errorMessage === null ? null : (
-        <p className="text-sm text-red-600" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {errorMessage}
         </p>
       )}

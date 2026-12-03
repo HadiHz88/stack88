@@ -11,7 +11,7 @@ export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
       <h1 className="text-2xl font-semibold tracking-tight">{t('errors.pageErrorTitle')}</h1>
       <p className="leading-7 text-muted">{t('errors.pageErrorBody')}</p>
       {env.isDev ? (
-        <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-left text-xs text-muted">
+        <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-start text-xs text-muted">
           {error instanceof Error ? error.message : String(error)}
         </pre>
       ) : null}
