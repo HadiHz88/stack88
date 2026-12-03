@@ -1,0 +1,86 @@
+---
+name: add-api-domain
+description: Scaffold a new NestJS domain in apps/api with shared Zod 4 schemas, REST contracts, Swagger metadata, Drizzle access, unit tests, and PGlite smoke coverage. Use when adding an API endpoint, controller, service, or backend domain in this monorepo.
+---
+
+# Add an API Domain
+
+Follow this sequence so the new domain passes `oxlint`, `depcruise`, `knip`, and `vitest` on the first try.
+
+## 1. Shared schemas (`packages/schemas`)
+
+Add role-suffixed files under `packages/schemas/src/`:
+
+- `<entity>.constants.ts` — `UPPER_SNAKE_CASE` numeric/string bounds (`as const`).
+- `<entity>.schema.ts` — Zod 4 schemas using top-level helpers (`z.uuid()`, `z.email()`, `z.url()`, `z.iso.datetime()`, `{ error: '…' }`). Import bounds from `./<entity>.constants.js`.
+- `<entity>.types.ts` — `export type Foo = z.infer<typeof fooSchema>;` (`import type` only, `type` not `interface`).
+- `<entity>.schema.spec.ts` — colocated schema tests.
+- Re-export explicitly from `packages/schemas/src/index.ts` (no `export *`).
+
+## 2. REST contract (`packages/contracts`)
+
+Add `packages/contracts/src/<domain>.contract.ts` using `defineEndpoint`:
+
+```ts
+import { createPostSchema, postSchema } from '@monostack-kit/schemas';
+
+import { defineEndpoint } from './endpoint.factory.js';
+
+export const postsContract = {
+  create: defineEndpoint({
+    method: 'POST',
+    path: '/v1/posts',
+    body: createPostSchema,
+    response: postSchema,
+  }),
+} as const;
+```
+
+- Re-export explicitly from `packages/contracts/src/index.ts`.
+- Rebuild shared packages before typechecking apps:
+  `pnpm --filter @monostack-kit/schemas --filter @monostack-kit/contracts build`
+
+## 3. NestJS domain (`apps/api/src/api/<domain>/`)
+
+Create small, single-responsibility files (ESM `.js` extensions on all relative imports; no barrel `index.ts`):
+
+- `<domain>.constants.ts`, `<domain>.types.ts`, `<domain>.utils.ts` (only as needed)
+- `<domain>.service.ts` — injects `@InjectDrizzle() private readonly db: DrizzleDb` (from `../../database/database.types.js`) and any config slice via `ConfigModule.forFeature(fooConfig)` + `FooConfig` (never import `config/env.ts`).
+- `<domain>.controller.ts` — delegates all DB work to the service; never imports `database/` or `drizzle-orm`.
+  - Auth decorators come from `../../core/auth/auth.decorators.js` (`Session`, `AllowAnonymous`) — never `@thallesp/nestjs-better-auth` or `better-auth`.
+  - Validate request payloads on the parameter decorator so Nest 12 validation and Swagger share one declaration:
+
+```ts
+@Post()
+@ApiOperation({ summary: 'Create a post' })
+@ApiOkResponse({ description: 'Created post.', standardSchema: postsContract.create.response })
+create(
+  @Session() session: AuthSession,
+  @Body({ schema: postsContract.create.body }) body: CreatePostInput,
+): Promise<Post> {
+  return this.postsService.create(session.user.id, body);
+}
+```
+
+- `<domain>.module.ts` — registers controller & service.
+- Register `<Domain>Module` in `apps/api/src/app.module.ts`.
+
+## 4. Tests
+
+- Unit test `<domain>.service.spec.ts` colocated beside the service.
+- End-to-end smoke test in `apps/api/src/app.smoke.spec.ts` using `adapter.inject({ method, url, headers, payload })` against the in-process PGlite DB (no Docker, no listening sockets).
+
+## 5. Boundaries to respect
+
+- `api/<domain>/` never imports sibling `api/<other>/` or `lib/<vendor>/`.
+- `*.controller.ts` never imports `database/` or `drizzle-orm`.
+- Named exports everywhere; no `export *`; no `index.ts` barrel inside `apps/api/src/api/`.
+
+## 6. Verify
+
+```bash
+pnpm --filter @monostack-kit/api typecheck
+pnpm --filter @monostack-kit/api lint
+pnpm --filter @monostack-kit/api test
+pnpm check
+```
