@@ -33,10 +33,11 @@ module.exports = {
       severity: 'error',
       from: {
         pathNot:
-          '([.]spec|[.]test)[.]tsx?$|[.]config[.](?:ts|mts|mjs|js)$|[.]generator[.]ts$|^packages/oxlint-config/|^apps/[^/]+/src/test/',
+          '([.]spec|[.]test)[.]tsx?$|[.]config[.](?:ts|mts|mjs|js)$|[.]generator[.]ts$|^packages/oxlint-config/|^(?:apps|packages)/[^/]+/src/test/',
       },
       to: {
         dependencyTypes: ['npm-dev'],
+        dependencyTypesNot: ['npm-peer'],
         preCompilationOnly: false,
       },
     },
