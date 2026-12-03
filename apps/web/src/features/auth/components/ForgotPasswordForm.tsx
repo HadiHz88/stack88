@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, FormField } from '@monostack-kit/ui';
+import { Button, Callout, FormField, Text } from '@monostack-kit/ui';
 
 import { useForgotPassword } from '$/features/auth/hooks/useForgotPassword';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
@@ -22,9 +22,11 @@ export function ForgotPasswordForm() {
 
   if (isSuccess) {
     return (
-      <output className="block space-y-2 text-sm">
-        <p className="font-medium text-ink">{t('forgotPassword.sentTitle')}</p>
-        <p className="text-muted">{t('forgotPassword.sentBody', { email: submittedEmail })}</p>
+      <output className="block space-y-2">
+        <Text variant="label">{t('forgotPassword.sentTitle')}</Text>
+        <Text tone="muted" variant="body">
+          {t('forgotPassword.sentBody', { email: submittedEmail })}
+        </Text>
       </output>
     );
   }

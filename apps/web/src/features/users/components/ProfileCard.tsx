@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@monostack-kit/contracts/client';
-import { Badge, Callout, Card, Spinner } from '@monostack-kit/ui';
+import { Badge, Callout, Card, Spinner, Text } from '@monostack-kit/ui';
 
 import { useMe } from '$/features/users/hooks/useMe';
 import { getLocale } from '$/lib/i18n/i18n';
@@ -16,9 +16,11 @@ export function ProfileCard() {
   if (isPending) {
     return (
       <Card title={title}>
-        <div className="flex items-center gap-2 text-sm text-muted">
+        <div className="flex items-center gap-2">
           <Spinner size="sm" />
-          <span>{t('loading')}</span>
+          <Text tone="muted" variant="body">
+            {t('loading')}
+          </Text>
         </div>
       </Card>
     );
@@ -39,11 +41,17 @@ export function ProfileCard() {
   return (
     <Card title={title}>
       <div className="flex items-center gap-2">
-        <p className="text-lg font-medium">{user.name}</p>
+        <Text render={<p />} variant="heading" weight="medium">
+          {user.name}
+        </Text>
         {user.role ? <Badge className="uppercase">{user.role}</Badge> : null}
       </div>
-      <p className="text-sm text-muted">{user.email}</p>
-      <p className="text-sm text-muted">{t('profile.memberSince', { date: formattedDate })}</p>
+      <Text tone="muted" variant="body">
+        {user.email}
+      </Text>
+      <Text tone="muted" variant="body">
+        {t('profile.memberSince', { date: formattedDate })}
+      </Text>
     </Card>
   );
 }

@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { Button, buttonVariants, Callout, FormField } from '@monostack-kit/ui';
+import { Button, buttonVariants, Callout, FormField, Text } from '@monostack-kit/ui';
 
 import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
 import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
@@ -27,10 +27,12 @@ export function ResetPasswordForm({ token }: Props) {
 
   if (isSuccess) {
     return (
-      <output className="block space-y-4 text-sm">
+      <output className="block space-y-4">
         <div className="space-y-1.5">
-          <p className="font-medium text-ink">{t('resetPassword.successTitle')}</p>
-          <p className="text-muted">{t('resetPassword.successBody')}</p>
+          <Text variant="label">{t('resetPassword.successTitle')}</Text>
+          <Text tone="muted" variant="body">
+            {t('resetPassword.successBody')}
+          </Text>
         </div>
         <Link className={buttonVariants({ variant: 'primary' })} to="/sign-in">
           {t('resetPassword.signInNow')}

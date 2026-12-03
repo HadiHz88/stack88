@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@monostack-kit/ui';
+import { Button, Text } from '@monostack-kit/ui';
 
 import { useSignOut } from '$/features/auth/hooks/useSignOut';
 import { ProfileCard } from '$/features/users/components/ProfileCard';
@@ -21,13 +21,13 @@ function HomePage() {
 
   return (
     <section className="max-w-2xl space-y-6">
-      <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">
+      <Text tone="accent" variant="eyebrow">
         {t('signedIn.badge')}
-      </p>
-      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-        {t('signedIn.greeting', { name: session.user.name })}
-      </h1>
-      <p className="leading-7 text-muted">{t('signedIn.summary', { email: session.user.email })}</p>
+      </Text>
+      <Text variant="display">{t('signedIn.greeting', { name: session.user.name })}</Text>
+      <Text tone="muted" variant="body">
+        {t('signedIn.summary', { email: session.user.email })}
+      </Text>
       <ProfileCard />
       <Button loading={isPending} onClick={() => signOut()} variant="outline">
         {isPending ? t('signedIn.signingOut') : t('signedIn.signOut')}
