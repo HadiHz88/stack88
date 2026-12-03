@@ -3,6 +3,16 @@
 Shared React web primitives built on `@base-ui/react`, `lucide-react`, and `tailwind-variants`,
 styled exclusively with semantic tokens from `@monostack-kit/tailwind-config`.
 
+## Structure
+
+Each primitive owns its own directory under `src/components/<name>/`, split by file role:
+
+- `*.styles.ts` — `tailwind-variants` (`tv`) recipes and style helpers (via `src/styles/tv.utils.ts`)
+- `*.types.ts` — `import type`-only prop and variant types
+- `*.constants.ts` — immutable leaf constants when needed
+- `PascalCase.tsx` — thin React component (one component per file)
+- `PascalCase.spec.tsx` — colocated component tests
+
 ## Usage
 
 Import the stylesheet once in your app's Tailwind entry CSS so Tailwind v4 scans the compiled
@@ -17,7 +27,18 @@ components for utility classes:
 Then import primitives from `@monostack-kit/ui`:
 
 ```tsx
-import { Badge, Button, Callout, Card, FormField, Separator, Spinner } from '@monostack-kit/ui';
+import {
+  Badge,
+  Button,
+  Callout,
+  Card,
+  FormField,
+  SegmentedControl,
+  SegmentedControlItem,
+  Separator,
+  Spinner,
+  Text,
+} from '@monostack-kit/ui';
 ```
 
 ## Boundaries

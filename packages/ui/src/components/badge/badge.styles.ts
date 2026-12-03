@@ -1,9 +1,6 @@
-import type { ComponentProps } from 'react';
-import { tv, type VariantProps } from 'tailwind-variants';
+import { tv } from '../../styles/tv.utils.js';
 
-import { cn } from '../utils/cn.utils.js';
-
-const badgeStyles = tv({
+export const badgeVariants = tv({
   base: 'inline-flex items-center rounded border px-2 py-0.5 text-xs font-medium',
   variants: {
     variant: {
@@ -18,12 +15,3 @@ const badgeStyles = tv({
     variant: 'neutral',
   },
 });
-
-export type BadgeProps = Omit<ComponentProps<'span'>, 'className'> &
-  VariantProps<typeof badgeStyles> & {
-    className?: string;
-  };
-
-export function Badge({ variant, className, ...props }: BadgeProps) {
-  return <span {...props} className={cn(badgeStyles({ variant }), className)} />;
-}

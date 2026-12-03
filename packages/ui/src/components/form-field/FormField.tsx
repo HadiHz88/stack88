@@ -1,12 +1,7 @@
 import { Field } from '@base-ui/react/field';
 
-import { Input, type InputProps } from './Input.js';
-
-export type FormFieldProps = Omit<InputProps, 'id'> & {
-  label: string;
-  description?: string;
-  error?: string;
-};
+import { Input } from '../input/Input.js';
+import type { FormFieldProps } from './form-field.types.js';
 
 export function FormField({
   label,

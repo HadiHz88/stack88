@@ -1,9 +1,33 @@
-export { Badge, type BadgeProps } from './components/Badge.js';
-export { Button, buttonVariants, type ButtonProps } from './components/Button.js';
-export { Callout, type CalloutProps } from './components/Callout.js';
-export { Card, type CardProps } from './components/Card.js';
-export { FormField, type FormFieldProps } from './components/FormField.js';
-export { Input, type InputProps } from './components/Input.js';
-export { Separator, type SeparatorProps } from './components/Separator.js';
-export { Spinner, type SpinnerProps } from './components/Spinner.js';
-export { cn } from './utils/cn.utils.js';
+export { Badge } from './components/badge/Badge.js';
+export type { BadgeProps } from './components/badge/badge.types.js';
+export { Button } from './components/button/Button.js';
+export { buttonVariants } from './components/button/button.styles.js';
+export type { ButtonProps } from './components/button/button.types.js';
+export { Callout } from './components/callout/Callout.js';
+export type { CalloutProps, CalloutVariant } from './components/callout/callout.types.js';
+export { Card } from './components/card/Card.js';
+export type { CardProps } from './components/card/card.types.js';
+export { FormField } from './components/form-field/FormField.js';
+export type { FormFieldProps } from './components/form-field/form-field.types.js';
+export { Input } from './components/input/Input.js';
+export type { InputProps } from './components/input/input.types.js';
+export { SegmentedControl } from './components/segmented-control/SegmentedControl.js';
+export { SegmentedControlItem } from './components/segmented-control/SegmentedControlItem.js';
+export type {
+  SegmentedControlItemProps,
+  SegmentedControlProps,
+} from './components/segmented-control/segmented-control.types.js';
+export { Separator } from './components/separator/Separator.js';
+export type { SeparatorProps } from './components/separator/separator.types.js';
+export { Spinner } from './components/spinner/Spinner.js';
+export type { SpinnerProps } from './components/spinner/spinner.types.js';
+export { Text } from './components/typography/Text.js';
+export { typography } from './components/typography/typography.styles.js';
+export type {
+  TextProps,
+  TypographyOptions,
+  TypographyTone,
+  TypographyVariant,
+  TypographyWeight,
+} from './components/typography/typography.types.js';
+export { cn, cx, tv, type VariantProps } from './styles/tv.utils.js';
