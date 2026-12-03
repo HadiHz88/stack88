@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
+import { ThemeToggle } from '$/shared/components/ThemeToggle';
 
 export function Header() {
   const { t } = useTranslation();
@@ -18,6 +19,7 @@ export function Header() {
               {t('home')}
             </Link>
           </nav>
+          <ThemeToggle />
           <LocaleSwitcher />
         </div>
       </div>
