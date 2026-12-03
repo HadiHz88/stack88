@@ -1,0 +1,1 @@
+export const ROUTER_DEFAULT_PENDING_MS = 300;

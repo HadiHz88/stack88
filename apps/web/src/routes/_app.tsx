@@ -1,51 +1,30 @@
-import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
-import { useSession } from '$/features/auth/hooks/useSession';
+import { SessionErrorFallback } from '$/features/auth/components/SessionErrorFallback';
+import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { Header } from '$/shared/components/layout/Header';
-import { LoadingScreen } from '$/shared/components/LoadingScreen';
 
 export const Route = createFileRoute('/_app')({
+  beforeLoad: async ({ context, location }) => {
+    const session = await context.queryClient.query(sessionQueryOptions);
+
+    if (session === null) {
+      // TanStack Router redirects by throwing a Redirect object.
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({
+        to: '/sign-in',
+        search: { redirect: location.href },
+        replace: true,
+      });
+    }
+
+    return { session };
+  },
+  errorComponent: SessionErrorFallback,
   component: AppLayout,
 });
 
 function AppLayout() {
-  const { t } = useTranslation();
-  const { user, isPending, error, refetch } = useSession();
-
-  if (isPending) {
-    return <LoadingScreen />;
-  }
-
-  // A failed request is not a signed-out visitor; redirecting would evict them.
-  if (user === null && error !== null) {
-    return (
-      <main className="grid min-h-svh place-items-center bg-canvas px-6 text-ink">
-        <div className="max-w-sm space-y-4 text-center">
-          <h1 className="font-semibold tracking-tight">{t('errors.sessionLoadTitle')}</h1>
-          <p className="text-sm text-muted">{t('errors.sessionLoadBody')}</p>
-          <button
-            className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium"
-            onClick={() => void refetch()}
-            type="button"
-          >
-            {t('retry')}
-          </button>
-        </div>
-      </main>
-    );
-  }
-
-  if (user === null) {
-    return (
-      <Navigate
-        replace
-        search={{ redirect: `${window.location.pathname}${window.location.search}` }}
-        to="/sign-in"
-      />
-    );
-  }
-
   return (
     <div className="min-h-svh bg-canvas text-ink">
       <Header />

@@ -1,33 +1,35 @@
-import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
-import { useSession } from '$/features/auth/hooks/useSession';
 import { authRedirectSearchSchema } from '$/features/auth/model/auth.schema';
+import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
-import { LoadingScreen } from '$/shared/components/LoadingScreen';
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
+import { ThemeToggle } from '$/shared/components/ThemeToggle';
 
 export const Route = createFileRoute('/_auth')({
-  component: AuthLayout,
   validateSearch: authRedirectSearchSchema,
+  beforeLoad: async ({ context, search }) => {
+    const session = await context.queryClient.query(sessionQueryOptions).catch(() => null);
+
+    if (session !== null) {
+      const target = parseRedirectTarget(search.redirect);
+      // TanStack Router redirects by throwing a Redirect object.
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({
+        to: target.pathname,
+        search: target.search,
+        replace: true,
+      });
+    }
+  },
+  component: AuthLayout,
 });
 
 function AuthLayout() {
-  const { redirect } = Route.useSearch();
-  const { user, isPending } = useSession();
-
-  if (isPending) {
-    return <LoadingScreen />;
-  }
-
-  if (user !== null) {
-    const target = parseRedirectTarget(redirect);
-
-    return <Navigate replace search={target.search} to={target.pathname} />;
-  }
-
   return (
     <div className="relative grid min-h-svh place-items-center bg-canvas px-6 text-ink">
-      <div className="absolute top-4 right-6">
+      <div className="absolute end-6 top-4 flex items-center gap-3">
+        <ThemeToggle />
         <LocaleSwitcher />
       </div>
       <div className="w-full max-w-sm">

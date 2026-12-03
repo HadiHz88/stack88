@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ForgotPasswordForm } from '$/features/auth/components/ForgotPasswordForm';
+import { i18n } from '$/lib/i18n/i18n';
+import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_auth/forgot-password')({
+  head: () => pageTitle(i18n.t('forgotPassword.title', { ns: 'auth' })),
   component: ForgotPasswordPage,
 });
 

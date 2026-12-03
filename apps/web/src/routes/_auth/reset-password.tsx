@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ResetPasswordForm } from '$/features/auth/components/ResetPasswordForm';
 import { resetPasswordSearchSchema } from '$/features/auth/model/auth.schema';
+import { i18n } from '$/lib/i18n/i18n';
+import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_auth/reset-password')({
+  head: () => pageTitle(i18n.t('resetPassword.title', { ns: 'auth' })),
   component: ResetPasswordPage,
   validateSearch: resetPasswordSearchSchema,
 });

@@ -11,6 +11,12 @@ export const AUTH_HOME_REDIRECT = {
   search: {},
 } as const;
 
+export const AUTH_QUERY_KEYS = {
+  SESSION: ['auth', 'session'] as const,
+} as const;
+
+export const AUTH_SESSION_STALE_TIME_MS = 5 * 60 * 1000;
+
 export const AUTH_VALIDATION_KEYS = [
   'validation.email',
   'validation.passwordRequired',

@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { SignUpForm } from '$/features/auth/components/SignUpForm';
+import { i18n } from '$/lib/i18n/i18n';
+import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_auth/sign-up')({
+  head: () => pageTitle(i18n.t('signUp.title', { ns: 'auth' })),
   component: SignUpPage,
 });
 

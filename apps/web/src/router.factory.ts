@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRouter } from '@tanstack/react-router';
 
+import { ROUTER_DEFAULT_PENDING_MS } from '$/lib/router.constants';
+import { LoadingScreen } from '$/shared/components/LoadingScreen';
 import { RouteErrorFallback } from '$/shared/components/RouteErrorFallback';
 import { RouteNotFoundFallback } from '$/shared/components/RouteNotFoundFallback';
 
@@ -12,6 +14,8 @@ export function createAppRouter(queryClient: QueryClient) {
     context: { queryClient },
     defaultPreload: 'intent',
     scrollRestoration: true,
+    defaultPendingMs: ROUTER_DEFAULT_PENDING_MS,
+    defaultPendingComponent: LoadingScreen,
     defaultErrorComponent: RouteErrorFallback,
     defaultNotFoundComponent: RouteNotFoundFallback,
   });
