@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
-import react from '@vitejs/plugin-react';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { z } from 'zod';
 
@@ -21,6 +22,39 @@ function validateWebEnv(mode: string): Plugin {
   };
 }
 
+function contentSecurityPolicy(mode: string): Plugin {
+  return {
+    name: 'monostack-content-security-policy',
+    apply: 'build',
+    transformIndexHtml() {
+      const { VITE_API_URL } = loadEnv(mode, process.cwd(), 'VITE_');
+      const parsedApiUrl = z.url().safeParse(VITE_API_URL);
+      const connectOrigin = parsedApiUrl.success ? ` ${new URL(parsedApiUrl.data).origin}` : '';
+
+      const policy = [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self'",
+        "style-src-elem 'self' 'unsafe-inline'",
+        "font-src 'self'",
+        "img-src 'self' data:",
+        `connect-src 'self'${connectOrigin}`,
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join('; ');
+
+      return [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+          injectTo: 'head-prepend',
+        },
+      ];
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   // tanstackRouter must run before react(): it rewrites the files react() then compiles.
   plugins: [
@@ -33,10 +67,15 @@ export default defineConfig(({ mode }) => ({
       semicolons: true,
     }),
     react(),
+    babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    contentSecurityPolicy(mode),
   ],
   resolve: {
     // Keep in sync with tsconfig.json and vitest.config.ts.
     alias: { $: fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  build: {
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
   },
 }));

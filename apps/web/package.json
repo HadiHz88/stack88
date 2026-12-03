@@ -13,6 +13,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
     "@monostack-kit/contracts": "workspace:*",
     "@monostack-kit/i18n": "workspace:*",
     "@monostack-kit/schemas": "workspace:*",
@@ -23,18 +24,26 @@
     "i18next": "^27.2.10",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-hook-form": "^7.92.0",
     "react-i18next": "^18.0.3",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@monostack-kit/oxlint-config": "workspace:*",
     "@monostack-kit/tailwind-config": "workspace:*",
     "@monostack-kit/ts-config": "workspace:*",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/router-plugin": "^1.169.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
     "@vitejs/plugin-react": "^6.1.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "vite": "^8.3.8",
