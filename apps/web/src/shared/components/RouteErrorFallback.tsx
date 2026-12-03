@@ -1,6 +1,8 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from '@monostack-kit/ui';
+
 import { env } from '$/lib/env';
 
 export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
@@ -15,13 +17,9 @@ export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
           {error instanceof Error ? error.message : String(error)}
         </pre>
       ) : null}
-      <button
-        className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium"
-        onClick={reset}
-        type="button"
-      >
+      <Button onClick={reset} variant="outline">
         {t('retry')}
-      </button>
+      </Button>
     </section>
   );
 }

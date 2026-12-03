@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { Separator } from '@monostack-kit/ui';
+
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
 import { ThemeToggle } from '$/shared/components/ThemeToggle';
 
@@ -13,13 +15,15 @@ export function Header() {
         <Link className="font-semibold tracking-tight" to="/">
           {t('appName')}
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <nav aria-label={t('appName')} className="flex items-center gap-4 text-sm text-muted">
             <Link activeOptions={{ exact: true }} activeProps={{ className: 'text-ink' }} to="/">
               {t('home')}
             </Link>
           </nav>
+          <Separator orientation="vertical" />
           <ThemeToggle />
+          <Separator orientation="vertical" />
           <LocaleSwitcher />
         </div>
       </div>

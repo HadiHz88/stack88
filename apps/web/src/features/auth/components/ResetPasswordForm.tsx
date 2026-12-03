@@ -3,10 +3,11 @@ import { Link } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { Button, buttonVariants, Callout, FormField } from '@monostack-kit/ui';
+
 import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
 import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
-import { FormField } from '$/shared/components/FormField';
 
 type Props = {
   token: string;
@@ -31,10 +32,7 @@ export function ResetPasswordForm({ token }: Props) {
           <p className="font-medium text-ink">{t('resetPassword.successTitle')}</p>
           <p className="text-muted">{t('resetPassword.successBody')}</p>
         </div>
-        <Link
-          className="inline-block rounded-md bg-accent px-4 py-2 font-medium text-white"
-          to="/sign-in"
-        >
+        <Link className={buttonVariants({ variant: 'primary' })} to="/sign-in">
           {t('resetPassword.signInNow')}
         </Link>
       </output>
@@ -59,19 +57,11 @@ export function ResetPasswordForm({ token }: Props) {
         type="password"
       />
 
-      {errorMessage === null ? null : (
-        <p className="text-sm text-danger" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
 
-      <button
-        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-        disabled={isPending}
-        type="submit"
-      >
+      <Button loading={isPending} type="submit">
         {isPending ? t('resetPassword.submitting') : t('resetPassword.submit')}
-      </button>
+      </Button>
     </form>
   );
 }

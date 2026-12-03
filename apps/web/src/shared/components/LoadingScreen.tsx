@@ -1,11 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
+import { Spinner } from '@monostack-kit/ui';
+
 export function LoadingScreen() {
   const { t } = useTranslation();
 
   return (
     <main className="grid min-h-svh place-items-center bg-canvas text-sm text-muted">
-      {t('loading')}
+      <div className="flex items-center gap-2.5">
+        <Spinner size="sm" />
+        <span>{t('loading')}</span>
+      </div>
     </main>
   );
 }

@@ -1,2 +1,3 @@
 @import 'tailwindcss';
 @import '@monostack-kit/tailwind-config/theme.css';
+@import '@monostack-kit/ui/styles.css';

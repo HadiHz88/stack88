@@ -2,11 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { Button, Callout, FormField } from '@monostack-kit/ui';
+
 import { useSignUp } from '$/features/auth/hooks/useSignUp';
 import { signUpFormSchema } from '$/features/auth/model/auth.schema';
 import type { SignUpInput } from '$/features/auth/model/auth.types';
 import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
-import { FormField } from '$/shared/components/FormField';
 
 type Props = {
   redirect: string | undefined;
@@ -55,19 +56,11 @@ export function SignUpForm({ redirect }: Props) {
         type="password"
       />
 
-      {errorMessage === null ? null : (
-        <p className="text-sm text-danger" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
 
-      <button
-        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-        disabled={isPending}
-        type="submit"
-      >
+      <Button loading={isPending} type="submit">
         {isPending ? t('signUp.submitting') : t('signUp.submit')}
-      </button>
+      </Button>
     </form>
   );
 }

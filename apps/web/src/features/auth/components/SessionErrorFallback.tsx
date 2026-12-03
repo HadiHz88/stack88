@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { Button } from '@monostack-kit/ui';
+
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
 
 export function SessionErrorFallback({ reset }: ErrorComponentProps) {
@@ -18,13 +20,9 @@ export function SessionErrorFallback({ reset }: ErrorComponentProps) {
       <div className="max-w-sm space-y-4 text-center">
         <h1 className="font-semibold tracking-tight">{t('errors.sessionLoadTitle')}</h1>
         <p className="text-sm text-muted">{t('errors.sessionLoadBody')}</p>
-        <button
-          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium"
-          onClick={handleRetry}
-          type="button"
-        >
+        <Button onClick={handleRetry} variant="outline">
           {t('retry')}
-        </button>
+        </Button>
       </div>
     </main>
   );

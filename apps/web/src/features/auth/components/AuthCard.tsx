@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Card } from '@monostack-kit/ui';
+
 type Props = {
   title: string;
   subtitle: string;
@@ -15,7 +17,7 @@ export function AuthCard({ title, subtitle, children, footer }: Props) {
         <p className="text-sm text-muted">{subtitle}</p>
       </div>
 
-      <div className="rounded-lg border border-line bg-surface p-6">{children}</div>
+      <Card>{children}</Card>
 
       {footer ? <p className="text-center text-sm text-muted">{footer}</p> : null}
     </div>

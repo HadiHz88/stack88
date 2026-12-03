@@ -2,10 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { Button, Callout, FormField } from '@monostack-kit/ui';
+
 import { useForgotPassword } from '$/features/auth/hooks/useForgotPassword';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
-import { FormField } from '$/shared/components/FormField';
 
 export function ForgotPasswordForm() {
   const { t } = useTranslation('auth');
@@ -44,19 +45,11 @@ export function ForgotPasswordForm() {
         type="email"
       />
 
-      {errorMessage === null ? null : (
-        <p className="text-sm text-danger" role="alert">
-          {errorMessage}
-        </p>
-      )}
+      {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
 
-      <button
-        className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-        disabled={isPending}
-        type="submit"
-      >
+      <Button loading={isPending} type="submit">
         {isPending ? t('forgotPassword.submitting') : t('forgotPassword.submit')}
-      </button>
+      </Button>
     </form>
   );
 }

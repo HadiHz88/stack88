@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { Button, cn } from '@monostack-kit/ui';
+
 import { THEME_MODES } from '$/shared/store/theme.constants';
 import { useThemeStore } from '$/shared/store/theme.store';
 
@@ -14,19 +16,16 @@ export function ThemeToggle() {
         const active = candidate === mode;
 
         return (
-          <button
+          <Button
             aria-pressed={active}
-            className={
-              active
-                ? 'rounded px-2 py-1 text-xs font-semibold text-ink'
-                : 'rounded px-2 py-1 text-xs font-medium text-muted hover:text-ink'
-            }
+            className={cn(active && 'bg-surface-subtle font-semibold text-ink')}
             key={candidate}
             onClick={() => setMode(candidate)}
-            type="button"
+            size="sm"
+            variant="ghost"
           >
             {t(`theme.${candidate}`)}
-          </button>
+          </Button>
         );
       })}
     </fieldset>

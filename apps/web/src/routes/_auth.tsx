@@ -1,5 +1,7 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
+import { Separator } from '@monostack-kit/ui';
+
 import { authRedirectSearchSchema } from '$/features/auth/model/auth.schema';
 import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
@@ -30,6 +32,7 @@ function AuthLayout() {
     <div className="relative grid min-h-svh place-items-center bg-canvas px-6 text-ink">
       <div className="absolute end-6 top-4 flex items-center gap-3">
         <ThemeToggle />
+        <Separator orientation="vertical" />
         <LocaleSwitcher />
       </div>
       <div className="w-full max-w-sm">
