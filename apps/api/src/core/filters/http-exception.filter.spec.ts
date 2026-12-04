@@ -1,12 +1,24 @@
 import {
   BadRequestException,
   HttpException,
+  InternalServerErrorException,
   NotFoundException,
   type ArgumentsHost,
 } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nContext, I18nModule, I18nService } from '@nestjs/i18n';
+import { Test } from '@nestjs/testing';
+import { ThrottlerException } from '@nestjs/throttler';
+import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
+import arErrors from '@monostack-kit/i18n/locales/ar/errors.json' with { type: 'json' };
+import enErrors from '@monostack-kit/i18n/locales/en/errors.json' with { type: 'json' };
+import frErrors from '@monostack-kit/i18n/locales/fr/errors.json' with { type: 'json' };
+
+import { createI18nOptions } from '../i18n/i18n.options.js';
 import { HttpExceptionFilter } from './http-exception.filter.js';
+
+const CATALOGS = { en: enErrors, fr: frErrors, ar: arErrors };
+const LOCALES = ['en', 'fr', 'ar'] as const;
 
 function createHost() {
   const json = vi.fn<(payload: unknown) => void>();
@@ -19,90 +31,146 @@ function createHost() {
 }
 
 describe('HttpExceptionFilter', () => {
+  let i18n: I18nService;
+  let context: I18nContext;
   let filter: HttpExceptionFilter;
+  let warn: MockInstance;
 
-  beforeEach(() => {
-    filter = new HttpExceptionFilter();
-    vi.spyOn(filter['logger'], 'error').mockImplementation(() => undefined);
+  function catchIn(locale: string, exception: unknown) {
+    const { host, status, json } = createHost();
+    context.run(locale, () => filter.catch(exception, host));
+    return { status, json };
+  }
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [I18nModule.forRootAsync({ useFactory: () => createI18nOptions(false) })],
+    }).compile();
+    await moduleRef.init();
+
+    i18n = moduleRef.get(I18nService);
+    context = moduleRef.get(I18nContext);
   });
 
-  it('normalizes a Nest HttpException', () => {
-    const { host, status, json } = createHost();
+  beforeEach(() => {
+    filter = new HttpExceptionFilter(i18n);
+    vi.spyOn(filter['logger'], 'error').mockImplementation(() => undefined);
+    warn = vi.spyOn(filter['logger'], 'warn').mockImplementation(() => undefined);
+  });
 
-    filter.catch(new NotFoundException('No such post'), host);
+  it.each(LOCALES)('translates a 404 into %s and keeps its errorCode', (locale) => {
+    const { status, json } = catchIn(locale, new NotFoundException('No such post'));
 
     expect(status).toHaveBeenCalledWith(404);
     expect(json).toHaveBeenCalledWith({
       statusCode: 404,
       error: 'Not Found',
       errorCode: 'NOT_FOUND',
-      message: 'No such post',
+      message: CATALOGS[locale].codes.NOT_FOUND,
     });
   });
 
-  it('forwards Nest 12 errorCode from HttpExceptionOptions', () => {
-    const { host, status, json } = createHost();
+  it.each(LOCALES)('translates the throttler 429 into %s', (locale) => {
+    const { json } = catchIn(locale, new ThrottlerException());
 
-    filter.catch(
-      new BadRequestException('Email already in use', { errorCode: 'EMAIL_TAKEN' }),
-      host,
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: 429,
+        errorCode: 'TOO_MANY_REQUESTS',
+        message: CATALOGS[locale].codes.TOO_MANY_REQUESTS,
+      }),
+    );
+  });
+
+  it('falls back to the default locale outside a request', () => {
+    const { host, json } = createHost();
+
+    filter.catch(new NotFoundException(), host);
+
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ message: enErrors.codes.NOT_FOUND }),
+    );
+  });
+
+  it('translates the message of a known errorCode from HttpExceptionOptions', () => {
+    const { json } = catchIn(
+      'fr',
+      new BadRequestException('Invalid payload', { errorCode: 'VALIDATION_FAILED' }),
     );
 
-    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      error: 'Bad Request',
+      errorCode: 'VALIDATION_FAILED',
+      message: frErrors.codes.VALIDATION_FAILED,
+    });
+  });
+
+  it('forwards an errorCode outside the dictionary unchanged with the generic message', () => {
+    const { json } = catchIn(
+      'ar',
+      new BadRequestException('Email already in use', { errorCode: 'EMAIL_TAKEN' }),
+    );
+
     expect(json).toHaveBeenCalledWith({
       statusCode: 400,
       error: 'Bad Request',
       errorCode: 'EMAIL_TAKEN',
-      message: 'Email already in use',
+      message: arErrors.codes.BAD_REQUEST,
     });
   });
 
-  it('passes a ctx payload through untouched', () => {
-    const { host, json } = createHost();
-    const validationErrors = [{ field: 'title', message: 'Required' }];
-
-    filter.catch(
+  it('translates a thrower i18nKey with its args and strips both from the envelope', () => {
+    const { json } = catchIn(
+      'fr',
       new BadRequestException({
-        statusCode: 400,
-        error: 'Bad Request',
-        message: 'Invalid payload',
-        ctx: { validationErrors },
+        i18nKey: 'errors.validation.not_multiple_of',
+        args: { divisor: 5 },
       }),
-      host,
     );
 
     expect(json).toHaveBeenCalledWith({
       statusCode: 400,
       error: 'Bad Request',
-      message: 'Invalid payload',
+      errorCode: 'BAD_REQUEST',
+      message: 'Utilisez un multiple de 5.',
+    });
+  });
+
+  it('falls back to the errorCode message when a thrower i18nKey does not exist', () => {
+    const { json } = catchIn('fr', new NotFoundException({ i18nKey: 'errors.codes.NOPE' }));
+
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ errorCode: 'NOT_FOUND', message: frErrors.codes.NOT_FOUND }),
+    );
+    expect(warn).toHaveBeenCalledWith('Unknown error message key "errors.codes.NOPE"');
+  });
+
+  it('passes a ctx payload through untouched', () => {
+    const validationErrors = [{ field: 'title', message: 'Required' }];
+
+    const { json } = catchIn('en', new BadRequestException({ ctx: { validationErrors } }));
+
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      error: 'Bad Request',
+      errorCode: 'BAD_REQUEST',
+      message: enErrors.codes.BAD_REQUEST,
       ctx: { validationErrors },
     });
   });
 
-  it('falls back to the status reason phrase when no message is given', () => {
-    const { host, json } = createHost();
-
-    filter.catch(new HttpException({}, 409), host);
+  it('gives a status without a code the generic copy of its class and no errorCode', () => {
+    const { json } = catchIn('fr', new HttpException({}, 409));
 
     expect(json).toHaveBeenCalledWith({
       statusCode: 409,
       error: 'Conflict',
-      message: 'Conflict',
+      message: frErrors.codes.BAD_REQUEST,
     });
   });
 
-  it('picks the first string out of a message array', () => {
-    const { host, json } = createHost();
-
-    filter.catch(new BadRequestException({ message: ['title must not be empty'] }), host);
-
-    expect(json).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'title must not be empty' }),
-    );
-  });
-
   it('preserves a Terminus 503 health check report untouched', () => {
-    const { host, status, json } = createHost();
     const report = {
       status: 'error',
       info: {},
@@ -110,32 +178,43 @@ describe('HttpExceptionFilter', () => {
       details: { database: { status: 'down', message: 'unreachable' } },
     };
 
-    filter.catch(new HttpException(report, 503), host);
+    const { status, json } = catchIn('fr', new HttpException(report, 503));
 
     expect(status).toHaveBeenCalledWith(503);
     expect(json).toHaveBeenCalledWith(report);
   });
 
-  it('hides an unexpected error behind a 500', () => {
-    const { host, status, json } = createHost();
-
-    filter.catch(new Error('connection terminated: password authentication failed'), host);
+  it.each(LOCALES)('hides an unexpected error behind a 500 in %s', (locale) => {
+    const { status, json } = catchIn(
+      locale,
+      new Error('connection terminated: password authentication failed'),
+    );
 
     expect(status).toHaveBeenCalledWith(500);
     expect(json).toHaveBeenCalledWith({
       statusCode: 500,
       error: 'Internal Server Error',
       errorCode: 'INTERNAL_ERROR',
-      message: 'Internal server error',
+      message: CATALOGS[locale].codes.INTERNAL_ERROR,
     });
   });
 
+  it('translates an explicit 500 HttpException the same way', () => {
+    const { json } = catchIn('ar', new InternalServerErrorException('db down'));
+
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errorCode: 'INTERNAL_ERROR',
+        message: arErrors.codes.INTERNAL_ERROR,
+      }),
+    );
+  });
+
   it('hides a non-Error throw (including circular objects) behind a 500 too', () => {
-    const { host, status } = createHost();
     const circular: Record<string, unknown> = {};
     circular['self'] = circular;
 
-    filter.catch(circular, host);
+    const { status } = catchIn('en', circular);
 
     expect(status).toHaveBeenCalledWith(500);
   });

@@ -1,0 +1,37 @@
+{
+  "codes": {
+    "BAD_REQUEST": "La requête n'a pas pu être traitée. Vérifiez-la et réessayez.",
+    "INVALID_ORIGIN": "Cette requête provient d'une origine non autorisée.",
+    "VALIDATION_FAILED": "Certains champs sont invalides. Vérifiez-les et réessayez.",
+    "UNAUTHORIZED": "Veuillez vous connecter pour continuer.",
+    "FORBIDDEN": "Vous n'avez pas l'autorisation de faire cela.",
+    "NOT_FOUND": "Ce que vous cherchez n'existe pas ou n'est plus disponible.",
+    "TOO_MANY_REQUESTS": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "INTERNAL_ERROR": "Une erreur est survenue de notre côté. Veuillez réessayer."
+  },
+  "validation": {
+    "invalid": "Vérifiez ce champ.",
+    "invalid_type": "Ce champ est manquant ou n'a pas le bon type.",
+    "invalid_value": "Choisissez l'une des valeurs autorisées.",
+    "invalid_format": {
+      "email": "Saisissez une adresse e-mail valide.",
+      "url": "Saisissez une URL valide.",
+      "uuid": "Saisissez un identifiant valide.",
+      "datetime": "Saisissez une date et une heure valides."
+    },
+    "too_small": {
+      "string_one": "Utilisez au moins {count} caractère.",
+      "string_other": "Utilisez au moins {count} caractères.",
+      "array_one": "Ajoutez au moins {count} élément.",
+      "array_other": "Ajoutez au moins {count} éléments."
+    },
+    "too_big": {
+      "string_one": "Utilisez au plus {count} caractère.",
+      "string_other": "Utilisez au plus {count} caractères.",
+      "array_one": "Gardez au plus {count} élément.",
+      "array_other": "Gardez au plus {count} éléments."
+    },
+    "not_multiple_of": "Utilisez un multiple de {divisor}.",
+    "unrecognized_keys": "Retirez les champs qui ne sont pas autorisés ici."
+  }
+}

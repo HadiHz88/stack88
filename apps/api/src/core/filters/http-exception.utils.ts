@@ -1,17 +1,21 @@
 import { STATUS_CODES } from 'node:http';
 import { HttpStatus, type HttpException } from '@nestjs/common';
 
-import { ERROR_CODES, type ApiErrorBody } from '@monostack-kit/schemas';
+import { ERROR_CODES, type ApiErrorBody, type ErrorCode } from '@monostack-kit/schemas';
 
-import {
-  DEFAULT_ERROR_LABEL,
-  INTERNAL_SERVER_ERROR_MESSAGE,
-  STATUS_ERROR_CODES,
-} from './http-exception.constants.js';
-import type { ExceptionBody } from './http-exception.types.js';
+import { DEFAULT_ERROR_LABEL, STATUS_ERROR_CODES } from './http-exception.constants.js';
+import type {
+  ErrorMessageKey,
+  ErrorMessageOverride,
+  ExceptionBody,
+} from './http-exception.types.js';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function isErrorCode(value: string | undefined): value is ErrorCode {
+  return Object.values<string | undefined>(ERROR_CODES).includes(value);
 }
 
 function getReasonPhrase(statusCode: number): string {
@@ -35,33 +39,7 @@ export function isTerminusHealthPayload(
   );
 }
 
-function getNormalizedMessage(body: ExceptionBody, statusCode: number): string {
-  if (typeof body === 'string' && body.trim().length > 0) {
-    return body;
-  }
-
-  if (isRecord(body)) {
-    const rawMessage = body['message'];
-    if (typeof rawMessage === 'string' && rawMessage.trim().length > 0) {
-      return rawMessage;
-    }
-
-    if (Array.isArray(rawMessage)) {
-      const firstStringMessage = rawMessage.find(
-        (message: unknown): message is string =>
-          typeof message === 'string' && message.trim().length > 0,
-      );
-
-      if (firstStringMessage) {
-        return firstStringMessage;
-      }
-    }
-  }
-
-  return getReasonPhrase(statusCode);
-}
-
-function getErrorCode(
+export function getErrorCode(
   exception: HttpException,
   body: ExceptionBody,
   statusCode: number,
@@ -75,6 +53,28 @@ function getErrorCode(
   }
 
   return STATUS_ERROR_CODES[statusCode];
+}
+
+export function getErrorMessageKey(
+  errorCode: string | undefined,
+  statusCode: number,
+): ErrorMessageKey {
+  if (isErrorCode(errorCode)) {
+    return `errors.codes.${errorCode}`;
+  }
+
+  return statusCode >= HttpStatus.INTERNAL_SERVER_ERROR
+    ? `errors.codes.${ERROR_CODES.INTERNAL_ERROR}`
+    : `errors.codes.${ERROR_CODES.BAD_REQUEST}`;
+}
+
+export function getErrorMessageOverride(body: ExceptionBody): ErrorMessageOverride | undefined {
+  if (!isRecord(body) || typeof body['i18nKey'] !== 'string') {
+    return undefined;
+  }
+
+  const args = body['args'];
+  return { i18nKey: body['i18nKey'], ...(isRecord(args) ? { args } : {}) };
 }
 
 function getErrorContext(body: ExceptionBody): Record<string, unknown> | undefined {
@@ -95,11 +95,11 @@ export function formatUnknownException(exception: unknown): string {
 }
 
 export function buildHttpErrorEnvelope(
-  exception: HttpException,
   body: ExceptionBody,
   statusCode: number,
+  errorCode: string | undefined,
+  message: string,
 ): ApiErrorBody {
-  const errorCode = getErrorCode(exception, body, statusCode);
   const ctx = getErrorContext(body);
 
   return {
@@ -109,16 +109,16 @@ export function buildHttpErrorEnvelope(
         ? body['error']
         : getReasonPhrase(statusCode),
     ...(errorCode ? { errorCode } : {}),
-    message: getNormalizedMessage(body, statusCode),
+    message,
     ...(ctx ? { ctx } : {}),
   };
 }
 
-export function buildInternalErrorEnvelope(): Omit<ApiErrorBody, 'ctx'> {
+export function buildInternalErrorEnvelope(message: string): Omit<ApiErrorBody, 'ctx'> {
   return {
     statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
     error: getReasonPhrase(HttpStatus.INTERNAL_SERVER_ERROR),
     errorCode: ERROR_CODES.INTERNAL_ERROR,
-    message: INTERNAL_SERVER_ERROR_MESSAGE,
+    message,
   };
 }

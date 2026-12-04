@@ -1,0 +1,60 @@
+{
+  "appName": "monostack-kit",
+  "loading": "جارٍ التحميل…",
+  "retry": "حاول مرة أخرى",
+  "home": "الرئيسية",
+  "settings": "الإعدادات",
+  "admin": "الإدارة",
+  "design": "التصميم",
+  "devOnly": "تطوير",
+  "mainNavigation": "التنقل الرئيسي",
+  "accountMenu": "قائمة الحساب",
+  "backHome": "العودة إلى الرئيسية",
+  "showPassword": "إظهار كلمة المرور",
+  "cancel": "إلغاء",
+  "language": "اللغة",
+  "theme": {
+    "label": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام"
+  },
+  "errors": {
+    "unexpected": "حدث خطأ ما. حاول مرة أخرى.",
+    "unauthorized": "سجّل الدخول للمتابعة.",
+    "network": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.",
+    "tooManyRequests": "محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
+    "serviceUnavailable": "الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
+    "sessionLoadTitle": "تعذّر تحميل جلستك",
+    "sessionLoadBody": "لم يستجب الخادم. حاول مرة أخرى بعد لحظات.",
+    "pageErrorTitle": "حدث خطأ ما",
+    "pageErrorBody": "تعذّر عرض هذه الصفحة. حاول مرة أخرى بعد لحظات.",
+    "notFoundTitle": "الصفحة غير موجودة",
+    "notFoundBody": "هذه الصفحة غير موجودة أو لم تعد متاحة."
+  },
+  "profile": {
+    "title": "ملفك الشخصي",
+    "memberSince": "عضو منذ {date}",
+    "role": "الدور: {role}",
+    "loadError": "تعذّر تحميل ملفك الشخصي."
+  },
+  "table": {
+    "search": "بحث…",
+    "columns": "الأعمدة",
+    "selectAll": "تحديد كل صفوف هذه الصفحة",
+    "selectRow": "تحديد {name}",
+    "selected_zero": "المحدَّد: {count}",
+    "selected_one": "المحدَّد: {count}",
+    "selected_two": "المحدَّد: {count}",
+    "selected_few": "المحدَّد: {count}",
+    "selected_many": "المحدَّد: {count}",
+    "selected_other": "المحدَّد: {count}",
+    "pagination": "التنقل بين الصفحات",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "range": "{from}-{to} من {total}",
+    "pageSize": "{size} في كل صفحة",
+    "empty": "لا يوجد ما يُعرض بعد.",
+    "filterAll": "الكل"
+  }
+}

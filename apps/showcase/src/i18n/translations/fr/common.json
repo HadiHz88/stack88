@@ -2,10 +2,6 @@
   "brand": "monostack-kit",
   "tagline": "Générateur de site statique",
   "language": {
-    "label": "Langue",
-    "options": {
-      "en": "Anglais",
-      "fr": "Français"
-    }
+    "label": "Langue"
   }
 }

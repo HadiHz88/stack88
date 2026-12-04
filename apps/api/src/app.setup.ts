@@ -1,4 +1,5 @@
 import { VersioningType } from '@nestjs/common';
+import { I18nService } from '@nestjs/i18n';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 
 import { DEFAULT_API_VERSION, WEB_ORIGIN_PATTERN } from './app.constants.js';
@@ -36,7 +37,7 @@ export async function configureApp(app: NestNodeApplication): Promise<void> {
 
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalInterceptors(new RequestLoggingInterceptor());
-  app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalFilters(new HttpExceptionFilter(app.get(I18nService)));
 
   if (docs) {
     const authFragment = await getAuthOpenApiFragment(app);

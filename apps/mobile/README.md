@@ -38,7 +38,7 @@ App.tsx                            session gate between AuthScreen and ProfileSc
 src/
   lib/
     env.ts                         Zod-validated EXPO_PUBLIC_API_URL
-    i18n.ts                        i18next + react-i18next over @monostack-kit/i18n (en/fr)
+    i18n.ts                        i18next + react-i18next over @monostack-kit/i18n (en/fr/ar)
     api-client.ts                  contract-typed fetch client forwarding Better Auth cookies + Accept-Language
   features/
     auth/
@@ -52,5 +52,8 @@ src/
 ## Intentionally deferred
 
 - **EAS (`eas.json`)** — requires an Expo account and signing credentials.
+- **Right-to-left layout** — Arabic copy loads, but screens still lay out left to right. React
+  Native flips layout through `I18nManager.forceRTL`, which only applies after an app restart, so
+  switching to Arabic needs that restart wired in (`expo-updates`' `reloadAsync`).
 - **`expo-router` / styling library** — add once screens grow beyond the auth + profile baseline;
   keep product logic under `src/features/<domain>/`.

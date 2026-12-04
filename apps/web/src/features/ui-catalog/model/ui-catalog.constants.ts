@@ -100,3 +100,41 @@ export const TABLE_SAMPLE_ROWS = [
   { name: 'Grace Hopper', email: 'grace@example.com', role: 'User', joined: '3 December 2026' },
   { name: 'Alan Turing', email: 'alan@example.com', role: 'User', joined: '4 December 2026' },
 ] as const;
+
+export const CATALOG_MEMBER_ROLES = ['Admin', 'Editor', 'Viewer'] as const;
+
+export const CATALOG_MEMBERS_DEFAULT_SORT = 'name';
+
+export const CATALOG_MEMBERS = [
+  { name: 'Ada Lovelace', role: 'Admin', joined: '2026-01-04' },
+  { name: 'Alan Turing', role: 'Editor', joined: '2026-01-19' },
+  { name: 'Annie Easley', role: 'Viewer', joined: '2026-02-02' },
+  { name: 'Barbara Liskov', role: 'Editor', joined: '2026-02-11' },
+  { name: 'Charles Babbage', role: 'Viewer', joined: '2026-02-27' },
+  { name: 'Dennis Ritchie', role: 'Editor', joined: '2026-03-08' },
+  { name: 'Donald Knuth', role: 'Viewer', joined: '2026-03-15' },
+  { name: 'Edsger Dijkstra', role: 'Editor', joined: '2026-03-30' },
+  { name: 'Frances Allen', role: 'Admin', joined: '2026-04-06' },
+  { name: 'Grace Hopper', role: 'Admin', joined: '2026-04-21' },
+  { name: 'Hedy Lamarr', role: 'Viewer', joined: '2026-05-03' },
+  { name: 'John McCarthy', role: 'Viewer', joined: '2026-05-17' },
+  { name: 'Joan Clarke', role: 'Editor', joined: '2026-05-29' },
+  { name: 'Katherine Johnson', role: 'Viewer', joined: '2026-06-09' },
+  { name: 'Ken Thompson', role: 'Editor', joined: '2026-06-24' },
+  { name: 'Leslie Lamport', role: 'Viewer', joined: '2026-07-05' },
+  { name: 'Linus Torvalds', role: 'Viewer', joined: '2026-07-18' },
+  { name: 'Margaret Hamilton', role: 'Admin', joined: '2026-08-01' },
+  { name: 'Mary Kenneth Keller', role: 'Viewer', joined: '2026-08-14' },
+  { name: 'Niklaus Wirth', role: 'Editor', joined: '2026-08-30' },
+  { name: 'Radia Perlman', role: 'Editor', joined: '2026-09-10' },
+  { name: 'Shafi Goldwasser', role: 'Viewer', joined: '2026-09-26' },
+  { name: 'Sophie Wilson', role: 'Editor', joined: '2026-10-07' },
+  { name: 'Tim Berners-Lee', role: 'Viewer', joined: '2026-10-22' },
+  { name: 'Vint Cerf', role: 'Viewer', joined: '2026-11-04' },
+] as const;
+
+export const SHARE_ACCESS_OPTIONS = [
+  { value: 'private', label: 'Only you', description: 'Nobody else can open the project.' },
+  { value: 'link', label: 'Anyone with the link', description: 'They can read but not edit.' },
+  { value: 'team', label: 'Your team', description: 'Every member can read and edit.' },
+] as const;

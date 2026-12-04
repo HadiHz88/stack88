@@ -1,12 +1,20 @@
 import type { Locale } from '@monostack-kit/i18n';
+import arCommon from '@monostack-kit/i18n/locales/ar/common.json' with { type: 'json' };
+import arEmails from '@monostack-kit/i18n/locales/ar/emails.json' with { type: 'json' };
+import arErrors from '@monostack-kit/i18n/locales/ar/errors.json' with { type: 'json' };
 import enCommon from '@monostack-kit/i18n/locales/en/common.json' with { type: 'json' };
 import enEmails from '@monostack-kit/i18n/locales/en/emails.json' with { type: 'json' };
+import enErrors from '@monostack-kit/i18n/locales/en/errors.json' with { type: 'json' };
 import frCommon from '@monostack-kit/i18n/locales/fr/common.json' with { type: 'json' };
 import frEmails from '@monostack-kit/i18n/locales/fr/emails.json' with { type: 'json' };
+import frErrors from '@monostack-kit/i18n/locales/fr/errors.json' with { type: 'json' };
 
-import type { AppTranslations } from './i18n.types.js';
+import type { AppCatalogSource } from './i18n.types.js';
 
 export const APP_CATALOGS = {
-  en: { common: enCommon, emails: enEmails },
-  fr: { common: frCommon, emails: frEmails },
-} satisfies Record<Locale, AppTranslations>;
+  en: { common: enCommon, emails: enEmails, errors: enErrors },
+  fr: { common: frCommon, emails: frEmails, errors: frErrors },
+  ar: { common: arCommon, emails: arEmails, errors: arErrors },
+} satisfies Record<Locale, AppCatalogSource>;
+
+export const PLURAL_KEY_PATTERN = /^(?<base>.+)_(?<category>zero|one|two|few|many|other)$/;

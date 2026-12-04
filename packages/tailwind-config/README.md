@@ -48,7 +48,7 @@ a ramp step written into a component does not switch with the theme.
 | Neutrals   | `canvas`, `surface`, `surface-subtle`, `line`, `line-strong`, `muted`, `ink`                                                               | `bg-canvas`, `text-ink`, …       |
 | Accent     | `accent`, `accent-strong` (edges and pressed), `accent-subtle` (tinted fills), `accent-ink` (text on accent), `ring`                       | `bg-accent`, `ring-ring`, …      |
 | Status     | `success`, `warning`, `info`, `danger`, `danger-strong`, `danger-ink`                                                                      | `text-danger`, …                 |
-| Fonts      | `sans` (Instrument Sans), `display` (Bricolage Grotesque, optical sizes), `mono` (system)                                                  | `font-display`, …                |
+| Fonts      | `sans` (Instrument Sans), `display` (Bricolage Grotesque, optical sizes), both with Noto Sans Arabic, `mono` (system)                      | `font-display`, …                |
 | Type scale | `xs` 12, `sm` 14, `base` 16, `lg` 18, `xl` 21, `2xl` 24, `3xl` 36, `4xl` 48, `5xl` 60, `6xl` 72 (px), each with its own line height        | `text-xl`, …                     |
 | Tracking   | `tighter`, `tight`, `normal`, `wide`                                                                                                       | `tracking-tight`, …              |
 | Spacing    | 4px base unit, plus fluid `gutter` (page side padding) and `section` (vertical rhythm between page sections)                               | `p-4`, `px-gutter`, `py-section` |
@@ -73,6 +73,9 @@ breakpoints, and the rest of its theme are untouched.
 - **Fonts** come from `@fontsource-variable/*` packages imported in `fonts.css`. Vite and
   Astro bundle the `woff2` files, so they load from the app's own origin and fit the web app's
   `font-src 'self'` policy. Swapping a family means swapping the import and the `--font-*` value.
+- **Arabic** text falls through both stacks to Noto Sans Arabic, whose `unicode-range` keeps it from
+  loading on Latin-only pages. `base.css` turns letter-spacing off under `:lang(ar)`, because
+  tracking pulls joined Arabic letters apart.
 
 ## Tooling notes
 

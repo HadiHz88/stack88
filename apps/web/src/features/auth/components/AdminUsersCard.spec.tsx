@@ -1,15 +1,20 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AdminUser } from '$/features/auth/model/auth.types';
+import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
+import type { AdminUser, AdminUsersPage } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
+import { AppTableLabels } from '$/shared/components/AppTableLabels';
 
 import { AdminUsersCard } from './AdminUsersCard';
 
-const listUsersMock = vi.fn<() => Promise<{ data: { users: AdminUser[] }; error: null }>>();
+type ListUsersInput = { query: Record<string, unknown> };
+
+const listUsersMock =
+  vi.fn<(input: ListUsersInput) => Promise<{ data: AdminUsersPage; error: null }>>();
 const banUserMock = vi.fn<(input: { userId: string }) => Promise<{ error: null }>>();
 const setRoleMock = vi.fn<(input: { userId: string; role: string }) => Promise<{ error: null }>>();
 
@@ -23,7 +28,7 @@ vi.mock('$/features/auth/hooks/useSession', () => ({
 vi.mock('$/features/auth/api/auth-client', () => ({
   authClient: {
     admin: {
-      listUsers: () => listUsersMock(),
+      listUsers: (input: ListUsersInput) => listUsersMock(input),
       banUser: (input: { userId: string }) => banUserMock(input),
       unbanUser: (input: { userId: string }) => banUserMock(input),
       setRole: (input: { userId: string; role: string }) => setRoleMock(input),
@@ -50,23 +55,28 @@ const SAMPLE_USERS: AdminUser[] = [
   },
 ];
 
-function renderCard() {
+function renderCard(search: AdminUsersSearch = {}) {
+  const onSearchChange = vi.fn<(patch: AdminUsersSearch) => void>();
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
 
-  return render(
+  render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <AdminUsersCard />
+        <AppTableLabels>
+          <AdminUsersCard onSearchChange={onSearchChange} search={search} />
+        </AppTableLabels>
       </I18nextProvider>
     </QueryClientProvider>,
   );
+
+  return { onSearchChange };
 }
 
 beforeEach(() => {
   listUsersMock.mockReset();
-  listUsersMock.mockResolvedValue({ data: { users: SAMPLE_USERS }, error: null });
+  listUsersMock.mockResolvedValue({ data: { users: SAMPLE_USERS, total: 2 }, error: null });
   banUserMock.mockReset();
   banUserMock.mockResolvedValue({ error: null });
   setRoleMock.mockReset();
@@ -74,8 +84,7 @@ beforeEach(() => {
 });
 
 describe('AdminUsersCard', () => {
-  it('renders users, filters by search, and hides actions on the current admin', async () => {
-    const user = userEvent.setup();
+  it('renders users and hides actions on the current admin', async () => {
     renderCard();
 
     expect(await screen.findByRole('row', { name: /Ada Lovelace/u })).toBeInTheDocument();
@@ -84,10 +93,43 @@ describe('AdminUsersCard', () => {
     expect(
       screen.queryByRole('button', { name: 'Actions for Ada Lovelace' }),
     ).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Pagination' })).toHaveTextContent('1–2 of 2');
+  });
 
-    await user.type(screen.getByRole('searchbox'), 'grace');
-    expect(screen.queryByRole('row', { name: /Ada Lovelace/u })).not.toBeInTheDocument();
-    expect(screen.getByRole('row', { name: /Grace Hopper/u })).toBeInTheDocument();
+  it('asks the server for the page, sort, search and role in the URL', async () => {
+    renderCard({ page: 2, sort: 'name', q: 'grace', role: 'user' });
+
+    await screen.findByRole('row', { name: /Grace Hopper/u });
+
+    expect(listUsersMock.mock.lastCall?.[0].query).toMatchObject({
+      offset: 20,
+      sortBy: 'name',
+      sortDirection: 'asc',
+      searchValue: 'grace',
+      filterValue: 'user',
+    });
+    expect(screen.getByRole('columnheader', { name: 'User' })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
+  });
+
+  it('writes the search and role filter back to the URL', async () => {
+    const user = userEvent.setup();
+    const { onSearchChange } = renderCard();
+
+    await user.type(
+      await screen.findByRole('searchbox', { name: 'Search by name or email…' }),
+      'grace',
+    );
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenCalledWith({ q: 'grace', page: undefined }),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Role', expanded: false }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Admin' }));
+
+    expect(onSearchChange).toHaveBeenLastCalledWith({ role: 'admin', page: undefined });
   });
 
   it('promotes another user only after confirming', async () => {
@@ -127,5 +169,32 @@ describe('AdminUsersCard', () => {
       ),
     );
     expect(banUserMock).toHaveBeenCalledWith({ userId: 'user-2' });
+  });
+
+  it('changes the role of the selected users from the bulk dialog', async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    expect(await screen.findByRole('checkbox', { name: 'Select Ada Lovelace' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Grace Hopper' }));
+    await user.click(screen.getByRole('button', { name: 'Change role' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Change the role of 1 user' });
+    expect(within(dialog).getByRole('radio', { name: 'Admin' })).toBeChecked();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Change role' }));
+
+    await waitFor(() =>
+      expect(setRoleMock).toHaveBeenCalledWith({ userId: 'user-2', role: 'admin' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('checkbox', { name: 'Select Grace Hopper', checked: true }),
+      ).toBeNull(),
+    );
   });
 });

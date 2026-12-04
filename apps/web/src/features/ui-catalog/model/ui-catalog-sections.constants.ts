@@ -45,13 +45,19 @@ export const CATALOG_SECTIONS = [
     id: 'dialogs',
     title: 'Dialogs',
     description:
-      'A confirm dialog stops an action that is hard to undo and says what will happen. Danger actions confirm in red.',
+      'A confirm dialog stops an action that is hard to undo and says what will happen; danger actions confirm in red. A plain dialog holds a short form and closes from its own buttons.',
   },
   {
     id: 'tables',
     title: 'Tables',
     description:
       'A table recipe for native elements: muted headers, hairline rows, and edge cells that line up with the card padding.',
+  },
+  {
+    id: 'data-tables',
+    title: 'Data tables',
+    description:
+      'The same recipe driven by @monostack-kit/table: search, a filter, sortable headers, column visibility, selection and pages. The admin page keeps this state in the URL; here it stays in memory.',
   },
   {
     id: 'avatars',
@@ -62,7 +68,8 @@ export const CATALOG_SECTIONS = [
   {
     id: 'controls',
     title: 'Controls',
-    description: 'A segmented control keeps exactly one option selected.',
+    description:
+      'A segmented control keeps exactly one short option selected; radio cards do the same for options that need a sentence each.',
   },
   {
     id: 'surfaces',

@@ -6,6 +6,36 @@ import { describe, expect, it } from 'vitest';
 const localesRoot = fileURLToPath(new URL('../locales', import.meta.url));
 const locales = readdirSync(localesRoot).toSorted();
 
+const PLURAL_SUFFIX = /_(?:zero|one|two|few|many|other)$/;
+const PLURAL_SAMPLES = Array.from({ length: 201 }, (_, count) => count);
+
+// i18next picks `key_<category>` from Intl.PluralRules, so a locale needs the categories its own
+// rules reach for everyday counts (French "many" only starts at a million).
+function pluralCategories(locale: string): string[] {
+  const rules = new Intl.PluralRules(locale);
+
+  return [...new Set(PLURAL_SAMPLES.map((count) => rules.select(count)))].toSorted();
+}
+
+function pluralForms(keys: readonly string[]): Map<string, string[]> {
+  const forms = new Map<string, string[]>();
+
+  for (const key of keys) {
+    const match = PLURAL_SUFFIX.exec(key);
+
+    if (match !== null) {
+      const base = key.slice(0, match.index);
+      forms.set(base, [...(forms.get(base) ?? []), match[0].slice(1)].toSorted());
+    }
+  }
+
+  return forms;
+}
+
+function baseKeys(keys: readonly string[]): string[] {
+  return [...new Set(keys.map((key) => key.replace(PLURAL_SUFFIX, '')))].toSorted();
+}
+
 function flattenKeys(value: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(value)
     .flatMap(([key, child]) => {
@@ -46,13 +76,34 @@ describe('i18n catalogs', () => {
         string,
         unknown
       >;
-      const expectedKeys = flattenKeys(baseJson);
+      const expectedKeys = baseKeys(flattenKeys(baseJson));
 
       for (const locale of rest) {
         const localeJson = JSON.parse(
           readFileSync(join(localesRoot, locale, file), 'utf8'),
         ) as Record<string, unknown>;
-        expect(flattenKeys(localeJson)).toEqual(expectedKeys);
+        expect(baseKeys(flattenKeys(localeJson))).toEqual(expectedKeys);
+      }
+    }
+  });
+
+  it('gives every plural key the forms its locale uses', () => {
+    for (const locale of locales) {
+      const expected = pluralCategories(locale);
+
+      for (const file of readdirSync(join(localesRoot, locale))) {
+        const json = JSON.parse(readFileSync(join(localesRoot, locale, file), 'utf8')) as Record<
+          string,
+          unknown
+        >;
+
+        for (const [key, forms] of pluralForms(flattenKeys(json))) {
+          expect({ locale, key, forms: forms.filter((form) => expected.includes(form)) }).toEqual({
+            locale,
+            key,
+            forms: expected,
+          });
+        }
       }
     }
   });

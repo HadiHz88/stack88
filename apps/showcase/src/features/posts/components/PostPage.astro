@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 
+import ArrowIcon from '$/components/ArrowIcon.astro';
 import type { PostEntry } from '$/features/posts/posts.types';
 import { getMessages } from '$/i18n/messages.utils';
 import { localeFromUrl, localizedHref } from '$/i18n/routes.utils';
@@ -21,28 +22,43 @@ const published = formatLongDate(post.data.publishedAt, locale);
 ---
 
 <RootLayout title={post.data.title} description={post.data.description}>
-  <article class="max-w-2xl">
-    <a class="text-sm text-muted hover:text-ink" href={localizedHref('/', { locale })}>
-      {t['posts:backToHome']()}
-    </a>
-    <h1 class="mt-6 text-3xl font-semibold tracking-tight sm:text-5xl">{post.data.title}</h1>
-    <p class="mt-3 text-sm text-muted">
-      <time datetime={publishedIso}>{t['posts:publishedOn']({ date: published })}</time>
-    </p>
-    <div class="mt-10 space-y-4 leading-7 text-muted">
-      <Content />
+  <article class="mx-auto max-w-page px-gutter py-section">
+    <div class="mx-auto max-w-prose">
+      <a
+        class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted outline-2 outline-offset-4 outline-transparent hover:text-ink focus-visible:outline-ring"
+        href={localizedHref('/', { locale })}
+      >
+        <ArrowIcon class="size-4" direction="back" />
+        {t['posts:backToHome']()}
+      </a>
+      <h1 class="mt-8 font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl">
+        {post.data.title}
+      </h1>
+      <p class="mt-4 text-muted">
+        <time datetime={publishedIso}>{t['posts:publishedOn']({ date: published })}</time>
+      </p>
+      <div
+        class:list={[
+          'mt-10 border-t border-line pt-10 text-lg [&>*+*]:mt-6',
+          '[&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4',
+          '[&_code]:rounded-xs [&_code]:bg-surface-subtle [&_code]:px-1.5 [&_code]:py-0.5',
+          '[&_code]:font-mono [&_code]:text-[0.85em] [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]',
+        ]}
+      >
+        <Content />
+      </div>
+      {
+        post.data.tags.length > 0 && (
+          <footer class="mt-12 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+            <h2 class="text-sm text-muted">{t['posts:tagsLabel']()}</h2>
+            <ul class="flex flex-wrap gap-2">
+              {post.data.tags.map((tag) => (
+                <li class="rounded-xs bg-surface-subtle px-2 py-0.5 text-sm font-medium">{tag}</li>
+              ))}
+            </ul>
+          </footer>
+        )
+      }
     </div>
-    {
-      post.data.tags.length > 0 && (
-        <footer class="mt-10 border-t border-line pt-6">
-          <p class="text-xs text-muted uppercase">{t['posts:tagsLabel']()}</p>
-          <ul class="mt-2 flex flex-wrap gap-2 text-sm">
-            {post.data.tags.map((tag) => (
-              <li class="rounded-full border border-line bg-surface px-3 py-1">{tag}</li>
-            ))}
-          </ul>
-        </footer>
-      )
-    }
   </article>
 </RootLayout>

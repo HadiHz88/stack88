@@ -1,8 +1,10 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 
 import { Button } from '../button/Button.js';
-import { confirmDialogVariants } from './confirm-dialog.styles.js';
+import { dialogVariants } from '../dialog/dialog.styles.js';
 import type { ConfirmDialogProps } from './confirm-dialog.types.js';
+
+const styles = dialogVariants();
 
 export function ConfirmDialog({
   open,
@@ -15,8 +17,6 @@ export function ConfirmDialog({
   tone = 'default',
   loading = false,
 }: ConfirmDialogProps) {
-  const styles = confirmDialogVariants();
-
   return (
     <AlertDialog.Root onOpenChange={(next) => onOpenChange(next)} open={open}>
       <AlertDialog.Portal>

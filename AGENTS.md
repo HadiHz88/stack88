@@ -10,12 +10,12 @@ the one you are about to touch.
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
 apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @monostack-kit/ui & i18n;
                 Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
-apps/showcase   Astro 7, en/fr through Paraglide JS
+apps/showcase   Astro 7, en/fr/ar through Paraglide JS (ar right to left)
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
-                catalogs + helpers), ui (Base UI + Tailwind v4 primitives), utils, ts-config,
-                oxlint-config, tailwind-config
+                catalogs + helpers), ui (Base UI + Tailwind v4 primitives), table (TanStack Table
+                behaviour over ui), utils, ts-config, oxlint-config, tailwind-config
 tooling/cli     the `kit` command (Ink + Node): generators whose output passes `pnpm check`
 tooling/create  `create-monostack-kit`, the npm scaffolder; removed from the projects it creates
 ```
@@ -102,7 +102,8 @@ ConfigType<typeof fooConfig>`.
 - `tooling/` never imports apps, packages, or `infra`, and nothing imports `tooling/`: generators
   read and write workspace files on disk.
 - Shared package DAG: `schemas`, `i18n`, `utils` are pure leaves; `contracts` may depend only on
-  `schemas`.
+  `schemas`; `table` may depend only on `ui`. `ui` is presentational and prop-driven: state, URL
+  sync and data wiring go in a behaviour package such as `table`, never in `ui`.
 - Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
   it (for example `@monostack-kit/contracts/client` shared by `web` and `mobile`).
 - Apps take icons from `@monostack-kit/ui/icons` (Phosphor), never from `@phosphor-icons/react` or
@@ -207,6 +208,10 @@ leave them alone.
   (`features/<domain>/hooks/use*.ts`). Never call `getLocale()` during render (React Compiler will
   memoize it); use `useLocale()` (`shared/hooks/useLocale.ts`) in components and keep `getLocale()`
   for non-React callers.
+- **The web app runs right to left in Arabic.** Style with logical utilities (`ps-*`, `ms-*`,
+  `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
+  flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
+  Arabic plural forms (see `packages/i18n/README.md`).
 - **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route
   loaders), never deprecated `ensureQueryData`, `fetchQuery`, or `prefetchQuery`.
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.

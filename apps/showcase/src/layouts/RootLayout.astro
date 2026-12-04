@@ -2,10 +2,8 @@
 import '$/styles/global.css';
 
 import { getTextDirection } from '$paraglide/runtime.js';
-import { SHOWCASE_LOCALES } from '$/i18n/i18n.constants';
-import type { Locale } from '$/i18n/i18n.types';
-import { getMessages } from '$/i18n/messages.utils';
-import { alternateHrefs, localeFromUrl, localizedHref } from '$/i18n/routes.utils';
+import SiteHeader from '$/components/SiteHeader.astro';
+import { localeFromUrl } from '$/i18n/routes.utils';
 
 type Props = {
   title: string;
@@ -15,14 +13,6 @@ type Props = {
 const { title, description } = Astro.props;
 
 const locale = localeFromUrl(Astro.url);
-const t = getMessages(locale);
-const alternates = alternateHrefs(Astro.url);
-
-// Spelled out per locale: message keys must stay literals for Paraglide.
-const languageNames: Record<Locale, string> = {
-  en: t['common:language.options.en'](),
-  fr: t['common:language.options.fr'](),
-};
 ---
 
 <!doctype html>
@@ -33,30 +23,9 @@ const languageNames: Record<Locale, string> = {
     <title>{title}</title>
     <meta name="description" content={description} />
   </head>
-  <body class="bg-canvas font-sans text-ink antialiased">
-    <header class="border-b border-line bg-surface">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-4">
-        <a class="font-semibold tracking-tight" href={localizedHref('/', { locale })}>
-          {t['common:brand']()}
-        </a>
-        <nav aria-label={t['common:language.label']()} class="flex items-center gap-3 text-sm">
-          {
-            SHOWCASE_LOCALES.map((alternate) =>
-              alternate === locale ? (
-                <span aria-current="true" class="font-semibold text-accent">
-                  {languageNames[alternate]}
-                </span>
-              ) : (
-                <a class="text-muted hover:text-ink" href={alternates[alternate]}>
-                  {languageNames[alternate]}
-                </a>
-              ),
-            )
-          }
-        </nav>
-      </div>
-    </header>
-    <main class="mx-auto max-w-5xl px-6 py-16">
+  <body class="min-h-dvh">
+    <SiteHeader locale={locale} />
+    <main>
       <slot />
     </main>
   </body>

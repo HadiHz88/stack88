@@ -14,7 +14,7 @@ export function AccountMenuIdentity({ name, email, image }: AccountMenuIdentityP
         <Text className="truncate" render={<p />} variant="label">
           {name}
         </Text>
-        <Text className="truncate" render={<p />} variant="caption">
+        <Text className="truncate rtl:text-right" dir="ltr" render={<p />} variant="caption">
           {email}
         </Text>
       </div>

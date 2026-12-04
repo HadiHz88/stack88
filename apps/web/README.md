@@ -116,6 +116,20 @@ every dev and build run — commit it, never edit it.
 6. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
    rendered by `<HeadContent />` in `__root.tsx`.
 
+## Tables
+
+Lists use `@monostack-kit/table` (see its README) with their state in the URL: the route's
+`validateSearch` extends `tableSearchSchema` with the screen's filters, its `loaderDeps` and loader
+prefetch the page, and the route hands `search` plus an `onSearchChange` that merges the patch into
+the URL to the feature, which stays router-agnostic. `features/auth` shows the whole path:
+`admin-users.schema.ts`, `adminUsersListQuery` turning the search into better-auth's `listUsers`
+query, `useAdminUserColumns`, and `useAdminUsers` composing them with `useServerTable`. Table copy
+comes from `AppTableLabels` in `__root.tsx`.
+
+React Compiler only compiles `src/` (the `sources` filter in `vite.config.ts`): workspace packages
+resolve outside `node_modules`, and TanStack Table's rows keep one identity while their state
+changes, so compiled package code would render stale selection.
+
 ## Dev routes
 
 Routes under `_dev/` exist only while `vite dev` runs: `_dev.tsx` throws `notFound()` in
@@ -173,11 +187,21 @@ view-model hook owns its open state, and unbanning or signing out one device doe
 ## Internationalization
 
 `src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@monostack-kit/i18n` (`common`
-and `auth` namespaces in `en` and `fr`, with single-brace `{var}` placeholders matching
+and `auth` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
 `useSyncExternalStore` so React Compiler never caches stale values); `lib/api-client.ts` and
 `features/auth/api/auth-client.ts` call `getLocale()` to forward `Accept-Language`.
+
+Arabic is right to left. Switching locale sets `<html lang dir>` (`lib/i18n/i18n.utils.ts`), and
+`AppDirection` in `__root.tsx` hands the same direction to Base UI, which reads it from context for
+arrow keys and popup placement; `AppToaster` moves toasts to the bottom left. The rest follows from
+writing styles with logical utilities (`ps-*`, `ms-*`, `start-*`, `text-start`, `border-s`) and
+flipping arrows and carets that mean "back" or "next" with `rtl:-scale-x-100`. Two exceptions are
+deliberate: the macOS title-bar room is physical `mac-window:pl-*`, because the traffic lights stay
+top-left in every language, and Latin-only text that may truncate (email addresses) carries
+`dir="ltr"` with `rtl:text-right`, so it loses its end rather than its start. Inputs use
+`unicode-bidi: plaintext`, so each value lays out in the direction of what was typed.
 
 ## Talking to the API
 
@@ -185,6 +209,10 @@ active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`
 `callEndpoint(contract, options)` for endpoints declared in `@monostack-kit/contracts` — it derives
 the HTTP method, path params, query string, body type, and Zod response schema from the shared
 contract.
+
+API errors arrive as `ApiError` with a `message` already in the active locale: show it, and branch
+on `errorCode`. better-auth errors are the exception: they arrive in English, so
+`authErrorMessage` maps their codes to `auth` copy (`AUTH_ERROR_KEYS`).
 
 Type the session user from better-auth's client inference (`AuthSession` in
 `features/auth/api/auth-client.ts`), not from `@monostack-kit/schemas`.

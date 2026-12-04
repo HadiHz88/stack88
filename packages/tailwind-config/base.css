@@ -12,6 +12,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Arabic letters join within a word; tracking pulls them apart, so it never applies there. */
+  :lang(ar),
+  :lang(ar) * {
+    letter-spacing: 0 !important;
+  }
+
   ::selection {
     background-color: var(--color-accent-subtle);
     color: var(--color-ink);

@@ -11,20 +11,22 @@ This repo has **two** separate i18n systems — pick the right one for the targe
 
 Used by `apps/api` (`@nestjs/i18n`), `apps/web` (`react-i18next`), and `apps/mobile` (`react-i18next`).
 
-### Adding keys to an existing namespace (`common`, `auth`, `emails`)
+### Adding keys to an existing namespace (`common`, `auth`, `emails`, `errors`)
 
-1. Add the key to **every** locale under `packages/i18n/locales/<locale>/<namespace>.json` (`en` and `fr`).
+1. Add the key to **every** locale under `packages/i18n/locales/<locale>/<namespace>.json` (`en`, `fr` and `ar`).
 2. Use **single-brace** `{var}` interpolation (not `{{var}}`) so `@nestjs/i18n` and `i18next` stay aligned.
-3. Run the parity test — `packages/i18n/src/catalogs.spec.ts` fails if namespaces or nested keys drift across locales:
+3. A string with a `count` gets plural suffixes per locale: `_one`/`_other` in `en` and `fr`, and all six of `_zero`, `_one`, `_two`, `_few`, `_many`, `_other` in `ar` (Arabic says "one user" and "two users" without the digit, and switches noun forms at 3 and 11).
+4. Arabic is right to left: write a numeric range with a hyphen (`{from}-{to}`), not an en dash, which reverses the numbers.
+5. Run the parity test — `packages/i18n/src/catalogs.spec.ts` fails if namespaces or nested keys drift across locales, or a plural key misses a form its locale needs:
    ```bash
    pnpm --filter @monostack-kit/i18n test
    ```
 
 ### Adding a new namespace
 
-1. Create `packages/i18n/locales/en/<ns>.json` and `packages/i18n/locales/fr/<ns>.json` with identical keys.
+1. Create `packages/i18n/locales/{en,fr,ar}/<ns>.json` with identical keys.
 2. Register the namespace in each app that consumes it:
-   - **`apps/web`**: import both JSON files and add to `I18N_NAMESPACES` and `I18N_RESOURCES` in `apps/web/src/lib/i18n/i18n.constants.ts` (types flow automatically via `i18n.types.ts`).
+   - **`apps/web`**: import every locale's JSON file and add to `I18N_NAMESPACES` and `I18N_RESOURCES` in `apps/web/src/lib/i18n/i18n.constants.ts` (types flow automatically via `i18n.types.ts`).
    - **`apps/mobile`**: same in `apps/mobile/src/lib/i18n/i18n.constants.ts`.
    - **`apps/api`**: add to `AppTranslations` in `apps/api/src/core/i18n/i18n.types.ts` and `APP_CATALOGS` in `apps/api/src/core/i18n/i18n.constants.ts` (using `with { type: 'json' }`).
 

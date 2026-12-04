@@ -14,13 +14,14 @@ apps/
   web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @monostack-kit/ui — port 5174
               Tauri 2 desktop shell in src-tauri/
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
-  showcase/   Astro 7 static site, `en`/`fr` through Paraglide JS — port 4321
+  showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
 infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
   i18n/             Shared JSON translation catalogs (`en`, `fr`) and typed helpers for product apps
   ui/               Base UI + Tailwind v4 web primitives (`@monostack-kit/ui`); built to `dist/`
+  table/            TanStack Table behaviour over ui: URL state, server pagination; built to `dist/`
   utils/            reserved boundary for framework-independent helpers
   ts-config/        TypeScript presets: base, node, web, react-native
   oxlint-config/    oxlint presets: base, node, web, react-native
@@ -97,7 +98,7 @@ Run these from the repo root.
 
 | Command                             | What it does                                                                      |
 | ----------------------------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`                          | every app in watch mode, plus `@monostack-kit/schemas`, `contracts`, `i18n`, `ui` |
+| `pnpm dev`                          | every app in watch mode, and the `schemas`, `contracts`, `i18n`, `ui` and `table` |
 | `pnpm services:up`                  | Postgres and Redis in Docker, returning once both are healthy                     |
 | `pnpm services:down`                | stops them, keeping the database volume                                           |
 | `pnpm services:reset`               | stops them and drops the database volume                                          |
@@ -150,6 +151,8 @@ The working apps and packages document their own conventions:
   `@monostack-kit/schemas`.
 - [`packages/i18n/README.md`](packages/i18n/README.md) — shared JSON translation catalogs.
 - [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
+- [`packages/table/README.md`](packages/table/README.md) — TanStack Table with URL-backed,
+  server-side pagination, sorting and search.
 - [`tooling/cli/README.md`](tooling/cli/README.md) — the `kit` generators, their templates, and the
   gate test that keeps their output passing `pnpm check`.
 - [`tooling/create/README.md`](tooling/create/README.md) — the scaffolder: what it removes for each

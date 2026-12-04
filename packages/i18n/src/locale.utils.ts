@@ -1,5 +1,5 @@
-import { SUPPORTED_LOCALES } from './locale.constants.js';
-import type { Locale } from './locale.types.js';
+import { RTL_LOCALES, SUPPORTED_LOCALES } from './locale.constants.js';
+import type { Locale, LocaleDirection } from './locale.types.js';
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && SUPPORTED_LOCALES.some((locale) => locale === value);
@@ -18,4 +18,8 @@ export function matchLocale(tag: string | null | undefined): Locale | undefined 
 
   const base = normalized.split('-')[0];
   return isLocale(base) ? base : undefined;
+}
+
+export function localeDirection(locale: Locale): LocaleDirection {
+  return RTL_LOCALES.some((rtl) => rtl === locale) ? 'rtl' : 'ltr';
 }

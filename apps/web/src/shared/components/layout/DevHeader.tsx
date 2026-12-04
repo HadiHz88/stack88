@@ -13,7 +13,7 @@ export function DevHeader() {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md mac-window:ps-16"
+      className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md mac-window:pl-16"
       data-tauri-drag-region="deep"
     >
       <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-gutter sm:gap-6">

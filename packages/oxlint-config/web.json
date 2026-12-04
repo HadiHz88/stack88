@@ -43,7 +43,7 @@
       }
     },
     {
-      "files": ["**/hooks/use*.ts"],
+      "files": ["**/hooks/use*.ts", "**/hooks/use*.tsx"],
       "rules": {
         "unicorn/filename-case": ["error", { "case": "camelCase" }]
       }

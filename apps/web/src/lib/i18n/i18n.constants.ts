@@ -1,3 +1,5 @@
+import arAuth from '@monostack-kit/i18n/locales/ar/auth.json';
+import arCommon from '@monostack-kit/i18n/locales/ar/common.json';
 import enAuth from '@monostack-kit/i18n/locales/en/auth.json';
 import enCommon from '@monostack-kit/i18n/locales/en/common.json';
 import frAuth from '@monostack-kit/i18n/locales/fr/auth.json';
@@ -12,4 +14,5 @@ export const I18N_INTERPOLATION_SUFFIX = '}';
 export const I18N_RESOURCES = {
   en: { common: enCommon, auth: enAuth },
   fr: { common: frCommon, auth: frAuth },
+  ar: { common: arCommon, auth: arAuth },
 } as const;

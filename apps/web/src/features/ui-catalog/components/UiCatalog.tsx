@@ -7,6 +7,7 @@ import { CatalogNav } from '$/features/ui-catalog/components/CatalogNav';
 import { CatalogSection } from '$/features/ui-catalog/components/CatalogSection';
 import { ColorSpecimen } from '$/features/ui-catalog/components/ColorSpecimen';
 import { ControlSpecimen } from '$/features/ui-catalog/components/ControlSpecimen';
+import { DataTableSpecimen } from '$/features/ui-catalog/components/DataTableSpecimen';
 import { DialogSpecimen } from '$/features/ui-catalog/components/DialogSpecimen';
 import { FeedbackSpecimen } from '$/features/ui-catalog/components/FeedbackSpecimen';
 import { FormSpecimen } from '$/features/ui-catalog/components/FormSpecimen';
@@ -28,6 +29,7 @@ const SPECIMENS: Record<CatalogSectionId, ReactNode> = {
   menus: <MenuSpecimen />,
   dialogs: <DialogSpecimen />,
   tables: <TableSpecimen />,
+  'data-tables': <DataTableSpecimen />,
   avatars: <AvatarSpecimen />,
   controls: <ControlSpecimen />,
   surfaces: <SurfaceSpecimen />,

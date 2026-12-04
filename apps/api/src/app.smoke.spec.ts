@@ -2,17 +2,23 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
+import { Body, Controller, Post } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { Mailer } from '@nestjs/mail';
+import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import type { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
+import arErrors from '@monostack-kit/i18n/locales/ar/errors.json' with { type: 'json' };
+import enErrors from '@monostack-kit/i18n/locales/en/errors.json' with { type: 'json' };
+import frErrors from '@monostack-kit/i18n/locales/fr/errors.json' with { type: 'json' };
 import { ERROR_CODES, userSchema } from '@monostack-kit/schemas';
 
+import { AllowAnonymous } from './core/auth/auth.decorators.js';
 import { relations } from './database/relations.js';
 
 const storageDir = mkdtempSync(join(tmpdir(), 'monostack-kit-storage-'));
@@ -27,6 +33,18 @@ process.env['STORAGE_PROVIDER'] = 'local';
 process.env['STORAGE_LOCAL_DIR'] = storageDir;
 process.env['EMAIL_PROVIDER'] = 'log';
 process.env['CACHE_PROVIDER'] = 'memory';
+
+const smokePostSchema = z.object({ title: z.string().min(3), email: z.email() });
+
+// No API route validates a body yet, so this one exercises the real global pipe and filter.
+@Controller('smoke')
+class SmokeValidationController {
+  @Post('posts')
+  @AllowAnonymous()
+  create(@Body({ schema: smokePostSchema }) body: z.infer<typeof smokePostSchema>) {
+    return body;
+  }
+}
 
 function extractCookies(setCookie: string | string[] | undefined): string {
   if (!setCookie) {
@@ -53,7 +71,10 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     const db = drizzle({ client: pglite, relations });
     await migrate(db, { migrationsFolder: resolve(import.meta.dirname, '../drizzle') });
 
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+      controllers: [SmokeValidationController],
+    })
       .overrideProvider(getDrizzleToken())
       .useValue(db)
       .compile();
@@ -203,6 +224,33 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     sendSpy.mockRestore();
   });
 
+  it('sends Arabic emails right to left', async () => {
+    const mailer = app.get(Mailer);
+    const sendSpy = vi.spyOn(mailer, 'send');
+
+    const response = await adapter.inject({
+      method: 'POST',
+      url: '/api/auth/request-password-reset',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'http://localhost:5174',
+        'accept-language': 'ar-LB,ar;q=0.9',
+      },
+      payload: JSON.stringify({
+        email: 'ada@example.com',
+        redirectTo: 'http://localhost:5174/reset',
+      }),
+    });
+
+    expect(response.statusCode).toBe(200);
+    // `send` is overloaded; the service only uses the options form.
+    const [message] = (sendSpy.mock.lastCall ?? []) as [MailSendOptions?];
+    expect(message?.subject).toBe('أعد تعيين كلمة مرور monostack-kit');
+    expect(String(message?.html)).toContain('<div dir="rtl" lang="ar">');
+
+    sendSpy.mockRestore();
+  });
+
   it('exposes /docs-json and /docs on GET with Nest /v1 and Better Auth routes', async () => {
     const docs = await adapter.inject({ method: 'GET', url: '/docs-json' });
 
@@ -270,5 +318,116 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
 
     expect(me.statusCode).toBe(200);
     expect(userSchema.parse(me.json()).email).toBe('ada@example.com');
+  });
+
+  describe('localized error envelopes', () => {
+    const localized = [
+      ['fr', frErrors],
+      ['ar', arErrors],
+    ] as const;
+
+    it.each(localized)('translates a 404 into %s', async (locale, catalog) => {
+      const response = await adapter.inject({
+        method: 'GET',
+        url: '/v1/does-not-exist',
+        headers: { 'accept-language': locale },
+      });
+
+      expect(response.statusCode).toBe(404);
+      expect(response.headers['content-language']).toBe(locale);
+      expect(response.json()).toEqual({
+        statusCode: 404,
+        error: 'Not Found',
+        errorCode: ERROR_CODES.NOT_FOUND,
+        message: catalog.codes.NOT_FOUND,
+      });
+    });
+
+    it.each(localized)('translates a 401 into %s', async (locale, catalog) => {
+      const response = await adapter.inject({
+        method: 'GET',
+        url: '/v1/users/me',
+        headers: { 'accept-language': locale },
+      });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toMatchObject({
+        errorCode: ERROR_CODES.UNAUTHORIZED,
+        message: catalog.codes.UNAUTHORIZED,
+      });
+    });
+
+    it.each(localized)('translates a validation failure into %s', async (locale, catalog) => {
+      const response = await adapter.inject({
+        method: 'POST',
+        url: '/v1/smoke/posts',
+        headers: {
+          'content-type': 'application/json',
+          origin: 'http://localhost:5174',
+          'accept-language': locale,
+        },
+        payload: JSON.stringify({ title: 'Hi', email: 'nope' }),
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({
+        statusCode: 400,
+        error: 'Bad Request',
+        errorCode: ERROR_CODES.VALIDATION_FAILED,
+        message: catalog.codes.VALIDATION_FAILED,
+        ctx: {
+          validationErrors: [
+            { field: 'title', message: expect.stringContaining('3') as string },
+            { field: 'email', message: catalog.validation.invalid_format.email },
+          ],
+        },
+      });
+    });
+
+    it('translates a body the JSON parser rejects', async () => {
+      const response = await adapter.inject({
+        method: 'POST',
+        url: '/v1/smoke/posts',
+        headers: {
+          'content-type': 'application/json',
+          origin: 'http://localhost:5174',
+          'accept-language': 'fr',
+        },
+        payload: '{"title":',
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({
+        errorCode: ERROR_CODES.BAD_REQUEST,
+        message: frErrors.codes.BAD_REQUEST,
+      });
+    });
+
+    it.each([
+      ['an unsupported', { 'accept-language': 'de-DE,de;q=0.9' }],
+      ['a missing', {}],
+    ])('falls back to English for %s language', async (_, headers) => {
+      const response = await adapter.inject({
+        method: 'POST',
+        url: '/v1/smoke/posts',
+        headers: {
+          'content-type': 'application/json',
+          origin: 'http://localhost:5174',
+          ...headers,
+        },
+        payload: JSON.stringify({ title: 'Hi', email: 'nope' }),
+      });
+
+      expect(response.json()).toMatchObject({
+        errorCode: ERROR_CODES.VALIDATION_FAILED,
+        message: enErrors.codes.VALIDATION_FAILED,
+        ctx: {
+          validationErrors: [
+            { field: 'title', message: 'Use at least 3 characters.' },
+            { field: 'email', message: enErrors.validation.invalid_format.email },
+          ],
+        },
+      });
+    });
   });
 });
