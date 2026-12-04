@@ -1,8 +1,8 @@
 # @monostack-kit/showcase
 
-Astro 7 static site. Two locales (`en` unprefixed, `fr` under `/fr`), translations compiled by
-Paraglide JS, and one localized content collection. Tailwind v4 through
-`@monostack-kit/tailwind-config`.
+Astro 7 static site. Three locales (`en` unprefixed, `fr` under `/fr`, `ar` under `/ar`, right to
+left), translations compiled by Paraglide JS, and one localized content collection. Tailwind v4
+through `@monostack-kit/tailwind-config`, in the same visual language as the web app.
 
 ```sh
 pnpm --filter @monostack-kit/showcase dev        # http://localhost:4321
@@ -25,20 +25,20 @@ project.inlang/settings.json inlang project: locales and the catalog path patter
 vitest.config.ts             Astro's `getViteConfig`, so tests resolve the same aliases as a build
 src/
   i18n/
-    i18n.constants.ts        SHOWCASE_LOCALES, DEFAULT_SHOWCASE_LOCALE -- source of truth
+    i18n.constants.ts        SHOWCASE_LOCALES, DEFAULT_SHOWCASE_LOCALE, LOCALE_NAMES -- source of truth
     i18n.types.ts            Locale and Messages types
     i18n.utils.ts            isLocale type guard
     messages.utils.ts        getMessages(locale): the catalogue bound to one locale
     routes.utils.ts          localeFromUrl, localizedHref, alternateHrefs -- no generated imports
-    translations/{en,fr}/    namespaced JSON catalogs (common, home, posts)
+    translations/{en,fr,ar}/ namespaced JSON catalogs (common, home, posts)
   .generated/paraglide/      compiled messages -- gitignored, written by the Paraglide Vite plugin
   content.config.ts          the collection manifest
-  content/posts/{en,fr}/     sample markdown; locale is the first path segment
+  content/posts/{en,fr,ar}/  sample markdown; locale is the first path segment
   features/posts/            posts.schema.ts, posts.data.ts, posts.types.ts, components/{PostCard,PostPage}.astro
   lib/                       content.utils.ts, date.constants.ts, date.utils.ts
-  layouts/RootLayout.astro   html shell, header, locale switcher
-  components/                cross-feature page bodies (HomePage.astro)
-  pages/                     index.astro, fr/index.astro, posts/[slug].astro, fr/posts/[slug].astro
+  layouts/RootLayout.astro   html shell (lang, dir, head) around SiteHeader
+  components/                cross-feature pieces: HomePage, SiteHeader, LocaleSwitcher, ArrowIcon
+  pages/                     index.astro and posts/[slug].astro, then the same two under fr/ and ar/
   styles/global.css          tailwind entry
 ```
 
@@ -81,19 +81,27 @@ Rules, all of which exist for a reason:
 1. Add it to `SHOWCASE_LOCALES` in `src/i18n/i18n.constants.ts`.
 2. Add it to `locales` in `project.inlang/settings.json`.
 3. Create `src/i18n/translations/<locale>/` with every namespace file and every key translated.
-4. Add the `languageNames` entry in `src/layouts/RootLayout.astro` (message keys are literals, so
-   this map cannot be built by indexing).
+4. Add its name, written in that language, to `LOCALE_NAMES` in the same file. The switcher shows
+   every language in itself, so the names are not translated.
 5. Add `src/pages/<locale>/index.astro` and `src/pages/<locale>/posts/[slug].astro`, each a
    two-line file rendering the shared component with that locale.
+6. Add the sample posts under `src/content/posts/<locale>/`.
 
 ### Adding a namespace or a key
 
 A namespace is one JSON file per locale plus one line in the `pathPattern` map in
 `project.inlang/settings.json`. A key is the same nested path in **every** locale's file. Keys are
 semantic nested paths (`posts.readMore`); interpolation is `{{name}}`.
+`src/i18n/translations.spec.ts` fails when a locale misses a namespace or a key.
 
-Avoid underscores in key names: the i18next storage plugin reads a trailing `_suffix` as an i18next
-context or plural category and will collapse sibling keys into one message with a `context` input.
+Copy with a count uses i18next plural suffixes (`count_one`, `count_other`), which Paraglide
+compiles into an `Intl.PluralRules` switch. Each locale needs every form its rules use: `one` and
+`other` in English and French, and all six (`zero`, `one`, `two`, `few`, `many`, `other`) in
+Arabic. A missing form makes Paraglide print the bare key name, so the spec checks the forms too.
+
+Otherwise avoid underscores in key names: the i18next storage plugin reads a trailing `_suffix` as
+an i18next context or plural category and will collapse sibling keys into one message with a
+`context` input.
 
 ### The i18next storage plugin is local, not a CDN URL
 
@@ -132,6 +140,18 @@ is prefixing it:
 It imports nothing generated, so `tests/i18n/routes.test.ts` covers it without a Paraglide compile.
 `getTextDirection` comes from `$paraglide/runtime.js`, imported by `RootLayout.astro` directly.
 
+## Design and right to left
+
+The page uses the shared theme's role tokens, fonts, ledge shadows and raised cards, so it matches
+the web app without depending on `@monostack-kit/ui`. Those are React components, and this site
+renders none. For the same reason `SiteHeader` and `ArrowIcon` inline the two Phosphor paths they
+need. Reach for `ui` only if a React integration ever arrives.
+
+`<html dir>` comes from Paraglide's `getTextDirection(locale)`, so Arabic mirrors on its own as long
+as styles stay logical: `ps-*`/`ms-*`/`start-*`, never `pl-*`/`ml-*`/`left-*`. Arrows that mean back
+or forward flip with `rtl:-scale-x-100` (`ArrowIcon` takes the direction). Inline code in a post is
+isolated left to right, so paths and identifiers read correctly inside Arabic sentences.
+
 ## Content collections
 
 `src/content.config.ts` is a manifest: one `defineCollection` per source, importing each feature's
@@ -144,7 +164,7 @@ filter on the id -- there is no per-entry locale field that could disagree with 
 takes the other half. `features/posts/data.ts` is the only place that calls `getCollection`.
 
 The markdown under `src/content/posts/` is placeholder sample content, present so the collection is
-actually exercised. The same slug exists in both locales.
+actually exercised. The same slug exists in every locale.
 
 ## Deliberately left out
 
@@ -161,8 +181,8 @@ Each of these is a documented seam, not an oversight.
   posts come from the API -- `byLocale`, `data.ts` and the pages do not change.
 - **Client islands.** No React integration, no `<script>` blocks. When the first island lands, pass
   it `locale` as a prop and import individual generated message modules inside it.
-- **RTL.** Both locales are LTR. `dir` already comes from `getTextDirection(locale)`, so adding an
-  RTL locale is a catalog and a page directory, plus logical CSS properties.
+- **Dark mode.** The theme's `.dark` roles exist, but nothing sets the class: doing so before first
+  paint needs an inline `<script>`, and the site ships none yet.
 - **SEO beyond `<title>` and `<meta name="description">`.** No canonical URLs, no Open Graph, no
   JSON-LD, no sitemap, no `hreflang` links -- all of them need a `site` in `astro.config.mjs`, since
   search engines ignore relative `hreflang` hrefs. `alternateHrefs` already computes what the tags

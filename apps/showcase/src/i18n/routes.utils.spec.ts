@@ -5,6 +5,7 @@ import { alternateHrefs, localeFromUrl, localizedHref } from '$/i18n/routes.util
 describe('localeFromUrl', () => {
   it('reads a non-default locale from the first path segment', () => {
     expect(localeFromUrl('/fr/posts/hello')).toBe('fr');
+    expect(localeFromUrl('/ar/')).toBe('ar');
   });
 
   it('falls back to the default locale for unprefixed paths', () => {
@@ -38,6 +39,7 @@ describe('alternateHrefs', () => {
     expect(alternateHrefs('/fr/posts/hello')).toEqual({
       en: '/posts/hello',
       fr: '/fr/posts/hello',
+      ar: '/ar/posts/hello',
     });
   });
 
@@ -45,6 +47,7 @@ describe('alternateHrefs', () => {
     expect(alternateHrefs('/posts/hello?page=2#top')).toEqual({
       en: '/posts/hello?page=2#top',
       fr: '/fr/posts/hello?page=2#top',
+      ar: '/ar/posts/hello?page=2#top',
     });
   });
 });

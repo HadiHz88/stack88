@@ -1,10 +1,11 @@
 ---
+import ArrowIcon from '$/components/ArrowIcon.astro';
 import { getPostSlug } from '$/features/posts/posts.data';
 import type { PostEntry } from '$/features/posts/posts.types';
 import type { Locale } from '$/i18n/i18n.types';
 import { getMessages } from '$/i18n/messages.utils';
 import { localizedHref } from '$/i18n/routes.utils';
-import { formatIsoDate } from '$/lib/date.utils';
+import { formatIsoDate, formatLongDate } from '$/lib/date.utils';
 
 type Props = {
   post: PostEntry;
@@ -15,16 +16,29 @@ const { post, locale } = Astro.props;
 
 const t = getMessages(locale);
 const href = localizedHref(`/posts/${getPostSlug(post)}`, { locale });
-const published = formatIsoDate(post.data.publishedAt);
 ---
 
-<article class="rounded-lg border border-line bg-surface p-5">
-  <time class="block text-xs text-muted uppercase" datetime={published}>{published}</time>
-  <h3 class="mt-2 text-lg font-semibold tracking-tight">
-    <a class="hover:text-accent" href={href}>{post.data.title}</a>
+<article
+  class:list={[
+    'relative flex h-full flex-col rounded-xl border border-line bg-surface p-6 shadow-raised',
+    'transition-colors duration-150 ease-press hover:border-accent',
+    'outline-2 outline-offset-2 outline-transparent has-focus-visible:outline-ring',
+  ]}
+>
+  <time class="text-sm text-muted" datetime={formatIsoDate(post.data.publishedAt)}>
+    {formatLongDate(post.data.publishedAt, locale)}
+  </time>
+  <h3 class="mt-3 font-display text-xl font-semibold tracking-tight text-balance">
+    <a class="outline-none after:absolute after:inset-0 after:rounded-xl" href={href}>
+      {post.data.title}
+    </a>
   </h3>
-  <p class="mt-2 text-sm leading-6 text-muted">{post.data.description}</p>
-  <a class="mt-4 inline-block text-sm font-medium text-accent" href={href}>
+  <p class="mt-2 text-pretty text-muted">{post.data.description}</p>
+  <span
+    aria-hidden="true"
+    class="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent"
+  >
     {t['posts:readMore']()}
-  </a>
+    <ArrowIcon class="size-4" direction="forward" />
+  </span>
 </article>

@@ -14,7 +14,7 @@ apps/
   web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @monostack-kit/ui — port 5174
               Tauri 2 desktop shell in src-tauri/
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
-  showcase/   Astro 7 static site, `en`/`fr` through Paraglide JS — port 4321
+  showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
 infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
