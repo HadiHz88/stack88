@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { Mailer } from '@nestjs/mail';
+import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import type { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
@@ -199,6 +199,33 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
         subject: 'Réinitialisez votre mot de passe monostack-kit',
       }),
     );
+
+    sendSpy.mockRestore();
+  });
+
+  it('sends Arabic emails right to left', async () => {
+    const mailer = app.get(Mailer);
+    const sendSpy = vi.spyOn(mailer, 'send');
+
+    const response = await adapter.inject({
+      method: 'POST',
+      url: '/api/auth/request-password-reset',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'http://localhost:5174',
+        'accept-language': 'ar-LB,ar;q=0.9',
+      },
+      payload: JSON.stringify({
+        email: 'ada@example.com',
+        redirectTo: 'http://localhost:5174/reset',
+      }),
+    });
+
+    expect(response.statusCode).toBe(200);
+    // `send` is overloaded; the service only uses the options form.
+    const [message] = (sendSpy.mock.lastCall ?? []) as [MailSendOptions?];
+    expect(message?.subject).toBe('أعد تعيين كلمة مرور monostack-kit');
+    expect(String(message?.html)).toContain('<div dir="rtl" lang="ar">');
 
     sendSpy.mockRestore();
   });
