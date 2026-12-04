@@ -33,13 +33,17 @@ import {
   Button,
   Callout,
   Card,
+  Checkbox,
   ConfirmDialog,
+  FilterMenu,
   FormField,
   Menu,
   MenuContent,
   MenuItem,
   MenuTrigger,
+  Pagination,
   PasswordField,
+  SearchInput,
   SegmentedControl,
   SegmentedControlItem,
   Separator,
@@ -78,7 +82,8 @@ extensionless paths and every icon type silently becomes `any`.
 `MenuContent` portals and positions the popup (end-aligned below the trigger by default), and
 `MenuLinkItem` renders a router link the same way. `MenuRadioGroup` and `MenuRadioItem` keep the
 menu open on selection, so settings such as theme or language can be changed in place; plain
-`MenuItem`s close it. `tone="danger"` marks destructive items.
+`MenuItem`s close it. `MenuCheckboxItem` toggles one option and stays open the same way.
+`tone="danger"` marks destructive items.
 
 `Avatar` shows initials until `src` loads, and always carries `name` as its accessible label.
 
@@ -99,6 +104,12 @@ red. It stays open while `loading`, so the caller closes it when the request set
 `tableVariants()` is a slot recipe, not a component: spread `root`, `head`, `headerCell`, `row`
 and `cell` onto native `<table>` elements. Inside `Card padding="none"` the first and last cells
 line up with the card's own padding.
+
+The pieces around a table are here too, each driven only by props: `TableSortButton` (a header
+button showing `asc`, `desc` or `false`), `Checkbox` (with `indeterminate`), `SearchInput`,
+`FilterMenu` (one-of-many choice with an "all" option, showing the active value on its trigger) and
+`Pagination` (a summary, previous and next, and a slot for extra controls). None of them hold table
+state: `@monostack-kit/table` wires them to TanStack Table and the URL.
 
 ## Visual language
 

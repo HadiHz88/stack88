@@ -9,3 +9,17 @@ export const tableVariants = tv({
     cell: 'px-4 py-3 align-middle text-ink first:ps-6 last:pe-6',
   },
 });
+
+export const tableSortButtonVariants = tv({
+  base: [
+    '-mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-xs px-1.5 py-0.5 font-medium',
+    'transition-colors hover:text-ink',
+    'outline-2 outline-offset-0 outline-transparent focus-visible:outline-ring',
+  ],
+  variants: {
+    active: {
+      true: 'text-ink',
+      false: 'text-muted',
+    },
+  },
+});

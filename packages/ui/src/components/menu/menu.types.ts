@@ -41,3 +41,12 @@ export type MenuRadioItemProps = Omit<
   icon?: ReactNode;
   children: ReactNode;
 };
+
+export type MenuCheckboxItemProps = Omit<
+  WithClassName<ComponentProps<typeof BaseMenu.CheckboxItem>>,
+  'checked' | 'defaultChecked' | 'onCheckedChange' | 'children'
+> & {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  children: ReactNode;
+};

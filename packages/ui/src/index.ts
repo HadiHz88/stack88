@@ -10,17 +10,25 @@ export { Callout } from './components/callout/Callout.js';
 export type { CalloutProps, CalloutVariant } from './components/callout/callout.types.js';
 export { Card } from './components/card/Card.js';
 export type { CardProps } from './components/card/card.types.js';
+export { Checkbox } from './components/checkbox/Checkbox.js';
+export type { CheckboxProps } from './components/checkbox/checkbox.types.js';
 export { ConfirmDialog } from './components/confirm-dialog/ConfirmDialog.js';
 export type {
   ConfirmDialogProps,
   ConfirmDialogTone,
 } from './components/confirm-dialog/confirm-dialog.types.js';
+export { FilterMenu } from './components/filter-menu/FilterMenu.js';
+export type {
+  FilterMenuOption,
+  FilterMenuProps,
+} from './components/filter-menu/filter-menu.types.js';
 export { FormField } from './components/form-field/FormField.js';
 export type { FormFieldProps } from './components/form-field/form-field.types.js';
 export { Input } from './components/input/Input.js';
 export type { InputProps } from './components/input/input.types.js';
 export { linkVariants } from './components/link/link.styles.js';
 export { Menu } from './components/menu/Menu.js';
+export { MenuCheckboxItem } from './components/menu/MenuCheckboxItem.js';
 export { MenuContent } from './components/menu/MenuContent.js';
 export { MenuGroup } from './components/menu/MenuGroup.js';
 export { MenuGroupLabel } from './components/menu/MenuGroupLabel.js';
@@ -31,6 +39,7 @@ export { MenuRadioItem } from './components/menu/MenuRadioItem.js';
 export { MenuSeparator } from './components/menu/MenuSeparator.js';
 export { MenuTrigger } from './components/menu/MenuTrigger.js';
 export type {
+  MenuCheckboxItemProps,
   MenuContentProps,
   MenuGroupLabelProps,
   MenuGroupProps,
@@ -42,8 +51,12 @@ export type {
   MenuSeparatorProps,
   MenuTriggerProps,
 } from './components/menu/menu.types.js';
+export { Pagination } from './components/pagination/Pagination.js';
+export type { PaginationProps } from './components/pagination/pagination.types.js';
 export { PasswordField } from './components/password-field/PasswordField.js';
 export type { PasswordFieldProps } from './components/password-field/password-field.types.js';
+export { SearchInput } from './components/search-input/SearchInput.js';
+export type { SearchInputProps } from './components/search-input/search-input.types.js';
 export { SegmentedControl } from './components/segmented-control/SegmentedControl.js';
 export { SegmentedControlItem } from './components/segmented-control/SegmentedControlItem.js';
 export type {
@@ -54,7 +67,9 @@ export { Separator } from './components/separator/Separator.js';
 export type { SeparatorProps } from './components/separator/separator.types.js';
 export { Spinner } from './components/spinner/Spinner.js';
 export type { SpinnerProps } from './components/spinner/spinner.types.js';
-export { tableVariants } from './components/table/table.styles.js';
+export { TableSortButton } from './components/table/TableSortButton.js';
+export { tableSortButtonVariants, tableVariants } from './components/table/table.styles.js';
+export type { TableSortButtonProps, TableSortDirection } from './components/table/table.types.js';
 export { Toaster } from './components/toaster/Toaster.js';
 export type { ToasterProps } from './components/toaster/toaster.types.js';
 export { Text } from './components/typography/Text.js';
