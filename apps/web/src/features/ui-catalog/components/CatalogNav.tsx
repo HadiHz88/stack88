@@ -1,4 +1,4 @@
-import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog.constants';
+import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog-sections.constants';
 
 export function CatalogNav() {
   return (

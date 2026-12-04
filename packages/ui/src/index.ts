@@ -10,6 +10,11 @@ export { Callout } from './components/callout/Callout.js';
 export type { CalloutProps, CalloutVariant } from './components/callout/callout.types.js';
 export { Card } from './components/card/Card.js';
 export type { CardProps } from './components/card/card.types.js';
+export { ConfirmDialog } from './components/confirm-dialog/ConfirmDialog.js';
+export type {
+  ConfirmDialogProps,
+  ConfirmDialogTone,
+} from './components/confirm-dialog/confirm-dialog.types.js';
 export { FormField } from './components/form-field/FormField.js';
 export type { FormFieldProps } from './components/form-field/form-field.types.js';
 export { Input } from './components/input/Input.js';
@@ -46,6 +51,7 @@ export { Separator } from './components/separator/Separator.js';
 export type { SeparatorProps } from './components/separator/separator.types.js';
 export { Spinner } from './components/spinner/Spinner.js';
 export type { SpinnerProps } from './components/spinner/spinner.types.js';
+export { tableVariants } from './components/table/table.styles.js';
 export { Toaster } from './components/toaster/Toaster.js';
 export type { ToasterProps } from './components/toaster/toaster.types.js';
 export { Text } from './components/typography/Text.js';

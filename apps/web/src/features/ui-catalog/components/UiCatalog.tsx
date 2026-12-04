@@ -7,13 +7,15 @@ import { CatalogNav } from '$/features/ui-catalog/components/CatalogNav';
 import { CatalogSection } from '$/features/ui-catalog/components/CatalogSection';
 import { ColorSpecimen } from '$/features/ui-catalog/components/ColorSpecimen';
 import { ControlSpecimen } from '$/features/ui-catalog/components/ControlSpecimen';
+import { DialogSpecimen } from '$/features/ui-catalog/components/DialogSpecimen';
 import { FeedbackSpecimen } from '$/features/ui-catalog/components/FeedbackSpecimen';
 import { FormSpecimen } from '$/features/ui-catalog/components/FormSpecimen';
 import { IconSpecimen } from '$/features/ui-catalog/components/IconSpecimen';
 import { MenuSpecimen } from '$/features/ui-catalog/components/MenuSpecimen';
 import { SurfaceSpecimen } from '$/features/ui-catalog/components/SurfaceSpecimen';
+import { TableSpecimen } from '$/features/ui-catalog/components/TableSpecimen';
 import { TypographySpecimen } from '$/features/ui-catalog/components/TypographySpecimen';
-import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog.constants';
+import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog-sections.constants';
 import type { CatalogSectionId } from '$/features/ui-catalog/model/ui-catalog.types';
 
 const SPECIMENS: Record<CatalogSectionId, ReactNode> = {
@@ -24,6 +26,8 @@ const SPECIMENS: Record<CatalogSectionId, ReactNode> = {
   feedback: <FeedbackSpecimen />,
   icons: <IconSpecimen />,
   menus: <MenuSpecimen />,
+  dialogs: <DialogSpecimen />,
+  tables: <TableSpecimen />,
   avatars: <AvatarSpecimen />,
   controls: <ControlSpecimen />,
   surfaces: <SurfaceSpecimen />,

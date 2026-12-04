@@ -1,0 +1,73 @@
+export const CATALOG_SECTIONS = [
+  {
+    id: 'colour',
+    title: 'Colour',
+    description:
+      'A violet primary ramp and plain greys form the palette; components only use the role names mapped onto it, which switch with the theme.',
+  },
+  {
+    id: 'type',
+    title: 'Type',
+    description:
+      'Bricolage Grotesque sets headings, Instrument Sans everything else, on a 12 to 72 pixel scale.',
+  },
+  {
+    id: 'buttons',
+    title: 'Buttons',
+    description:
+      'Raised buttons sit on a ledge and sink into it when pressed. Ghost buttons stay flat for low-emphasis actions.',
+  },
+  {
+    id: 'fields',
+    title: 'Form fields',
+    description:
+      'Inputs are recessed wells, the opposite of a button, so it is clear what to type into and what to press.',
+  },
+  {
+    id: 'feedback',
+    title: 'Feedback',
+    description:
+      'Callouts explain a state inline, badges label a record, toasts confirm an action that finished elsewhere.',
+  },
+  {
+    id: 'icons',
+    title: 'Icons',
+    description:
+      'Phosphor, re-exported from @monostack-kit/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
+  },
+  {
+    id: 'menus',
+    title: 'Menus',
+    description:
+      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice.',
+  },
+  {
+    id: 'dialogs',
+    title: 'Dialogs',
+    description:
+      'A confirm dialog stops an action that is hard to undo and says what will happen. Danger actions confirm in red.',
+  },
+  {
+    id: 'tables',
+    title: 'Tables',
+    description:
+      'A table recipe for native elements: muted headers, hairline rows, and edge cells that line up with the card padding.',
+  },
+  {
+    id: 'avatars',
+    title: 'Avatars',
+    description:
+      'Initials in black on white, or white on black, until a photo loads. The name is always the accessible label.',
+  },
+  {
+    id: 'controls',
+    title: 'Controls',
+    description: 'A segmented control keeps exactly one option selected.',
+  },
+  {
+    id: 'surfaces',
+    title: 'Surfaces',
+    description:
+      'Cards group related content and carry a soft shadow; separators divide within them.',
+  },
+] as const;

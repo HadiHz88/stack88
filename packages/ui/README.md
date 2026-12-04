@@ -33,6 +33,7 @@ import {
   Button,
   Callout,
   Card,
+  ConfirmDialog,
   FormField,
   Menu,
   MenuContent,
@@ -79,6 +80,17 @@ menu open on selection, so settings such as theme or language can be changed in 
 `MenuItem`s close it. `tone="danger"` marks destructive items.
 
 `Avatar` shows initials until `src` loads, and always carries `name` as its accessible label.
+
+## Dialogs and tables
+
+`ConfirmDialog` is a controlled alert dialog for an action that is hard to undo: `title` names the
+action as a question, `description` says what happens, and `tone="danger"` turns the confirm button
+red. It stays open while `loading`, so the caller closes it when the request settles. A general
+`Dialog` for forms or content is the upgrade path when a screen needs one.
+
+`tableVariants()` is a slot recipe, not a component: spread `root`, `head`, `headerCell`, `row`
+and `cell` onto native `<table>` elements. Inside `Card padding="none"` the first and last cells
+line up with the card's own padding.
 
 ## Visual language
 

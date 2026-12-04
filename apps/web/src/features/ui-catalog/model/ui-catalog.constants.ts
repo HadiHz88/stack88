@@ -1,65 +1,3 @@
-export const CATALOG_SECTIONS = [
-  {
-    id: 'colour',
-    title: 'Colour',
-    description:
-      'A violet primary ramp and plain greys form the palette; components only use the role names mapped onto it, which switch with the theme.',
-  },
-  {
-    id: 'type',
-    title: 'Type',
-    description:
-      'Bricolage Grotesque sets headings, Instrument Sans everything else, on a 12 to 72 pixel scale.',
-  },
-  {
-    id: 'buttons',
-    title: 'Buttons',
-    description:
-      'Raised buttons sit on a ledge and sink into it when pressed. Ghost buttons stay flat for low-emphasis actions.',
-  },
-  {
-    id: 'fields',
-    title: 'Form fields',
-    description:
-      'Inputs are recessed wells, the opposite of a button, so it is clear what to type into and what to press.',
-  },
-  {
-    id: 'feedback',
-    title: 'Feedback',
-    description:
-      'Callouts explain a state inline, badges label a record, toasts confirm an action that finished elsewhere.',
-  },
-  {
-    id: 'icons',
-    title: 'Icons',
-    description:
-      'Phosphor, re-exported from @monostack-kit/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
-  },
-  {
-    id: 'menus',
-    title: 'Menus',
-    description:
-      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice.',
-  },
-  {
-    id: 'avatars',
-    title: 'Avatars',
-    description:
-      'Initials in black on white, or white on black, until a photo loads. The name is always the accessible label.',
-  },
-  {
-    id: 'controls',
-    title: 'Controls',
-    description: 'A segmented control keeps exactly one option selected.',
-  },
-  {
-    id: 'surfaces',
-    title: 'Surfaces',
-    description:
-      'Cards group related content and carry a soft shadow; separators divide within them.',
-  },
-] as const;
-
 export const PRIMARY_RAMP = [
   { step: '50', swatch: 'bg-primary-50' },
   { step: '100', swatch: 'bg-primary-100' },
@@ -156,3 +94,9 @@ export const ICON_WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duoton
 export const AVATAR_SIZES = ['sm', 'md', 'lg'] as const;
 
 export const AVATAR_NAMES = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing'] as const;
+
+export const TABLE_SAMPLE_ROWS = [
+  { name: 'Ada Lovelace', email: 'ada@example.com', role: 'Admin', joined: '2 December 2026' },
+  { name: 'Grace Hopper', email: 'grace@example.com', role: 'User', joined: '3 December 2026' },
+  { name: 'Alan Turing', email: 'alan@example.com', role: 'User', joined: '4 December 2026' },
+] as const;
