@@ -1,0 +1,37 @@
+{
+  "codes": {
+    "BAD_REQUEST": "The request could not be processed. Check it and try again.",
+    "INVALID_ORIGIN": "This request came from an origin that is not allowed.",
+    "VALIDATION_FAILED": "Some fields are invalid. Check them and try again.",
+    "UNAUTHORIZED": "Please sign in to continue.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "NOT_FOUND": "What you are looking for does not exist or is no longer available.",
+    "TOO_MANY_REQUESTS": "Too many attempts. Wait a moment and try again.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Please try again."
+  },
+  "validation": {
+    "invalid": "Check this field.",
+    "invalid_type": "This field is missing or has the wrong type.",
+    "invalid_value": "Choose one of the allowed values.",
+    "invalid_format": {
+      "email": "Enter a valid email address.",
+      "url": "Enter a valid URL.",
+      "uuid": "Enter a valid identifier.",
+      "datetime": "Enter a valid date and time."
+    },
+    "too_small": {
+      "string_one": "Use at least {count} character.",
+      "string_other": "Use at least {count} characters.",
+      "array_one": "Add at least {count} item.",
+      "array_other": "Add at least {count} items."
+    },
+    "too_big": {
+      "string_one": "Use at most {count} character.",
+      "string_other": "Use at most {count} characters.",
+      "array_one": "Keep at most {count} item.",
+      "array_other": "Keep at most {count} items."
+    },
+    "not_multiple_of": "Use a multiple of {divisor}.",
+    "unrecognized_keys": "Remove the fields that are not allowed here."
+  }
+}

@@ -11,7 +11,7 @@ This repo has **two** separate i18n systems — pick the right one for the targe
 
 Used by `apps/api` (`@nestjs/i18n`), `apps/web` (`react-i18next`), and `apps/mobile` (`react-i18next`).
 
-### Adding keys to an existing namespace (`common`, `auth`, `emails`)
+### Adding keys to an existing namespace (`common`, `auth`, `emails`, `errors`)
 
 1. Add the key to **every** locale under `packages/i18n/locales/<locale>/<namespace>.json` (`en`, `fr` and `ar`).
 2. Use **single-brace** `{var}` interpolation (not `{{var}}`) so `@nestjs/i18n` and `i18next` stay aligned.
