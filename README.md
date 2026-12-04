@@ -26,8 +26,9 @@ packages/
   ts-config/        TypeScript presets: base, node, web, react-native
   oxlint-config/    oxlint presets: base, node, web, react-native
   tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
-scripts/
-  init-template.mjs one-shot project rename helper (`pnpm template:init`)
+tooling/
+  cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
+  create/           `create-monostack-kit` (npm): scaffolds a new project from a tagged release
 ```
 
 Every app and package has its own README covering its layout and conventions. `AGENTS.md` at the root
@@ -46,27 +47,28 @@ is the working guide for contributors and coding agents.
 
 ## Using this template
 
-1. Create your repository from this template (or clone it) and rename the workspace scope, package
-   names, and default database name in one step:
+1. Scaffold the project. The scaffolder asks which apps to keep, the name and the scope, then
+   renames everything, removes what you dropped, and offers to write `.env` files, install and make
+   the first commit:
 
    ```sh
-   pnpm template:init -- --name my-app --dry-run   # preview changes first
-   pnpm template:init -- --name my-app --remove-self
+   pnpm create monostack-kit my-app
    ```
 
-2. Install dependencies, configure local env files, start Postgres/Redis, migrate, and boot:
+   Every question has a flag (`pnpm create monostack-kit --help`); `--dry-run` shows the result
+   without writing anything. Made the repository with GitHub's "Use this template" instead? Run
+   `pnpm dlx create-monostack-kit --here` inside the clone.
+
+2. Start Postgres/Redis, migrate, and boot:
 
    ```sh
-   pnpm install
-   cp apps/api/.env.example apps/api/.env   # then set BETTER_AUTH_SECRET
-   cp apps/web/.env.example apps/web/.env
    pnpm services:up                         # Postgres and Redis, ready when it returns
    pnpm --filter @my-app/api db:migrate
    pnpm dev
    ```
 
-   If you are working directly in `monostack-kit` without renaming, replace `@my-app` with
-   `@monostack-kit`.
+   If you are working directly in `monostack-kit`, install, copy each app's `.env.example` to
+   `.env` (set `BETTER_AUTH_SECRET` in the API's), and use `@monostack-kit` in place of `@my-app`.
 
 `pnpm services:down` stops them and keeps the data; `pnpm services:reset` throws the database away
 along with the containers, which is the fastest way back to a clean migration run.
@@ -77,7 +79,8 @@ workspace with a `dev` script, so filter down when you only want part of it.
 
 ## Removing an app you don't need
 
-Delete the app's directory under `apps/` (or `infra/`), run `pnpm install` to refresh the lockfile,
+The scaffolder does this for you when you leave an app out. To drop one later, delete the app's
+directory under `apps/` (or `infra/`), run `pnpm install` to refresh the lockfile,
 and clean up any cross-repo references for the app you dropped:
 
 - **`apps/web` or `apps/showcase`:** remove its path from `tsconfig.depcruise.json` (`paths["$/*"]`),
@@ -107,7 +110,8 @@ Run these from the repo root.
 | `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                 |
 | `pnpm knip`                         | unused files, exports and dependencies                                            |
 | `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                  |
-| `pnpm template:init`                | renames scope, project name, and DB name when starting from this template         |
+| `pnpm kit`                          | code generators, e.g. `pnpm kit generate api-domain blog-posts`                   |
+| `pnpm test:gate`                    | generates into a temp copy of the repo and runs the gate on the result            |
 | `pnpm clean`                        | removes build output                                                              |
 | `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise`         |
 
@@ -149,6 +153,10 @@ The working apps and packages document their own conventions:
 - [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
 - [`packages/table/README.md`](packages/table/README.md) — TanStack Table with URL-backed,
   server-side pagination, sorting and search.
+- [`tooling/cli/README.md`](tooling/cli/README.md) — the `kit` generators, their templates, and the
+  gate test that keeps their output passing `pnpm check`.
+- [`tooling/create/README.md`](tooling/create/README.md) — the scaffolder: what it removes for each
+  dropped app, the rename, and the tests that keep it in step with the template.
 
 ## Continuous integration
 
@@ -156,7 +164,9 @@ The working apps and packages document their own conventions:
 push to `master` and every pull request, on the Node version pinned in `.nvmrc`. Each job installs
 from the cached pnpm store; the `depcruise` job builds `packages/*` first because consumers resolve
 workspace packages through `dist/`. The runners have no database and no network access beyond
-install, which is why all test suites are unit-only.
+install, which is why all test suites are unit-only. An eighth job, `test:gate`, generates code with
+`kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check` because it
+takes about a minute.
 
 ## Intentional limitations
 

@@ -1,0 +1,19 @@
+import type { AppName } from '../project/project.types.js';
+
+export type CreateArgs = {
+  readonly directory: string | undefined;
+  readonly name: string | undefined;
+  readonly scope: string | undefined;
+  readonly apps: readonly AppName[] | undefined;
+  readonly desktop: boolean | undefined;
+  readonly env: boolean | undefined;
+  readonly install: boolean | undefined;
+  readonly git: boolean | undefined;
+  readonly template: string | undefined;
+  readonly here: boolean;
+  readonly dryRun: boolean;
+  readonly yes: boolean;
+};
+
+export type CliCommand =
+  { readonly kind: 'help' } | { readonly kind: 'create'; readonly args: CreateArgs };

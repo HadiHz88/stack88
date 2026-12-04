@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: create-monostack-kit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusted publishing: the registry trusts this workflow's OIDC token, so no npm token is
+      # stored, and the package gets a provenance attestation.
+      id-token: write
+    defaults:
+      run:
+        working-directory: tooling/create
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # The scaffolder downloads the template at `v<its version>`, so a tag that disagrees with the
+      # package would publish a scaffolder pointing at a tag that does not exist.
+      - name: Match the tag to the version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match create-monostack-kit $version"
+            exit 1
+          fi
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check
+        run: pnpm exec turbo run lint typecheck test build --filter=create-monostack-kit
+
+      # pnpm pack turns `workspace:*` into real versions; npm publish handles the OIDC exchange
+      # (npm 11.5.1 or newer).
+      - name: Pack
+        run: pnpm pack --out package.tgz
+
+      - name: Publish
+        run: npm publish package.tgz --access public

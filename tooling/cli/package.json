@@ -1,0 +1,35 @@
+{
+  "name": "@monostack-kit/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The `kit` command: generators that write code the way this repository expects it.",
+  "bin": {
+    "kit": "./bin/kit.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "pnpm exec oxlint --type-aware .",
+    "test": "vitest run",
+    "test:gate": "vitest run --config vitest.gate.config.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "ink": "^7.1.1",
+    "prettier": "^3.10.1",
+    "react": "^19.2.8",
+    "typescript": "~6.0.3"
+  },
+  "devDependencies": {
+    "@monostack-kit/oxlint-config": "workspace:*",
+    "@monostack-kit/ts-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.18",
+    "vitest": "^5.1.2"
+  }
+}

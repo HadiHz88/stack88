@@ -16,13 +16,14 @@ concurrency:
 jobs:
   check:
     # The seven steps of `pnpm check`, as parallel jobs: each shows up as its
-    # own status and one failure does not hide the others.
+    # own status and one failure does not hide the others. `test:gate` is the
+    # slower generator check that stays out of `pnpm check`.
     name: ${{ matrix.task }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        task: [format:check, lint, build, typecheck, test, knip, depcruise]
+        task: [format:check, lint, build, typecheck, test, knip, depcruise, 'test:gate']
     steps:
       - uses: actions/checkout@v5
 

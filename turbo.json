@@ -30,6 +30,10 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "test:gate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "typecheck": {
       "dependsOn": ["^build"]
     },
