@@ -212,15 +212,24 @@ only when `isDesktop()` is true, so the browser build keeps cookies alone. `lib/
 marks `<html data-desktop>` so `styles/global.css` can turn off the webview's elastic overscroll. A keychain-backed store
 (Tauri's stronghold or a keyring plugin) is the upgrade path from `localStorage`.
 
-**Window title.** The main window has `"create": false` in `tauri.conf.json` and is built in
+**Window chrome.** The main window has `"create": false` in `tauri.conf.json` and is built in
 `src-tauri/src/main.rs` instead, so `on_document_title_changed` can copy each route's `pageTitle(...)`
-into the native title bar.
+into the window's name (Window menu, Mission Control) and the window can be painted the `canvas`
+colour of the system theme before the page loads. On macOS the title bar is an overlay
+(`titleBarStyle: "Overlay"`, `hiddenTitle`): every page header runs to the top edge, makes room for
+the traffic lights with the `mac-window:` variant (`html[data-desktop='macos']`, set by
+`lib/desktop.setup.ts`), and carries `data-tauri-drag-region="deep"` so empty header space drags the
+window and double-click zooms it. `trafficLightPosition` centres the buttons on the 64 px header, so
+change both together. Windows and Linux keep their native title bar.
 
-**Native features.** The shell has no commands, plugins, or capabilities yet, so the webview cannot
-call into Rust at all. Add a plugin and its permissions under `src-tauri/capabilities/` when a
-feature needs one. Regenerate icons with
-`pnpm --filter @monostack-kit/web exec tauri icon src-tauri/app-icon.svg`, then delete the
-`android/`, `ios/`, and Windows Store variants it also writes.
+**Native features.** The shell has no commands or plugins. `src-tauri/capabilities/default.json`
+grants only the two window permissions the drag region needs; add a plugin and its permissions there
+when a feature needs one.
+
+**Icon.** `src-tauri/app-icon.svg` follows Apple's grid: the body is 824 px inside the 1024 px canvas,
+the rest is room for the shadow, so the Dock shows it at the same size as other apps. Regenerate
+with `pnpm --filter @monostack-kit/web exec tauri icon src-tauri/app-icon.svg`, then delete the
+`android/`, `ios/`, `64x64.png` and Windows Store variants it also writes.
 
 ## Docker
 

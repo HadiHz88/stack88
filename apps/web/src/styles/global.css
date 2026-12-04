@@ -2,6 +2,9 @@
 @import '@monostack-kit/tailwind-config/theme.css';
 @import '@monostack-kit/ui/styles.css';
 
+/* The macOS desktop window draws its traffic lights over the page (`titleBarStyle: Overlay`). */
+@custom-variant mac-window (&:where([data-desktop='macos'] *));
+
 /* WKWebView rubber-bands the whole window past its edges, which reads as a web page, not an app. */
 html[data-desktop] {
   overscroll-behavior: none;

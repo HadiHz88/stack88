@@ -1,5 +1,5 @@
-import { isDesktop } from './desktop.utils';
+import { isDesktop, isMacDesktop } from './desktop.utils';
 
 if (isDesktop()) {
-  document.documentElement.dataset['desktop'] = '';
+  document.documentElement.dataset['desktop'] = isMacDesktop() ? 'macos' : '';
 }

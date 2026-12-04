@@ -15,7 +15,10 @@ export function AuthShell({ children }: Props) {
   return (
     <div className="grid min-h-svh bg-canvas text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="flex flex-col px-gutter">
-        <header className="flex h-16 items-center justify-between gap-4">
+        <header
+          className="flex h-16 items-center justify-between gap-4 mac-window:ps-14"
+          data-tauri-drag-region="deep"
+        >
           <BrandLink />
           <div className="flex items-center gap-3">
             <ThemeToggle />
