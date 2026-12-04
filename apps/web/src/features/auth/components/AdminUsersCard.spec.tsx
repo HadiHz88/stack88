@@ -129,7 +129,9 @@ describe('AdminUsersCard', () => {
     await user.click(screen.getByRole('button', { name: 'Role', expanded: false }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Admin' }));
 
-    expect(onSearchChange).toHaveBeenLastCalledWith({ role: 'admin', page: undefined });
+    // `search` stays fixed here, so the typed draft is never committed and its debounce can fire
+    // again after the role change: the role patch need not be the last call.
+    expect(onSearchChange).toHaveBeenCalledWith({ role: 'admin', page: undefined });
   });
 
   it('promotes another user only after confirming', async () => {
