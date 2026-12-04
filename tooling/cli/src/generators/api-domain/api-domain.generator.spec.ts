@@ -1,10 +1,13 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import type { FilePlan } from '../../files/file-plan.types.js';
+import { pathExists } from '../../files/file-plan.utils.js';
 import { resolveWorkspace } from '../../workspace/workspace.utils.js';
 import { planApiDomain } from './api-domain.generator.js';
 
 const workspace = await resolveWorkspace(import.meta.dirname);
+const hasApi = await pathExists(join(workspace.root, 'apps/api'));
 
 function created(plan: FilePlan): Record<string, string> {
   return Object.fromEntries(
@@ -22,7 +25,7 @@ function updated(plan: FilePlan, path: string): string {
   return change.content;
 }
 
-describe('planApiDomain', () => {
+describe.skipIf(!hasApi)('planApiDomain', () => {
   it('writes the skeleton domain', async () => {
     const plan = await planApiDomain(workspace, {
       name: 'blog-posts',

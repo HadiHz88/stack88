@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { applyPlan } from '../../files/file-plan.utils.js';
+import { applyPlan, pathExists } from '../../files/file-plan.utils.js';
 import type { Workspace } from '../../workspace/workspace.types.js';
 import { resolveWorkspace } from '../../workspace/workspace.utils.js';
 import { planApiDomain } from './api-domain.generator.js';
@@ -19,6 +19,7 @@ const INPUTS: readonly ApiDomainInput[] = [
 ];
 
 const source = await resolveWorkspace(import.meta.dirname);
+const hasApi = await pathExists(join(source.root, 'apps/api'));
 let workspace: Workspace;
 
 async function pnpm(args: readonly string[], cwd = workspace.root): Promise<string> {
@@ -62,6 +63,9 @@ async function copyWorkingTree(from: string, to: string): Promise<void> {
 }
 
 beforeAll(async () => {
+  if (!hasApi) {
+    return;
+  }
   const root = await mkdtemp(join(tmpdir(), 'kit-gate-'));
   workspace = { root, scope: source.scope };
 
@@ -79,10 +83,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (!hasApi) {
+    return;
+  }
   await rm(workspace.root, { recursive: true, force: true });
 });
 
-describe('kit generate api-domain', () => {
+describe.skipIf(!hasApi)('kit generate api-domain', () => {
   it('writes domains that pass build, typecheck, lint, tests, format and depcruise', async () => {
     const written: string[] = [];
     for (const input of INPUTS) {
