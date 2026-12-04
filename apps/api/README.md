@@ -19,11 +19,11 @@ src/
   core/                    framework concerns and Nest module bindings; no domain knowledge
     auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
     cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
-    filters/               HttpExceptionFilter (ApiErrorBody + errorCode + Terminus 503 pass-through)
+    filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
     i18n/                  AppI18nModule (@nestjs/i18n) over @monostack-kit/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
     mail/                  AppMailModule (@nestjs/mail) + MailComposer (localized auth emails)
-    pipes/                 global StandardSchemaValidationPipe with ApiErrorBody shape
+    pipes/                 global I18nStandardSchemaValidationPipe with localized issues
     storage/               AppStorageModule (@nestjs/storage: LocalDisk signed URLs / S3Disk)
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (email/password + admin plugin) and CLI generator
@@ -139,11 +139,53 @@ pnpm --filter @monostack-kit/api dev
   `@Query({ schema })`, and `@Param({ schema })` against Zod 4 schemas from `@monostack-kit/schemas`
   and `@monostack-kit/contracts`.
 - **Error envelope & `errorCode`:** `HttpExceptionFilter` normalizes errors to `apiErrorSchema`
-  (`{ statusCode, error, errorCode?, message, ctx? }`), forwarding Nest 12's `HttpExceptionOptions`
-  `errorCode` while preserving Terminus 503 health reports untouched.
+  (`{ statusCode, error, errorCode?, message, ctx? }`) in the request's language, forwarding Nest
+  12's `HttpExceptionOptions` `errorCode` while preserving Terminus 503 health reports untouched.
+  See [Errors](#errors).
 - **Structured logging & route diagnostics:** `ConsoleLogger` switches to compact JSON with field
   redaction in production, `RequestLoggingInterceptor` logs structured params, and
   `routeConflictPolicy: { duplicate: 'error', shadow: 'warn' }` fails fast on duplicate routes.
+
+## Errors
+
+Every error the filter writes carries a `message` in the request's `Accept-Language` (en, fr or
+ar, English otherwise). The thrower's own text never reaches the client: `message` always comes
+from the `errors` namespace of `@monostack-kit/i18n`.
+
+- **`errorCode`** is `HttpExceptionOptions.errorCode`, then `body.errorCode`, then the code of the
+  status (`STATUS_ERROR_CODES`: 400, 401, 403, 404, 429 and 500). It is never translated.
+- **`message`** is `errors.codes.<errorCode>` for a code in `ERROR_CODES`. A code outside the
+  dictionary, or a status without a code, gets the generic `BAD_REQUEST` copy for a 4xx and
+  `INTERNAL_ERROR` for a 5xx. Unexpected (non-HTTP) errors are logged and answered with a
+  translated 500.
+- **Specific copy:** put `i18nKey` (any catalog key) and optional `args` in the body. Both are
+  stripped from the envelope; an unknown key is logged and falls back to the code's message.
+
+  ```ts
+  throw new NotFoundException(
+    { i18nKey: 'errors.posts.notFound', args: { id } },
+    { errorCode: ERROR_CODES.NOT_FOUND },
+  );
+  ```
+
+- **A new code** goes in `ERROR_CODES` (`@monostack-kit/schemas`) and in `errors.codes` of every
+  locale. `errors.codes.${ErrorCode}` is a typed `i18n.t()` key, so a code without its English copy
+  fails typecheck, and `catalogs.spec.ts` catches a missing fr or ar copy.
+- **Validation:** `I18nStandardSchemaValidationPipe` translates each Zod issue from
+  `errors.validation`, trying `<code>.<format>`, `<code>.<origin>`, `<code>`, then the shared
+  `invalid` (`core/pipes/validation.utils.ts`). Counted messages (`too_small.string`) get `{count}`
+  and pick their plural form from it. A schema's own `error` text is replaced the same way; give a
+  field specific copy with `i18nIssueMessage(key)` from `@nestjs/i18n`.
+- **Plurals:** the catalogs write i18next's `key_one` / `key_other`; `foldCatalogs`
+  (`core/i18n/i18n.utils.ts`) folds them into the `key: { one, other }` leaves `@nestjs/i18n` reads,
+  and `AppTranslations` types the folded shape.
+- **Outside the locale context:** `@nestjs/i18n` resolves the language in module middleware, so
+  the CSRF check (`enableCsrfProtection`, which runs before it) answers in English. Only untrusted
+  origins reach it.
+- **better-auth** routes (`/api/auth/*`) answer with better-auth's own `{ code, message }` in
+  English: its handler runs as raw adapter middleware, outside Nest's filters. The web and mobile
+  apps map those codes to their own copy (`AUTH_ERROR_KEYS`). Translating them here would mean
+  rewriting better-auth's responses in `lib/better-auth`, which cannot reach `core/i18n`.
 
 ## Official NestJS modules
 

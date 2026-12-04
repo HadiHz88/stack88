@@ -24,3 +24,8 @@ export const usersContract = {
 - **`apps/web` and `apps/mobile`** import `createApiClient` and `ApiError` from
   `@monostack-kit/contracts/client` and call `callEndpoint(usersContract.me)` to infer the method,
   path, inputs, and parsed response type from the same object.
+
+`ApiError` carries the envelope the API sends. Branch on `errorCode` (stable, from `ERROR_CODES`)
+and show `message` as is: the API writes it in the `Accept-Language` the client sent, which
+`createApiClient` sets from `getLocale`. Never match on `message`. Copy the API cannot send, such
+as network failures, stays in the app's own catalog.
