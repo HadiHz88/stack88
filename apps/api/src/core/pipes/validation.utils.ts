@@ -1,4 +1,4 @@
-import type { ValidationError } from '@monostack-kit/schemas';
+import type { ValidationError } from '@stack88/schemas';
 
 import { VALIDATION_FALLBACK_KEY } from './validation.constants.js';
 import type { ValidationIssue } from './validation.types.js';

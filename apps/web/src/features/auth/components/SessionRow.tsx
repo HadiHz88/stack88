@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { Badge, Button, Text } from '@monostack-kit/ui';
-import { DesktopIcon, DeviceMobileIcon } from '@monostack-kit/ui/icons';
+import { Badge, Button, Text } from '@stack88/ui';
+import { DesktopIcon, DeviceMobileIcon } from '@stack88/ui/icons';
 
 import type { ActiveSession } from '$/features/auth/model/auth.types';
 import { summarizeUserAgent } from '$/features/auth/utils/user-agent.utils';

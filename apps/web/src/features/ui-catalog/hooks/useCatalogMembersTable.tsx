@@ -1,11 +1,7 @@
 import { useState } from 'react';
 
-import {
-  createSelectionColumn,
-  createServerColumnHelper,
-  useServerTable,
-} from '@monostack-kit/table';
-import { Avatar, Badge, Text } from '@monostack-kit/ui';
+import { createSelectionColumn, createServerColumnHelper, useServerTable } from '@stack88/table';
+import { Avatar, Badge, Text } from '@stack88/ui';
 
 import { CATALOG_MEMBERS_DEFAULT_SORT } from '$/features/ui-catalog/model/ui-catalog.constants';
 import type {

@@ -10,7 +10,7 @@ const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
 
 function validateWebEnv(mode: string): Plugin {
   return {
-    name: 'monostack-validate-web-env',
+    name: 'stack88-validate-web-env',
     buildStart() {
       const { VITE_API_URL } = loadEnv(mode, process.cwd(), 'VITE_');
 
@@ -26,7 +26,7 @@ function validateWebEnv(mode: string): Plugin {
 
 function contentSecurityPolicy(mode: string): Plugin {
   return {
-    name: 'monostack-content-security-policy',
+    name: 'stack88-content-security-policy',
     apply: 'build',
     transformIndexHtml() {
       const { VITE_API_URL } = loadEnv(mode, process.cwd(), 'VITE_');

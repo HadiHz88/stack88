@@ -1,5 +1,5 @@
 {
-  "name": "@monostack-kit/mobile",
+  "name": "@stack88/mobile",
   "version": "0.0.0",
   "private": true,
   "main": "index.ts",
@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@better-auth/expo": "^1.7.29",
-    "@monostack-kit/contracts": "workspace:*",
-    "@monostack-kit/i18n": "workspace:*",
-    "@monostack-kit/schemas": "workspace:*",
+    "@stack88/contracts": "workspace:*",
+    "@stack88/i18n": "workspace:*",
+    "@stack88/schemas": "workspace:*",
     "better-auth": "^1.7.29",
     "expo": "~57.0.16",
     "expo-constants": "~57.0.14",
@@ -32,8 +32,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@monostack-kit/oxlint-config": "workspace:*",
-    "@monostack-kit/ts-config": "workspace:*",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
     "@types/react": "~19.2.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

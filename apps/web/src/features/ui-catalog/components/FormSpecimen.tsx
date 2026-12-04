@@ -1,4 +1,4 @@
-import { Button, Card, FormField, Input, PasswordField } from '@monostack-kit/ui';
+import { Button, Card, FormField, Input, PasswordField } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 

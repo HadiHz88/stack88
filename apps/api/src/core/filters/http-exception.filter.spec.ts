@@ -10,9 +10,9 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerException } from '@nestjs/throttler';
 import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
-import arErrors from '@monostack-kit/i18n/locales/ar/errors.json' with { type: 'json' };
-import enErrors from '@monostack-kit/i18n/locales/en/errors.json' with { type: 'json' };
-import frErrors from '@monostack-kit/i18n/locales/fr/errors.json' with { type: 'json' };
+import arErrors from '@stack88/i18n/locales/ar/errors.json' with { type: 'json' };
+import enErrors from '@stack88/i18n/locales/en/errors.json' with { type: 'json' };
+import frErrors from '@stack88/i18n/locales/fr/errors.json' with { type: 'json' };
 
 import { createI18nOptions } from '../i18n/i18n.options.js';
 import { HttpExceptionFilter } from './http-exception.filter.js';

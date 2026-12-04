@@ -1,7 +1,7 @@
-# @monostack-kit/ui
+# @stack88/ui
 
 Shared React web primitives built on `@base-ui/react`, `@phosphor-icons/react`, `sonner`, and
-`tailwind-variants`, styled exclusively with semantic tokens from `@monostack-kit/tailwind-config`.
+`tailwind-variants`, styled exclusively with semantic tokens from `@stack88/tailwind-config`.
 
 ## Structure
 
@@ -20,11 +20,11 @@ components for utility classes:
 
 ```css
 @import 'tailwindcss';
-@import '@monostack-kit/tailwind-config/theme.css';
-@import '@monostack-kit/ui/styles.css';
+@import '@stack88/tailwind-config/theme.css';
+@import '@stack88/ui/styles.css';
 ```
 
-Then import primitives from `@monostack-kit/ui`:
+Then import primitives from `@stack88/ui`:
 
 ```tsx
 import {
@@ -54,17 +54,17 @@ import {
   Text,
   toast,
   Toaster,
-} from '@monostack-kit/ui';
+} from '@stack88/ui';
 ```
 
 ## Icons
 
-Apps get icons from `@monostack-kit/ui/icons`, never from an icon library directly (the
+Apps get icons from `@stack88/ui/icons`, never from an icon library directly (the
 `apps-import-icons-through-ui` dependency-cruiser rule enforces it), so every app shares one set and
 one version:
 
 ```tsx
-import { GearSixIcon } from '@monostack-kit/ui/icons';
+import { GearSixIcon } from '@stack88/ui/icons';
 
 <GearSixIcon aria-hidden="true" className="size-5" weight="bold" />;
 ```
@@ -73,9 +73,9 @@ The set is [Phosphor](https://phosphoricons.com), in six weights: `regular` for 
 `fill` for status icons (callouts, toasts), `bold` for small spinners. Icons size to `1em` by
 default; set `size-*` to fix it. `src/icons.ts` is generated — it lists every `*Icon` export by
 name, because barrels here never use `export *`. After upgrading `@phosphor-icons/react`, run
-`pnpm --filter @monostack-kit/ui generate:icons`. Unused icons are tree-shaken out of app builds.
+`pnpm --filter @stack88/ui generate:icons`. Unused icons are tree-shaken out of app builds.
 
-The package type-checks with `Bundler` module resolution (`@monostack-kit/ts-config/web.json`), like
+The package type-checks with `Bundler` module resolution (`@stack88/ts-config/web.json`), like
 the apps that consume it. Under `NodeNext`, Phosphor's declarations re-export through
 extensionless paths and every icon type silently becomes `any`.
 
@@ -115,7 +115,7 @@ The pieces around a table are here too, each driven only by props: `TableSortBut
 button showing `asc`, `desc` or `false`), `Checkbox` (with `indeterminate`), `SearchInput`,
 `FilterMenu` (one-of-many choice with an "all" option, showing the active value on its trigger) and
 `Pagination` (a summary, previous and next, and a slot for extra controls). None of them hold table
-state: `@monostack-kit/table` wires them to TanStack Table and the URL.
+state: `@stack88/table` wires them to TanStack Table and the URL.
 
 ## Visual language
 
@@ -130,7 +130,7 @@ rendered at `/ui` in the web app's dev server — add a new primitive there too.
 
 - Presentational React DOM primitives only — no data fetching, no routing, no app environment, and
   no product copy.
-- Styled with role tokens from `@monostack-kit/tailwind-config` (colours, type scale, radii,
+- Styled with role tokens from `@stack88/tailwind-config` (colours, type scale, radii,
   `ledge` / `raised` / `overlay` shadows, the `well` inset) and RTL-safe logical utilities — never
   palette steps like `bg-primary-600` or `bg-neutral-100`. A new named token used here also goes into
   `twMergeConfig` in `src/styles/tv.utils.ts`.

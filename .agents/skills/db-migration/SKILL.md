@@ -37,7 +37,7 @@ export const posts = pgTable('posts', {
 If you added/changed a Better Auth plugin in `apps/api/src/lib/better-auth/`, regenerate the generated schema first (never hand-edit `.auth.generated.ts`):
 
 ```bash
-pnpm --filter @monostack-kit/api run auth:generate
+pnpm --filter @stack88/api run auth:generate
 ```
 
 ## 2. Generate the SQL migration
@@ -45,7 +45,7 @@ pnpm --filter @monostack-kit/api run auth:generate
 Never hand-edit files under `apps/api/drizzle/`. Generate a new migration:
 
 ```bash
-pnpm --filter @monostack-kit/api run db:generate
+pnpm --filter @stack88/api run db:generate
 ```
 
 Inspect the generated SQL in `apps/api/drizzle/` to verify constraints, defaults, and non-destructive changes.
@@ -55,7 +55,7 @@ Inspect the generated SQL in `apps/api/drizzle/` to verify constraints, defaults
 `apps/api/src/app.smoke.spec.ts` runs all real migrations from `apps/api/drizzle/` against PGlite on every test run:
 
 ```bash
-pnpm --filter @monostack-kit/api test
+pnpm --filter @stack88/api test
 ```
 
 ## 4. Optional: verify against local Postgres
@@ -64,7 +64,7 @@ Only when you need to test Postgres-specific SQL behavior (extensions, locks, ex
 
 ```bash
 pnpm services:up
-pnpm --filter @monostack-kit/api run db:migrate
+pnpm --filter @stack88/api run db:migrate
 pnpm services:down
 ```
 

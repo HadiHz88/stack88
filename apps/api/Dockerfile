@@ -5,7 +5,7 @@ ENV TURBO_TELEMETRY_DISABLED=1
 FROM base AS prune
 WORKDIR /repo
 COPY . .
-RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.replace(/^[^0-9]+/, "")')" prune @monostack-kit/api --docker
+RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.replace(/^[^0-9]+/, "")')" prune @stack88/api --docker
 
 FROM base AS build
 WORKDIR /repo
@@ -13,8 +13,8 @@ COPY --from=prune /repo/out/json/ .
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN pnpm install --frozen-lockfile
 COPY --from=prune /repo/out/full/ .
-RUN pnpm --filter @monostack-kit/api... build
-RUN pnpm --filter @monostack-kit/api deploy --prod --legacy /bundle
+RUN pnpm --filter @stack88/api... build
+RUN pnpm --filter @stack88/api deploy --prod --legacy /bundle
 
 FROM base AS runtime
 ENV NODE_ENV=production

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Card, Text } from '@monostack-kit/ui';
+import { Card, Text } from '@stack88/ui';
 
 import { AuthHeading } from '$/features/auth/components/AuthHeading';
 

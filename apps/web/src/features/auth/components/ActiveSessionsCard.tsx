@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, Card, Text } from '@monostack-kit/ui';
+import { Button, Callout, Card, Text } from '@stack88/ui';
 
 import { RevokeOtherSessionsDialog } from '$/features/auth/components/RevokeOtherSessionsDialog';
 import { SessionRow } from '$/features/auth/components/SessionRow';

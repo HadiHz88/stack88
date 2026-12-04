@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, Card, ConfirmDialog } from '@monostack-kit/ui';
+import { Button, Card, ConfirmDialog } from '@stack88/ui';
 
 import { FormDialogExample } from '$/features/ui-catalog/components/FormDialogExample';
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';

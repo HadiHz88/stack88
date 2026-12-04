@@ -1,4 +1,4 @@
-import { Text } from '@monostack-kit/ui';
+import { Text } from '@stack88/ui';
 
 export function CatalogHeader() {
   return (
@@ -6,9 +6,9 @@ export function CatalogHeader() {
       <div className="max-w-prose space-y-3">
         <Text variant="display">Primitives</Text>
         <Text tone="muted">
-          Every component in <Text variant="code">@monostack-kit/ui</Text>, rendered with the tokens
-          from <Text variant="code">@monostack-kit/tailwind-config</Text>. Switch the theme to check
-          both palettes.
+          Every component in <Text variant="code">@stack88/ui</Text>, rendered with the tokens from{' '}
+          <Text variant="code">@stack88/tailwind-config</Text>. Switch the theme to check both
+          palettes.
         </Text>
       </div>
     </header>

@@ -1,4 +1,4 @@
-import { Text } from '@monostack-kit/ui';
+import { Text } from '@stack88/ui';
 
 type Props = {
   title: string;

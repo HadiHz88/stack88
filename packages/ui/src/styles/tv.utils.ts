@@ -2,7 +2,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 import { createTV, cx, type VariantProps } from 'tailwind-variants';
 
 // Without these, tailwind-merge reads `shadow-ledge` as a shadow colour and drops it next to
-// `shadow-accent-strong`; keep in sync with @monostack-kit/tailwind-config/tokens.css.
+// `shadow-accent-strong`; keep in sync with @stack88/tailwind-config/tokens.css.
 const twMergeConfig = {
   extend: {
     theme: {

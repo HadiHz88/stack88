@@ -1,4 +1,4 @@
-import { isLocale } from '@monostack-kit/i18n';
+import { isLocale } from '@stack88/i18n';
 
 import { useSession } from '$/features/auth/hooks/useSession';
 import { useSignOut } from '$/features/auth/hooks/useSignOut';

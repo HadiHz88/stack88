@@ -5,14 +5,14 @@ description: Scaffold a new product feature in apps/web and/or apps/mobile using
 
 # Add a Frontend Feature
 
-Features live under `src/features/<domain>/` in `apps/web` and `apps/mobile`, consuming endpoints defined in `@monostack-kit/contracts`.
+Features live under `src/features/<domain>/` in `apps/web` and `apps/mobile`, consuming endpoints defined in `@stack88/contracts`.
 
 ## 1. Confirm shared contract exists
 
-If the feature calls the API, ensure schemas and endpoints exist in `@monostack-kit/schemas` and `@monostack-kit/contracts` (see the `add-api-domain` skill) and build them so `dist/` is fresh:
+If the feature calls the API, ensure schemas and endpoints exist in `@stack88/schemas` and `@stack88/contracts` (see the `add-api-domain` skill) and build them so `dist/` is fresh:
 
 ```bash
-pnpm --filter @monostack-kit/schemas --filter @monostack-kit/contracts build
+pnpm --filter @stack88/schemas --filter @stack88/contracts build
 ```
 
 ## 2. Create the feature slice
@@ -27,8 +27,8 @@ Only create the subfolders you actually need. Never add an `index.ts` barrel.
 - `api/<domain>.api.ts` — wraps `callEndpoint` from `$/lib/api-client`:
 
 ```ts
-import { postsContract } from '@monostack-kit/contracts';
-import type { Post } from '@monostack-kit/schemas';
+import { postsContract } from '@stack88/contracts';
+import type { Post } from '@stack88/schemas';
 
 import { callEndpoint } from '$/lib/api-client';
 
@@ -38,9 +38,9 @@ export function listPosts(signal?: AbortSignal): Promise<Post[]> {
 ```
 
 - `queries/<domain>.queries.ts` — TanStack Query `queryOptions(...)` referencing `model/<domain>.constants`.
-- `hooks/use<UseCase>.ts` — one per-use-case MVVM ViewModel hook per file: owns `react-hook-form` + `zodResolver`, `useQuery`/`useMutation`, `useSession()`, toast feedback (`toast` from `@monostack-kit/ui`), and derived state so components stay thin Views with no prop drilling.
-- `components/<PascalCase>.tsx` — thin View component (one per file, named export) built from `@monostack-kit/ui` primitives (`Button`, `Card`, `FormField`, `Input`, `Text`, `Callout`, `Badge`, `SegmentedControl`, `Spinner`, `Separator`). Use `useLocale()` from `$/shared/hooks/useLocale` (never `getLocale()`) during render so React Compiler stays reactive.
-- Thin route in `apps/web/src/routes/_app/<route>.tsx` (or `_auth/`) that sets `head: () => pageTitle(...)`, prefetches with `prefetchQueryQuietly(context.queryClient, ...)` (using `queryClient.query`, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and composes feature components with zero prop drilling. Run `pnpm --filter @monostack-kit/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
+- `hooks/use<UseCase>.ts` — one per-use-case MVVM ViewModel hook per file: owns `react-hook-form` + `zodResolver`, `useQuery`/`useMutation`, `useSession()`, toast feedback (`toast` from `@stack88/ui`), and derived state so components stay thin Views with no prop drilling.
+- `components/<PascalCase>.tsx` — thin View component (one per file, named export) built from `@stack88/ui` primitives (`Button`, `Card`, `FormField`, `Input`, `Text`, `Callout`, `Badge`, `SegmentedControl`, `Spinner`, `Separator`). Use `useLocale()` from `$/shared/hooks/useLocale` (never `getLocale()`) during render so React Compiler stays reactive.
+- Thin route in `apps/web/src/routes/_app/<route>.tsx` (or `_auth/`) that sets `head: () => pageTitle(...)`, prefetches with `prefetchQueryQuietly(context.queryClient, ...)` (using `queryClient.query`, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and composes feature components with zero prop drilling. Run `pnpm --filter @stack88/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
 
 ### `apps/mobile/src/features/<domain>/` (alias: `@/*`, never `../`)
 
@@ -59,7 +59,7 @@ Same slice structure, with:
 ## 4. Verify
 
 ```bash
-pnpm --filter @monostack-kit/web typecheck && pnpm --filter @monostack-kit/web lint && pnpm --filter @monostack-kit/web test
-pnpm --filter @monostack-kit/mobile typecheck && pnpm --filter @monostack-kit/mobile lint && pnpm --filter @monostack-kit/mobile test
+pnpm --filter @stack88/web typecheck && pnpm --filter @stack88/web lint && pnpm --filter @stack88/web test
+pnpm --filter @stack88/mobile typecheck && pnpm --filter @stack88/mobile lint && pnpm --filter @stack88/mobile test
 pnpm check
 ```

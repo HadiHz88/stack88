@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { SUPPORTED_LOCALES } from '@monostack-kit/i18n';
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 
 import { getLocale, setLocale } from '@/lib/i18n/i18n';
 

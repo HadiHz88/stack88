@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { ConfirmDialog } from '@monostack-kit/ui';
+import { ConfirmDialog } from '@stack88/ui';
 
 import { ADMIN_CONFIRMATION_COPY } from '$/features/auth/model/auth.constants';
 import type { AdminConfirmation } from '$/features/auth/model/auth.types';

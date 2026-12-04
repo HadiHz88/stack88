@@ -13,22 +13,22 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import arErrors from '@monostack-kit/i18n/locales/ar/errors.json' with { type: 'json' };
-import enErrors from '@monostack-kit/i18n/locales/en/errors.json' with { type: 'json' };
-import frErrors from '@monostack-kit/i18n/locales/fr/errors.json' with { type: 'json' };
-import { ERROR_CODES, userSchema } from '@monostack-kit/schemas';
+import arErrors from '@stack88/i18n/locales/ar/errors.json' with { type: 'json' };
+import enErrors from '@stack88/i18n/locales/en/errors.json' with { type: 'json' };
+import frErrors from '@stack88/i18n/locales/fr/errors.json' with { type: 'json' };
+import { ERROR_CODES, userSchema } from '@stack88/schemas';
 
 import { AllowAnonymous } from './core/auth/auth.decorators.js';
 import { relations } from './database/relations.js';
 
-const storageDir = mkdtempSync(join(tmpdir(), 'monostack-kit-storage-'));
+const storageDir = mkdtempSync(join(tmpdir(), 'stack88-storage-'));
 
 // Set env before importing AppModule because config/env.ts parses at import time.
 process.env['NODE_ENV'] = 'test';
-process.env['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/monostack_kit_test';
+process.env['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/stack88_test';
 process.env['BETTER_AUTH_SECRET'] = 'test-secret-with-at-least-32-characters-0000';
 process.env['BETTER_AUTH_URL'] = 'http://localhost:3000';
-process.env['TRUSTED_ORIGINS'] = 'http://localhost:5174,tauri://localhost,monostack-kit://';
+process.env['TRUSTED_ORIGINS'] = 'http://localhost:5174,tauri://localhost,stack88://';
 process.env['STORAGE_PROVIDER'] = 'local';
 process.env['STORAGE_LOCAL_DIR'] = storageDir;
 process.env['EMAIL_PROVIDER'] = 'log';
@@ -168,7 +168,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
 
   it('supports signed text and JSON uploads and signed downloads through @nestjs/storage LocalDisk', async () => {
     const disk = app.get(StorageDisk);
-    const content = JSON.stringify({ hello: 'monostack storage' });
+    const content = JSON.stringify({ hello: 'stack88 storage' });
 
     const upload = await disk.signedUpload('smoke/payload.json', {
       expiresIn: '5m',
@@ -217,7 +217,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     expect(sendSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         to: 'ada@example.com',
-        subject: 'Réinitialisez votre mot de passe monostack-kit',
+        subject: 'Réinitialisez votre mot de passe stack88',
       }),
     );
 
@@ -245,7 +245,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     expect(response.statusCode).toBe(200);
     // `send` is overloaded; the service only uses the options form.
     const [message] = (sendSpy.mock.lastCall ?? []) as [MailSendOptions?];
-    expect(message?.subject).toBe('أعد تعيين كلمة مرور monostack-kit');
+    expect(message?.subject).toBe('أعد تعيين كلمة مرور stack88');
     expect(String(message?.html)).toContain('<div dir="rtl" lang="ar">');
 
     sendSpy.mockRestore();
@@ -273,7 +273,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
       url: '/api/auth/sign-in/email',
       headers: {
         'content-type': 'application/json',
-        'expo-origin': 'monostack-kit://',
+        'expo-origin': 'stack88://',
       },
       payload: JSON.stringify({
         email: 'ada@example.com',

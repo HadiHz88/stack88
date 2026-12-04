@@ -1,6 +1,6 @@
 import { flexRender, type RowData } from '@tanstack/react-table';
 
-import { TableSortButton, tableVariants } from '@monostack-kit/ui';
+import { TableSortButton, tableVariants } from '@stack88/ui';
 
 import type { ServerTable } from '../model/table.types.js';
 import { ariaSort } from '../utils/data-table.utils.js';

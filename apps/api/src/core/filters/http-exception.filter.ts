@@ -9,7 +9,7 @@ import {
 import { I18nService } from '@nestjs/i18n';
 import type { NodeResponse } from '@nestjs/platform-node';
 
-import { ERROR_CODES } from '@monostack-kit/schemas';
+import { ERROR_CODES } from '@stack88/schemas';
 
 import type { ExceptionBody } from './http-exception.types.js';
 import {

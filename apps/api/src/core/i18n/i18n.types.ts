@@ -1,6 +1,6 @@
-import type enCommon from '@monostack-kit/i18n/locales/en/common.json';
-import type enEmails from '@monostack-kit/i18n/locales/en/emails.json';
-import type enErrors from '@monostack-kit/i18n/locales/en/errors.json';
+import type enCommon from '@stack88/i18n/locales/en/common.json';
+import type enEmails from '@stack88/i18n/locales/en/emails.json';
+import type enErrors from '@stack88/i18n/locales/en/errors.json';
 
 export type AppCatalogSource = {
   common: typeof enCommon;

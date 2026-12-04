@@ -1,13 +1,13 @@
 ---
 name: add-i18n-keys
-description: Add translation keys or namespaces to @monostack-kit/i18n (for api, web, and mobile) or Paraglide JS (for apps/showcase), keeping locale parity and typed interpolation intact. Use when adding or editing user-facing copy or email strings.
+description: Add translation keys or namespaces to @stack88/i18n (for api, web, and mobile) or Paraglide JS (for apps/showcase), keeping locale parity and typed interpolation intact. Use when adding or editing user-facing copy or email strings.
 ---
 
 # Add i18n Keys or Namespaces
 
 This repo has **two** separate i18n systems — pick the right one for the target app.
 
-## A. Product apps & API (`@monostack-kit/i18n`)
+## A. Product apps & API (`@stack88/i18n`)
 
 Used by `apps/api` (`@nestjs/i18n`), `apps/web` (`react-i18next`), and `apps/mobile` (`react-i18next`).
 
@@ -19,7 +19,7 @@ Used by `apps/api` (`@nestjs/i18n`), `apps/web` (`react-i18next`), and `apps/mob
 4. Arabic is right to left: write a numeric range with a hyphen (`{from}-{to}`), not an en dash, which reverses the numbers.
 5. Run the parity test — `packages/i18n/src/catalogs.spec.ts` fails if namespaces or nested keys drift across locales, or a plural key misses a form its locale needs:
    ```bash
-   pnpm --filter @monostack-kit/i18n test
+   pnpm --filter @stack88/i18n test
    ```
 
 ### Adding a new namespace
@@ -32,16 +32,16 @@ Used by `apps/api` (`@nestjs/i18n`), `apps/web` (`react-i18next`), and `apps/mob
 
 ## B. Marketing site (`apps/showcase`, Paraglide JS)
 
-`apps/showcase` is independent of `@monostack-kit/i18n`.
+`apps/showcase` is independent of `@stack88/i18n`.
 
 1. Edit `apps/showcase/src/i18n/translations/<locale>/<ns>.json` for both `en` and `fr`.
 2. Use **double-brace** `{{var}}` interpolation (configured in `apps/showcase/project.inlang/settings.json`).
 3. If adding a new namespace, register its `pathPattern` in `apps/showcase/project.inlang/settings.json`.
-4. Never hand-edit `apps/showcase/src/.generated/` — rebuild (`pnpm --filter @monostack-kit/showcase build`) to regenerate Paraglide messages.
+4. Never hand-edit `apps/showcase/src/.generated/` — rebuild (`pnpm --filter @stack88/showcase build`) to regenerate Paraglide messages.
 
 ## Verify
 
 ```bash
-pnpm --filter @monostack-kit/i18n test
+pnpm --filter @stack88/i18n test
 pnpm check
 ```

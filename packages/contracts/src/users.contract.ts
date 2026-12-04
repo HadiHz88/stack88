@@ -1,4 +1,4 @@
-import { userSchema } from '@monostack-kit/schemas';
+import { userSchema } from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, Card, PasswordField } from '@monostack-kit/ui';
+import { Button, Callout, Card, PasswordField } from '@stack88/ui';
 
 import { useChangePassword } from '$/features/auth/hooks/useChangePassword';
 

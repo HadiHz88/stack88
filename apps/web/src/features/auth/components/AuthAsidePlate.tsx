@@ -1,5 +1,5 @@
-import { Badge, cn } from '@monostack-kit/ui';
-import type { Icon } from '@monostack-kit/ui/icons';
+import { Badge, cn } from '@stack88/ui';
+import type { Icon } from '@stack88/ui/icons';
 
 type Props = {
   icon: Icon;

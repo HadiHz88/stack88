@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Separator, Text } from '@monostack-kit/ui';
+import { Badge, Button, Card, Separator, Text } from '@stack88/ui';
 
 export function SurfaceSpecimen() {
   return (

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Separator } from '@monostack-kit/ui';
+import { Separator } from '@stack88/ui';
 
 import { AuthAside } from '$/features/auth/components/AuthAside';
 import { BrandLink } from '$/shared/components/layout/BrandLink';

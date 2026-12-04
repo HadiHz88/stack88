@@ -1,5 +1,5 @@
 {
-  "name": "@monostack-kit/contracts",
+  "name": "@stack88/contracts",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,14 +26,14 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "dependencies": {
-    "@monostack-kit/schemas": "workspace:*"
+    "@stack88/schemas": "workspace:*"
   },
   "peerDependencies": {
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@monostack-kit/oxlint-config": "workspace:*",
-    "@monostack-kit/ts-config": "workspace:*",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"

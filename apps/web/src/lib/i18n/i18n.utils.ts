@@ -1,10 +1,4 @@
-import {
-  DEFAULT_LOCALE,
-  isLocale,
-  localeDirection,
-  matchLocale,
-  type Locale,
-} from '@monostack-kit/i18n';
+import { DEFAULT_LOCALE, isLocale, localeDirection, matchLocale, type Locale } from '@stack88/i18n';
 
 import { LOCALE_STORAGE_KEY } from './i18n.constants';
 

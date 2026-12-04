@@ -1,4 +1,4 @@
-import { apiErrorSchema, type ApiErrorBody } from '@monostack-kit/schemas';
+import { apiErrorSchema, type ApiErrorBody } from '@stack88/schemas';
 
 import { API_ERROR_NAMES } from './api.constants.js';
 import type { ApiErrorInit } from './api.types.js';

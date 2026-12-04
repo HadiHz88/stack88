@@ -1,4 +1,4 @@
-# @monostack-kit/ts-config
+# @stack88/ts-config
 
 Shared TypeScript presets. `base.json` carries the strictness every workspace gets — `strict`,
 `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`,
@@ -16,7 +16,7 @@ An app extends one and adds only what is app-specific — its `include`, its `pa
 
 ```json
 {
-  "extends": "@monostack-kit/ts-config/web.json",
+  "extends": "@stack88/ts-config/web.json",
   "include": ["src", "vite.config.ts"]
 }
 ```

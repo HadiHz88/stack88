@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { linkVariants } from '@monostack-kit/ui';
+import { linkVariants } from '@stack88/ui';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { SignInForm } from '$/features/auth/components/SignInForm';

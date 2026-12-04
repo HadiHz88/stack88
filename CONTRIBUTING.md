@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking at monostack-kit. This file covers the flow — how a change gets from an idea to a
+Thanks for looking at stack88. This file covers the flow — how a change gets from an idea to a
 merged pull request. It deliberately does not repeat two files you should read first:
 
 - [`README.md`](README.md) — prerequisites, setup, every command and what the tooling does.
@@ -50,7 +50,7 @@ pnpm check
 While iterating, filter to the workspace you are touching and run the whole gate once at the end:
 
 ```sh
-pnpm --filter @monostack-kit/web typecheck
+pnpm --filter @stack88/web typecheck
 ```
 
 Two things that catch people out. `pnpm build` needs `VITE_API_URL`, so copy `apps/web/.env.example`

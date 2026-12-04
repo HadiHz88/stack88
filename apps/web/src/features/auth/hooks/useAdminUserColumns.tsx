@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { createSelectionColumn, createServerColumnHelper } from '@monostack-kit/table';
+import { createSelectionColumn, createServerColumnHelper } from '@stack88/table';
 
 import { AdminRoleBadge } from '$/features/auth/components/AdminRoleBadge';
 import { AdminUserActions } from '$/features/auth/components/AdminUserActions';

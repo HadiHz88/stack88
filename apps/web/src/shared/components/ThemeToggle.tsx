@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { SegmentedControl, SegmentedControlItem } from '@monostack-kit/ui';
+import { SegmentedControl, SegmentedControlItem } from '@stack88/ui';
 
 import { THEME_MODES } from '$/shared/store/theme.constants';
 import { useThemeStore } from '$/shared/store/theme.store';

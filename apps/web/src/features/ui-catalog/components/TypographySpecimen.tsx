@@ -1,4 +1,4 @@
-import { Card, Text } from '@monostack-kit/ui';
+import { Card, Text } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 import { TYPE_SCALE, TYPE_SPECIMENS } from '$/features/ui-catalog/model/ui-catalog.constants';

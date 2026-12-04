@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { DataTable } from '@monostack-kit/table';
-import { Callout, Card } from '@monostack-kit/ui';
+import { DataTable } from '@stack88/table';
+import { Callout, Card } from '@stack88/ui';
 
 import { AdminBulkActions } from '$/features/auth/components/AdminBulkActions';
 import { AdminBulkBanDialog } from '$/features/auth/components/AdminBulkBanDialog';

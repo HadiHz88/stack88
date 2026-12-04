@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "monostack-kit",
+  "productName": "stack88",
   "version": "../package.json",
-  "identifier": "dev.monostack-kit.desktop",
+  "identifier": "dev.stack88.desktop",
   "build": {
     "devUrl": "http://localhost:5174",
     "frontendDist": "../dist",
     "beforeDevCommand": "pnpm dev --strictPort",
-    "beforeBuildCommand": "pnpm --workspace-root exec turbo run build --filter=@monostack-kit/web"
+    "beforeBuildCommand": "pnpm --workspace-root exec turbo run build --filter=@stack88/web"
   },
   "app": {
     "windows": [
       {
         "create": false,
-        "title": "monostack-kit",
+        "title": "stack88",
         "width": 1200,
         "height": 800,
         "minWidth": 800,

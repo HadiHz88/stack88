@@ -1,9 +1,9 @@
 {
-  "name": "@monostack-kit/ui",
+  "name": "@stack88/ui",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared Base UI + Tailwind v4 component primitives for monostack-kit web apps.",
+  "description": "Shared Base UI + Tailwind v4 component primitives for stack88 web apps.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -40,8 +40,8 @@
     "tailwind-variants": "^3.2.2"
   },
   "devDependencies": {
-    "@monostack-kit/oxlint-config": "workspace:*",
-    "@monostack-kit/ts-config": "workspace:*",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",

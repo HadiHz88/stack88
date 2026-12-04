@@ -1,4 +1,4 @@
-import { Avatar, Card } from '@monostack-kit/ui';
+import { Avatar, Card } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 import { AVATAR_NAMES, AVATAR_SIZES } from '$/features/ui-catalog/model/ui-catalog.constants';

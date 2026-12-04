@@ -1,7 +1,7 @@
 import type { RowData } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 
-import { cn, tableVariants } from '@monostack-kit/ui';
+import { cn, tableVariants } from '@stack88/ui';
 
 import { useTableLabels } from '../hooks/useTableLabels.js';
 import type { ServerTable } from '../model/table.types.js';

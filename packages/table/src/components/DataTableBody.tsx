@@ -1,7 +1,7 @@
 import { flexRender, type RowData } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 
-import { tableVariants } from '@monostack-kit/ui';
+import { tableVariants } from '@stack88/ui';
 
 import type { ServerTable } from '../model/table.types.js';
 

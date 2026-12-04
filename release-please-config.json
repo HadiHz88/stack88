@@ -3,7 +3,7 @@
   "packages": {
     ".": {
       "release-type": "node",
-      "package-name": "monostack-kit",
+      "package-name": "stack88",
       "include-component-in-tag": false,
       "bump-minor-pre-major": true,
       "initial-version": "0.1.0",

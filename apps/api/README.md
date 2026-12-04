@@ -1,4 +1,4 @@
-# @monostack-kit/api
+# @stack88/api
 
 NestJS 12.6 on `@nestjs/platform-node`, ESM throughout, compiled with SWC (`typeCheck: true`).
 PostgreSQL via `@nestjs/drizzle` + Drizzle ORM `1.0.0-rc.6`, authentication via
@@ -20,7 +20,7 @@ src/
     auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
     cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
-    i18n/                  AppI18nModule (@nestjs/i18n) over @monostack-kit/i18n JSON catalogs
+    i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
     mail/                  AppMailModule (@nestjs/mail) + MailComposer (localized auth emails)
     pipes/                 global I18nStandardSchemaValidationPipe with localized issues
@@ -55,8 +55,8 @@ capabilities from `core/` or `@nestjs/*`, never vendor wrappers), and `core/` ma
 ```sh
 cp .env.example .env         # then set BETTER_AUTH_SECRET
 pnpm services:up             # from the repo root: Postgres and Redis in Docker
-pnpm --filter @monostack-kit/api db:migrate
-pnpm --filter @monostack-kit/api dev
+pnpm --filter @stack88/api db:migrate
+pnpm --filter @stack88/api dev
 ```
 
 | Script            | What it does                                                                              |
@@ -136,8 +136,8 @@ pnpm --filter @monostack-kit/api dev
   from `schema/columns.ts`, `snake_case` SQL columns and index names (`<table>_<col>_idx`), and
   explicit `onDelete` rules on every foreign key.
 - **Validation & contracts:** `StandardSchemaValidationPipe` validates `@Body({ schema })`,
-  `@Query({ schema })`, and `@Param({ schema })` against Zod 4 schemas from `@monostack-kit/schemas`
-  and `@monostack-kit/contracts`.
+  `@Query({ schema })`, and `@Param({ schema })` against Zod 4 schemas from `@stack88/schemas`
+  and `@stack88/contracts`.
 - **Error envelope & `errorCode`:** `HttpExceptionFilter` normalizes errors to `apiErrorSchema`
   (`{ statusCode, error, errorCode?, message, ctx? }`) in the request's language, forwarding Nest
   12's `HttpExceptionOptions` `errorCode` while preserving Terminus 503 health reports untouched.
@@ -150,7 +150,7 @@ pnpm --filter @monostack-kit/api dev
 
 Every error the filter writes carries a `message` in the request's `Accept-Language` (en, fr or
 ar, English otherwise). The thrower's own text never reaches the client: `message` always comes
-from the `errors` namespace of `@monostack-kit/i18n`.
+from the `errors` namespace of `@stack88/i18n`.
 
 - **`errorCode`** is `HttpExceptionOptions.errorCode`, then `body.errorCode`, then the code of the
   status (`STATUS_ERROR_CODES`: 400, 401, 403, 404, 429 and 500). It is never translated.
@@ -168,7 +168,7 @@ from the `errors` namespace of `@monostack-kit/i18n`.
   );
   ```
 
-- **A new code** goes in `ERROR_CODES` (`@monostack-kit/schemas`) and in `errors.codes` of every
+- **A new code** goes in `ERROR_CODES` (`@stack88/schemas`) and in `errors.codes` of every
   locale. `errors.codes.${ErrorCode}` is a typed `i18n.t()` key, so a code without its English copy
   fails typecheck, and `catalogs.spec.ts` catches a missing fr or ar copy.
 - **Validation:** `I18nStandardSchemaValidationPipe` translates each Zod issue from
@@ -189,15 +189,15 @@ from the `errors` namespace of `@monostack-kit/i18n`.
 
 ## Official NestJS modules
 
-| Capability    | Module                  | Local default (zero credentials)                | Production provider                     |
-| ------------- | ----------------------- | ----------------------------------------------- | --------------------------------------- |
-| Database      | `@nestjs/drizzle`       | Postgres via `DATABASE_URL`                     | Postgres (`@InjectDrizzle()`)           |
-| Cache         | `@nestjs/cache-manager` | in-memory Keyv (`CACHE_MANAGER`)                | `@keyv/redis` (`createKeyvNonBlocking`) |
-| Mail          | `@nestjs/mail`          | `LogMailTransport` (`Mailer`)                   | `ResendTransport`                       |
-| Storage       | `@nestjs/storage`       | `LocalDisk` under `STORAGE_LOCAL_DIR`           | `S3Disk` (AWS / R2 / MinIO / B2)        |
-| i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@monostack-kit/i18n` | same, `missingKey: 'fallback'`          |
-| Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live`     | same, driver errors sanitized           |
-| Rate limiting | `@nestjs/throttler`     | per-process memory storage                      | swap `storage` for multi-instance Redis |
+| Capability    | Module                  | Local default (zero credentials)            | Production provider                     |
+| ------------- | ----------------------- | ------------------------------------------- | --------------------------------------- |
+| Database      | `@nestjs/drizzle`       | Postgres via `DATABASE_URL`                 | Postgres (`@InjectDrizzle()`)           |
+| Cache         | `@nestjs/cache-manager` | in-memory Keyv (`CACHE_MANAGER`)            | `@keyv/redis` (`createKeyvNonBlocking`) |
+| Mail          | `@nestjs/mail`          | `LogMailTransport` (`Mailer`)               | `ResendTransport`                       |
+| Storage       | `@nestjs/storage`       | `LocalDisk` under `STORAGE_LOCAL_DIR`       | `S3Disk` (AWS / R2 / MinIO / B2)        |
+| i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@stack88/i18n`   | same, `missingKey: 'fallback'`          |
+| Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
+| Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |
 
 ## API documentation
 
@@ -211,7 +211,7 @@ a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extr
 Build from the repository root:
 
 ```sh
-docker build -f apps/api/Dockerfile -t monostack-kit-api .
+docker build -f apps/api/Dockerfile -t stack88-api .
 ```
 
 The runtime image runs as `node` with `TZ=UTC`, exposes port `3000`, checks `/health`, and includes

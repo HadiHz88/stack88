@@ -1,11 +1,11 @@
-# @monostack-kit/infra
+# @stack88/infra
 
 The Pulumi workspace. `index.ts` is an empty program (`export {}`) and `Pulumi.yaml` declares the
 project name and the `nodejs` runtime — no cloud resources, no providers, no stacks.
 
 ```sh
-pnpm --filter @monostack-kit/infra typecheck   # tsc --noEmit
-pnpm --filter @monostack-kit/infra lint
+pnpm --filter @stack88/infra typecheck   # tsc --noEmit
+pnpm --filter @stack88/infra lint
 ```
 
 That is the whole validation story today: the program compiles against `@pulumi/pulumi`, which is

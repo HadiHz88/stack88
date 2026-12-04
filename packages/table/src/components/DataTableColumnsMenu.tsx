@@ -1,7 +1,7 @@
 import type { RowData } from '@tanstack/react-table';
 
-import { Button, Menu, MenuCheckboxItem, MenuContent, MenuTrigger } from '@monostack-kit/ui';
-import { SlidersHorizontalIcon } from '@monostack-kit/ui/icons';
+import { Button, Menu, MenuCheckboxItem, MenuContent, MenuTrigger } from '@stack88/ui';
+import { SlidersHorizontalIcon } from '@stack88/ui/icons';
 
 import { useTableLabels } from '../hooks/useTableLabels.js';
 import type { ServerTable } from '../model/table.types.js';

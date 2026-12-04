@@ -1,4 +1,4 @@
-# @monostack-kit/tailwind-config
+# @stack88/tailwind-config
 
 The whole design system for every Tailwind workspace, as Tailwind v4 stylesheets. Browse it
 rendered at `/ui` in the web app's dev server.
@@ -7,7 +7,7 @@ An app imports the single entry, `theme.css`, from its own CSS entry after Tailw
 
 ```css
 @import 'tailwindcss';
-@import '@monostack-kit/tailwind-config/theme.css';
+@import '@stack88/tailwind-config/theme.css';
 ```
 
 `theme.css` only imports the other files, in this order. Each one changes for a different reason:
@@ -37,7 +37,7 @@ Colours are defined in two layers, and components only ever use the second.
 
 Dark mode is one block of role reassignments, never `dark:` classes in components. Rebranding is
 replacing the `primary` ramp; the role mapping stays. Ramp utilities like `bg-primary-200` still
-exist for charts and illustrations, but `@monostack-kit/ui` and feature components use roles only —
+exist for charts and illustrations, but `@stack88/ui` and feature components use roles only —
 a ramp step written into a component does not switch with the theme.
 
 ## Tokens
@@ -66,7 +66,7 @@ breakpoints, and the rest of its theme are untouched.
 - **Colours**: to rebrand, replace the eleven `--color-primary-*` steps in `palette.css`. To change
   what a role uses, point it at another palette step in `:root` or `.dark` in `colors.css`. Keep `accent-strong` two steps
   darker than `accent`, since it draws the edge under primary buttons.
-- **A new named token** in `tokens.css` that `@monostack-kit/ui` uses in class names (a shadow, a font, a
+- **A new named token** in `tokens.css` that `@stack88/ui` uses in class names (a shadow, a font, a
   spacing step) must also go into `twMergeConfig` in `packages/ui/src/styles/tv.utils.ts`.
   Otherwise `tailwind-merge` misreads it — for example treating `shadow-ledge` as a shadow colour
   and dropping it next to `shadow-accent-strong`.

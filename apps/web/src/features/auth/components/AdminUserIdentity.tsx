@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Avatar, Badge, Text } from '@monostack-kit/ui';
+import { Avatar, Badge, Text } from '@stack88/ui';
 
 import type { AdminUser } from '$/features/auth/model/auth.types';
 

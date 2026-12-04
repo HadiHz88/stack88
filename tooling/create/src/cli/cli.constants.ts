@@ -1,6 +1,6 @@
-export const USAGE = `Usage: create-monostack-kit [directory] [options]
+export const USAGE = `Usage: create-stack88 [directory] [options]
 
-Starts a project from the monostack-kit template. Anything not passed as a flag is asked for;
+Starts a project from the stack88 template. Anything not passed as a flag is asked for;
 with -y (or without a terminal) the defaults below are used instead.
 
 Options:
@@ -12,7 +12,7 @@ Options:
   --install              Run pnpm install
   --git                  Run git init and commit the starting point
   --template <source>    Template to start from: a giget source or a local checkout
-                         (default: github:HadiHz88/monostack-kit at this version's tag)
+                         (default: github:HadiHz88/stack88 at this version's tag)
   --here                 Turn the current directory (a copy of the template) into the project
   --dry-run              Show what would happen and leave the disk untouched
   -y, --yes              Take every default and never prompt

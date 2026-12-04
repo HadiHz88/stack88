@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { Badge } from '@monostack-kit/ui';
-import { GearSixIcon, HouseIcon, PaletteIcon, ShieldCheckIcon } from '@monostack-kit/ui/icons';
+import { Badge } from '@stack88/ui';
+import { GearSixIcon, HouseIcon, PaletteIcon, ShieldCheckIcon } from '@stack88/ui/icons';
 
 import { env } from '$/lib/env';
 import { HeaderNavLink } from '$/shared/components/layout/HeaderNavLink';

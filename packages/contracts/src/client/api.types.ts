@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import type { ApiErrorBody } from '@monostack-kit/schemas';
+import type { ApiErrorBody } from '@stack88/schemas';
 
 import type {
   EndpointBody,

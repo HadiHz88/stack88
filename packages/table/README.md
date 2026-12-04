@@ -1,8 +1,8 @@
-# @monostack-kit/table
+# @stack88/table
 
 Table behaviour for the web apps: [TanStack Table](https://tanstack.com/table) v9 wired for
 server-side pagination, sorting and search, with the table state kept in the URL. The look comes
-from `@monostack-kit/ui` (`tableVariants`, `TableSortButton`, `Checkbox`, `SearchInput`,
+from `@stack88/ui` (`tableVariants`, `TableSortButton`, `Checkbox`, `SearchInput`,
 `Pagination`); this package only decides what those pieces show and what happens when they change.
 
 ## Usage
@@ -10,8 +10,8 @@ from `@monostack-kit/ui` (`tableVariants`, `TableSortButton`, `Checkbox`, `Searc
 Import the stylesheet once in the app's Tailwind entry so Tailwind scans the compiled components:
 
 ```css
-@import '@monostack-kit/ui/styles.css';
-@import '@monostack-kit/table/styles.css';
+@import '@stack88/ui/styles.css';
+@import '@stack88/table/styles.css';
 ```
 
 Give the package its copy once, near the root, with `TableLabelsProvider` (the package holds no
@@ -59,7 +59,7 @@ changes, because the rows it pointed to may be gone.
 
 ## Boundaries
 
-- Behaviour only. Anything visual goes into `@monostack-kit/ui` as a prop-driven piece first, then
+- Behaviour only. Anything visual goes into `@stack88/ui` as a prop-driven piece first, then
   gets wired here; `ui` never imports this package (`ui-stays-presentational` in
   dependency-cruiser).
 - Router-agnostic: the app passes `search` and `onSearchChange`, so the same table works with

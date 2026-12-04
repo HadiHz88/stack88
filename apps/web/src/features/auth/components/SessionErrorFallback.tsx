@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Text } from '@monostack-kit/ui';
+import { Button, Text } from '@stack88/ui';
 
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
 

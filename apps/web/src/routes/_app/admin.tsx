@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@monostack-kit/ui';
+import { Text } from '@stack88/ui';
 
 import { AdminUsersCard } from '$/features/auth/components/AdminUsersCard';
 import { adminUsersSearchSchema } from '$/features/auth/model/admin-users.schema';

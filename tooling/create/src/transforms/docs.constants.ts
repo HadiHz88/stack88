@@ -1,7 +1,7 @@
 export const DOC_MARKERS = {
-  api: ['apps/api', '@monostack-kit/api'],
-  web: ['apps/web', '@monostack-kit/web'],
-  mobile: ['apps/mobile', '@monostack-kit/mobile'],
-  showcase: ['apps/showcase', '@monostack-kit/showcase'],
+  api: ['apps/api', '@stack88/api'],
+  web: ['apps/web', '@stack88/web'],
+  mobile: ['apps/mobile', '@stack88/mobile'],
+  showcase: ['apps/showcase', '@stack88/showcase'],
   infra: ['infra/', '`infra`'],
 } as const;

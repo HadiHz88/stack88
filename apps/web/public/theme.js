@@ -1,6 +1,6 @@
 (function () {
   try {
-    var stored = localStorage.getItem('monostack-kit:theme');
+    var stored = localStorage.getItem('stack88:theme');
     var mode = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
     var isDark =
       mode === 'dark' ||

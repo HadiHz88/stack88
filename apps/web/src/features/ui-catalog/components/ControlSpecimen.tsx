@@ -1,12 +1,6 @@
 import { useState } from 'react';
 
-import {
-  Card,
-  RadioCard,
-  RadioGroup,
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@monostack-kit/ui';
+import { Card, RadioCard, RadioGroup, SegmentedControl, SegmentedControlItem } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 import {
