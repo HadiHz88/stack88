@@ -86,6 +86,21 @@ module.exports = {
       to: { path: '^apps/' },
     },
     {
+      name: 'tooling-is-isolated',
+      comment:
+        'Tooling reads and writes workspace files on disk; it never imports apps, packages or infra.',
+      severity: 'error',
+      from: { path: '^tooling/' },
+      to: { path: '^(?:apps|packages|infra)/' },
+    },
+    {
+      name: 'nothing-imports-tooling',
+      comment: 'Apps, packages and infra never import tooling code.',
+      severity: 'error',
+      from: { path: '^(?:apps|packages|infra)/' },
+      to: { path: '^tooling/' },
+    },
+    {
       name: 'apps-import-icons-through-ui',
       comment: 'Icons come from @monostack-kit/ui/icons so every app shares one set and version.',
       severity: 'error',
