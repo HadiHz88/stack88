@@ -8,6 +8,8 @@ merged pull request. It deliberately does not repeat two files you should read f
   the style rules. It is written for contributors and coding agents alike, and it is the file a
   reviewer will point at.
 
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Finding something to work on
 
 Issues labelled `STATUS:READY` are specced and free to pick up; `good first issue` marks the ones
@@ -107,9 +109,9 @@ Beyond the gate passing, a reviewer is asking the questions `AGENTS.md` sets out
 
 ## Reporting a bug
 
-Open an issue with the app it affects, what you expected, what happened, and the smallest repro you
-can manage. Include your Node and pnpm versions if the problem looks environmental — the repo pins
-Node 24 and pnpm 12, and mismatches there account for a fair share of surprises.
+Open an issue with the bug report form: it asks for the app it affects, what you expected, what
+happened, the smallest repro you can manage, and your Node and pnpm versions — the repo pins Node 24
+and pnpm 12, and mismatches there account for a fair share of surprises.
 
 A security issue is not a bug report: report it privately, as [`SECURITY.md`](SECURITY.md)
 describes.

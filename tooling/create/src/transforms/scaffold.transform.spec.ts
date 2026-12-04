@@ -48,6 +48,7 @@ describe('scaffold', () => {
       expect(await exists(root, path)).toBe(false);
     }
     expect(await json('package.json')).not.toHaveProperty('version');
+    expect(await read('README.md')).toMatch(/^# acme-app\n\nA TypeScript monorepo template/);
     expect(texts.filter((text) => text.includes('stack88'))).toEqual([]);
     expect(await read('apps/api/package.json')).toContain('"name": "@acme/api"');
     expect(await read('compose.yaml')).toContain('POSTGRES_DB: acme_app_db');
