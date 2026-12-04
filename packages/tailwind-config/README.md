@@ -1,8 +1,11 @@
 # @monostack-kit/tailwind-config
 
-One file: `theme.css`, a Tailwind v4 `@theme` block with the tokens web and showcase share — a sans
-font stack and six colors (`canvas`, `surface`, `ink`, `muted`, `line`, `accent`). Tailwind turns each
-into utilities, so `--color-canvas` is `bg-canvas`, `text-canvas`, `border-canvas`.
+One file: `theme.css`, a Tailwind v4 stylesheet defining `@custom-variant dark (&:is(.dark *));`,
+light/dark CSS variables, a sans font stack, semantic color tokens (`canvas`, `surface`,
+`surface-subtle`, `ink`, `muted`, `line`, `accent`, `accent-ink`, `danger`, `danger-ink`, `success`,
+`warning`, `info`, `ring`), `--ease-enter`, and base ergonomics (`scrollbar-gutter: stable`,
+`touch-action: manipulation`, and `prefers-reduced-motion: reduce`). Tailwind turns each color token
+into utilities (`bg-canvas`, `text-ink`, `border-line`, etc.).
 
 An app imports it from its own CSS entry, after Tailwind itself:
 

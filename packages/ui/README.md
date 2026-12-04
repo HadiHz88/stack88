@@ -1,7 +1,7 @@
 # @monostack-kit/ui
 
-Shared React web primitives built on `@base-ui/react`, `lucide-react`, and `tailwind-variants`,
-styled exclusively with semantic tokens from `@monostack-kit/tailwind-config`.
+Shared React web primitives built on `@base-ui/react`, `lucide-react`, `sonner`, and
+`tailwind-variants`, styled exclusively with semantic tokens from `@monostack-kit/tailwind-config`.
 
 ## Structure
 
@@ -38,6 +38,8 @@ import {
   Separator,
   Spinner,
   Text,
+  toast,
+  Toaster,
 } from '@monostack-kit/ui';
 ```
 

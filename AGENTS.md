@@ -8,12 +8,13 @@ the one you are about to touch.
 
 ```text
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
-apps/web        React 19 + Vite 8, TanStack Router + Query, @monostack-kit/i18n
+apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @monostack-kit/ui & i18n
 apps/showcase   Astro 7, en/fr through Paraglide JS
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
-                catalogs + helpers), ui, utils, ts-config, oxlint-config, tailwind-config
+                catalogs + helpers), ui (Base UI + Tailwind v4 primitives), utils, ts-config,
+                oxlint-config, tailwind-config
 ```
 
 ## Where code goes
@@ -61,7 +62,8 @@ helpers, and classes into one file — extract them into sibling role-suffixed f
   bootstraps — those use `*.setup.ts`).
 - **`*.config.ts`** — pure NestJS `registerAs` config slices exporting `export type FooConfig =
 ConfigType<typeof fooConfig>`.
-- **`*.styles.ts`** — React Native `StyleSheet.create(...)` definitions, referencing theme tokens.
+- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui` or React Native
+  `StyleSheet.create(...)` definitions in `apps/mobile`, referencing theme tokens.
 - **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
   `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
   `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per file), `PascalCase.tsx` / `PascalCase.astro`
@@ -174,6 +176,13 @@ leave them alone.
   and the lint scripts pass no `--config`. TypeScript workspaces run `oxlint --type-aware`; Astro
   uses the `astro.json` preset (`typeAware: false`) alongside `astro check`. Warnings fail lint
   (`denyWarnings: true`).
+- **React Compiler & MVVM in `apps/web`**: keep components thin Views with no prop drilling — put
+  `useForm`, `zodResolver`, queries, mutations, and `useSession()` in per-use-case ViewModel hooks
+  (`features/<domain>/hooks/use*.ts`). Never call `getLocale()` during render (React Compiler will
+  memoize it); use `useLocale()` (`shared/hooks/useLocale.ts`) in components and keep `getLocale()`
+  for non-React callers.
+- **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route
+  loaders), never deprecated `ensureQueryData`, `fetchQuery`, or `prefetchQuery`.
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.
 
 ## Keep it simple

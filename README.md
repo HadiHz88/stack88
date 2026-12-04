@@ -11,7 +11,7 @@ and CI so a feature can start in any of them without first deciding on infrastru
 ```text
 apps/
   api/        NestJS 12.6 (@nestjs/platform-node), SWC, Drizzle 1.0 RC, better-auth — port 3000
-  web/        React 19 + Vite 8 SPA, TanStack Router and Query, i18n — port 5174
+  web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @monostack-kit/ui — port 5174
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr` through Paraglide JS — port 4321
 infra/        Pulumi program; declares no resources yet
@@ -19,7 +19,7 @@ packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
   i18n/             Shared JSON translation catalogs (`en`, `fr`) and typed helpers for product apps
-  ui/               reserved boundary for components two apps need
+  ui/               Base UI + Tailwind v4 web primitives (`@monostack-kit/ui`); built to `dist/`
   utils/            reserved boundary for framework-independent helpers
   ts-config/        TypeScript presets: base, node, web, react-native
   oxlint-config/    oxlint presets: base, node, web, react-native
@@ -90,23 +90,23 @@ and clean up any cross-repo references for the app you dropped:
 
 Run these from the repo root.
 
-| Command                             | What it does                                                              |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| `pnpm dev`                          | every app in watch mode, plus `@monostack-kit/schemas` and `contracts`    |
-| `pnpm services:up`                  | Postgres and Redis in Docker, returning once both are healthy             |
-| `pnpm services:down`                | stops them, keeping the database volume                                   |
-| `pnpm services:reset`               | stops them and drops the database volume                                  |
-| `pnpm services:logs`                | follows both containers' logs                                             |
-| `pnpm build`                        | builds in dependency order, packages before apps                          |
-| `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)        |
-| `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                            |
-| `pnpm test`                         | Vitest 5, unit tests only — no database, no network                       |
-| `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                         |
-| `pnpm knip`                         | unused files, exports and dependencies                                    |
-| `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                          |
-| `pnpm template:init`                | renames scope, project name, and DB name when starting from this template |
-| `pnpm clean`                        | removes build output                                                      |
-| `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise` |
+| Command                             | What it does                                                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------- |
+| `pnpm dev`                          | every app in watch mode, plus `@monostack-kit/schemas`, `contracts`, `i18n`, `ui` |
+| `pnpm services:up`                  | Postgres and Redis in Docker, returning once both are healthy                     |
+| `pnpm services:down`                | stops them, keeping the database volume                                           |
+| `pnpm services:reset`               | stops them and drops the database volume                                          |
+| `pnpm services:logs`                | follows both containers' logs                                                     |
+| `pnpm build`                        | builds in dependency order, packages before apps                                  |
+| `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)                |
+| `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                                    |
+| `pnpm test`                         | Vitest 5, unit tests only — no database, no network                               |
+| `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                 |
+| `pnpm knip`                         | unused files, exports and dependencies                                            |
+| `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                  |
+| `pnpm template:init`                | renames scope, project name, and DB name when starting from this template         |
+| `pnpm clean`                        | removes build output                                                              |
+| `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise`         |
 
 `pnpm check` is the gate: it is what CI runs, and it must pass before anything is committed.
 
@@ -133,8 +133,9 @@ The working apps and packages document their own conventions:
 - [`apps/api/README.md`](apps/api/README.md) — NestJS 12.6 on `@nestjs/platform-node`, official
   modules (`@nestjs/drizzle`, `@nestjs/cache-manager`, `@nestjs/mail`, `@nestjs/storage`,
   `@nestjs/i18n`, `@nestjs/terminus`, `@nestjs/throttler`), better-auth, Scalar `/docs`, and Docker.
-- [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, `$/*`, auth
-  & password-reset flows, `@monostack-kit/i18n`, contract-typed `callEndpoint`, and Docker.
+- [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, MVVM
+  ViewModel hooks, `$/*`, auth/settings/admin flows, `@monostack-kit/ui`, `@monostack-kit/i18n`,
+  contract-typed `callEndpoint`, and Docker.
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
   shared contracts, `@monostack-kit/i18n`, and auth/profile screens.
 - [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, locale-prefixed routing,
@@ -142,6 +143,7 @@ The working apps and packages document their own conventions:
 - [`packages/contracts/README.md`](packages/contracts/README.md) — REST endpoint descriptors over
   `@monostack-kit/schemas`.
 - [`packages/i18n/README.md`](packages/i18n/README.md) — shared JSON translation catalogs.
+- [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
 
 ## Continuous integration
 
@@ -155,8 +157,8 @@ install, which is why all test suites are unit-only.
 
 - **No native mobile builds.** EAS configuration is deferred until a product starts.
 - **`infra/` declares no resources and has no stacks.** It typechecks as a Pulumi program.
-- **`packages/ui` and `packages/utils` are empty boundaries**, waiting for the first code two apps
-  genuinely share.
+- **`packages/utils` is an empty boundary**, waiting for the first framework-independent helper two
+  apps genuinely share.
 - **No external database required in CI.** Tests run under Vitest 5; `apps/api` includes a fast
   in-process PGlite + `NodeAdapter.inject()` smoke suite with zero Docker or network dependencies.
 - **Nest Observe reports nothing without credentials.** `apps/api` registers the SDK only when

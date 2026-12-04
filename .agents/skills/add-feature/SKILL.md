@@ -38,9 +38,9 @@ export function listPosts(signal?: AbortSignal): Promise<Post[]> {
 ```
 
 - `queries/<domain>.queries.ts` — TanStack Query `queryOptions(...)` referencing `model/<domain>.constants`.
-- `hooks/use<Name>.ts` — one hook per file (`useQuery` / `useMutation`).
-- `components/<PascalCase>.tsx` — one component per file, named export.
-- Thin route in `apps/web/src/routes/_app/<route>.tsx` (or `_auth/`) that only composes feature components/hooks. Run `pnpm --filter @monostack-kit/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
+- `hooks/use<UseCase>.ts` — one per-use-case MVVM ViewModel hook per file: owns `react-hook-form` + `zodResolver`, `useQuery`/`useMutation`, `useSession()`, toast feedback (`toast` from `@monostack-kit/ui`), and derived state so components stay thin Views with no prop drilling.
+- `components/<PascalCase>.tsx` — thin View component (one per file, named export) built from `@monostack-kit/ui` primitives (`Button`, `Card`, `FormField`, `Input`, `Text`, `Callout`, `Badge`, `SegmentedControl`, `Spinner`, `Separator`). Use `useLocale()` from `$/shared/hooks/useLocale` (never `getLocale()`) during render so React Compiler stays reactive.
+- Thin route in `apps/web/src/routes/_app/<route>.tsx` (or `_auth/`) that sets `head: () => pageTitle(...)`, prefetches with `prefetchQueryQuietly(context.queryClient, ...)` (using `queryClient.query`, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and composes feature components with zero prop drilling. Run `pnpm --filter @monostack-kit/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
 
 ### `apps/mobile/src/features/<domain>/` (alias: `@/*`, never `../`)
 
