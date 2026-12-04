@@ -1,3 +1,8 @@
 @import 'tailwindcss';
 @import '@monostack-kit/tailwind-config/theme.css';
 @import '@monostack-kit/ui/styles.css';
+
+/* WKWebView rubber-bands the whole window past its edges, which reads as a web page, not an app. */
+html[data-desktop] {
+  overscroll-behavior: none;
+}

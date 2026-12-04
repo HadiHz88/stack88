@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import '$/lib/zod.setup';
+import '$/lib/desktop.setup';
 import '$/lib/i18n/i18n';
 import '$/styles/global.css';
 
