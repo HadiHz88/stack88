@@ -1,0 +1,121 @@
+import { execFile } from 'node:child_process';
+import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { applyPlan } from '../../files/file-plan.utils.js';
+import type { Workspace } from '../../workspace/workspace.types.js';
+import { resolveWorkspace } from '../../workspace/workspace.utils.js';
+import { planApiDomain } from './api-domain.generator.js';
+import type { ApiDomainInput } from './api-domain.types.js';
+
+const exec = promisify(execFile);
+
+const INPUTS: readonly ApiDomainInput[] = [
+  { name: 'blog-posts', entity: undefined, table: true },
+  { name: 'tags', entity: undefined, table: false },
+];
+
+const source = await resolveWorkspace(import.meta.dirname);
+let workspace: Workspace;
+
+async function pnpm(args: readonly string[], cwd = workspace.root): Promise<string> {
+  try {
+    const { stdout } = await exec('pnpm', [...args], { cwd, maxBuffer: 64 * 1024 * 1024 });
+    return stdout.trim();
+  } catch (error: unknown) {
+    const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
+    throw new Error(`pnpm ${args.join(' ')} failed:\n${stdout}\n${stderr}`, { cause: error });
+  }
+}
+
+async function rootPackageName(root: string): Promise<string> {
+  const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as {
+    name: string;
+  };
+
+  return manifest.name;
+}
+
+async function copyWorkingTree(from: string, to: string): Promise<void> {
+  const { stdout } = await exec(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--deduplicate'],
+    { cwd: from, maxBuffer: 64 * 1024 * 1024 },
+  );
+  const files = stdout.split('\0').filter(Boolean);
+
+  await Promise.all(
+    files.map(async (file) => {
+      await mkdir(dirname(join(to, file)), { recursive: true });
+      await cp(join(from, file), join(to, file), { verbatimSymlinks: true }).catch(
+        (error: unknown) => {
+          if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
+            throw error;
+          }
+        },
+      );
+    }),
+  );
+}
+
+beforeAll(async () => {
+  const root = await mkdtemp(join(tmpdir(), 'kit-gate-'));
+  workspace = { root, scope: source.scope };
+
+  await copyWorkingTree(source.root, root);
+  // The temp copy may sit on another volume, which pnpm gives its own empty store; reusing the
+  // source store keeps the install offline. Only the API's dependency tree and the root tools.
+  await pnpm([
+    'install',
+    '--offline',
+    '--frozen-lockfile',
+    `--store-dir=${await pnpm(['store', 'path'], source.root)}`,
+    `--filter=${await rootPackageName(source.root)}`,
+    `--filter=${source.scope}/api...`,
+  ]);
+});
+
+afterAll(async () => {
+  await rm(workspace.root, { recursive: true, force: true });
+});
+
+describe('kit generate api-domain', () => {
+  it('writes domains that pass build, typecheck, lint, tests, format and depcruise', async () => {
+    const written: string[] = [];
+    for (const input of INPUTS) {
+      const plan = await planApiDomain(workspace, input);
+      await applyPlan(workspace.root, plan);
+      written.push(...plan.map((change) => change.path));
+    }
+
+    const filters = ['api', 'schemas', 'contracts'].map(
+      (name) => `--filter=${source.scope}/${name}`,
+    );
+    await pnpm([
+      'exec',
+      'turbo',
+      'run',
+      'build',
+      'typecheck',
+      'lint',
+      'test',
+      '--output-logs=errors-only',
+      ...filters,
+    ]);
+    await pnpm(['exec', 'prettier', '--check', ...written]);
+    await pnpm([
+      'exec',
+      'depcruise',
+      '--config',
+      '.dependency-cruiser.js',
+      'apps/api',
+      'packages/schemas',
+      'packages/contracts',
+    ]);
+
+    expect(written).toContain('apps/api/src/database/schema/blog-posts.ts');
+  });
+});

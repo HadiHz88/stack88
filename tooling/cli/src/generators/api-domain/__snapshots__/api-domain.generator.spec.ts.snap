@@ -1,0 +1,318 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`planApiDomain > writes the skeleton domain 1`] = `
+{
+  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Get } from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+
+import { blogPostsContract } from '@monostack-kit/contracts';
+import type { BlogPost } from '@monostack-kit/schemas';
+
+import { BlogPostsService } from './blog-posts.service.js';
+
+@Controller('blog-posts')
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
+export class BlogPostsController {
+  constructor(private readonly blogPostsService: BlogPostsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List blog posts' })
+  @ApiOkResponse({
+    description: 'Every blog post.',
+    standardSchema: blogPostsContract.list.response,
+  })
+  list(): BlogPost[] {
+    return this.blogPostsService.list();
+  }
+}
+",
+  "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
+
+import { BlogPostsController } from './blog-posts.controller.js';
+import { BlogPostsService } from './blog-posts.service.js';
+
+@Module({
+  controllers: [BlogPostsController],
+  providers: [BlogPostsService],
+})
+export class BlogPostsModule {}
+",
+  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { describe, expect, it } from 'vitest';
+
+import { BlogPostsService } from './blog-posts.service.js';
+
+describe('BlogPostsService', () => {
+  it('starts with no blog posts', () => {
+    expect(new BlogPostsService().list()).toEqual([]);
+  });
+});
+",
+  "apps/api/src/api/blog-posts/blog-posts.service.ts": "import { Injectable } from '@nestjs/common';
+
+import type { BlogPost } from '@monostack-kit/schemas';
+
+@Injectable()
+export class BlogPostsService {
+  list(): BlogPost[] {
+    return [];
+  }
+}
+",
+  "packages/contracts/src/blog-posts.contract.ts": "import { blogPostListSchema } from '@monostack-kit/schemas';
+
+import { defineEndpoint } from './endpoint.factory.js';
+
+export const blogPostsContract = {
+  list: defineEndpoint({
+    method: 'GET',
+    path: '/v1/blog-posts',
+    response: blogPostListSchema,
+  }),
+} as const;
+",
+  "packages/schemas/src/blog-post.constants.ts": "export const BLOG_POST_NAME_MIN_LENGTH = 1;
+export const BLOG_POST_NAME_MAX_LENGTH = 120;
+",
+  "packages/schemas/src/blog-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
+
+import { blogPostListSchema, blogPostSchema } from './blog-post.schema.js';
+
+const validBlogPost = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  name: 'Example',
+  createdAt: '2026-08-25T10:00:00.000Z',
+  updatedAt: '2026-08-25T10:00:00.000Z',
+};
+
+describe('blogPostSchema', () => {
+  it('accepts a well-formed blog post', () => {
+    expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
+  });
+
+  it('rejects an empty name', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '' })).toThrow();
+  });
+
+  it('rejects a non-uuid id', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, id: 'blog_post_1' })).toThrow();
+  });
+});
+
+describe('blogPostListSchema', () => {
+  it('accepts an empty list', () => {
+    expect(blogPostListSchema.parse([])).toEqual([]);
+  });
+});
+",
+  "packages/schemas/src/blog-post.schema.ts": "import { z } from 'zod';
+
+import { BLOG_POST_NAME_MAX_LENGTH, BLOG_POST_NAME_MIN_LENGTH } from './blog-post.constants.js';
+
+export const blogPostSchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const blogPostListSchema = z.array(blogPostSchema);
+",
+  "packages/schemas/src/blog-post.types.ts": "import type { z } from 'zod';
+
+import type { blogPostSchema } from './blog-post.schema.js';
+
+export type BlogPost = z.infer<typeof blogPostSchema>;
+",
+}
+`;
+
+exports[`planApiDomain > writes the table-backed domain 1`] = `
+{
+  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Get } from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+
+import { blogPostsContract } from '@monostack-kit/contracts';
+import type { BlogPost } from '@monostack-kit/schemas';
+
+import { BlogPostsService } from './blog-posts.service.js';
+
+@Controller('blog-posts')
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
+export class BlogPostsController {
+  constructor(private readonly blogPostsService: BlogPostsService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List blog posts' })
+  @ApiOkResponse({
+    description: 'Every blog post.',
+    standardSchema: blogPostsContract.list.response,
+  })
+  list(): Promise<BlogPost[]> {
+    return this.blogPostsService.list();
+  }
+}
+",
+  "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
+
+import { BlogPostsController } from './blog-posts.controller.js';
+import { BlogPostsService } from './blog-posts.service.js';
+
+@Module({
+  controllers: [BlogPostsController],
+  providers: [BlogPostsService],
+})
+export class BlogPostsModule {}
+",
+  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { describe, expect, it } from 'vitest';
+
+import type { DrizzleDb } from '../../database/database.types.js';
+import { BlogPostsService } from './blog-posts.service.js';
+
+const row = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  name: 'Example',
+  createdAt: new Date('2026-08-25T10:00:00.000Z'),
+  updatedAt: new Date('2026-08-25T11:30:00.000Z'),
+};
+
+const db = { select: () => ({ from: () => Promise.resolve([row]) }) } as unknown as DrizzleDb;
+
+describe('BlogPostsService', () => {
+  it('returns rows in the shape of the shared schema', async () => {
+    await expect(new BlogPostsService(db).list()).resolves.toEqual([
+      {
+        id: row.id,
+        name: 'Example',
+        createdAt: '2026-08-25T10:00:00.000Z',
+        updatedAt: '2026-08-25T11:30:00.000Z',
+      },
+    ]);
+  });
+});
+",
+  "apps/api/src/api/blog-posts/blog-posts.service.ts": "import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+
+import type { BlogPost } from '@monostack-kit/schemas';
+
+import type { DrizzleDb } from '../../database/database.types.js';
+import { blogPosts } from '../../database/schema/blog-posts.js';
+import { toBlogPostResponse } from './blog-posts.utils.js';
+
+@Injectable()
+export class BlogPostsService {
+  constructor(@InjectDrizzle() private readonly db: DrizzleDb) {}
+
+  async list(): Promise<BlogPost[]> {
+    const rows = await this.db.select().from(blogPosts);
+
+    return rows.map((row) => toBlogPostResponse(row));
+  }
+}
+",
+  "apps/api/src/api/blog-posts/blog-posts.types.ts": "import type { blogPosts } from '../../database/schema/blog-posts.js';
+
+export type BlogPostRow = typeof blogPosts.$inferSelect;
+",
+  "apps/api/src/api/blog-posts/blog-posts.utils.ts": "import { blogPostSchema, type BlogPost } from '@monostack-kit/schemas';
+
+import type { BlogPostRow } from './blog-posts.types.js';
+
+export function toBlogPostResponse(row: BlogPostRow): BlogPost {
+  return blogPostSchema.parse({
+    id: row.id,
+    name: row.name,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  });
+}
+",
+  "apps/api/src/database/schema/blog-posts.ts": "import { pgTable, text } from 'drizzle-orm/pg-core';
+
+import { timestamps, uuidPrimaryKey } from './columns.js';
+
+export const blogPosts = pgTable('blog_posts', {
+  id: uuidPrimaryKey(),
+  name: text('name').notNull(),
+  ...timestamps(),
+});
+",
+  "packages/contracts/src/blog-posts.contract.ts": "import { blogPostListSchema } from '@monostack-kit/schemas';
+
+import { defineEndpoint } from './endpoint.factory.js';
+
+export const blogPostsContract = {
+  list: defineEndpoint({
+    method: 'GET',
+    path: '/v1/blog-posts',
+    response: blogPostListSchema,
+  }),
+} as const;
+",
+  "packages/schemas/src/blog-post.constants.ts": "export const BLOG_POST_NAME_MIN_LENGTH = 1;
+export const BLOG_POST_NAME_MAX_LENGTH = 120;
+",
+  "packages/schemas/src/blog-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
+
+import { blogPostListSchema, blogPostSchema } from './blog-post.schema.js';
+
+const validBlogPost = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  name: 'Example',
+  createdAt: '2026-08-25T10:00:00.000Z',
+  updatedAt: '2026-08-25T10:00:00.000Z',
+};
+
+describe('blogPostSchema', () => {
+  it('accepts a well-formed blog post', () => {
+    expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
+  });
+
+  it('rejects an empty name', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '' })).toThrow();
+  });
+
+  it('rejects a non-uuid id', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, id: 'blog_post_1' })).toThrow();
+  });
+});
+
+describe('blogPostListSchema', () => {
+  it('accepts an empty list', () => {
+    expect(blogPostListSchema.parse([])).toEqual([]);
+  });
+});
+",
+  "packages/schemas/src/blog-post.schema.ts": "import { z } from 'zod';
+
+import { BLOG_POST_NAME_MAX_LENGTH, BLOG_POST_NAME_MIN_LENGTH } from './blog-post.constants.js';
+
+export const blogPostSchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const blogPostListSchema = z.array(blogPostSchema);
+",
+  "packages/schemas/src/blog-post.types.ts": "import type { z } from 'zod';
+
+import type { blogPostSchema } from './blog-post.schema.js';
+
+export type BlogPost = z.infer<typeof blogPostSchema>;
+",
+}
+`;

@@ -2,6 +2,7 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - infra
+  - tooling/*
 
 # pnpm 12 quarantines packages published in the last 24h by default.
 # This workspace deliberately tracks prereleases (Expo 57, Vite 8,

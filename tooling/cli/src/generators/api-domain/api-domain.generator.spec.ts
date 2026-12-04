@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+
+import type { FilePlan } from '../../files/file-plan.types.js';
+import { resolveWorkspace } from '../../workspace/workspace.utils.js';
+import { planApiDomain } from './api-domain.generator.js';
+
+const workspace = await resolveWorkspace(import.meta.dirname);
+
+function created(plan: FilePlan): Record<string, string> {
+  return Object.fromEntries(
+    plan
+      .filter((change) => change.action === 'create')
+      .map((change) => [change.path, change.content]),
+  );
+}
+
+function updated(plan: FilePlan, path: string): string {
+  const change = plan.find((candidate) => candidate.path === path);
+  if (change?.action !== 'update') {
+    throw new Error(`${path} was not updated`);
+  }
+  return change.content;
+}
+
+describe('planApiDomain', () => {
+  it('writes the skeleton domain', async () => {
+    const plan = await planApiDomain(workspace, {
+      name: 'blog-posts',
+      entity: undefined,
+      table: false,
+    });
+
+    expect(created(plan)).toMatchSnapshot();
+    expect(plan.map((change) => change.path)).not.toContain(
+      'apps/api/src/database/schema/index.ts',
+    );
+  });
+
+  it('writes the table-backed domain', async () => {
+    const plan = await planApiDomain(workspace, {
+      name: 'blog-posts',
+      entity: undefined,
+      table: true,
+    });
+
+    expect(created(plan)).toMatchSnapshot();
+    expect(updated(plan, 'apps/api/src/database/schema/index.ts')).toContain(
+      "export { blogPosts } from './blog-posts.js';",
+    );
+  });
+
+  it('wires the new domain into the shared indexes and AppModule', async () => {
+    const plan = await planApiDomain(workspace, { name: 'news', entity: 'story', table: false });
+
+    expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
+      "export { storyListSchema, storySchema } from './story.schema.js';",
+    );
+    expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
+      "export type { Story } from './story.types.js';",
+    );
+    expect(updated(plan, 'packages/contracts/src/index.ts')).toContain(
+      "export { newsContract } from './news.contract.js';",
+    );
+    expect(updated(plan, 'apps/api/src/app.module.ts')).toMatch(
+      /import \{ NewsModule \} from '\.\/api\/news\/news\.module\.js';[\s\S]*UsersModule,\n\s+NewsModule,/,
+    );
+  });
+
+  it('refuses a domain whose files already exist', async () => {
+    await expect(
+      planApiDomain(workspace, { name: 'users', entity: undefined, table: false }),
+    ).rejects.toThrow(/already exist/);
+  });
+});
