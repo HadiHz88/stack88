@@ -60,6 +60,8 @@ src/
     _auth/sign-up.tsx             `/sign-up`
     _auth/forgot-password.tsx     `/forgot-password`
     _auth/reset-password.tsx      `/reset-password?token=...`
+    _dev.tsx              Dev-only layout: `beforeLoad` throws `notFound()` outside `vite dev`
+    _dev/ui.tsx           `/ui` — catalogue of every `@monostack-kit/ui` primitive and theme token
   features/<domain>/    Product code, one folder per domain
     api/                Transport: clients and request functions
     components/         Thin Views; compose `@monostack-kit/ui` and read from a ViewModel hook
@@ -110,6 +112,16 @@ every dev and build run — commit it, never edit it.
    responses, clears cached data, and navigates to `/sign-in` when a session expires mid-use.
 6. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
    rendered by `<HeadContent />` in `__root.tsx`.
+
+## Dev routes
+
+Routes under `_dev/` exist only while `vite dev` runs: `_dev.tsx` throws `notFound()` in
+`beforeLoad` when `env.isDev` is false, so a production build answers them with the not-found page.
+`/ui` renders `features/ui-catalog`, a catalogue of every primitive and token, and is the place to
+check a change to `@monostack-kit/ui` or the theme in both colour schemes. Its copy is English-only
+on purpose: it is a tool for whoever works on the kit, not product UI. Route code-splitting keeps it
+in its own lazy chunk; excluding it from the production build entirely is the upgrade path if that
+ever matters.
 
 ## State boundaries
 

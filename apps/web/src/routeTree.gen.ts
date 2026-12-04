@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as AppRouteImport } from './routes/_app';
 import { Route as AuthRouteImport } from './routes/_auth';
+import { Route as DevRouteImport } from './routes/_dev';
 import { Route as AppIndexRouteImport } from './routes/_app/index';
 import { Route as AppAdminRouteImport } from './routes/_app/admin';
 import { Route as AppSettingsRouteImport } from './routes/_app/settings';
@@ -18,6 +19,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-pa
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password';
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in';
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up';
+import { Route as DevUiRouteImport } from './routes/_dev/ui';
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -25,6 +27,10 @@ const AppRoute = AppRouteImport.update({
 } as any);
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const DevRoute = DevRouteImport.update({
+  id: '/_dev',
   getParentRoute: () => rootRouteImport,
 } as any);
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -62,6 +68,11 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
 } as any);
+const DevUiRoute = DevUiRouteImport.update({
+  id: '/ui',
+  path: '/ui',
+  getParentRoute: () => DevRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute;
@@ -71,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute;
   '/sign-in': typeof AuthSignInRoute;
   '/sign-up': typeof AuthSignUpRoute;
+  '/ui': typeof DevUiRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute;
@@ -80,17 +92,20 @@ export interface FileRoutesByTo {
   '/reset-password': typeof AuthResetPasswordRoute;
   '/sign-in': typeof AuthSignInRoute;
   '/sign-up': typeof AuthSignUpRoute;
+  '/ui': typeof DevUiRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/_app': typeof AppRouteWithChildren;
   '/_auth': typeof AuthRouteWithChildren;
+  '/_dev': typeof DevRouteWithChildren;
   '/_app/admin': typeof AppAdminRoute;
   '/_app/settings': typeof AppSettingsRoute;
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute;
   '/_auth/reset-password': typeof AuthResetPasswordRoute;
   '/_auth/sign-in': typeof AuthSignInRoute;
   '/_auth/sign-up': typeof AuthSignUpRoute;
+  '/_dev/ui': typeof DevUiRoute;
   '/_app/': typeof AppIndexRoute;
 }
 export interface FileRouteTypes {
@@ -102,7 +117,8 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/reset-password'
     | '/sign-in'
-    | '/sign-up';
+    | '/sign-up'
+    | '/ui';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -111,23 +127,27 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/reset-password'
     | '/sign-in'
-    | '/sign-up';
+    | '/sign-up'
+    | '/ui';
   id:
     | '__root__'
     | '/_app'
     | '/_auth'
+    | '/_dev'
     | '/_app/admin'
     | '/_app/settings'
     | '/_auth/forgot-password'
     | '/_auth/reset-password'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/_dev/ui'
     | '/_app/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren;
   AuthRoute: typeof AuthRouteWithChildren;
+  DevRoute: typeof DevRouteWithChildren;
 }
 
 declare module '@tanstack/react-router' {
@@ -144,6 +164,13 @@ declare module '@tanstack/react-router' {
       path: '';
       fullPath: '/';
       preLoaderRoute: typeof AuthRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/_dev': {
+      id: '/_dev';
+      path: '';
+      fullPath: '/';
+      preLoaderRoute: typeof DevRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/_app/': {
@@ -195,6 +222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport;
       parentRoute: typeof AuthRoute;
     };
+    '/_dev/ui': {
+      id: '/_dev/ui';
+      path: '/ui';
+      fullPath: '/ui';
+      preLoaderRoute: typeof DevUiRouteImport;
+      parentRoute: typeof DevRoute;
+    };
   }
 }
 
@@ -228,9 +262,20 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren);
 
+interface DevRouteChildren {
+  DevUiRoute: typeof DevUiRoute;
+}
+
+const DevRouteChildren: DevRouteChildren = {
+  DevUiRoute: DevUiRoute,
+};
+
+const DevRouteWithChildren = DevRoute._addFileChildren(DevRouteChildren);
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  DevRoute: DevRouteWithChildren,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

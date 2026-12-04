@@ -1,0 +1,20 @@
+import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog.constants';
+
+export function CatalogNav() {
+  return (
+    <nav aria-label="Sections" className="hidden lg:block">
+      <ul className="sticky top-0 space-y-1 py-10">
+        {CATALOG_SECTIONS.map((section) => (
+          <li key={section.id}>
+            <a
+              className="block rounded-sm px-2 py-1 text-sm text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+              href={`#${section.id}`}
+            >
+              {section.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

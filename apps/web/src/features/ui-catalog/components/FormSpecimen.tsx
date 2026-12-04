@@ -1,0 +1,36 @@
+import { Button, Card, FormField, Input } from '@monostack-kit/ui';
+
+import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
+
+export function FormSpecimen() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
+      <Card render={<form onSubmit={(event) => event.preventDefault()} />}>
+        <div className="flex flex-col gap-4">
+          <FormField label="Full name" placeholder="Ada Lovelace" />
+          <FormField
+            description="We send sign-in links and receipts here."
+            label="Email"
+            placeholder="ada@example.com"
+            type="email"
+          />
+          <FormField
+            defaultValue="hunter2"
+            error="Use at least 8 characters."
+            label="New password"
+            type="password"
+          />
+          <Button type="submit">Save changes</Button>
+        </div>
+      </Card>
+      <Card className="self-start">
+        <SpecimenRow label="bare input">
+          <Input aria-label="Search members" placeholder="Search members" type="search" />
+        </SpecimenRow>
+        <SpecimenRow label="disabled">
+          <Input aria-label="Workspace name" defaultValue="Read-only workspace" disabled />
+        </SpecimenRow>
+      </Card>
+    </div>
+  );
+}
