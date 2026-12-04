@@ -323,11 +323,12 @@ module.exports = {
     },
   ],
   options: {
-    // Skip app build output, which mirrors source and inflates the graph.
+    // Skip app and tooling build output, which mirrors source and inflates the graph, and the
+    // tooling bin shims that only import that output (absent in CI, where tooling is not built).
     // packages/*/dist is kept: it is what consumers actually resolve to, so
     // excluding it would silently drop every shared-package edge.
     exclude: {
-      path: '^apps/[^/]+/(dist|[.]astro|[.]expo|src/[.]generated|src-tauri/target)/|(^|/)coverage/',
+      path: '^apps/[^/]+/(dist|[.]astro|[.]expo|src/[.]generated|src-tauri/target)/|^tooling/[^/]+/(bin|dist)/|(^|/)coverage/',
     },
     doNotFollow: { path: ['node_modules'] },
     moduleSystems: ['cjs', 'es6'],
