@@ -20,8 +20,7 @@ temporary directory, prints the report and deletes it.
 1. **Fetch** — `github:HadiHz88/monostack-kit#v<version>` through giget, skipping `tooling/create`.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
-2. **Template-only files** — `tooling/create`, `scripts/init-template.mjs` and the release workflow
-   go, with their script and knip entries.
+2. **Template-only files** — `tooling/create` and the release workflow go, with the knip entry.
 3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
@@ -43,3 +42,21 @@ checkout, so a template change that breaks a transform fails `pnpm test` in the 
 The prompt components are copies of the ones in `tooling/cli`: this package is published on its own
 and cannot depend on a private workspace. A shared, published UI package is the upgrade path if they
 grow.
+
+## Releasing
+
+A release is a tag. The scaffolder fetches the template at `v<its own version>`, so the tag carries
+both the template and the scaffolder that points at it:
+
+```sh
+pnpm --filter create-monostack-kit exec npm version 0.2.0 --no-git-tag-version
+git commit -am "chore(create): release 0.2.0"
+git tag v0.2.0 && git push origin master v0.2.0
+```
+
+`.github/workflows/release.yml` runs on the tag, refuses it if it does not match `package.json`,
+checks the package, and publishes it through npm trusted publishing with provenance — no npm token
+in the repository. Trusted publishing is configured on npmjs.com for a package that already exists,
+so the very first version is published by hand (`pnpm pack`, then `npm publish <tarball>`), after
+which the package's settings name `HadiHz88/monostack-kit` and `release.yml` as its trusted
+publisher.
