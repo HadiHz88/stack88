@@ -20,11 +20,11 @@ temporary directory, prints the report and deletes it.
 1. **Fetch** — `github:HadiHz88/stack88#v<version>` through giget, skipping `tooling/create`.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
-2. **Template-only files** — `tooling/create`, the release workflow, the release-please config and
-   manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, the issue forms, the pull request
-   template and the `git-workflow` skill go, with the knip entry and the root `version`: they
-   describe this repository, not the new one.
-   Dependabot and the PR title check stay: they serve any project.
+2. **Template-only files** — `tooling/create`, the release and Dependabot auto-merge workflows, the
+   release-please config and manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, the issue
+   forms, the pull request template and the `git-workflow` skill go, with the knip entry and the
+   root `version`: they describe this repository, not the new one. Dependabot and the PR title
+   check stay: they serve any project.
 3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
@@ -78,6 +78,9 @@ both read them. The GitHub settings that go with it:
   `dev` requires the CI checks. `master` cannot require them, since the release pull request never
   runs CI.
 - Actions may create pull requests (Settings › Actions › General), which release-please needs.
+- Auto-merge is allowed. `dependabot-auto-merge.yml` turns it on for Dependabot's npm patch and
+  minor pull requests, so they merge into `dev` once CI passes; majors and GitHub Actions updates
+  wait for a review, and promotion is still the gate before a release.
 
 Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
 version is published by hand: merge the first release pull request (its publish job fails), then

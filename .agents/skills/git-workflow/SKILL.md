@@ -8,7 +8,8 @@ description: Branches, pull requests and releases in the stack88 template repo �
 Two long-lived branches, and every change reaches them through a pull request:
 
 - **`dev`** — the default branch and the integration line. Topic branches, Dependabot and outside
-  contributions all land here.
+  contributions all land here. Dependabot's npm patch and minor pull requests merge themselves once
+  CI passes; review its majors and GitHub Actions updates, and merge those by hand.
 - **`master`** — the release line. Only three things merge into it: a promotion from `dev`, the
   release pull request release-please opens, and a hotfix.
 
