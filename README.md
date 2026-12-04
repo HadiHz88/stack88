@@ -1,5 +1,24 @@
 # stack88
 
+<!-- template-only -->
+
+[![CI](https://github.com/HadiHz88/stack88/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/HadiHz88/stack88/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Full-stack TypeScript: four apps, one set of rules.** A NestJS API, a React web app with a Tauri
+desktop shell, an Expo mobile app and an Astro site share Zod contracts, auth, i18n and UI, while
+lint rules, dependency boundaries and code generators keep them consistent as the codebase grows,
+whoever (or whatever) writes the code.
+
+```sh
+pnpm create stack88 my-app
+```
+
+Or start from GitHub's **Use this template** button, then run `pnpm dlx create-stack88 --here` in
+the clone. [Using this template](#using-this-template) walks through both.
+
+<!-- /template-only -->
+
 A TypeScript monorepo template: several independently deployable applications on one pnpm workspace,
 sharing Zod contracts, REST endpoint descriptors, i18n catalogs, and tool presets through
 `packages/*`. There is no product in here yet. Each app is the smallest working version of its stack

@@ -13,3 +13,8 @@ export const TEMPLATE_ONLY_PATHS = [
 ] as const;
 
 export const TEMPLATE_ONLY_KNIP_WORKSPACES = ['tooling/create'] as const;
+
+export const ROOT_README = 'README.md';
+
+export const TEMPLATE_ONLY_README_BLOCK =
+  /<!-- template-only -->\n[\s\S]*?<!-- \/template-only -->\n\n/;
