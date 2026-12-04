@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { toast } from '@monostack-kit/ui';
+
 import { authClient } from '$/features/auth/api/auth-client';
 import { useSession } from '$/features/auth/hooks/useSession';
 import { updateProfileFormSchema } from '$/features/auth/model/auth.schema';
@@ -29,6 +31,7 @@ export function useUpdateProfile() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries();
+      toast.success(t('account.profile.saved'));
     },
   });
 

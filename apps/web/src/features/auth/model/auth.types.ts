@@ -39,3 +39,14 @@ export type ActiveSession = {
   userAgent?: string | null;
   ipAddress?: string | null;
 };
+
+export type AdminUserRole = 'admin' | 'user';
+
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  role?: string | null;
+  banned?: boolean | null;
+  createdAt: Date;
+};

@@ -1,4 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+
+import { toast } from '@monostack-kit/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useSession } from '$/features/auth/hooks/useSession';
@@ -7,6 +10,7 @@ import { sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 
 export function useActiveSessions() {
+  const { t } = useTranslation('auth');
   const currentSession = useSession();
   const queryClient = useQueryClient();
   const sessionsQuery = useQuery(sessionsQueryOptions);
@@ -20,6 +24,7 @@ export function useActiveSessions() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.SESSIONS });
+      toast.success(t('account.sessions.revoked'));
     },
   });
 
@@ -32,6 +37,7 @@ export function useActiveSessions() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.SESSIONS });
+      toast.success(t('account.sessions.revokedOthers'));
     },
   });
 

@@ -1,8 +1,12 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { authClient, type AuthSession } from '$/features/auth/api/auth-client';
-import { AUTH_QUERY_KEYS, AUTH_SESSION_STALE_TIME_MS } from '$/features/auth/model/auth.constants';
-import type { ActiveSession } from '$/features/auth/model/auth.types';
+import {
+  ADMIN_USERS_LIMIT,
+  AUTH_QUERY_KEYS,
+  AUTH_SESSION_STALE_TIME_MS,
+} from '$/features/auth/model/auth.constants';
+import type { ActiveSession, AdminUser } from '$/features/auth/model/auth.types';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 
 // `null` is the signed-out state, not a failure.
@@ -31,5 +35,20 @@ export const sessionsQueryOptions = queryOptions({
     }
 
     return data;
+  },
+});
+
+export const adminUsersQueryOptions = queryOptions({
+  queryKey: AUTH_QUERY_KEYS.ADMIN_USERS,
+  queryFn: async (): Promise<AdminUser[]> => {
+    const { data, error } = await authClient.admin.listUsers({
+      query: { limit: ADMIN_USERS_LIMIT },
+    });
+
+    if (error) {
+      throw new Error(authErrorMessage(error));
+    }
+
+    return data.users;
   },
 });

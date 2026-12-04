@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { toast } from '@monostack-kit/ui';
+
 import { authClient } from '$/features/auth/api/auth-client';
 import { changePasswordFormSchema } from '$/features/auth/model/auth.schema';
 import type { ChangePasswordInput } from '$/features/auth/model/auth.types';
@@ -30,6 +32,7 @@ export function useChangePassword() {
     },
     onSuccess: () => {
       form.reset();
+      toast.success(t('account.password.saved'));
     },
   });
 

@@ -6,7 +6,11 @@ import { Separator } from '@monostack-kit/ui';
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
 import { ThemeToggle } from '$/shared/components/ThemeToggle';
 
-export function Header() {
+type Props = {
+  isAdmin?: boolean;
+};
+
+export function Header({ isAdmin = false }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -23,6 +27,11 @@ export function Header() {
             <Link activeProps={{ className: 'text-ink' }} to="/settings">
               {t('settings')}
             </Link>
+            {isAdmin ? (
+              <Link activeProps={{ className: 'text-ink' }} to="/admin">
+                {t('admin')}
+              </Link>
+            ) : null}
           </nav>
           <Separator orientation="vertical" />
           <ThemeToggle />
