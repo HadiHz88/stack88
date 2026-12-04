@@ -8,6 +8,8 @@ merged pull request. It deliberately does not repeat two files you should read f
   the style rules. It is written for contributors and coding agents alike, and it is the file a
   reviewer will point at.
 
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Finding something to work on
 
 Issues labelled `STATUS:READY` are specced and free to pick up; `good first issue` marks the ones
