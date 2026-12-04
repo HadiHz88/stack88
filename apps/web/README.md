@@ -148,7 +148,8 @@ recomputes a banner when the language changes instead of keeping the cached stri
 admins, and a Design link to `/ui` while `vite dev` runs), and an `account` slot. The route fills
 that slot with `features/auth/components/AccountMenu`, which holds settings, theme, language and
 sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
-the labels.
+the labels. Dev routes (`/ui`) sit outside `_app` and get `DevHeader` instead: the brand, a link
+home, and the theme and language switches.
 
 Signed-out pages render inside `features/auth/components/AuthShell`: a column with the brand,
 `ThemeToggle` and `LocaleSwitcher` above the form, and from `lg` up an `AuthAside` panel that

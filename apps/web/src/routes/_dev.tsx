@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
 
 import { env } from '$/lib/env';
+import { DevHeader } from '$/shared/components/layout/DevHeader';
 
 export const Route = createFileRoute('/_dev')({
   beforeLoad: () => {
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/_dev')({
 function DevLayout() {
   return (
     <div className="min-h-svh bg-canvas text-ink">
+      <DevHeader />
       <Outlet />
     </div>
   );
