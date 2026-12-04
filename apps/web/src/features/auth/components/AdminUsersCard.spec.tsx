@@ -170,4 +170,31 @@ describe('AdminUsersCard', () => {
     );
     expect(banUserMock).toHaveBeenCalledWith({ userId: 'user-2' });
   });
+
+  it('changes the role of the selected users from the bulk dialog', async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    expect(await screen.findByRole('checkbox', { name: 'Select Ada Lovelace' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Grace Hopper' }));
+    await user.click(screen.getByRole('button', { name: 'Change role' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Change the role of 1 user' });
+    expect(within(dialog).getByRole('radio', { name: 'Admin' })).toBeChecked();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Change role' }));
+
+    await waitFor(() =>
+      expect(setRoleMock).toHaveBeenCalledWith({ userId: 'user-2', role: 'admin' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('checkbox', { name: 'Select Grace Hopper', checked: true }),
+      ).toBeNull(),
+    );
+  });
 });

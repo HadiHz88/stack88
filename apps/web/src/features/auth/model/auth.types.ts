@@ -59,6 +59,18 @@ export type AdminConfirmation = {
   user: AdminUser;
 };
 
+export type AdminBulkKind = 'role' | 'ban';
+
+export type AdminBulkRequest = {
+  kind: AdminBulkKind;
+  users: readonly AdminUser[];
+};
+
+export type AdminBulkResult = {
+  updated: number;
+  failed: number;
+};
+
 export type AdminUser = {
   id: string;
   name: string;

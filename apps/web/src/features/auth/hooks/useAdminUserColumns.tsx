@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { createServerColumnHelper } from '@monostack-kit/table';
+import { createSelectionColumn, createServerColumnHelper } from '@monostack-kit/table';
 
 import { AdminRoleBadge } from '$/features/auth/components/AdminRoleBadge';
 import { AdminUserActions } from '$/features/auth/components/AdminUserActions';
@@ -24,9 +24,12 @@ export function useAdminUserColumns(options: Options) {
   const locale = useLocale();
 
   return column.columns([
+    createSelectionColumn<AdminUser>((user) => user.name),
     column.accessor('name', {
       header: t('admin.columns.user'),
       enableHiding: false,
+      // Takes the room the other columns leave, so a long email truncates instead of scrolling.
+      meta: { className: 'w-full max-w-0' },
       cell: ({ row }) => (
         <AdminUserIdentity
           isCurrentUser={row.original.id === options.currentUserId}

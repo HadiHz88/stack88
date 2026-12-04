@@ -23,7 +23,7 @@ export function AdminUserIdentity({ user, isCurrentUser }: Props) {
           {isCurrentUser ? <Badge variant="neutral">{t('admin.you')}</Badge> : null}
           {user.banned === true ? <Badge variant="danger">{t('admin.banned')}</Badge> : null}
         </div>
-        <Text className="truncate" variant="caption">
+        <Text className="truncate rtl:text-right" dir="ltr" variant="caption">
           {user.email}
         </Text>
       </div>

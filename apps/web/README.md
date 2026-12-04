@@ -187,11 +187,21 @@ view-model hook owns its open state, and unbanning or signing out one device doe
 ## Internationalization
 
 `src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@monostack-kit/i18n` (`common`
-and `auth` namespaces in `en` and `fr`, with single-brace `{var}` placeholders matching
+and `auth` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
 `useSyncExternalStore` so React Compiler never caches stale values); `lib/api-client.ts` and
 `features/auth/api/auth-client.ts` call `getLocale()` to forward `Accept-Language`.
+
+Arabic is right to left. Switching locale sets `<html lang dir>` (`lib/i18n/i18n.utils.ts`), and
+`AppDirection` in `__root.tsx` hands the same direction to Base UI, which reads it from context for
+arrow keys and popup placement; `AppToaster` moves toasts to the bottom left. The rest follows from
+writing styles with logical utilities (`ps-*`, `ms-*`, `start-*`, `text-start`, `border-s`) and
+flipping arrows and carets that mean "back" or "next" with `rtl:-scale-x-100`. Two exceptions are
+deliberate: the macOS title-bar room is physical `mac-window:pl-*`, because the traffic lights stay
+top-left in every language, and Latin-only text that may truncate (email addresses) carries
+`dir="ltr"` with `rtl:text-right`, so it loses its end rather than its start. Inputs use
+`unicode-bidi: plaintext`, so each value lays out in the direction of what was typed.
 
 ## Talking to the API
 

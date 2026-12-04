@@ -3,7 +3,8 @@
 @import '@monostack-kit/ui/styles.css';
 @import '@monostack-kit/table/styles.css';
 
-/* The macOS desktop window draws its traffic lights over the page (`titleBarStyle: Overlay`). */
+/* The macOS desktop window draws its traffic lights over the page (`titleBarStyle: Overlay`).
+   They stay top-left in Arabic too, so the room made for them uses physical `pl-*`, not `ps-*`. */
 @custom-variant mac-window (&:where([data-desktop='macos'] *));
 
 /* WKWebView rubber-bands the whole window past its edges, which reads as a web page, not an app. */

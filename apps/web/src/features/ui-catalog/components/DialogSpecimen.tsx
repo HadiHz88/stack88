@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { Button, Card, ConfirmDialog } from '@monostack-kit/ui';
 
+import { FormDialogExample } from '$/features/ui-catalog/components/FormDialogExample';
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 
 export function DialogSpecimen() {
@@ -18,6 +19,7 @@ export function DialogSpecimen() {
           Delete project
         </Button>
       </SpecimenRow>
+      <FormDialogExample />
       <ConfirmDialog
         cancelLabel="Cancel"
         confirmLabel={isDanger ? 'Delete project' : 'Publish'}

@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { DataTable } from '@monostack-kit/table';
 import { Callout, Card } from '@monostack-kit/ui';
 
+import { AdminBulkActions } from '$/features/auth/components/AdminBulkActions';
+import { AdminBulkBanDialog } from '$/features/auth/components/AdminBulkBanDialog';
+import { AdminBulkRoleDialog } from '$/features/auth/components/AdminBulkRoleDialog';
 import { AdminConfirmDialog } from '$/features/auth/components/AdminConfirmDialog';
 import { AdminRoleFilter } from '$/features/auth/components/AdminRoleFilter';
 import { useAdminUsers } from '$/features/auth/hooks/useAdminUsers';
@@ -37,6 +40,13 @@ export function AdminUsersCard({ search, onSearchChange }: Props) {
         filters={<AdminRoleFilter onChange={vm.setRoleFilter} value={vm.roleFilter} />}
         isFetching={vm.isFetching}
         searchLabel={t('admin.searchPlaceholder')}
+        selectionActions={(users) => (
+          <AdminBulkActions
+            onBan={vm.requestBulkBan}
+            onChangeRole={vm.requestBulkRole}
+            users={users}
+          />
+        )}
         table={vm.table}
       />
       <AdminConfirmDialog
@@ -45,6 +55,22 @@ export function AdminUsersCard({ search, onSearchChange }: Props) {
         onConfirm={vm.confirm}
         onOpenChange={vm.setConfirmOpen}
         open={vm.isConfirmOpen}
+      />
+      <AdminBulkRoleDialog
+        count={vm.bulkCount}
+        loading={vm.isApplyingBulk}
+        onOpenChange={vm.closeBulk}
+        onRoleChange={vm.setBulkRole}
+        onSubmit={vm.applyBulk}
+        open={vm.bulkOpenKind === 'role'}
+        role={vm.bulkRole}
+      />
+      <AdminBulkBanDialog
+        count={vm.bulkCount}
+        loading={vm.isApplyingBulk}
+        onConfirm={vm.applyBulk}
+        onOpenChange={vm.closeBulk}
+        open={vm.bulkOpenKind === 'ban'}
       />
     </Card>
   );

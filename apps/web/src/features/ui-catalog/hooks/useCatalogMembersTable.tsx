@@ -32,6 +32,7 @@ export function useCatalogMembersTable() {
       column.accessor('name', {
         header: 'Member',
         enableHiding: false,
+        meta: { className: 'w-full max-w-0' },
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
             <Avatar name={row.original.name} size="sm" />

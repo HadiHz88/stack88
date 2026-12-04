@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useServerTable } from '@monostack-kit/table';
 
+import { useAdminBulkActions } from '$/features/auth/hooks/useAdminBulkActions';
 import { useAdminUserColumns } from '$/features/auth/hooks/useAdminUserColumns';
 import { useAdminUserConfirmation } from '$/features/auth/hooks/useAdminUserConfirmation';
 import { useSession } from '$/features/auth/hooks/useSession';
@@ -31,10 +32,13 @@ export function useAdminUsers(
     onSearchChange,
     getRowId: (user) => user.id,
     defaultSort: ADMIN_USERS_DEFAULT_SORT,
+    enableRowSelection: (user) => user.id !== session.user.id,
   });
+  const bulk = useAdminBulkActions(() => table.resetRowSelection());
 
   return {
     ...confirmation,
+    ...bulk,
     table,
     isPending: usersQuery.isPending,
     isError: usersQuery.error !== null,

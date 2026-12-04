@@ -45,7 +45,7 @@ export const CATALOG_SECTIONS = [
     id: 'dialogs',
     title: 'Dialogs',
     description:
-      'A confirm dialog stops an action that is hard to undo and says what will happen. Danger actions confirm in red.',
+      'A confirm dialog stops an action that is hard to undo and says what will happen; danger actions confirm in red. A plain dialog holds a short form and closes from its own buttons.',
   },
   {
     id: 'tables',
@@ -68,7 +68,8 @@ export const CATALOG_SECTIONS = [
   {
     id: 'controls',
     title: 'Controls',
-    description: 'A segmented control keeps exactly one option selected.',
+    description:
+      'A segmented control keeps exactly one short option selected; radio cards do the same for options that need a sentence each.',
   },
   {
     id: 'surfaces',

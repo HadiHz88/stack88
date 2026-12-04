@@ -132,3 +132,9 @@ export const CATALOG_MEMBERS = [
   { name: 'Tim Berners-Lee', role: 'Viewer', joined: '2026-10-22' },
   { name: 'Vint Cerf', role: 'Viewer', joined: '2026-11-04' },
 ] as const;
+
+export const SHARE_ACCESS_OPTIONS = [
+  { value: 'private', label: 'Only you', description: 'Nobody else can open the project.' },
+  { value: 'link', label: 'Anyone with the link', description: 'They can read but not edit.' },
+  { value: 'team', label: 'Your team', description: 'Every member can read and edit.' },
+] as const;
