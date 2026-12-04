@@ -16,14 +16,16 @@ Signing in needs the API on `http://localhost:3000`; run both with
 `pnpm exec turbo run dev --filter='@monostack-kit/web...' --filter=@monostack-kit/api`, or `pnpm dev`
 at the root.
 
-| Script      | What it does                                              |
-| ----------- | --------------------------------------------------------- |
-| `dev`       | Vite dev server on port 5174                              |
-| `build`     | Production bundle into `dist/` (with CSP `<meta>` header) |
-| `preview`   | Serves the built bundle                                   |
-| `lint`      | oxlint with the shared web + React Compiler rules         |
-| `typecheck` | `tsc --noEmit`                                            |
-| `test`      | Vitest (`happy-dom` + Testing Library, `src/**/*.spec.*`) |
+| Script          | What it does                                              |
+| --------------- | --------------------------------------------------------- |
+| `dev`           | Vite dev server on port 5174                              |
+| `build`         | Production bundle into `dist/` (with CSP `<meta>` header) |
+| `preview`       | Serves the built bundle                                   |
+| `desktop:dev`   | Tauri window around the Vite dev server (needs Rust)      |
+| `desktop:build` | Native installers into `src-tauri/target/release/bundle/` |
+| `lint`          | oxlint with the shared web + React Compiler rules         |
+| `typecheck`     | `tsc --noEmit`                                            |
+| `test`          | Vitest (`happy-dom` + Testing Library, `src/**/*.spec.*`) |
 
 ## Environment
 
@@ -78,6 +80,7 @@ src/
   lib/                  App-wide infrastructure: env, API client, i18n, query client, router utils
   styles/global.css     Tailwind entry + `@monostack-kit/tailwind-config` + `@monostack-kit/ui/styles.css`
   test/vitest.setup.ts  Testing Library jest-dom matchers and DOM cleanup
+src-tauri/              Tauri 2 desktop shell around the built SPA (see Desktop app)
 Dockerfile              Multi-stage static build served by nginx with SPA fallback
 ```
 
@@ -149,6 +152,40 @@ contract.
 
 Type the session user from better-auth's client inference (`AuthSession` in
 `features/auth/api/auth-client.ts`), not from `@monostack-kit/schemas`.
+
+## Desktop app (Tauri)
+
+`src-tauri/` wraps this SPA in a native window with Tauri 2: no second frontend, no Node runtime in
+the installer, and the operating system's own webview (WKWebView on macOS, WebView2 on Windows,
+WebKitGTK on Linux). It needs a Rust toolchain (`rustup`) plus the
+[platform prerequisites](https://v2.tauri.app/start/prerequisites/); nothing else in the repo does.
+
+```sh
+pnpm --filter @monostack-kit/web desktop:dev    # API on :3000 must be running for sign-in
+pnpm --filter @monostack-kit/web desktop:build  # VITE_API_URL is baked into the bundle
+```
+
+`desktop:dev` starts Vite on 5174 (`--strictPort`) and points the window at it; `desktop:build` runs
+the web build through turbo and bundles `dist/`. The window loads from `tauri://localhost` (macOS,
+Linux) or `http://tauri.localhost` (Windows), so both must be in the API's `TRUSTED_ORIGINS`.
+
+**Auth.** Those origins are cross-site to the API, and WKWebView drops cross-site cookies, so the
+desktop app cannot use the session cookie. The API's better-auth `bearer()` plugin returns the session
+token in a `set-auth-token` header; `lib/desktop-auth.utils.ts` stores it in the webview's
+`localStorage` and sends it as `Authorization: Bearer` from both the auth client and `apiFetch` —
+only when `isDesktop()` is true, so the browser build keeps cookies alone. `lib/desktop.setup.ts` also
+marks `<html data-desktop>` so `styles/global.css` can turn off the webview's elastic overscroll. A keychain-backed store
+(Tauri's stronghold or a keyring plugin) is the upgrade path from `localStorage`.
+
+**Window title.** The main window has `"create": false` in `tauri.conf.json` and is built in
+`src-tauri/src/main.rs` instead, so `on_document_title_changed` can copy each route's `pageTitle(...)`
+into the native title bar.
+
+**Native features.** The shell has no commands, plugins, or capabilities yet, so the webview cannot
+call into Rust at all. Add a plugin and its permissions under `src-tauri/capabilities/` when a
+feature needs one. Regenerate icons with
+`pnpm --filter @monostack-kit/web exec tauri icon src-tauri/app-icon.svg`, then delete the
+`android/`, `ios/`, and Windows Store variants it also writes.
 
 ## Docker
 

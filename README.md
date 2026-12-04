@@ -12,6 +12,7 @@ and CI so a feature can start in any of them without first deciding on infrastru
 apps/
   api/        NestJS 12.6 (@nestjs/platform-node), SWC, Drizzle 1.0 RC, better-auth — port 3000
   web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @monostack-kit/ui — port 5174
+              Tauri 2 desktop shell in src-tauri/
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr` through Paraglide JS — port 4321
 infra/        Pulumi program; declares no resources yet
@@ -38,6 +39,7 @@ is the working guide for contributors and coding agents.
 - **Docker**, for the backing services `apps/api` needs — Postgres and Redis. `compose.yaml` at the
   root defines both; `pnpm services:up` starts them and waits until they answer. Nothing else in the
   repo needs Docker, and the test suite needs neither service.
+- **Rust (`rustup`)** only for the Tauri desktop build of `apps/web`; nothing else needs it.
 - **PostgreSQL 16+ and Redis 7+** only if you would rather run them yourself. Homebrew or any local
   server is fine — the API talks to `localhost:5432` and `localhost:6379` either way.
 
@@ -135,7 +137,7 @@ The working apps and packages document their own conventions:
   `@nestjs/i18n`, `@nestjs/terminus`, `@nestjs/throttler`), better-auth, Scalar `/docs`, and Docker.
 - [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, MVVM
   ViewModel hooks, `$/*`, auth/settings/admin flows, `@monostack-kit/ui`, `@monostack-kit/i18n`,
-  contract-typed `callEndpoint`, and Docker.
+  contract-typed `callEndpoint`, the Tauri desktop app, and Docker.
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
   shared contracts, `@monostack-kit/i18n`, and auth/profile screens.
 - [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, locale-prefixed routing,

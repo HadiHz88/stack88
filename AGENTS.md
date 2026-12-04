@@ -8,7 +8,8 @@ the one you are about to touch.
 
 ```text
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
-apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @monostack-kit/ui & i18n
+apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @monostack-kit/ui & i18n;
+                Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
 apps/showcase   Astro 7, en/fr through Paraglide JS
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
 infra           Pulumi program, no resources
