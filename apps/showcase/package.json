@@ -13,7 +13,7 @@
     "clean": "rm -rf dist .astro src/.generated project.inlang/cache"
   },
   "dependencies": {
-    "astro": "^7.2.4"
+    "astro": "^7.4.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
