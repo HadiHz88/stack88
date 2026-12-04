@@ -168,6 +168,12 @@ install, which is why all test suites are unit-only. An eighth job, `test:gate`,
 `kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check` because it
 takes about a minute.
 
+`.github/workflows/pr-title.yml` checks that a pull request title is a conventional commit, since
+the squash merge turns it into the commit on `master`. `.github/dependabot.yml` opens weekly pull
+requests for npm packages (minor and patch grouped, majors one by one, three days after release)
+and for GitHub Actions. Releases are cut by release-please from those commits; see
+[`tooling/create/README.md`](tooling/create/README.md#releasing).
+
 ## Intentional limitations
 
 - **No native mobile builds.** EAS configuration is deferred until a product starts.

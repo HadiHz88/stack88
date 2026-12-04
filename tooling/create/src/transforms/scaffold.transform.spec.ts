@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ProjectOptions } from '../project/project.types.js';
 import { fetchTemplate } from '../template/template.utils.js';
 import { scaffold } from './scaffold.transform.js';
+import { TEMPLATE_ONLY_PATHS } from './template-only.constants.js';
 import { exists, listFiles } from './tree.utils.js';
 
 const TEMPLATE = resolve(import.meta.dirname, '../../../..');
@@ -30,13 +31,22 @@ afterEach(async () => {
 
 describe('scaffold', () => {
   it('keeping everything only renames and drops template-only files', async () => {
-    const { root, report, read } = await scaffolded({});
+    const { root, report, read, json } = await scaffolded({});
     const files = await listFiles(root);
     const texts = await Promise.all(files.map((file) => read(file).catch(() => '')));
 
-    expect(report.removed).toEqual(['.github/workflows/release.yml']);
+    expect(report.removed).toEqual(
+      expect.arrayContaining([
+        '.github/workflows/release.yml',
+        'release-please-config.json',
+        '.release-please-manifest.json',
+      ]),
+    );
     expect(report.edited).toEqual([]);
-    expect(await exists(root, 'tooling/create')).toBe(false);
+    for (const path of TEMPLATE_ONLY_PATHS) {
+      expect(await exists(root, path)).toBe(false);
+    }
+    expect(await json('package.json')).not.toHaveProperty('version');
     expect(texts.filter((text) => text.includes('monostack'))).toEqual([]);
     expect(await read('apps/api/package.json')).toContain('"name": "@acme/api"');
     expect(await read('compose.yaml')).toContain('POSTGRES_DB: acme_app');
