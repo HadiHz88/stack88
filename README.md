@@ -161,17 +161,17 @@ The working apps and packages document their own conventions:
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs the seven steps of `pnpm check` as parallel matrix jobs on every
-push to `master` and every pull request, on the Node version pinned in `.nvmrc`. Each job installs
-from the cached pnpm store; the `depcruise` job builds `packages/*` first because consumers resolve
-workspace packages through `dist/`. The runners have no database and no network access beyond
-install, which is why all test suites are unit-only. An eighth job, `test:gate`, generates code with
-`kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check` because it
-takes about a minute.
+push to `dev` or `master` and every pull request, on the Node version pinned in `.nvmrc`. Each job
+installs from the cached pnpm store; the `depcruise` job builds `packages/*` first because consumers
+resolve workspace packages through `dist/`. The runners have no database and no network access
+beyond install, which is why all test suites are unit-only. An eighth job, `test:gate`, generates
+code with `kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check`
+because it takes about a minute.
 
 `.github/workflows/pr-title.yml` checks that a pull request title is a conventional commit, since
-the squash merge turns it into the commit on `master`. `.github/dependabot.yml` opens weekly pull
-requests for npm packages (minor and patch grouped, majors one by one, three days after release)
-and for GitHub Actions. Releases are cut by release-please from those commits; see
+the squash merge turns it into the commit on the target branch. `.github/dependabot.yml` opens
+weekly pull requests for npm packages (minor and patch grouped, majors one by one, three days after
+release) and for GitHub Actions. Releases are cut by release-please from those commits; see
 [`tooling/create/README.md`](tooling/create/README.md#releasing).
 
 ## Intentional limitations

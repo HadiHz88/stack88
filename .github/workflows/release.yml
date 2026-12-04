@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
+        with:
+          target-branch: master
 
   # Publishing lives in this workflow rather than one triggered by the tag: a tag pushed with the
   # workflow's own token starts no other workflow.
