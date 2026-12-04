@@ -1,17 +1,28 @@
 # @monostack-kit/tailwind-config
 
-One file: `theme.css`, the whole design system for every Tailwind workspace as a Tailwind v4
-stylesheet. It loads the fonts, defines light and dark CSS variables, registers every token with
-`@theme`, and sets base ergonomics (`scrollbar-gutter: stable`, `touch-action: manipulation`,
-`color-scheme`, `::selection`, and `prefers-reduced-motion: reduce`). Browse it rendered at `/ui` in
-the web app's dev server.
+The whole design system for every Tailwind workspace, as Tailwind v4 stylesheets. Browse it
+rendered at `/ui` in the web app's dev server.
 
-An app imports it from its own CSS entry, after Tailwind itself:
+An app imports the single entry, `theme.css`, from its own CSS entry after Tailwind itself:
 
 ```css
 @import 'tailwindcss';
 @import '@monostack-kit/tailwind-config/theme.css';
 ```
+
+`theme.css` only imports the other files, in this order. Each one changes for a different reason:
+
+| File          | Holds                                                                                                                 | Edit it to…                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `fonts.css`   | The `@fontsource-variable/*` imports                                                                                  | change a typeface              |
+| `palette.css` | The `primary-50…950` ramp                                                                                             | rebrand                        |
+| `colors.css`  | The `dark` variant, light and dark role mappings, and their Tailwind colour names                                     | change which step a role uses  |
+| `tokens.css`  | Font stacks, type scale, tracking, spacing, containers, radii, shadows, insets, easing                                | adjust the design scale        |
+| `base.css`    | Page defaults (`scrollbar-gutter`, body font and colours, `::selection`, `touch-action`) and `prefers-reduced-motion` | change global element defaults |
+
+Only `theme.css` is exported: importing one part alone would leave the theme half-defined. Keep the
+files flat in this folder — Turborepo's `globalDependencies` and the package's `files` both match
+`*.css` here.
 
 ## Two layers: palette and roles
 
@@ -52,14 +63,14 @@ breakpoints, and the rest of its theme are untouched.
 
 ## Changing the theme
 
-- **Colours**: to rebrand, replace the eleven `--color-primary-*` steps. To change what a role
-  uses, point it at another palette step in `:root` or `.dark`. Keep `accent-strong` two steps
+- **Colours**: to rebrand, replace the eleven `--color-primary-*` steps in `palette.css`. To change
+  what a role uses, point it at another palette step in `:root` or `.dark` in `colors.css`. Keep `accent-strong` two steps
   darker than `accent`, since it draws the edge under primary buttons.
-- **A new named token** in `@theme` that `@monostack-kit/ui` uses in class names (a shadow, a font, a
+- **A new named token** in `tokens.css` that `@monostack-kit/ui` uses in class names (a shadow, a font, a
   spacing step) must also go into `twMergeConfig` in `packages/ui/src/styles/tv.utils.ts`.
   Otherwise `tailwind-merge` misreads it — for example treating `shadow-ledge` as a shadow colour
   and dropping it next to `shadow-accent-strong`.
-- **Fonts** come from `@fontsource-variable/*` packages imported at the top of `theme.css`. Vite and
+- **Fonts** come from `@fontsource-variable/*` packages imported in `fonts.css`. Vite and
   Astro bundle the `woff2` files, so they load from the app's own origin and fit the web app's
   `font-src 'self'` policy. Swapping a family means swapping the import and the `--font-*` value.
 

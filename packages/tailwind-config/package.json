@@ -4,7 +4,7 @@
   "private": true,
   "description": "Shared Tailwind CSS v4 theme tokens for monostack-kit workspaces.",
   "files": [
-    "theme.css"
+    "*.css"
   ],
   "exports": {
     "./theme.css": "./theme.css"

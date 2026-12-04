@@ -39,6 +39,9 @@
     },
     "packages/oxlint-config": {
       "entry": ["plugins/*.mjs!", "plugins/*.spec.mjs"]
+    },
+    "packages/tailwind-config": {
+      "entry": ["*.css"]
     }
   }
 }
