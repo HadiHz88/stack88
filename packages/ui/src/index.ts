@@ -1,3 +1,4 @@
+export { toast } from 'sonner';
 export { Badge } from './components/badge/Badge.js';
 export type { BadgeProps } from './components/badge/badge.types.js';
 export { Button } from './components/button/Button.js';
@@ -21,6 +22,8 @@ export { Separator } from './components/separator/Separator.js';
 export type { SeparatorProps } from './components/separator/separator.types.js';
 export { Spinner } from './components/spinner/Spinner.js';
 export type { SpinnerProps } from './components/spinner/spinner.types.js';
+export { Toaster } from './components/toaster/Toaster.js';
+export type { ToasterProps } from './components/toaster/toaster.types.js';
 export { Text } from './components/typography/Text.js';
 export { typography } from './components/typography/typography.styles.js';
 export type {
