@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/project-settings",
   "baseLocale": "en",
-  "locales": ["en", "fr"],
+  "locales": ["en", "fr", "ar"],
   "modules": ["./node_modules/@inlang/plugin-i18next/dist/index.js"],
   "plugin.inlang.i18next": {
     "pathPattern": {

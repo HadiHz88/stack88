@@ -7,7 +7,8 @@
   "intro": "Un point d'entrée Astro dédié aux pages publiques, à la documentation et au récit produit.",
   "posts": {
     "heading": "Articles d'exemple",
-    "count": "{{count}} entrées dans cette langue",
+    "count_one": "{{count}} entrée dans cette langue",
+    "count_other": "{{count}} entrées dans cette langue",
     "empty": "Aucun article dans cette langue pour le moment."
   }
 }

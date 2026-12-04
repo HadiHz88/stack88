@@ -2,10 +2,6 @@
   "brand": "monostack-kit",
   "tagline": "Static site starter",
   "language": {
-    "label": "Language",
-    "options": {
-      "en": "English",
-      "fr": "French"
-    }
+    "label": "Language"
   }
 }

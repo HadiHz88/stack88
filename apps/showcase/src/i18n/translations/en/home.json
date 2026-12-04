@@ -7,7 +7,8 @@
   "intro": "A focused Astro entry point for public pages, documentation, and product storytelling.",
   "posts": {
     "heading": "Sample posts",
-    "count": "{{count}} entries in this locale",
+    "count_one": "{{count}} entry in this locale",
+    "count_other": "{{count}} entries in this locale",
     "empty": "No posts in this locale yet."
   }
 }
