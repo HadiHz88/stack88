@@ -17,6 +17,7 @@ export const TURBO_BUILD_ENV = {
 export const LAUNCH_CONFIGURATIONS = {
   api: 'api',
   web: 'web',
+  showcase: 'showcase',
 } as const;
 
 export const API_SERVICE_SCRIPTS = [

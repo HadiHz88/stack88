@@ -45,14 +45,7 @@ describe('scaffold', () => {
   it('drops every app but the showcase along with its config', async () => {
     const { root, report, read, json } = await scaffolded({ apps: ['showcase'] });
 
-    for (const path of [
-      'apps/api',
-      'apps/web',
-      'apps/mobile',
-      'infra',
-      'compose.yaml',
-      '.claude/launch.json',
-    ]) {
+    for (const path of ['apps/api', 'apps/web', 'apps/mobile', 'infra', 'compose.yaml']) {
       expect(await exists(root, path)).toBe(false);
     }
     expect(Object.keys((await json('knip.json')) as { workspaces: object })).toContain(
@@ -70,6 +63,9 @@ describe('scaffold', () => {
     expect(await read('.github/workflows/ci.yml')).not.toContain('VITE_API_URL');
     expect(await read('.github/workflows/ci.yml')).toContain('Build showcase');
     expect(await read('pnpm-workspace.yaml')).not.toContain('infra');
+    expect(await json('.claude/launch.json')).toMatchObject({
+      configurations: [{ name: 'showcase' }],
+    });
     expect(report.docsMentioningDropped).toContain('README.md');
   });
 
@@ -82,5 +78,6 @@ describe('scaffold', () => {
     expect(readme).not.toMatch(/Desktop app \(Tauri\)|desktop:dev|src-tauri\/ /);
     expect(readme).toContain('## Docker');
     expect(await read('.github/workflows/ci.yml')).not.toContain('Build showcase');
+    expect(await read('.claude/launch.json')).not.toContain('showcase');
   });
 });
