@@ -19,6 +19,7 @@ export { FormField } from './components/form-field/FormField.js';
 export type { FormFieldProps } from './components/form-field/form-field.types.js';
 export { Input } from './components/input/Input.js';
 export type { InputProps } from './components/input/input.types.js';
+export { linkVariants } from './components/link/link.styles.js';
 export { Menu } from './components/menu/Menu.js';
 export { MenuContent } from './components/menu/MenuContent.js';
 export { MenuGroup } from './components/menu/MenuGroup.js';
@@ -41,6 +42,8 @@ export type {
   MenuSeparatorProps,
   MenuTriggerProps,
 } from './components/menu/menu.types.js';
+export { PasswordField } from './components/password-field/PasswordField.js';
+export type { PasswordFieldProps } from './components/password-field/password-field.types.js';
 export { SegmentedControl } from './components/segmented-control/SegmentedControl.js';
 export { SegmentedControlItem } from './components/segmented-control/SegmentedControlItem.js';
 export type {

@@ -39,6 +39,7 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  PasswordField,
   SegmentedControl,
   SegmentedControlItem,
   Separator,
@@ -80,6 +81,13 @@ menu open on selection, so settings such as theme or language can be changed in 
 `MenuItem`s close it. `tone="danger"` marks destructive items.
 
 `Avatar` shows initials until `src` loads, and always carries `name` as its accessible label.
+
+## Fields and links
+
+`FormField` takes an optional `action` node that sits inside the input's end edge. `PasswordField`
+uses it for a show/hide toggle; it takes a `revealLabel` (one label, with `aria-pressed` carrying
+the state) because the package holds no product copy. `linkVariants()` styles inline text links;
+pass it to the router's `Link` as `className`, with `size: 'sm'` for links under a field.
 
 ## Dialogs and tables
 
