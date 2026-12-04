@@ -20,7 +20,7 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",
     "@better-auth/expo": "^1.7.29",
-    "@keyv/redis": "^5.1.6",
+    "@keyv/redis": "^6.1.0",
     "@stack88/contracts": "workspace:*",
     "@stack88/i18n": "workspace:*",
     "@stack88/schemas": "workspace:*",
