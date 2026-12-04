@@ -1,6 +1,6 @@
 {
   "name": "create-monostack-kit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Start a new project from the monostack-kit template: pick the apps, name it, and set it up.",
   "license": "MIT",
