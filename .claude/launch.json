@@ -12,6 +12,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@monostack-kit/api", "dev"],
       "port": 3000
+    },
+    {
+      "name": "showcase",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@monostack-kit/showcase", "dev"],
+      "port": 4321
     }
   ]
 }
