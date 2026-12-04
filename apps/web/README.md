@@ -210,6 +210,10 @@ top-left in every language, and Latin-only text that may truncate (email address
 the HTTP method, path params, query string, body type, and Zod response schema from the shared
 contract.
 
+API errors arrive as `ApiError` with a `message` already in the active locale: show it, and branch
+on `errorCode`. better-auth errors are the exception: they arrive in English, so
+`authErrorMessage` maps their codes to `auth` copy (`AUTH_ERROR_KEYS`).
+
 Type the session user from better-auth's client inference (`AuthSession` in
 `features/auth/api/auth-client.ts`), not from `@monostack-kit/schemas`.
 
