@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LOCALES } from '@monostack-kit/i18n';
 import { SegmentedControl, SegmentedControlItem } from '@monostack-kit/ui';
 
-import { getLocale, setLocale } from '$/lib/i18n/i18n';
+import { setLocale } from '$/lib/i18n/i18n';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function LocaleSwitcher() {
   const { t } = useTranslation();
-  const locale = getLocale();
+  const locale = useLocale();
 
   return (
     <SegmentedControl

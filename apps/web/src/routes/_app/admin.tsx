@@ -7,6 +7,7 @@ import { AdminUsersCard } from '$/features/auth/components/AdminUsersCard';
 import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 import { adminUsersQueryOptions } from '$/features/auth/queries/auth.queries';
 import { i18n } from '$/lib/i18n/i18n';
+import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_app/admin')({
@@ -18,7 +19,7 @@ export const Route = createFileRoute('/_app/admin')({
     }
   },
   head: () => pageTitle(i18n.t('admin')),
-  loader: ({ context }) => context.queryClient.query(adminUsersQueryOptions),
+  loader: ({ context }) => prefetchQueryQuietly(context.queryClient, adminUsersQueryOptions),
   component: AdminPage,
 });
 

@@ -44,6 +44,14 @@ export function getLocale(): Locale {
   return matchLocale(i18n.resolvedLanguage ?? i18n.language) ?? DEFAULT_LOCALE;
 }
 
+export function subscribeLocale(listener: () => void): () => void {
+  i18n.on('languageChanged', listener);
+
+  return () => {
+    i18n.off('languageChanged', listener);
+  };
+}
+
 export async function setLocale(next: Locale): Promise<void> {
   if (next === getLocale()) {
     return;

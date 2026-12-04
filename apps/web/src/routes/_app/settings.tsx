@@ -8,11 +8,12 @@ import { ChangePasswordForm } from '$/features/auth/components/ChangePasswordFor
 import { UpdateProfileForm } from '$/features/auth/components/UpdateProfileForm';
 import { sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
 import { i18n } from '$/lib/i18n/i18n';
+import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_app/settings')({
   head: () => pageTitle(i18n.t('settings')),
-  loader: ({ context }) => context.queryClient.query(sessionsQueryOptions),
+  loader: ({ context }) => prefetchQueryQuietly(context.queryClient, sessionsQueryOptions),
   component: SettingsPage,
 });
 

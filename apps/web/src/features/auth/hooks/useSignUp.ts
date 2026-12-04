@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { authClient } from '$/features/auth/api/auth-client';
 import { signUpFormSchema } from '$/features/auth/model/auth.schema';
 import type { SignUpInput } from '$/features/auth/model/auth.types';
+import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
@@ -29,7 +30,8 @@ export function useSignUp(redirect: string | undefined) {
       }
     },
     onSuccess: async () => {
-      queryClient.clear();
+      queryClient.removeQueries();
+      await queryClient.query({ ...sessionQueryOptions, staleTime: 0 });
 
       const target = parseRedirectTarget(redirect);
 

@@ -4,12 +4,12 @@ import { ApiError } from '@monostack-kit/contracts/client';
 import { Badge, Callout, Card, Spinner, Text } from '@monostack-kit/ui';
 
 import { useMe } from '$/features/users/hooks/useMe';
-import { getLocale } from '$/lib/i18n/i18n';
+import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
 
 export function ProfileCard() {
   const { t } = useTranslation();
-  const locale = getLocale();
+  const locale = useLocale();
   const { data: user, isPending, error } = useMe();
   const title = t('profile.title');
 

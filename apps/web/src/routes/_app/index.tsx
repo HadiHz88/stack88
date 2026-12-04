@@ -3,20 +3,22 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Text } from '@monostack-kit/ui';
 
+import { useSession } from '$/features/auth/hooks/useSession';
 import { useSignOut } from '$/features/auth/hooks/useSignOut';
 import { ProfileCard } from '$/features/users/components/ProfileCard';
 import { meQueryOptions } from '$/features/users/queries/users.queries';
+import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_app/')({
   head: () => pageTitle(),
-  loader: ({ context }) => context.queryClient.query(meQueryOptions),
+  loader: ({ context }) => prefetchQueryQuietly(context.queryClient, meQueryOptions),
   component: HomePage,
 });
 
 function HomePage() {
   const { t } = useTranslation('auth');
-  const { session } = Route.useRouteContext();
+  const session = useSession();
   const { signOut, isPending } = useSignOut();
 
   return (

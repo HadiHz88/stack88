@@ -1,3 +1,5 @@
+import type { FetchQueryOptions, QueryClient, QueryKey } from '@tanstack/react-query';
+
 import { ApiError } from '@monostack-kit/contracts/client';
 import { ERROR_CODES } from '@monostack-kit/schemas';
 
@@ -24,4 +26,15 @@ export function shouldRetryQuery(failureCount: number, error: unknown): boolean 
     return false;
   }
   return failureCount < QUERY_MAX_RETRIES;
+}
+
+export async function prefetchQueryQuietly<TQueryFnData, TError, TData, TQueryKey extends QueryKey>(
+  queryClient: QueryClient,
+  options: FetchQueryOptions<TQueryFnData, TError, TData, TQueryKey>,
+): Promise<void> {
+  try {
+    await queryClient.query(options);
+  } catch {
+    // Component-level `useQuery` renders the error UI and retries if needed.
+  }
 }

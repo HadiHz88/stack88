@@ -4,7 +4,7 @@ import { Badge, Button, Text } from '@monostack-kit/ui';
 
 import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 import type { AdminUser } from '$/features/auth/model/auth.types';
-import { getLocale } from '$/lib/i18n/i18n';
+import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
 
 type Props = {
@@ -17,7 +17,7 @@ type Props = {
 
 export function AdminUserRow({ user, isCurrentUser, isBusy, onToggleRole, onToggleBan }: Props) {
   const { t } = useTranslation('auth');
-  const locale = getLocale();
+  const locale = useLocale();
   const isAdmin = user.role === ADMIN_ROLE;
   const isBanned = user.banned === true;
   const joinedDate = formatLongDate(user.createdAt, locale);

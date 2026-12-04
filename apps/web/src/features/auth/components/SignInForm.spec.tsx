@@ -22,6 +22,7 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('$/features/auth/api/auth-client', () => ({
   authClient: {
+    getSession: () => Promise.resolve({ data: null, error: null }),
     signIn: {
       email: (input: SignInInput) => signInEmailMock(input),
     },
