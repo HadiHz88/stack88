@@ -37,7 +37,7 @@ export function DataTableToolbar<TData extends RowData>({
         value={draft}
       />
       {filters}
-      <div className="ms-auto flex items-center gap-3">
+      <div className="ms-auto flex flex-wrap items-center gap-3">
         {selected.length > 0 ? (
           <>
             <span aria-live="polite" className="text-ink text-sm font-medium">
