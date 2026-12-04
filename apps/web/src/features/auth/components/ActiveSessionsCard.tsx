@@ -1,21 +1,17 @@
 import { useTranslation } from 'react-i18next';
 
-import { Callout, Card, Spinner, Text } from '@monostack-kit/ui';
+import { Button, Callout, Card, Spinner, Text } from '@monostack-kit/ui';
 
-import { ActiveSessionsList } from '$/features/auth/components/ActiveSessionsList';
-import { useSessions } from '$/features/auth/hooks/useSessions';
+import { SessionRow } from '$/features/auth/components/SessionRow';
+import { useActiveSessions } from '$/features/auth/hooks/useActiveSessions';
 
-type Props = {
-  currentSessionId: string;
-};
-
-export function ActiveSessionsCard({ currentSessionId }: Props) {
+export function ActiveSessionsCard() {
   const { t } = useTranslation('auth');
   const { t: tCommon } = useTranslation();
-  const { data: sessions, isPending, error } = useSessions();
+  const vm = useActiveSessions();
   const title = t('account.sessions.title');
 
-  if (isPending) {
+  if (vm.isPending) {
     return (
       <Card title={title}>
         <div className="flex items-center gap-2">
@@ -26,7 +22,7 @@ export function ActiveSessionsCard({ currentSessionId }: Props) {
     );
   }
 
-  if (error !== null) {
+  if (vm.isError) {
     return (
       <Card title={title}>
         <Callout variant="danger">{t('account.sessions.loadError')}</Callout>
@@ -36,7 +32,38 @@ export function ActiveSessionsCard({ currentSessionId }: Props) {
 
   return (
     <Card title={title}>
-      <ActiveSessionsList currentSessionId={currentSessionId} sessions={sessions} />
+      {vm.actionErrorMessage === null ? null : (
+        <Callout variant="danger">{vm.actionErrorMessage}</Callout>
+      )}
+      {vm.sessions.length === 0 ? (
+        <Text tone="muted">{t('account.sessions.empty')}</Text>
+      ) : (
+        <ul className="divide-y divide-line">
+          {vm.sessions.map((session) => (
+            <SessionRow
+              isCurrent={session.id === vm.currentSessionId}
+              isRevoking={vm.revokingToken === session.token}
+              key={session.id}
+              onRevoke={vm.revokeSession}
+              session={session}
+            />
+          ))}
+        </ul>
+      )}
+      {vm.hasOtherSessions ? (
+        <div className="flex justify-end pt-2">
+          <Button
+            loading={vm.isRevokingOthers}
+            onClick={vm.revokeOtherSessions}
+            size="sm"
+            variant="outline"
+          >
+            {vm.isRevokingOthers
+              ? t('account.sessions.revokingOthers')
+              : t('account.sessions.revokeOthers')}
+          </Button>
+        </div>
+      ) : null}
     </Card>
   );
 }

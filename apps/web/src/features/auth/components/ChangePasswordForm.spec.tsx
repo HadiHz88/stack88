@@ -1,40 +1,45 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ChangePasswordInput } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
 
 import { ChangePasswordForm } from './ChangePasswordForm';
 
-const changePasswordMock = vi.fn<(input: ChangePasswordInput) => void>();
-let hookState: { isPending: boolean; isSuccess: boolean; errorMessage: string | null } = {
-  isPending: false,
-  isSuccess: false,
-  errorMessage: null,
+type ChangePasswordRequest = {
+  currentPassword: string;
+  newPassword: string;
+  revokeOtherSessions: boolean;
 };
 
-vi.mock('$/features/auth/hooks/useChangePassword', () => ({
-  useChangePassword: () => ({
-    changePassword: changePasswordMock,
-    isPending: hookState.isPending,
-    isSuccess: hookState.isSuccess,
-    errorMessage: hookState.errorMessage,
-  }),
+const changePasswordMock =
+  vi.fn<(input: ChangePasswordRequest) => Promise<{ error: { message: string } | null }>>();
+
+vi.mock('$/features/auth/api/auth-client', () => ({
+  authClient: {
+    changePassword: (input: ChangePasswordRequest) => changePasswordMock(input),
+  },
 }));
 
 function renderForm() {
+  const queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  });
+
   return render(
-    <I18nextProvider i18n={i18n}>
-      <ChangePasswordForm />
-    </I18nextProvider>,
+    <QueryClientProvider client={queryClient}>
+      <I18nextProvider i18n={i18n}>
+        <ChangePasswordForm />
+      </I18nextProvider>
+    </QueryClientProvider>,
   );
 }
 
 beforeEach(() => {
   changePasswordMock.mockReset();
-  hookState = { isPending: false, isSuccess: false, errorMessage: null };
+  changePasswordMock.mockResolvedValue({ error: null });
 });
 
 describe('ChangePasswordForm', () => {
@@ -49,7 +54,7 @@ describe('ChangePasswordForm', () => {
     expect(changePasswordMock).not.toHaveBeenCalled();
   });
 
-  it('submits current and new passwords when valid', async () => {
+  it('submits current and new passwords and shows success feedback', async () => {
     const user = userEvent.setup();
     renderForm();
 
@@ -60,13 +65,20 @@ describe('ChangePasswordForm', () => {
     expect(changePasswordMock).toHaveBeenCalledWith({
       currentPassword: 'old-password',
       newPassword: 'new-secure-pass',
+      revokeOtherSessions: false,
     });
+    expect(await screen.findByText('Password updated.')).toBeInTheDocument();
   });
 
-  it('renders an alert on error', () => {
-    hookState = { isPending: false, isSuccess: false, errorMessage: 'Invalid password.' };
+  it('renders an alert when password change fails', async () => {
+    changePasswordMock.mockResolvedValue({ error: { message: 'Invalid password.' } });
+    const user = userEvent.setup();
     renderForm();
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Invalid password.');
+    await user.type(screen.getByLabelText('Current password'), 'wrong-password');
+    await user.type(screen.getByLabelText('New password'), 'new-secure-pass');
+    await user.click(screen.getByRole('button', { name: 'Update password' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid password.');
   });
 });

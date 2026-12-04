@@ -1,13 +1,8 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Callout, FormField } from '@monostack-kit/ui';
 
 import { useSignUp } from '$/features/auth/hooks/useSignUp';
-import { signUpFormSchema } from '$/features/auth/model/auth.schema';
-import type { SignUpInput } from '$/features/auth/model/auth.types';
-import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 
 type Props = {
   redirect: string | undefined;
@@ -15,43 +10,27 @@ type Props = {
 
 export function SignUpForm({ redirect }: Props) {
   const { t } = useTranslation('auth');
-  const { signUp, isPending, errorMessage } = useSignUp(redirect);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<SignUpInput>({
-    resolver: zodResolver(signUpFormSchema),
-    defaultValues: { name: '', email: '', password: '' },
-  });
-
-  const nameError = resolveAuthValidationKey(errors.name?.message);
-  const emailError = resolveAuthValidationKey(errors.email?.message);
-  const passwordError = resolveAuthValidationKey(errors.password?.message);
+  const { register, onSubmit, fieldErrors, isPending, errorMessage } = useSignUp(redirect);
 
   return (
-    <form
-      className="flex flex-col gap-4"
-      noValidate
-      onSubmit={(event) => void handleSubmit((data) => signUp(data))(event)}
-    >
+    <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void onSubmit(event)}>
       <FormField
         {...register('name')}
         autoComplete="name"
-        error={nameError ? t(nameError) : undefined}
+        error={fieldErrors.name}
         label={t('fields.name')}
       />
       <FormField
         {...register('email')}
         autoComplete="email"
-        error={emailError ? t(emailError) : undefined}
+        error={fieldErrors.email}
         label={t('fields.email')}
         type="email"
       />
       <FormField
         {...register('password')}
         autoComplete="new-password"
-        error={passwordError ? t(passwordError) : undefined}
+        error={fieldErrors.password}
         label={t('fields.password')}
         type="password"
       />

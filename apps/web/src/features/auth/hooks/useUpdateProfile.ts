@@ -1,12 +1,23 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 
 import { authClient } from '$/features/auth/api/auth-client';
-import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
+import { useSession } from '$/features/auth/hooks/useSession';
+import { updateProfileFormSchema } from '$/features/auth/model/auth.schema';
 import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 
-export function useUpdateProfile(onSuccess?: () => void) {
+export function useUpdateProfile() {
+  const { t } = useTranslation('auth');
+  const session = useSession();
   const queryClient = useQueryClient();
+  const form = useForm<UpdateProfileInput>({
+    resolver: zodResolver(updateProfileFormSchema),
+    defaultValues: { name: session.user.name },
+  });
 
   const { mutate, isPending, isSuccess, error } = useMutation({
     mutationFn: async (input: UpdateProfileInput) => {
@@ -17,13 +28,19 @@ export function useUpdateProfile(onSuccess?: () => void) {
       }
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.SESSION });
-      onSuccess?.();
+      await queryClient.invalidateQueries();
     },
   });
 
+  const nameErrorKey = resolveAuthValidationKey(form.formState.errors.name?.message);
+
   return {
-    updateProfile: mutate,
+    email: session.user.email,
+    register: form.register,
+    onSubmit: form.handleSubmit((data) => mutate(data)),
+    fieldErrors: {
+      name: nameErrorKey ? t(nameErrorKey) : undefined,
+    },
     isPending,
     isSuccess,
     errorMessage: error === null ? null : authErrorMessage(error),

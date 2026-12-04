@@ -1,13 +1,9 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button, buttonVariants, Callout, FormField, Text } from '@monostack-kit/ui';
 
 import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
-import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
-import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 
 type Props = {
   token: string;
@@ -15,15 +11,8 @@ type Props = {
 
 export function ResetPasswordForm({ token }: Props) {
   const { t } = useTranslation('auth');
-  const { resetPassword, isPending, isSuccess, errorMessage } = useResetPassword();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(resetPasswordFormSchema),
-    defaultValues: { newPassword: '' },
-  });
+  const { register, onSubmit, fieldErrors, isPending, isSuccess, errorMessage } =
+    useResetPassword(token);
 
   if (isSuccess) {
     return (
@@ -41,20 +30,12 @@ export function ResetPasswordForm({ token }: Props) {
     );
   }
 
-  const passwordError = resolveAuthValidationKey(errors.newPassword?.message);
-
   return (
-    <form
-      className="flex flex-col gap-4"
-      noValidate
-      onSubmit={(event) =>
-        void handleSubmit((data) => resetPassword({ token, newPassword: data.newPassword }))(event)
-      }
-    >
+    <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void onSubmit(event)}>
       <FormField
         {...register('newPassword')}
         autoComplete="new-password"
-        error={passwordError ? t(passwordError) : undefined}
+        error={fieldErrors.newPassword}
         label={t('fields.newPassword')}
         type="password"
       />

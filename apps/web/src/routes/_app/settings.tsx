@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -8,7 +7,6 @@ import { ActiveSessionsCard } from '$/features/auth/components/ActiveSessionsCar
 import { ChangePasswordForm } from '$/features/auth/components/ChangePasswordForm';
 import { UpdateProfileForm } from '$/features/auth/components/UpdateProfileForm';
 import { sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
-import { USERS_QUERY_KEYS } from '$/features/users/model/users.constants';
 import { i18n } from '$/lib/i18n/i18n';
 import { pageTitle } from '$/lib/router.utils';
 
@@ -20,12 +18,6 @@ export const Route = createFileRoute('/_app/settings')({
 
 function SettingsPage() {
   const { t } = useTranslation('auth');
-  const { session } = Route.useRouteContext();
-  const queryClient = useQueryClient();
-
-  function handleProfileUpdated() {
-    void queryClient.invalidateQueries({ queryKey: USERS_QUERY_KEYS.ME });
-  }
 
   return (
     <section className="max-w-2xl space-y-6">
@@ -36,13 +28,9 @@ function SettingsPage() {
         </Text>
       </div>
 
-      <UpdateProfileForm
-        email={session.user.email}
-        initialName={session.user.name}
-        onUpdated={handleProfileUpdated}
-      />
+      <UpdateProfileForm />
       <ChangePasswordForm />
-      <ActiveSessionsCard currentSessionId={session.session.id} />
+      <ActiveSessionsCard />
     </section>
   );
 }

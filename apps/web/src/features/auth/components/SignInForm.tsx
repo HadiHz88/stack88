@@ -1,14 +1,9 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from '@tanstack/react-router';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Callout, FormField } from '@monostack-kit/ui';
 
 import { useSignIn } from '$/features/auth/hooks/useSignIn';
-import { signInFormSchema } from '$/features/auth/model/auth.schema';
-import type { SignInInput } from '$/features/auth/model/auth.types';
-import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 
 type Props = {
   redirect: string | undefined;
@@ -16,29 +11,14 @@ type Props = {
 
 export function SignInForm({ redirect }: Props) {
   const { t } = useTranslation('auth');
-  const { signIn, isPending, errorMessage } = useSignIn(redirect);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<SignInInput>({
-    resolver: zodResolver(signInFormSchema),
-    defaultValues: { email: '', password: '' },
-  });
-
-  const emailError = resolveAuthValidationKey(errors.email?.message);
-  const passwordError = resolveAuthValidationKey(errors.password?.message);
+  const { register, onSubmit, fieldErrors, isPending, errorMessage } = useSignIn(redirect);
 
   return (
-    <form
-      className="flex flex-col gap-4"
-      noValidate
-      onSubmit={(event) => void handleSubmit((data) => signIn(data))(event)}
-    >
+    <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void onSubmit(event)}>
       <FormField
         {...register('email')}
         autoComplete="email"
-        error={emailError ? t(emailError) : undefined}
+        error={fieldErrors.email}
         label={t('fields.email')}
         type="email"
       />
@@ -46,7 +26,7 @@ export function SignInForm({ redirect }: Props) {
         <FormField
           {...register('password')}
           autoComplete="current-password"
-          error={passwordError ? t(passwordError) : undefined}
+          error={fieldErrors.password}
           label={t('fields.password')}
           type="password"
         />
