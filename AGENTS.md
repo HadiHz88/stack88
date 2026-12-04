@@ -188,6 +188,10 @@ leave them alone.
   (`features/<domain>/hooks/use*.ts`). Never call `getLocale()` during render (React Compiler will
   memoize it); use `useLocale()` (`shared/hooks/useLocale.ts`) in components and keep `getLocale()`
   for non-React callers.
+- **The web app runs right to left in Arabic.** Style with logical utilities (`ps-*`, `ms-*`,
+  `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
+  flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
+  Arabic plural forms (see `packages/i18n/README.md`).
 - **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route
   loaders), never deprecated `ensureQueryData`, `fetchQuery`, or `prefetchQuery`.
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.
