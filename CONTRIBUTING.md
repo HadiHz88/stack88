@@ -20,8 +20,9 @@ about scope before the code exists than after.
 
 ## Making the change
 
-Branch off `master` with a short kebab-case name describing the work, like `api-foundations` or
-`fix-locale-fallback`. No type prefix.
+Fork the repository and branch off `dev`, the default branch, naming the branch after the
+conventional type and the work: `feat/table-filters`, `fix/locale-fallback`. `master` holds
+releases and only takes promotions from `dev`.
 
 Keep the change to one concern. If you find an unrelated problem on the way, note it in an issue
 rather than folding it into the same branch.
@@ -35,8 +36,8 @@ fix(showcase): fall back to the default locale for unknown slugs
 docs: document the tooling
 ```
 
-**No trailers of any kind** — no `Co-Authored-By`, no generated-with footer. Split unrelated changes
-into separate small commits rather than one blob.
+**No trailers of any kind** — no `Co-Authored-By`, no generated-with footer. These commits stay on
+your branch: the pull request is squashed, so only its title reaches `dev`.
 
 ## Before you open the PR
 
@@ -59,11 +60,17 @@ in-process PGlite + `NodeAdapter.inject()` API smoke suite), because CI starts n
 Do not add fixtures that need a live database or running server.
 
 If you changed `packages/schemas`, `packages/contracts`, or `packages/i18n`, rebuild them —
-consumers resolve their `dist/`, and `pnpm dev` at the root watches them for you.
+consumers resolve their `dist/`, and `pnpm dev` at the root watches them for you. If you touched
+`tooling/cli`, or a convention its generators follow, run `pnpm test:gate` as well: it generates
+code and runs the gate on it.
 
 ## Opening the PR
 
-Title the PR like a commit subject: `feat(api): add the drizzle client module`.
+Open it against `dev` and title it like a commit subject: `feat(api): add the drizzle client
+module`. `pr-title.yml` fails a title that is not a conventional commit. The squash merge turns the
+title into the commit on `dev`, and release-please builds the release notes from the `feat` and
+`fix` ones, so write those for someone deciding whether to upgrade. Mark a breaking change with `!`
+after the type: `feat(api)!: …`.
 
 Describe what changed and why, and link the issue it closes. If the change was discussed in an
 issue, a sentence and the link is plenty — the diff and `AGENTS.md` carry the rest.
@@ -103,3 +110,10 @@ Beyond the gate passing, a reviewer is asking the questions `AGENTS.md` sets out
 Open an issue with the app it affects, what you expected, what happened, and the smallest repro you
 can manage. Include your Node and pnpm versions if the problem looks environmental — the repo pins
 Node 24 and pnpm 12, and mismatches there account for a fair share of surprises.
+
+A security issue is not a bug report: report it privately, as [`SECURITY.md`](SECURITY.md)
+describes.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
