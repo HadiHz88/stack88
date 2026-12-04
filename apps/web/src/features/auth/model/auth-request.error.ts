@@ -1,0 +1,15 @@
+import type { AuthErrorPayload } from './auth.types';
+
+export class AuthRequestError extends Error {
+  readonly code: string | undefined;
+  readonly status: number | undefined;
+  readonly statusText: string | undefined;
+
+  constructor(payload: AuthErrorPayload) {
+    super(payload.message ?? payload.statusText ?? 'Auth request failed');
+    this.name = 'AuthRequestError';
+    this.code = payload.code;
+    this.status = payload.status;
+    this.statusText = payload.statusText;
+  }
+}

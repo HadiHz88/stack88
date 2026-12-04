@@ -4,13 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { SignInInput } from '$/features/auth/model/auth.types';
+import type { AuthErrorPayload, SignInInput } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
 
 import { SignInForm } from './SignInForm';
 
 const signInEmailMock =
-  vi.fn<(input: SignInInput) => Promise<{ error: { message: string } | null }>>();
+  vi.fn<(input: SignInInput) => Promise<{ error: AuthErrorPayload | null }>>();
 const navigateMock = vi.fn<() => Promise<void>>();
 
 vi.mock('@tanstack/react-router', () => ({
@@ -77,7 +77,13 @@ describe('SignInForm', () => {
   });
 
   it('renders an alert when authentication fails', async () => {
-    signInEmailMock.mockResolvedValue({ error: { message: 'Invalid credentials.' } });
+    signInEmailMock.mockResolvedValue({
+      error: {
+        code: 'INVALID_EMAIL_OR_PASSWORD',
+        message: 'Invalid email or password',
+        status: 401,
+      },
+    });
     const user = userEvent.setup();
     renderForm();
 
@@ -85,6 +91,6 @@ describe('SignInForm', () => {
     await user.type(screen.getByLabelText('Password'), 'wrong-pass');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid credentials.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect.');
   });
 });

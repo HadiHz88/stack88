@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toast } from '@monostack-kit/ui';
+
+import type { AuthErrorPayload } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
 
 import { ChangePasswordForm } from './ChangePasswordForm';
@@ -15,7 +18,7 @@ type ChangePasswordRequest = {
 };
 
 const changePasswordMock =
-  vi.fn<(input: ChangePasswordRequest) => Promise<{ error: { message: string } | null }>>();
+  vi.fn<(input: ChangePasswordRequest) => Promise<{ error: AuthErrorPayload | null }>>();
 
 vi.mock('$/features/auth/api/auth-client', () => ({
   authClient: {
@@ -40,6 +43,7 @@ function renderForm() {
 beforeEach(() => {
   changePasswordMock.mockReset();
   changePasswordMock.mockResolvedValue({ error: null });
+  vi.spyOn(toast, 'success').mockReturnValue('toast');
 });
 
 describe('ChangePasswordForm', () => {
@@ -54,7 +58,7 @@ describe('ChangePasswordForm', () => {
     expect(changePasswordMock).not.toHaveBeenCalled();
   });
 
-  it('submits current and new passwords and shows success feedback', async () => {
+  it('submits current and new passwords and confirms with a toast', async () => {
     const user = userEvent.setup();
     renderForm();
 
@@ -67,7 +71,25 @@ describe('ChangePasswordForm', () => {
       newPassword: 'new-secure-pass',
       revokeOtherSessions: false,
     });
-    expect(await screen.findByText('Password updated.')).toBeInTheDocument();
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Password updated.'));
+  });
+
+  it('puts a wrong current password under its field', async () => {
+    changePasswordMock.mockResolvedValue({
+      error: { code: 'INVALID_PASSWORD', message: 'Invalid password', status: 400 },
+    });
+    const user = userEvent.setup();
+    renderForm();
+
+    const currentPassword = screen.getByLabelText('Current password');
+    await user.type(currentPassword, 'wrong-password');
+    await user.type(screen.getByLabelText('New password'), 'new-secure-pass');
+    await user.click(screen.getByRole('button', { name: 'Update password' }));
+
+    expect(await screen.findByText('This password is incorrect.')).toBeInTheDocument();
+    expect(currentPassword).toHaveAccessibleDescription('This password is incorrect.');
+    expect(currentPassword).toHaveFocus();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('renders an alert when password change fails', async () => {

@@ -2,6 +2,18 @@ import type { ParseKeys } from 'i18next';
 
 export type AuthValidationKey = Extract<ParseKeys<'auth'>, `validation.${string}`>;
 
+export type AuthMessageKey = Extract<
+  ParseKeys<'auth'>,
+  `validation.${string}` | `errors.${string}`
+>;
+
+export type AuthErrorPayload = {
+  code?: string | undefined;
+  message?: string | undefined;
+  status?: number | undefined;
+  statusText?: string | undefined;
+};
+
 export type RedirectTarget = {
   pathname: string;
   search: Record<string, string>;

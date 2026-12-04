@@ -21,6 +21,7 @@
     "unexpected": "Something went wrong. Please try again.",
     "unauthorized": "Please sign in to continue.",
     "network": "The server could not be reached. Check your connection and try again.",
+    "tooManyRequests": "Too many attempts. Wait a moment and try again.",
     "serviceUnavailable": "The service is momentarily unavailable. Please try again shortly.",
     "sessionLoadTitle": "Could not load your session",
     "sessionLoadBody": "The API did not answer. Try again in a moment.",

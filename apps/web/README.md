@@ -126,6 +126,21 @@ on purpose: it is a tool for whoever works on the kit, not product UI. Route cod
 in its own lazy chunk; excluding it from the production build entirely is the upgrade path if that
 ever matters.
 
+## Forms
+
+Each form hook owns `useForm` with `zodResolver`, and schemas carry i18n keys
+(`validation.*`) rather than copy. Read field errors through `useFieldErrors(form)`, never
+`form.formState.errors`: react-hook-form mutates `errors` in place and `form` never changes
+identity, so the React Compiler caches any lookup made through them and the message never
+appears. Vitest runs the compiler too, so a spec that submits an invalid form catches this.
+
+Auth calls throw `AuthRequestError`, which keeps better-auth's `code` and HTTP status.
+`authErrorMessage` translates known codes (`AUTH_ERROR_KEYS` → `auth:errors.*`), rate limits, server
+and network failures; an unmapped code falls back to the server's message. A code that belongs to
+one input (`*_ERROR_FIELDS`, such as a wrong current password) is set on that field with
+`setError` and focused; everything else shows in a danger `Callout` above the submit button.
+Success is a toast, not a callout.
+
 ## App shell
 
 `_app.tsx` renders `shared/components/layout/Header`: the brand, `HeaderNav` (Admin only for

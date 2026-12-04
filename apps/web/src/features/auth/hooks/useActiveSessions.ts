@@ -5,6 +5,7 @@ import { toast } from '@monostack-kit/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useSession } from '$/features/auth/hooks/useSession';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
 import { sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
@@ -19,7 +20,7 @@ export function useActiveSessions() {
     mutationFn: async (token: string) => {
       const { error } = await authClient.revokeSession({ token });
       if (error) {
-        throw new Error(authErrorMessage(error));
+        throw new AuthRequestError(error);
       }
     },
     onSuccess: async () => {
@@ -32,7 +33,7 @@ export function useActiveSessions() {
     mutationFn: async () => {
       const { error } = await authClient.revokeOtherSessions();
       if (error) {
-        throw new Error(authErrorMessage(error));
+        throw new AuthRequestError(error);
       }
     },
     onSuccess: async () => {

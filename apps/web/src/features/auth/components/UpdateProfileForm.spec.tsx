@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toast } from '@monostack-kit/ui';
+
 import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
 
@@ -42,6 +44,7 @@ function renderForm() {
 beforeEach(() => {
   updateUserMock.mockReset();
   updateUserMock.mockResolvedValue({ error: null });
+  vi.spyOn(toast, 'success').mockReturnValue('toast');
 });
 
 describe('UpdateProfileForm', () => {
@@ -58,7 +61,23 @@ describe('UpdateProfileForm', () => {
     expect(updateUserMock).not.toHaveBeenCalled();
   });
 
-  it('submits the trimmed name and shows a success callout', async () => {
+  it('clears the error once the name is fixed', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    const nameInput = screen.getByLabelText('Name');
+    await user.clear(nameInput);
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Enter your name.')).toBeInTheDocument();
+
+    await user.type(nameInput, 'Ada Lovelace');
+
+    expect(screen.queryByText('Enter your name.')).not.toBeInTheDocument();
+    expect(nameInput).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('submits the trimmed name and confirms with a toast', async () => {
     const user = userEvent.setup();
     renderForm();
 
@@ -68,6 +87,6 @@ describe('UpdateProfileForm', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(updateUserMock).toHaveBeenCalledWith({ name: 'Ada Lovelace' });
-    expect(await screen.findByText('Profile updated.')).toBeInTheDocument();
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile updated.'));
   });
 });

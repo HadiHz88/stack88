@@ -2,18 +2,22 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 
 import { authClient } from '$/features/auth/api/auth-client';
+import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
+import { SIGN_UP_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { signUpFormSchema } from '$/features/auth/model/auth.schema';
 import type { SignUpInput } from '$/features/auth/model/auth.types';
 import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
-import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
+import {
+  authErrorField,
+  authErrorKey,
+  authErrorMessage,
+} from '$/features/auth/utils/auth-errors.utils';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
 
 export function useSignUp(redirect: string | undefined) {
-  const { t } = useTranslation('auth');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const form = useForm<SignUpInput>({
@@ -26,7 +30,18 @@ export function useSignUp(redirect: string | undefined) {
       const { error: authError } = await authClient.signUp.email(input);
 
       if (authError) {
-        throw new Error(authErrorMessage(authError));
+        throw new AuthRequestError(authError);
+      }
+    },
+    onError: (mutationError) => {
+      const field = authErrorField(mutationError, SIGN_UP_ERROR_FIELDS);
+
+      if (field !== undefined) {
+        form.setError(
+          field,
+          { type: 'server', message: authErrorKey(mutationError) },
+          { shouldFocus: true },
+        );
       }
     },
     onSuccess: async () => {
@@ -39,19 +54,20 @@ export function useSignUp(redirect: string | undefined) {
     },
   });
 
-  const nameErrorKey = resolveAuthValidationKey(form.formState.errors.name?.message);
-  const emailErrorKey = resolveAuthValidationKey(form.formState.errors.email?.message);
-  const passwordErrorKey = resolveAuthValidationKey(form.formState.errors.password?.message);
+  const fieldError = useFieldErrors(form);
 
   return {
     register: form.register,
     onSubmit: form.handleSubmit((data) => mutate(data)),
     fieldErrors: {
-      name: nameErrorKey ? t(nameErrorKey) : undefined,
-      email: emailErrorKey ? t(emailErrorKey) : undefined,
-      password: passwordErrorKey ? t(passwordErrorKey) : undefined,
+      name: fieldError('name'),
+      email: fieldError('email'),
+      password: fieldError('password'),
     },
     isPending,
-    errorMessage: error === null ? null : authErrorMessage(error),
+    errorMessage:
+      error === null || authErrorField(error, SIGN_UP_ERROR_FIELDS) !== undefined
+        ? null
+        : authErrorMessage(error),
   };
 }

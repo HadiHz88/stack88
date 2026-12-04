@@ -6,6 +6,7 @@ import { toast } from '@monostack-kit/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useSession } from '$/features/auth/hooks/useSession';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import {
   ADMIN_ROLE,
   AUTH_QUERY_KEYS,
@@ -21,7 +22,7 @@ async function toggleUserBan(user: AdminUser): Promise<AdminUser> {
     : await authClient.admin.banUser({ userId: user.id });
 
   if (response.error) {
-    throw new Error(authErrorMessage(response.error));
+    throw new AuthRequestError(response.error);
   }
 
   return user;
@@ -32,7 +33,7 @@ async function toggleUserRole(user: AdminUser): Promise<AdminUser> {
   const { error } = await authClient.admin.setRole({ userId: user.id, role: nextRole });
 
   if (error) {
-    throw new Error(authErrorMessage(error));
+    throw new AuthRequestError(error);
   }
 
   return user;

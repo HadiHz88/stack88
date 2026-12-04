@@ -6,11 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@monostack-kit/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
+import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
 import { useSession } from '$/features/auth/hooks/useSession';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { updateProfileFormSchema } from '$/features/auth/model/auth.schema';
 import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
-import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
 
 export function useUpdateProfile() {
   const { t } = useTranslation('auth');
@@ -21,12 +22,12 @@ export function useUpdateProfile() {
     defaultValues: { name: session.user.name },
   });
 
-  const { mutate, isPending, isSuccess, error } = useMutation({
+  const { mutate, isPending, error } = useMutation({
     mutationFn: async (input: UpdateProfileInput) => {
       const { error: authError } = await authClient.updateUser(input);
 
       if (authError) {
-        throw new Error(authErrorMessage(authError));
+        throw new AuthRequestError(authError);
       }
     },
     onSuccess: async () => {
@@ -35,17 +36,16 @@ export function useUpdateProfile() {
     },
   });
 
-  const nameErrorKey = resolveAuthValidationKey(form.formState.errors.name?.message);
+  const fieldError = useFieldErrors(form);
 
   return {
     email: session.user.email,
     register: form.register,
     onSubmit: form.handleSubmit((data) => mutate(data)),
     fieldErrors: {
-      name: nameErrorKey ? t(nameErrorKey) : undefined,
+      name: fieldError('name'),
     },
     isPending,
-    isSuccess,
     errorMessage: error === null ? null : authErrorMessage(error),
   };
 }

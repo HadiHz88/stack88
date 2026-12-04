@@ -1,4 +1,5 @@
 import { Field } from '@base-ui/react/field';
+import { WarningCircleIcon } from '@phosphor-icons/react';
 
 import { Input } from '../input/Input.js';
 import type { FormFieldProps } from './form-field.types.js';
@@ -25,7 +26,8 @@ export function FormField({
         <Field.Description className="text-xs text-muted">{description}</Field.Description>
       )}
       {hasError ? (
-        <Field.Error className="font-medium text-sm text-danger" match>
+        <Field.Error className="font-medium flex items-start gap-1.5 text-sm text-danger" match>
+          <WarningCircleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" weight="fill" />
           {error}
         </Field.Error>
       ) : null}

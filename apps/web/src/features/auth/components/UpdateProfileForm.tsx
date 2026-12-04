@@ -6,8 +6,7 @@ import { useUpdateProfile } from '$/features/auth/hooks/useUpdateProfile';
 
 export function UpdateProfileForm() {
   const { t } = useTranslation('auth');
-  const { email, register, onSubmit, fieldErrors, isPending, isSuccess, errorMessage } =
-    useUpdateProfile();
+  const { email, register, onSubmit, fieldErrors, isPending, errorMessage } = useUpdateProfile();
 
   return (
     <Card title={t('account.profile.title')}>
@@ -21,9 +20,6 @@ export function UpdateProfileForm() {
         />
 
         {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
-        {isSuccess && errorMessage === null ? (
-          <Callout variant="success">{t('account.profile.saved')}</Callout>
-        ) : null}
 
         <div className="flex justify-end">
           <Button loading={isPending} type="submit">

@@ -6,10 +6,16 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@monostack-kit/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
+import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
+import { CHANGE_PASSWORD_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { changePasswordFormSchema } from '$/features/auth/model/auth.schema';
 import type { ChangePasswordInput } from '$/features/auth/model/auth.types';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
-import { resolveAuthValidationKey } from '$/features/auth/utils/auth-validation.utils';
+import {
+  authErrorField,
+  authErrorKey,
+  authErrorMessage,
+} from '$/features/auth/utils/auth-errors.utils';
 
 export function useChangePassword() {
   const { t } = useTranslation('auth');
@@ -18,7 +24,7 @@ export function useChangePassword() {
     defaultValues: { currentPassword: '', newPassword: '' },
   });
 
-  const { mutate, isPending, isSuccess, error } = useMutation({
+  const { mutate, isPending, error } = useMutation({
     mutationFn: async (input: ChangePasswordInput) => {
       const { error: authError } = await authClient.changePassword({
         currentPassword: input.currentPassword,
@@ -27,7 +33,18 @@ export function useChangePassword() {
       });
 
       if (authError) {
-        throw new Error(authErrorMessage(authError));
+        throw new AuthRequestError(authError);
+      }
+    },
+    onError: (mutationError) => {
+      const field = authErrorField(mutationError, CHANGE_PASSWORD_ERROR_FIELDS);
+
+      if (field !== undefined) {
+        form.setError(
+          field,
+          { type: 'server', message: authErrorKey(mutationError) },
+          { shouldFocus: true },
+        );
       }
     },
     onSuccess: () => {
@@ -36,20 +53,19 @@ export function useChangePassword() {
     },
   });
 
-  const currentPasswordErrorKey = resolveAuthValidationKey(
-    form.formState.errors.currentPassword?.message,
-  );
-  const newPasswordErrorKey = resolveAuthValidationKey(form.formState.errors.newPassword?.message);
+  const fieldError = useFieldErrors(form);
 
   return {
     register: form.register,
     onSubmit: form.handleSubmit((data) => mutate(data)),
     fieldErrors: {
-      currentPassword: currentPasswordErrorKey ? t(currentPasswordErrorKey) : undefined,
-      newPassword: newPasswordErrorKey ? t(newPasswordErrorKey) : undefined,
+      currentPassword: fieldError('currentPassword'),
+      newPassword: fieldError('newPassword'),
     },
     isPending,
-    isSuccess,
-    errorMessage: error === null ? null : authErrorMessage(error),
+    errorMessage:
+      error === null || authErrorField(error, CHANGE_PASSWORD_ERROR_FIELDS) !== undefined
+        ? null
+        : authErrorMessage(error),
   };
 }

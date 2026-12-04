@@ -6,8 +6,7 @@ import { useChangePassword } from '$/features/auth/hooks/useChangePassword';
 
 export function ChangePasswordForm() {
   const { t } = useTranslation('auth');
-  const { register, onSubmit, fieldErrors, isPending, isSuccess, errorMessage } =
-    useChangePassword();
+  const { register, onSubmit, fieldErrors, isPending, errorMessage } = useChangePassword();
 
   return (
     <Card title={t('account.password.title')}>
@@ -28,9 +27,6 @@ export function ChangePasswordForm() {
         />
 
         {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
-        {isSuccess && errorMessage === null ? (
-          <Callout variant="success">{t('account.password.saved')}</Callout>
-        ) : null}
 
         <div className="flex justify-end">
           <Button loading={isPending} type="submit">

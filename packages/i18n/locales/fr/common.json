@@ -21,6 +21,7 @@
     "unexpected": "Une erreur est survenue. Veuillez réessayer.",
     "unauthorized": "Veuillez vous connecter pour continuer.",
     "network": "Le serveur est inaccessible. Vérifiez votre connexion et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Patientez un instant puis réessayez.",
     "serviceUnavailable": "Le service est momentanément indisponible. Réessayez dans un instant.",
     "sessionLoadTitle": "Impossible de charger votre session",
     "sessionLoadBody": "L'API n'a pas répondu. Réessayez dans un instant.",

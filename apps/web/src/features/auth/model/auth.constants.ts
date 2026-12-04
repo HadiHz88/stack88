@@ -1,6 +1,9 @@
+import type { AuthMessageKey } from './auth.types';
+
 export const AUTH_PASSWORD_MIN_LENGTH = 8;
 export const AUTH_NAME_MIN_LENGTH = 2;
 export const AUTH_HTTP_SERVER_ERROR_MIN = 500;
+export const AUTH_HTTP_TOO_MANY_REQUESTS = 429;
 export const AUTH_FETCH_ERROR_TEXT = 'Fetch Error';
 export const ADMIN_ROLE = 'admin';
 export const DEFAULT_USER_ROLE = 'user';
@@ -27,4 +30,36 @@ export const AUTH_VALIDATION_KEYS = [
   'validation.passwordRequired',
   'validation.passwordMin',
   'validation.nameMin',
-] as const;
+  'validation.invalid',
+] as const satisfies readonly AuthMessageKey[];
+
+export const AUTH_ERROR_KEYS = {
+  INVALID_EMAIL_OR_PASSWORD: 'errors.invalidCredentials',
+  INVALID_PASSWORD: 'errors.invalidPassword',
+  INVALID_EMAIL: 'validation.email',
+  USER_ALREADY_EXISTS: 'errors.emailTaken',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'errors.emailTaken',
+  PASSWORD_TOO_SHORT: 'validation.passwordMin',
+  PASSWORD_TOO_LONG: 'errors.passwordTooLong',
+  INVALID_TOKEN: 'errors.invalidToken',
+  BANNED_USER: 'errors.banned',
+} as const satisfies Record<string, AuthMessageKey>;
+
+export const SIGN_UP_ERROR_FIELDS = {
+  INVALID_EMAIL: 'email',
+  USER_ALREADY_EXISTS: 'email',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'email',
+  PASSWORD_TOO_SHORT: 'password',
+  PASSWORD_TOO_LONG: 'password',
+} as const;
+
+export const RESET_PASSWORD_ERROR_FIELDS = {
+  PASSWORD_TOO_SHORT: 'newPassword',
+  PASSWORD_TOO_LONG: 'newPassword',
+} as const;
+
+export const CHANGE_PASSWORD_ERROR_FIELDS = {
+  INVALID_PASSWORD: 'currentPassword',
+  PASSWORD_TOO_SHORT: 'newPassword',
+  PASSWORD_TOO_LONG: 'newPassword',
+} as const;

@@ -1,13 +1,13 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { authClient, type AuthSession } from '$/features/auth/api/auth-client';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import {
   ADMIN_USERS_LIMIT,
   AUTH_QUERY_KEYS,
   AUTH_SESSION_STALE_TIME_MS,
 } from '$/features/auth/model/auth.constants';
 import type { ActiveSession, AdminUser } from '$/features/auth/model/auth.types';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 
 // `null` is the signed-out state, not a failure.
 export const sessionQueryOptions = queryOptions({
@@ -16,7 +16,7 @@ export const sessionQueryOptions = queryOptions({
     const { data, error } = await authClient.getSession();
 
     if (error) {
-      throw new Error(authErrorMessage(error));
+      throw new AuthRequestError(error);
     }
 
     return data;
@@ -31,7 +31,7 @@ export const sessionsQueryOptions = queryOptions({
     const { data, error } = await authClient.listSessions();
 
     if (error) {
-      throw new Error(authErrorMessage(error));
+      throw new AuthRequestError(error);
     }
 
     return data;
@@ -46,7 +46,7 @@ export const adminUsersQueryOptions = queryOptions({
     });
 
     if (error) {
-      throw new Error(authErrorMessage(error));
+      throw new AuthRequestError(error);
     }
 
     return data.users;
