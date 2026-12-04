@@ -1,30 +1,27 @@
-import { BadRequestException, HttpStatus, StandardSchemaValidationPipe } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
+import { I18nStandardSchemaValidationPipe, t } from '@nestjs/i18n';
 
 import { ERROR_CODES, type ValidationError } from '@monostack-kit/schemas';
 
-import {
-  VALIDATION_BAD_REQUEST_LABEL,
-  VALIDATION_INVALID_PAYLOAD_MESSAGE,
-} from './validation.constants.js';
+import { VALIDATION_MESSAGE_NAMESPACE } from './validation.constants.js';
+import { issueField, validationIssueKeys } from './validation.utils.js';
 
-export function createValidationPipe(): StandardSchemaValidationPipe {
-  return new StandardSchemaValidationPipe({
+export function createValidationPipe(): I18nStandardSchemaValidationPipe {
+  return new I18nStandardSchemaValidationPipe({
+    namespace: VALIDATION_MESSAGE_NAMESPACE,
+    issueKeys: validationIssueKeys,
     exceptionFactory: (issues) => {
-      const validationErrors: ValidationError[] = issues.map((issue) => ({
-        // Zod only emits bare keys; Standard Schema also allows `{ key }`.
-        field: (issue.path ?? [])
-          .map((segment) => (typeof segment === 'object' ? segment.key : segment))
-          .join('.'),
-        message: issue.message,
-      }));
+      const validationErrors: ValidationError[] = issues.map((issue) => {
+        const field = issueField(issue);
 
-      return new BadRequestException({
-        statusCode: HttpStatus.BAD_REQUEST,
-        error: VALIDATION_BAD_REQUEST_LABEL,
-        errorCode: ERROR_CODES.VALIDATION_FAILED,
-        message: VALIDATION_INVALID_PAYLOAD_MESSAGE,
-        ctx: { validationErrors },
+        // @nestjs/i18n leaves an issue about the whole input (no path) in the library's English.
+        return { field, message: field === '' ? t('errors.validation.invalid') : issue.message };
       });
+
+      return new BadRequestException(
+        { ctx: { validationErrors } },
+        { errorCode: ERROR_CODES.VALIDATION_FAILED },
+      );
     },
   });
 }
