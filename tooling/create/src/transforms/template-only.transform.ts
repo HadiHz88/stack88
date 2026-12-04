@@ -11,5 +11,9 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
     }
   });
 
+  await editJson(root, 'package.json', (manifest) => {
+    delete manifest['version'];
+  });
+
   return { removed: TEMPLATE_ONLY_PATHS.filter((_, index) => present[index]) };
 }

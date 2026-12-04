@@ -20,7 +20,9 @@ temporary directory, prints the report and deletes it.
 1. **Fetch** — `github:HadiHz88/monostack-kit#v<version>` through giget, skipping `tooling/create`.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
-2. **Template-only files** — `tooling/create` and the release workflow go, with the knip entry.
+2. **Template-only files** — `tooling/create`, the release workflow, the release-please config and
+   manifest, `CHANGELOG.md` and the `git-workflow` skill go, with the knip entry and the root
+   `version`. Dependabot and the PR title check stay: they serve any project.
 3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
@@ -45,18 +47,37 @@ grow.
 
 ## Releasing
 
-A release is a tag. The scaffolder fetches the template at `v<its own version>`, so the tag carries
-both the template and the scaffolder that points at it:
+The template and this package share one version: the scaffolder fetches the template at
+`v<its own version>`, so every template change needs a new npm version too, even when this package
+did not change.
 
-```sh
-pnpm --filter create-monostack-kit exec npm version 0.2.0 --no-git-tag-version
-git commit -am "chore(create): release 0.2.0"
-git tag v0.2.0 && git push origin master v0.2.0
-```
+[release-please](https://github.com/googleapis/release-please) does the bookkeeping from the commit
+subjects. On every push to `master`, `.github/workflows/release.yml` keeps a `chore: release x.y.z`
+pull request open with the next version (in the root and this `package.json`) and the
+`CHANGELOG.md` entry; `feat` bumps the minor version and `fix` the patch while the version is below
+1.0. Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads,
+creates the GitHub Release with the same notes, and publishes this package through npm trusted
+publishing with provenance, with no npm token in the repository.
 
-`.github/workflows/release.yml` runs on the tag, refuses it if it does not match `package.json`,
-checks the package, and publishes it through npm trusted publishing with provenance — no npm token
-in the repository. Trusted publishing is configured on npmjs.com for a package that already exists,
-so the very first version is published by hand (`pnpm pack`, then `npm publish <tarball>`), after
-which the package's settings name `HadiHz88/monostack-kit` and `release.yml` as its trusted
-publisher.
+Squash merges make the pull request title the commit release-please reads, which is why
+`pr-title.yml` checks it. Pull requests opened with the workflow's token do not start other
+workflows, so CI does not run on the release pull request itself; it holds only the version and
+changelog.
+
+Changes land on `dev`, the default branch, and reach `master` only when promoted, so `master` holds
+what is released or about to be. The steps (squash into `dev`, promote and back-merge with a merge
+commit, hotfixes) are in `.agents/skills/git-workflow/SKILL.md`, the one place agents and people
+both read them. The GitHub settings that go with it:
+
+- `dev` is the default branch, so pull requests, Dependabot and its security updates target it.
+- Squash merging and merge commits are allowed, rebase merging is not; squash commits take the pull
+  request title.
+- Rulesets on `dev` and `master` require a pull request and block force pushes and deletion, and
+  `dev` requires the CI checks. `master` cannot require them, since the release pull request never
+  runs CI.
+- Actions may create pull requests (Settings › Actions › General), which release-please needs.
+
+Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
+version is published by hand: merge the first release pull request (its publish job fails), then
+from the new tag run `pnpm pack` and `npm publish <tarball>`, and name `HadiHz88/monostack-kit` and
+`release.yml` as the package's trusted publisher.
