@@ -20,6 +20,9 @@ export function Header() {
             <Link activeOptions={{ exact: true }} activeProps={{ className: 'text-ink' }} to="/">
               {t('home')}
             </Link>
+            <Link activeProps={{ className: 'text-ink' }} to="/settings">
+              {t('settings')}
+            </Link>
           </nav>
           <Separator orientation="vertical" />
           <ThemeToggle />

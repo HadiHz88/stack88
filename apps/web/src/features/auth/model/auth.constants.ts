@@ -13,6 +13,7 @@ export const AUTH_HOME_REDIRECT = {
 
 export const AUTH_QUERY_KEYS = {
   SESSION: ['auth', 'session'] as const,
+  SESSIONS: ['auth', 'sessions'] as const,
 } as const;
 
 export const AUTH_SESSION_STALE_TIME_MS = 5 * 60 * 1000;

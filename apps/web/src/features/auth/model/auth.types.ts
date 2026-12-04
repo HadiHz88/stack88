@@ -22,3 +22,20 @@ export type ResetPasswordInput = {
   token: string;
   newPassword: string;
 };
+
+export type UpdateProfileInput = {
+  name: string;
+};
+
+export type ChangePasswordInput = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type ActiveSession = {
+  id: string;
+  token: string;
+  createdAt: Date;
+  userAgent?: string | null;
+  ipAddress?: string | null;
+};

@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { authClient, type AuthSession } from '$/features/auth/api/auth-client';
 import { AUTH_QUERY_KEYS, AUTH_SESSION_STALE_TIME_MS } from '$/features/auth/model/auth.constants';
+import type { ActiveSession } from '$/features/auth/model/auth.types';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 
 // `null` is the signed-out state, not a failure.
@@ -18,4 +19,17 @@ export const sessionQueryOptions = queryOptions({
   },
   staleTime: AUTH_SESSION_STALE_TIME_MS,
   retry: false,
+});
+
+export const sessionsQueryOptions = queryOptions({
+  queryKey: AUTH_QUERY_KEYS.SESSIONS,
+  queryFn: async (): Promise<ActiveSession[]> => {
+    const { data, error } = await authClient.listSessions();
+
+    if (error) {
+      throw new Error(authErrorMessage(error));
+    }
+
+    return data;
+  },
 });
