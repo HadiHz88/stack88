@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { AvatarSpecimen } from '$/features/ui-catalog/components/AvatarSpecimen';
 import { ButtonSpecimen } from '$/features/ui-catalog/components/ButtonSpecimen';
 import { CatalogHeader } from '$/features/ui-catalog/components/CatalogHeader';
 import { CatalogNav } from '$/features/ui-catalog/components/CatalogNav';
@@ -9,6 +10,7 @@ import { ControlSpecimen } from '$/features/ui-catalog/components/ControlSpecime
 import { FeedbackSpecimen } from '$/features/ui-catalog/components/FeedbackSpecimen';
 import { FormSpecimen } from '$/features/ui-catalog/components/FormSpecimen';
 import { IconSpecimen } from '$/features/ui-catalog/components/IconSpecimen';
+import { MenuSpecimen } from '$/features/ui-catalog/components/MenuSpecimen';
 import { SurfaceSpecimen } from '$/features/ui-catalog/components/SurfaceSpecimen';
 import { TypographySpecimen } from '$/features/ui-catalog/components/TypographySpecimen';
 import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog.constants';
@@ -21,6 +23,8 @@ const SPECIMENS: Record<CatalogSectionId, ReactNode> = {
   fields: <FormSpecimen />,
   feedback: <FeedbackSpecimen />,
   icons: <IconSpecimen />,
+  menus: <MenuSpecimen />,
+  avatars: <AvatarSpecimen />,
   controls: <ControlSpecimen />,
   surfaces: <SurfaceSpecimen />,
 };

@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
+import { AccountMenu } from '$/features/auth/components/AccountMenu';
 import { SessionErrorFallback } from '$/features/auth/components/SessionErrorFallback';
 import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
@@ -30,8 +31,8 @@ function AppLayout() {
 
   return (
     <div className="min-h-svh bg-canvas text-ink">
-      <Header isAdmin={session.user.role === ADMIN_ROLE} />
-      <main className="mx-auto max-w-5xl px-6 py-16">
+      <Header account={<AccountMenu />} isAdmin={session.user.role === ADMIN_ROLE} />
+      <main className="mx-auto max-w-page px-gutter py-12 sm:py-16">
         <Outlet />
       </main>
     </div>

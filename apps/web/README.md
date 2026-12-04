@@ -73,7 +73,7 @@ src/
     store/              Feature-scoped Zustand stores (`*.store.ts`), added when needed
     utils/              Pure helpers
   shared/
-    components/         Cross-feature UI (layout, AppToaster, ThemeToggle, LocaleSwitcher, fallbacks)
+    components/         Cross-feature UI (layout/Header, AppToaster, ThemeToggle, LocaleSwitcher, fallbacks)
     hooks/              Cross-feature hooks (e.g. `useLocale.ts` via `useSyncExternalStore`)
     store/              App-wide client UI stores (e.g. `theme.store.ts`)
     utils/              Pure cross-feature utilities
@@ -125,6 +125,14 @@ check a change to `@monostack-kit/ui` or the theme in both colour schemes. Its c
 on purpose: it is a tool for whoever works on the kit, not product UI. Route code-splitting keeps it
 in its own lazy chunk; excluding it from the production build entirely is the upgrade path if that
 ever matters.
+
+## App shell
+
+`_app.tsx` renders `shared/components/layout/Header`: the brand, `HeaderNav` (Admin only for
+admins, and a Design link to `/ui` while `vite dev` runs), and an `account` slot. The route fills
+that slot with `features/auth/components/AccountMenu`, which holds settings, theme, language and
+sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
+the labels. Signed-out pages keep `ThemeToggle` and `LocaleSwitcher` in `_auth.tsx` instead.
 
 ## State boundaries
 

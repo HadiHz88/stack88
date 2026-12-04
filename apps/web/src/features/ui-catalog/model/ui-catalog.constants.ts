@@ -36,6 +36,18 @@ export const CATALOG_SECTIONS = [
       'Phosphor, re-exported from @monostack-kit/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
   },
   {
+    id: 'menus',
+    title: 'Menus',
+    description:
+      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice.',
+  },
+  {
+    id: 'avatars',
+    title: 'Avatars',
+    description:
+      'Initials in black on white, or white on black, until a photo loads. The name is always the accessible label.',
+  },
+  {
     id: 'controls',
     title: 'Controls',
     description: 'A segmented control keeps exactly one option selected.',
@@ -140,3 +152,7 @@ export const CALLOUT_SPECIMENS = [
 export const SEGMENT_OPTIONS = ['day', 'week', 'month'] as const;
 
 export const ICON_WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const;
+
+export const AVATAR_SIZES = ['sm', 'md', 'lg'] as const;
+
+export const AVATAR_NAMES = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing'] as const;

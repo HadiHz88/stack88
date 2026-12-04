@@ -1,7 +1,7 @@
 import { THEME_DARK_MEDIA_QUERY, THEME_MODES, THEME_STORAGE_KEY } from './theme.constants';
 import type { ResolvedTheme, ThemeMode } from './theme.types';
 
-function isThemeMode(value: unknown): value is ThemeMode {
+export function isThemeMode(value: unknown): value is ThemeMode {
   return typeof value === 'string' && THEME_MODES.some((mode) => mode === value);
 }
 

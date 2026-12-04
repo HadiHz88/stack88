@@ -28,11 +28,16 @@ Then import primitives from `@monostack-kit/ui`:
 
 ```tsx
 import {
+  Avatar,
   Badge,
   Button,
   Callout,
   Card,
   FormField,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
   SegmentedControl,
   SegmentedControlItem,
   Separator,
@@ -65,12 +70,22 @@ The package type-checks with `Bundler` module resolution (`@monostack-kit/ts-con
 the apps that consume it. Under `NodeNext`, Phosphor's declarations re-export through
 extensionless paths and every icon type silently becomes `any`.
 
+## Menus
+
+`Menu` wraps Base UI's menu: `MenuTrigger` takes a `render` prop to become any button,
+`MenuContent` portals and positions the popup (end-aligned below the trigger by default), and
+`MenuLinkItem` renders a router link the same way. `MenuRadioGroup` and `MenuRadioItem` keep the
+menu open on selection, so settings such as theme or language can be changed in place; plain
+`MenuItem`s close it. `tone="danger"` marks destructive items.
+
+`Avatar` shows initials until `src` loads, and always carries `name` as its accessible label.
+
 ## Visual language
 
 Things you press are raised: buttons sit on a hard `shadow-ledge` and drop onto it (`active:
 translate-y-0.5 active:shadow-none`), and the selected segment of a segmented control is lifted
 the same way. Things you type into are recessed: inputs use `inset-shadow-well`. Cards carry the
-soft `shadow-raised`; ghost buttons and plain text stay flat. Headings (`display`, `title`,
+soft `shadow-raised`; menus float on `shadow-overlay`; ghost buttons and plain text stay flat. Headings (`display`, `title`,
 `heading`, `subheading`) use `font-display`; everything else uses the body face. Every primitive is
 rendered at `/ui` in the web app's dev server — add a new primitive there too.
 

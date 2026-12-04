@@ -5,6 +5,10 @@
   "home": "Home",
   "settings": "Settings",
   "admin": "Admin",
+  "design": "Design",
+  "devOnly": "dev",
+  "mainNavigation": "Main navigation",
+  "accountMenu": "Account menu",
   "backHome": "Back home",
   "language": "Language",
   "theme": {
