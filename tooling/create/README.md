@@ -21,8 +21,8 @@ temporary directory, prints the report and deletes it.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
 2. **Template-only files** — `tooling/create`, the release workflow, the release-please config and
-   manifest, and `CHANGELOG.md` go, with the knip entry and the root `version`. Dependabot and the
-   PR title check stay: they serve any project.
+   manifest, `CHANGELOG.md` and the `git-workflow` skill go, with the knip entry and the root
+   `version`. Dependabot and the PR title check stay: they serve any project.
 3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
@@ -63,6 +63,19 @@ Squash merges make the pull request title the commit release-please reads, which
 `pr-title.yml` checks it. Pull requests opened with the workflow's token do not start other
 workflows, so CI does not run on the release pull request itself; it holds only the version and
 changelog.
+
+Changes land on `dev`, the default branch, and reach `master` only when promoted, so `master` holds
+what is released or about to be. The steps (squash into `dev`, promote and back-merge with a merge
+commit, hotfixes) are in `.agents/skills/git-workflow/SKILL.md`, the one place agents and people
+both read them. The GitHub settings that go with it:
+
+- `dev` is the default branch, so pull requests, Dependabot and its security updates target it.
+- Squash merging and merge commits are allowed, rebase merging is not; squash commits take the pull
+  request title.
+- Rulesets on `dev` and `master` require a pull request and block force pushes and deletion, and
+  `dev` requires the CI checks. `master` cannot require them, since the release pull request never
+  runs CI.
+- Actions may create pull requests (Settings › Actions › General), which release-please needs.
 
 Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
 version is published by hand: merge the first release pull request (its publish job fails), then

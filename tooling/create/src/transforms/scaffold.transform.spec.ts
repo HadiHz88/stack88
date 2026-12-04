@@ -40,6 +40,7 @@ describe('scaffold', () => {
         '.github/workflows/release.yml',
         'release-please-config.json',
         '.release-please-manifest.json',
+        '.agents/skills/git-workflow',
       ]),
     );
     expect(report.edited).toEqual([]);

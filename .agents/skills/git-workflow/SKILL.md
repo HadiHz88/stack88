@@ -1,0 +1,67 @@
+---
+name: git-workflow
+description: Branches, pull requests and releases in the monostack-kit template repo — topic branches squash into dev, dev promotes into master, master is the release. Use when branching, opening or merging a pull request, promoting dev, cutting a release, or shipping a hotfix.
+---
+
+# Git workflow
+
+Two long-lived branches, and every change reaches them through a pull request:
+
+- **`dev`** — the default branch and the integration line. Topic branches, Dependabot and outside
+  contributions all land here.
+- **`master`** — the release line. Only three things merge into it: a promotion from `dev`, the
+  release pull request release-please opens, and a hotfix.
+
+Two merge styles, chosen by what the commits on `master` must say:
+
+- **Squash** for anything that is one change: topic branches, Dependabot, the release pull request,
+  hotfixes. The pull request title becomes the commit, and release-please builds the changelog from
+  those commits.
+- **Merge commit** for moving history between the two long-lived branches: promotion and back-merge.
+  These carry many changes, and a squash would collapse them into one changelog line and make `dev`
+  and `master` diverge.
+
+Commit subjects follow `AGENTS.md` › Commits. `feat` and `fix` titles are release notes: write them
+for someone deciding whether to upgrade.
+
+## A change
+
+1. Branch from an up-to-date `dev`: `git switch dev && git pull && git switch -c <type>/<slug>`,
+   where `<type>` is the conventional type (`feat/table-filters`, `fix/session-refresh`).
+2. Commit as you go. These commits never reach `master` on their own, since the squash replaces
+   them.
+3. Run `pnpm check` (and `pnpm test:gate` after touching `tooling/cli` or a convention its templates
+   follow) until it passes.
+4. Push and open the pull request against `dev`:
+   `gh pr create --base dev --title "<type>(<scope>): <summary>"`. `pr-title.yml` fails a title
+   that is not a conventional commit. Use `!` after the type for a breaking change.
+5. Merge once CI is green: `gh pr merge --squash --delete-branch`.
+
+Done when the squash commit is on `dev` and the topic branch is deleted.
+
+## A release
+
+1. Promote: `gh pr create --base master --head dev --title "chore: promote dev to master"`, then
+   `gh pr merge --merge` once CI is green.
+2. release-please opens or updates `chore(master): release x.y.z` within a minute. Check the version
+   (below 1.0, `feat` and `!` bump the minor, `fix` the patch) and the `CHANGELOG.md` entry. CI does
+   not run on this pull request: the workflow token that opened it starts no other workflow.
+3. Merge it with `gh pr merge --squash`. `release.yml` tags `vx.y.z`, creates the GitHub Release and
+   publishes `create-monostack-kit` to npm. Check the Release workflow run finished green.
+4. Back-merge, so `dev` carries the new version and changelog:
+   `gh pr create --base dev --head master --title "chore: sync master into dev"`, then
+   `gh pr merge --merge`.
+
+Done when the tag exists, the npm version matches it, and `dev` contains the release commit.
+
+## A hotfix
+
+For a fix that cannot wait for the next promotion: branch `fix/<slug>` from `master`, open the pull
+request with `--base master`, squash it, then run steps 2–4 of a release.
+
+## Gotchas
+
+- The scaffolder downloads the template at the tag `v<its version>`, so a release is also the
+  template people get. Anything merged into `master` ships at the next release pull request.
+- Keep `master` and `dev` moving only through pull requests: a force push to either rewrites history
+  release-please and every open branch depend on.
