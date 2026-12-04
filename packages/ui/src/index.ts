@@ -1,4 +1,9 @@
 export { toast } from 'sonner';
+export {
+  DirectionProvider,
+  type DirectionProviderProps,
+  type TextDirection,
+} from '@base-ui/react/direction-provider';
 export { Avatar } from './components/avatar/Avatar.js';
 export type { AvatarProps } from './components/avatar/avatar.types.js';
 export { Badge } from './components/badge/Badge.js';
@@ -17,6 +22,14 @@ export type {
   ConfirmDialogProps,
   ConfirmDialogTone,
 } from './components/confirm-dialog/confirm-dialog.types.js';
+export { Dialog } from './components/dialog/Dialog.js';
+export { DialogActions } from './components/dialog/DialogActions.js';
+export { DialogClose } from './components/dialog/DialogClose.js';
+export type {
+  DialogActionsProps,
+  DialogCloseProps,
+  DialogProps,
+} from './components/dialog/dialog.types.js';
 export { FilterMenu } from './components/filter-menu/FilterMenu.js';
 export type {
   FilterMenuOption,
@@ -55,6 +68,12 @@ export { Pagination } from './components/pagination/Pagination.js';
 export type { PaginationProps } from './components/pagination/pagination.types.js';
 export { PasswordField } from './components/password-field/PasswordField.js';
 export type { PasswordFieldProps } from './components/password-field/password-field.types.js';
+export { RadioCard } from './components/radio-group/RadioCard.js';
+export { RadioGroup } from './components/radio-group/RadioGroup.js';
+export type {
+  RadioCardProps,
+  RadioGroupProps,
+} from './components/radio-group/radio-group.types.js';
 export { SearchInput } from './components/search-input/SearchInput.js';
 export type { SearchInputProps } from './components/search-input/search-input.types.js';
 export { SegmentedControl } from './components/segmented-control/SegmentedControl.js';

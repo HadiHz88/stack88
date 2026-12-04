@@ -35,6 +35,7 @@ import {
   Card,
   Checkbox,
   ConfirmDialog,
+  Dialog,
   FilterMenu,
   FormField,
   Menu,
@@ -43,6 +44,8 @@ import {
   MenuTrigger,
   Pagination,
   PasswordField,
+  RadioCard,
+  RadioGroup,
   SearchInput,
   SegmentedControl,
   SegmentedControlItem,
@@ -98,8 +101,11 @@ pass it to the router's `Link` as `className`, with `size: 'sm'` for links under
 
 `ConfirmDialog` is a controlled alert dialog for an action that is hard to undo: `title` names the
 action as a question, `description` says what happens, and `tone="danger"` turns the confirm button
-red. It stays open while `loading`, so the caller closes it when the request settles. A general
-`Dialog` for forms or content is the upgrade path when a screen needs one.
+red. It stays open while `loading`, so the caller closes it when the request settles. `Dialog` is the
+general one: it takes the same `open`, `onOpenChange`, `title` and `description`, and its children
+are the body, usually a form ending in `DialogActions` with a `DialogClose` and a submit `Button`.
+`RadioGroup` with `RadioCard`s picks one of a few options that each need a sentence of explanation;
+a `SegmentedControl` stays the choice for short labels.
 
 `tableVariants()` is a slot recipe, not a component: spread `root`, `head`, `headerCell`, `row`
 and `cell` onto native `<table>` elements. Inside `Card padding="none"` the first and last cells
