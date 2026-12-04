@@ -25,6 +25,8 @@ packages/
   ts-config/        TypeScript presets: base, node, web, react-native
   oxlint-config/    oxlint presets: base, node, web, react-native
   tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
+tooling/
+  cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
 scripts/
   init-template.mjs one-shot project rename helper (`pnpm template:init`)
 ```
@@ -106,6 +108,8 @@ Run these from the repo root.
 | `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                 |
 | `pnpm knip`                         | unused files, exports and dependencies                                            |
 | `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                  |
+| `pnpm kit`                          | code generators, e.g. `pnpm kit generate api-domain blog-posts`                   |
+| `pnpm test:gate`                    | generates into a temp copy of the repo and runs the gate on the result            |
 | `pnpm template:init`                | renames scope, project name, and DB name when starting from this template         |
 | `pnpm clean`                        | removes build output                                                              |
 | `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise`         |
@@ -146,6 +150,8 @@ The working apps and packages document their own conventions:
   `@monostack-kit/schemas`.
 - [`packages/i18n/README.md`](packages/i18n/README.md) — shared JSON translation catalogs.
 - [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
+- [`tooling/cli/README.md`](tooling/cli/README.md) — the `kit` generators, their templates, and the
+  gate test that keeps their output passing `pnpm check`.
 
 ## Continuous integration
 
@@ -153,7 +159,9 @@ The working apps and packages document their own conventions:
 push to `master` and every pull request, on the Node version pinned in `.nvmrc`. Each job installs
 from the cached pnpm store; the `depcruise` job builds `packages/*` first because consumers resolve
 workspace packages through `dist/`. The runners have no database and no network access beyond
-install, which is why all test suites are unit-only.
+install, which is why all test suites are unit-only. An eighth job, `test:gate`, generates code with
+`kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check` because it
+takes about a minute.
 
 ## Intentional limitations
 

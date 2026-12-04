@@ -16,6 +16,7 @@ infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
                 catalogs + helpers), ui (Base UI + Tailwind v4 primitives), utils, ts-config,
                 oxlint-config, tailwind-config
+tooling/cli     the `kit` command (Ink + Node): generators whose output passes `pnpm check`
 ```
 
 ## Where code goes
@@ -42,6 +43,12 @@ infrastructure (env, API client, i18n, query client).
 `features/<domain>/` `*.schema.ts`, `*.data.ts`, `*.types.ts`, and `components/`; `content/` and
 `content.config.ts` the collections; `lib/` cross-feature helpers; `layouts/` html shells;
 `components/` cross-feature page shells; `pages/` one thin file per locale.
+
+**`tooling/cli/src`** — `generators/<name>/` one folder per generator (`templates/*.template.ts`
+return source text, `*.files.ts` maps them to paths, `*.generator.ts` plans the change); `files/`
+the file plan, Prettier formatting and TypeScript-compiler edits to existing files; `ui/` Ink
+components; `commands/` one file per command. When a convention in this guide changes, change the
+matching template in the same commit — `pnpm test:gate` fails until they agree.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 
@@ -85,6 +92,8 @@ ConfigType<typeof fooConfig>`.
 ## Boundaries (enforced by `pnpm depcruise` and `pnpm lint`)
 
 - Packages never import apps or `infra`. Apps never import each other or `infra`.
+- `tooling/` never imports apps, packages, or `infra`, and nothing imports `tooling/`: generators
+  read and write workspace files on disk.
 - Shared package DAG: `schemas`, `i18n`, `utils` are pure leaves; `contracts` may depend only on
   `schemas`.
 - Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
@@ -116,7 +125,11 @@ ConfigType<typeof fooConfig>`.
 `pnpm check` must pass before anything is committed: `format:check`, `lint`, `build`, `typecheck`,
 `test`, `knip`, `depcruise`. CI runs the same seven steps as parallel jobs. While iterating, filter
 to one workspace (`pnpm --filter @monostack-kit/web typecheck`), then run the whole gate once at
-the end.
+the end. `pnpm test:gate` (its own CI job) checks that `kit` generators still produce code that
+passes; run it after touching `tooling/cli` or a convention a template follows.
+
+Start a new API domain with `pnpm kit generate api-domain <plural-name> [--table]` rather than by
+hand; it writes the schemas, contract, Nest module and specs and registers them.
 
 Postgres and Redis come from `compose.yaml` at the root: `pnpm services:up` starts both and waits
 until they answer, `pnpm services:down` stops them. Nothing else in the repo needs Docker.

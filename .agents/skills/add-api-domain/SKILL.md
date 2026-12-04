@@ -7,6 +7,15 @@ description: Scaffold a new NestJS domain in apps/api with shared Zod 4 schemas,
 
 Follow this sequence so the new domain passes `oxlint`, `depcruise`, `knip`, and `vitest` on the first try.
 
+## 0. Generate the skeleton
+
+`pnpm kit generate api-domain <plural-kebab-name> [--entity <singular>] [--table] -y` writes steps 1–3 and the unit tests of step 4
+(schemas with a spec, a `GET /v1/<name>` list contract, module/controller/service with a spec, and with
+`--table` a Drizzle table plus row mapping) and updates both package indexes, `app.module.ts`, and the
+table index. Add `--dry-run` to see the files first. Then extend the generated files by hand (more
+fields, endpoints, smoke tests) following the rest of this guide, and run
+`pnpm --filter @monostack-kit/api db:generate` if you added a table.
+
 ## 1. Shared schemas (`packages/schemas`)
 
 Add role-suffixed files under `packages/schemas/src/`:
