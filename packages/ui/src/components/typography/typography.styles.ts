@@ -5,15 +5,16 @@ import type { TypographyOptions } from './typography.types.js';
 const typographyRecipe = tv({
   variants: {
     variant: {
-      display: 'text-4xl font-semibold tracking-tight sm:text-5xl',
-      title: 'text-2xl font-semibold tracking-tight',
-      heading: 'text-lg font-semibold tracking-tight',
-      subheading: 'text-sm font-semibold',
-      body: 'text-sm leading-6',
+      display:
+        'font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl lg:text-6xl',
+      title: 'font-display text-3xl font-bold tracking-tight text-balance',
+      heading: 'font-display text-xl font-semibold tracking-tight text-balance',
+      subheading: 'font-display text-lg font-semibold tracking-tight',
+      body: 'text-base text-pretty',
       label: 'text-sm font-medium',
       caption: 'text-xs',
-      eyebrow: 'text-xs font-semibold tracking-[0.2em] uppercase',
-      code: 'font-mono text-xs',
+      eyebrow: 'text-sm font-semibold',
+      code: 'rounded-xs bg-surface-subtle px-1 py-0.5 font-mono text-[0.8125em]',
     },
     tone: {
       default: 'text-ink',

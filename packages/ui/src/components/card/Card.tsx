@@ -14,7 +14,7 @@ export function Card({ render, title, padding, className, children, ...props }: 
       {
         className: cn(
           cardVariants({ padding }),
-          title === undefined ? undefined : 'space-y-3',
+          title === undefined ? undefined : 'space-y-4',
           className,
         ),
         children:
@@ -24,7 +24,7 @@ export function Card({ render, title, padding, className, children, ...props }: 
             <>
               <Text
                 render={(headingProps) => <h2 {...headingProps}>{headingProps.children}</h2>}
-                variant="eyebrow"
+                variant="subheading"
               >
                 {title}
               </Text>

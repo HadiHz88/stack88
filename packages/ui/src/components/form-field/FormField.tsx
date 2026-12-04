@@ -13,8 +13,8 @@ export function FormField({
   const hasError = error !== undefined;
 
   return (
-    <Field.Root className="gap-1.5 flex flex-col" invalid={hasError}>
-      <Field.Label className="text-sm font-medium text-ink">{label}</Field.Label>
+    <Field.Root className="flex flex-col gap-1.5" invalid={hasError}>
+      <Field.Label className="font-medium text-sm text-ink">{label}</Field.Label>
       <Field.Control
         {...inputProps}
         aria-invalid={hasError || undefined}
@@ -25,7 +25,7 @@ export function FormField({
         <Field.Description className="text-xs text-muted">{description}</Field.Description>
       )}
       {hasError ? (
-        <Field.Error className="text-sm text-danger" match>
+        <Field.Error className="font-medium text-sm text-danger" match>
           {error}
         </Field.Error>
       ) : null}

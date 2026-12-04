@@ -1,7 +1,7 @@
 import { tv } from '../../styles/tv.utils.js';
 
 export const cardVariants = tv({
-  base: 'rounded-lg border border-line bg-surface',
+  base: 'rounded-xl border border-line bg-surface shadow-raised',
   variants: {
     padding: {
       none: '',

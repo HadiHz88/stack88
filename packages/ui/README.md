@@ -1,6 +1,6 @@
 # @monostack-kit/ui
 
-Shared React web primitives built on `@base-ui/react`, `lucide-react`, `sonner`, and
+Shared React web primitives built on `@base-ui/react`, `@phosphor-icons/react`, `sonner`, and
 `tailwind-variants`, styled exclusively with semantic tokens from `@monostack-kit/tailwind-config`.
 
 ## Structure
@@ -43,10 +43,43 @@ import {
 } from '@monostack-kit/ui';
 ```
 
+## Icons
+
+Apps get icons from `@monostack-kit/ui/icons`, never from an icon library directly (the
+`apps-import-icons-through-ui` dependency-cruiser rule enforces it), so every app shares one set and
+one version:
+
+```tsx
+import { GearSixIcon } from '@monostack-kit/ui/icons';
+
+<GearSixIcon aria-hidden="true" className="size-5" weight="bold" />;
+```
+
+The set is [Phosphor](https://phosphoricons.com), in six weights: `regular` for interface chrome,
+`fill` for status icons (callouts, toasts), `bold` for small spinners. Icons size to `1em` by
+default; set `size-*` to fix it. `src/icons.ts` is generated — it lists every `*Icon` export by
+name, because barrels here never use `export *`. After upgrading `@phosphor-icons/react`, run
+`pnpm --filter @monostack-kit/ui generate:icons`. Unused icons are tree-shaken out of app builds.
+
+The package type-checks with `Bundler` module resolution (`@monostack-kit/ts-config/web.json`), like
+the apps that consume it. Under `NodeNext`, Phosphor's declarations re-export through
+extensionless paths and every icon type silently becomes `any`.
+
+## Visual language
+
+Things you press are raised: buttons sit on a hard `shadow-ledge` and drop onto it (`active:
+translate-y-0.5 active:shadow-none`), and the selected segment of a segmented control is lifted
+the same way. Things you type into are recessed: inputs use `inset-shadow-well`. Cards carry the
+soft `shadow-raised`; ghost buttons and plain text stay flat. Headings (`display`, `title`,
+`heading`, `subheading`) use `font-display`; everything else uses the body face. Every primitive is
+rendered at `/ui` in the web app's dev server — add a new primitive there too.
+
 ## Boundaries
 
 - Presentational React DOM primitives only — no data fetching, no routing, no app environment, and
   no product copy.
-- Styled with semantic tokens (`canvas`, `surface`, `surface-subtle`, `ink`, `muted`, `line`,
-  `accent`, `danger`, `success`, `warning`, `info`, `ring`) and RTL-safe logical utilities.
+- Styled with role tokens from `@monostack-kit/tailwind-config` (colours, type scale, radii,
+  `ledge` / `raised` / `overlay` shadows, the `well` inset) and RTL-safe logical utilities — never
+  palette steps like `bg-primary-600` or `bg-neutral-100`. A new named token used here also goes into
+  `twMergeConfig` in `src/styles/tv.utils.ts`.
 - Built to `dist/` with `tsc -p tsconfig.build.json` (`pnpm dev` at the root watches it).

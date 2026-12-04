@@ -1,24 +1,24 @@
 import { tv } from '../../styles/tv.utils.js';
 
 export const segmentedControlVariants = tv({
-  base: 'inline-flex items-center gap-1',
+  base: 'inline-flex items-center gap-0.5 rounded-md border border-line bg-surface-subtle p-0.5',
 });
 
 export const segmentedControlItemVariants = tv({
   base: [
-    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap select-none',
-    'transition-[background-color,color] duration-150',
-    'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
+    'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm font-medium whitespace-nowrap select-none',
+    'transition-[background-color,color,box-shadow] duration-150 ease-press',
+    'outline-2 outline-offset-1 outline-transparent focus-visible:outline-ring',
     'disabled:pointer-events-none disabled:opacity-50',
   ],
   variants: {
     pressed: {
-      true: 'bg-surface-subtle font-semibold text-ink',
-      false: 'text-muted hover:bg-surface-subtle/60 hover:text-ink',
+      true: 'bg-surface font-semibold text-ink shadow-ledge-sm inset-ring inset-ring-line',
+      false: 'text-muted hover:text-ink',
     },
     size: {
-      sm: 'px-2.5 py-1 text-xs',
-      md: 'px-3 py-1.5 text-sm',
+      sm: 'h-7 px-2.5 text-xs',
+      md: 'h-8 px-3 text-sm',
     },
   },
   defaultVariants: {
