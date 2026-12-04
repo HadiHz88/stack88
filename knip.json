@@ -37,6 +37,9 @@
     "infra": {
       "ignoreDependencies": ["@pulumi/pulumi"]
     },
+    "tooling/create": {
+      "entry": ["src/main.tsx!", "src/**/*.spec.{ts,tsx}"]
+    },
     "tooling/cli": {
       "entry": ["src/main.tsx!", "src/**/*.spec.{ts,tsx}"]
     },
