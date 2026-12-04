@@ -76,8 +76,8 @@ ConfigType<typeof fooConfig>`.
 - No wildcard re-exports (`export * from '...'`) anywhere — always write explicit named exports with
   inline `type` modifiers.
 - No barrel `index.ts` files inside apps (`oxc/no-barrel-file`), except package public entrypoints
-  (`packages/*/src/index.ts`, `packages/contracts/src/client.ts`) and
-  `apps/api/src/database/schema/index.ts`.
+  (`packages/*/src/index.ts`, `packages/contracts/src/client.ts`, the generated
+  `packages/ui/src/icons.ts`) and `apps/api/src/database/schema/index.ts`.
 - Named exports everywhere (`import/no-default-export`), except framework-mandated config files and
   Expo's `App.tsx`.
 
@@ -88,6 +88,10 @@ ConfigType<typeof fooConfig>`.
   `schemas`.
 - Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
   it (for example `@monostack-kit/contracts/client` shared by `web` and `mobile`).
+- Apps take icons from `@monostack-kit/ui/icons` (Phosphor), never from `@phosphor-icons/react` or
+  `lucide-react` directly. UI colours come from role tokens (`bg-surface`, `text-accent`); palette
+  steps (`bg-primary-600`) are for charts and illustrations only, since they do not switch with
+  the theme — see `packages/tailwind-config/README.md`.
 - In `apps/api`:
   - `api/` domains read capabilities from `core/` or official `@nestjs/*` modules, never `lib/` or
     vendor auth SDKs (`@thallesp/nestjs-better-auth`, `better-auth`).
@@ -171,7 +175,8 @@ leave them alone.
   from the better-auth client's inference — better-auth owns that shape.
 - **Generated files are never hand-edited**: `apps/web/src/routeTree.gen.ts` (committed, rewritten on
   every dev and build run), `apps/api/drizzle/`, `apps/api/src/database/schema/.auth.generated.ts`,
-  and anything under `src/.generated/`. Change the source and regenerate.
+  `packages/ui/src/icons.ts` (`pnpm --filter @monostack-kit/ui generate:icons`), and anything under
+  `src/.generated/`. Change the source and regenerate.
 - **oxlint config files must be named `.oxlintrc.json`.** oxlint 1.x auto-discovers only that name
   and the lint scripts pass no `--config`. TypeScript workspaces run `oxlint --type-aware`; Astro
   uses the `astro.json` preset (`typeAware: false`) alongside `astro check`. Warnings fail lint

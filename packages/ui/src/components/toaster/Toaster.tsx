@@ -1,10 +1,10 @@
 import {
-  CheckCircle2Icon,
-  CircleAlertIcon,
+  CheckCircleIcon,
+  CircleNotchIcon,
   InfoIcon,
-  LoaderCircleIcon,
-  TriangleAlertIcon,
-} from 'lucide-react';
+  WarningCircleIcon,
+  WarningIcon,
+} from '@phosphor-icons/react';
 import { Toaster as Sonner } from 'sonner';
 
 import type { ToasterProps, ToasterStyle } from './toaster.types.js';
@@ -13,14 +13,16 @@ const TOASTER_STYLE: ToasterStyle = {
   '--normal-bg': 'var(--surface)',
   '--normal-text': 'var(--ink)',
   '--normal-border': 'var(--line)',
+  '--border-radius': 'var(--radius-lg)',
+  fontFamily: 'var(--font-sans)',
 };
 
 const TOAST_ICONS = {
-  success: <CheckCircle2Icon aria-hidden="true" className="size-4" />,
-  info: <InfoIcon aria-hidden="true" className="size-4" />,
-  warning: <TriangleAlertIcon aria-hidden="true" className="size-4" />,
-  error: <CircleAlertIcon aria-hidden="true" className="size-4" />,
-  loading: <LoaderCircleIcon aria-hidden="true" className="size-4 animate-spin" />,
+  success: <CheckCircleIcon aria-hidden="true" className="size-4" weight="fill" />,
+  info: <InfoIcon aria-hidden="true" className="size-4" weight="fill" />,
+  warning: <WarningIcon aria-hidden="true" className="size-4" weight="fill" />,
+  error: <WarningCircleIcon aria-hidden="true" className="size-4" weight="fill" />,
+  loading: <CircleNotchIcon aria-hidden="true" className="animate-spin size-4" weight="bold" />,
 };
 
 const TOAST_OPTIONS = {

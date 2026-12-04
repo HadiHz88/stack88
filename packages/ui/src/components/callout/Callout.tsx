@@ -1,4 +1,4 @@
-import { CheckCircle2Icon, CircleAlertIcon, InfoIcon, TriangleAlertIcon } from 'lucide-react';
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 import { cn } from '../../styles/tv.utils.js';
@@ -8,13 +8,17 @@ import type { CalloutProps, CalloutVariant } from './callout.types.js';
 function renderDefaultIcon(variant: CalloutVariant): ReactNode {
   switch (variant) {
     case 'info':
-      return <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />;
+      return <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" weight="fill" />;
     case 'success':
-      return <CheckCircle2Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />;
+      return (
+        <CheckCircleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" weight="fill" />
+      );
     case 'warning':
-      return <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />;
+      return <WarningIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" weight="fill" />;
     case 'danger':
-      return <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />;
+      return (
+        <WarningCircleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" weight="fill" />
+      );
     case 'neutral':
       return null;
   }

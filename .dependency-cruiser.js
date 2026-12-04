@@ -86,6 +86,13 @@ module.exports = {
       to: { path: '^apps/' },
     },
     {
+      name: 'apps-import-icons-through-ui',
+      comment: 'Icons come from @monostack-kit/ui/icons so every app shares one set and version.',
+      severity: 'error',
+      from: { path: '^apps/' },
+      to: { path: '(?:^|node_modules/)(?:@phosphor-icons/react|lucide-react)(?:/|$)' },
+    },
+    {
       name: 'apps-do-not-import-infra',
       comment: 'Apps must never import infrastructure code.',
       severity: 'error',
