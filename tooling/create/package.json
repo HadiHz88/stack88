@@ -1,0 +1,46 @@
+{
+  "name": "create-monostack-kit",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Start a new project from the monostack-kit template: pick the apps, name it, and set it up.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HadiHz88/monostack-kit.git",
+    "directory": "tooling/create"
+  },
+  "bin": {
+    "create-monostack-kit": "./bin/create.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "pnpm exec oxlint --type-aware .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "giget": "^3.3.1",
+    "ink": "^7.1.1",
+    "prettier": "^3.10.1",
+    "react": "^19.2.8"
+  },
+  "devDependencies": {
+    "@monostack-kit/oxlint-config": "workspace:*",
+    "@monostack-kit/ts-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.18",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

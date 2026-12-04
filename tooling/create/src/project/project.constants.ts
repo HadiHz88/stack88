@@ -1,0 +1,21 @@
+export const APP_NAMES = ['api', 'web', 'mobile', 'showcase', 'infra'] as const;
+
+export const APP_DIRECTORIES = {
+  api: 'apps/api',
+  web: 'apps/web',
+  mobile: 'apps/mobile',
+  showcase: 'apps/showcase',
+  infra: 'infra',
+} as const;
+
+export const APP_DESCRIPTIONS = {
+  api: 'NestJS API with Postgres, Redis and better-auth',
+  web: 'React + Vite SPA (optional Tauri desktop shell)',
+  mobile: 'Expo + React Native app',
+  showcase: 'Astro static site, en/fr',
+  infra: 'Pulumi program',
+} as const;
+
+export const NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+export const SCOPE_PATTERN = /^@[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;

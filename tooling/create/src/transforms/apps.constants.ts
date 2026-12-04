@@ -1,0 +1,50 @@
+export const DEPCRUISE_ALIASES = [
+  { app: 'web', alias: '$/*', target: 'apps/web/src/*' },
+  { app: 'showcase', alias: '$/*', target: 'apps/showcase/src/*' },
+  { app: 'mobile', alias: '@/*', target: 'apps/mobile/src/*' },
+] as const;
+
+export const PRETTIER_OVERRIDES = {
+  web: 'apps/web/**',
+  showcase: 'apps/showcase/**',
+} as const;
+
+export const TURBO_BUILD_ENV = {
+  web: 'VITE_API_URL',
+  mobile: 'EXPO_PUBLIC_API_URL',
+} as const;
+
+export const LAUNCH_CONFIGURATIONS = {
+  api: 'api',
+  web: 'web',
+} as const;
+
+export const API_SERVICE_SCRIPTS = [
+  'services:up',
+  'services:down',
+  'services:reset',
+  'services:logs',
+] as const;
+
+export const API_ONLY_PATHS = ['compose.yaml'] as const;
+
+export const CI_WORKFLOW = '.github/workflows/ci.yml';
+
+export const CI_SNIPPETS = {
+  web: `        env:
+          # Placeholder for the web build: the bundle is only compiled here, never served.
+          VITE_API_URL: http://localhost:3000
+`,
+  showcase: `
+      # knip resolves \`$paraglide/*\` in apps/showcase only once its build has generated them.
+      - name: Build showcase
+        if: matrix.task == 'knip'
+        run: pnpm exec turbo run build --filter=@monostack-kit/showcase
+`,
+} as const;
+
+export const INFRA_WORKSPACE_LINE = '  - infra\n';
+
+export const DEPCRUISE_SCRIPT_INFRA = ' infra ';
+
+export const LAUNCH_FILE = '.claude/launch.json';
