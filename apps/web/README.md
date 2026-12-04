@@ -149,6 +149,12 @@ that slot with `features/auth/components/AccountMenu`, which holds settings, the
 sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
 the labels. Signed-out pages keep `ThemeToggle` and `LocaleSwitcher` in `_auth.tsx` instead.
 
+`/settings` stacks `shared/components/layout/SettingsSection` rows: heading and description on the
+left, the feature's card on the right (one column below `lg`). Forms render as `Card` with
+`render={<form />}` and a footer strip for the submit button. Actions that are hard to undo —
+banning a user, changing a role, signing out other devices — go through `ConfirmDialog`; the
+view-model hook owns its open state, and unbanning or signing out one device does not ask.
+
 ## State boundaries
 
 - **Server state** — TanStack Query (`queries/*.queries.ts`).

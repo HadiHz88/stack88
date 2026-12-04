@@ -1,42 +1,39 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, Card, Spinner, Text } from '@monostack-kit/ui';
+import { Button, Callout, Card, Text } from '@monostack-kit/ui';
 
+import { RevokeOtherSessionsDialog } from '$/features/auth/components/RevokeOtherSessionsDialog';
 import { SessionRow } from '$/features/auth/components/SessionRow';
 import { useActiveSessions } from '$/features/auth/hooks/useActiveSessions';
+import { LoadingCard } from '$/shared/components/LoadingCard';
 
 export function ActiveSessionsCard() {
   const { t } = useTranslation('auth');
-  const { t: tCommon } = useTranslation();
   const vm = useActiveSessions();
-  const title = t('account.sessions.title');
 
   if (vm.isPending) {
-    return (
-      <Card title={title}>
-        <div className="flex items-center gap-2">
-          <Spinner size="sm" />
-          <Text tone="muted">{tCommon('loading')}</Text>
-        </div>
-      </Card>
-    );
+    return <LoadingCard />;
   }
 
   if (vm.isError) {
     return (
-      <Card title={title}>
+      <Card>
         <Callout variant="danger">{t('account.sessions.loadError')}</Callout>
       </Card>
     );
   }
 
   return (
-    <Card title={title}>
+    <Card padding="none">
       {vm.actionErrorMessage === null ? null : (
-        <Callout variant="danger">{vm.actionErrorMessage}</Callout>
+        <div className="px-6 pt-6">
+          <Callout variant="danger">{vm.actionErrorMessage}</Callout>
+        </div>
       )}
       {vm.sessions.length === 0 ? (
-        <Text tone="muted">{t('account.sessions.empty')}</Text>
+        <Text className="p-6" tone="muted">
+          {t('account.sessions.empty')}
+        </Text>
       ) : (
         <ul className="divide-y divide-line">
           {vm.sessions.map((session) => (
@@ -51,19 +48,18 @@ export function ActiveSessionsCard() {
         </ul>
       )}
       {vm.hasOtherSessions ? (
-        <div className="flex justify-end pt-2">
-          <Button
-            loading={vm.isRevokingOthers}
-            onClick={vm.revokeOtherSessions}
-            size="sm"
-            variant="outline"
-          >
-            {vm.isRevokingOthers
-              ? t('account.sessions.revokingOthers')
-              : t('account.sessions.revokeOthers')}
+        <div className="flex justify-end border-t border-line px-6 py-3">
+          <Button onClick={() => vm.setConfirmingRevokeOthers(true)} size="sm" variant="outline">
+            {t('account.sessions.revokeOthers')}
           </Button>
         </div>
       ) : null}
+      <RevokeOtherSessionsDialog
+        loading={vm.isRevokingOthers}
+        onConfirm={vm.revokeOtherSessions}
+        onOpenChange={vm.setConfirmingRevokeOthers}
+        open={vm.isConfirmingRevokeOthers}
+      />
     </Card>
   );
 }

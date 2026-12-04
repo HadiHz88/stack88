@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { Badge, Button, Text } from '@monostack-kit/ui';
+import { Avatar, Badge, tableVariants, Text } from '@monostack-kit/ui';
 
+import { AdminUserActions } from '$/features/auth/components/AdminUserActions';
 import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 import type { AdminUser } from '$/features/auth/model/auth.types';
 import { useLocale } from '$/shared/hooks/useLocale';
@@ -15,45 +16,51 @@ type Props = {
   onToggleBan: (user: AdminUser) => void;
 };
 
+const table = tableVariants();
+
 export function AdminUserRow({ user, isCurrentUser, isBusy, onToggleRole, onToggleBan }: Props) {
   const { t } = useTranslation('auth');
   const locale = useLocale();
   const isAdmin = user.role === ADMIN_ROLE;
   const isBanned = user.banned === true;
-  const joinedDate = formatLongDate(user.createdAt, locale);
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0 space-y-0.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Text variant="label">{user.name}</Text>
-          {user.role ? (
-            <Badge className="uppercase" variant={isAdmin ? 'accent' : 'neutral'}>
-              {user.role}
-            </Badge>
-          ) : null}
-          {isBanned ? <Badge variant="danger">{t('admin.banned')}</Badge> : null}
-          {isCurrentUser ? <Badge variant="neutral">{t('admin.you')}</Badge> : null}
+    <tr className={table.row()}>
+      <td className={table.cell()}>
+        <div className="flex items-center gap-3">
+          <Avatar name={user.name} />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Text className="truncate" variant="label">
+                {user.name}
+              </Text>
+              {isCurrentUser ? <Badge variant="neutral">{t('admin.you')}</Badge> : null}
+              {isBanned ? <Badge variant="danger">{t('admin.banned')}</Badge> : null}
+            </div>
+            <Text className="truncate" variant="caption">
+              {user.email}
+            </Text>
+          </div>
         </div>
-        <Text variant="caption">
-          {user.email} · {t('admin.joinedOn', { date: joinedDate })}
-        </Text>
-      </div>
-      {isCurrentUser ? null : (
-        <div className="flex items-center gap-2">
-          <Button disabled={isBusy} onClick={() => onToggleRole(user)} size="sm" variant="outline">
-            {isAdmin ? t('admin.makeUser') : t('admin.makeAdmin')}
-          </Button>
-          <Button
-            disabled={isBusy}
-            onClick={() => onToggleBan(user)}
-            size="sm"
-            variant={isBanned ? 'secondary' : 'danger'}
-          >
-            {isBanned ? t('admin.unban') : t('admin.ban')}
-          </Button>
-        </div>
-      )}
-    </li>
+      </td>
+      <td className={table.cell({ className: 'max-sm:hidden' })}>
+        <Badge variant={isAdmin ? 'accent' : 'neutral'}>
+          {isAdmin ? t('admin.roles.admin') : t('admin.roles.user')}
+        </Badge>
+      </td>
+      <td className={table.cell({ className: 'whitespace-nowrap text-muted max-md:hidden' })}>
+        {formatLongDate(user.createdAt, locale)}
+      </td>
+      <td className={table.cell({ className: 'w-px text-end' })}>
+        {isCurrentUser ? null : (
+          <AdminUserActions
+            isBusy={isBusy}
+            onToggleBan={onToggleBan}
+            onToggleRole={onToggleRole}
+            user={user}
+          />
+        )}
+      </td>
+    </tr>
   );
 }

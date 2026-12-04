@@ -23,6 +23,27 @@ export const AUTH_QUERY_KEYS = {
   ADMIN_USERS: ['auth', 'admin', 'users'] as const,
 } as const;
 
+export const ADMIN_CONFIRMATION_COPY = {
+  ban: {
+    title: 'admin.confirm.banTitle',
+    body: 'admin.confirm.banBody',
+    confirm: 'admin.confirm.banConfirm',
+    tone: 'danger',
+  },
+  makeAdmin: {
+    title: 'admin.confirm.makeAdminTitle',
+    body: 'admin.confirm.makeAdminBody',
+    confirm: 'admin.confirm.makeAdminConfirm',
+    tone: 'default',
+  },
+  removeAdmin: {
+    title: 'admin.confirm.removeAdminTitle',
+    body: 'admin.confirm.removeAdminBody',
+    confirm: 'admin.confirm.removeAdminConfirm',
+    tone: 'danger',
+  },
+} as const;
+
 export const AUTH_SESSION_STALE_TIME_MS = 5 * 60 * 1000;
 
 export const AUTH_VALIDATION_KEYS = [

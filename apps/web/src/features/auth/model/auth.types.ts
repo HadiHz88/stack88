@@ -54,6 +54,11 @@ export type ActiveSession = {
 
 export type AdminUserRole = 'admin' | 'user';
 
+export type AdminConfirmation = {
+  kind: 'ban' | 'makeAdmin' | 'removeAdmin';
+  user: AdminUser;
+};
+
 export type AdminUser = {
   id: string;
   name: string;
@@ -61,4 +66,10 @@ export type AdminUser = {
   role?: string | null;
   banned?: boolean | null;
   createdAt: Date;
+};
+
+export type UserAgentSummary = {
+  browser: string | null;
+  os: string | null;
+  isMobile: boolean;
 };

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -78,23 +78,54 @@ describe('AdminUsersCard', () => {
     const user = userEvent.setup();
     renderCard();
 
-    expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
-    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Ban' })).toHaveLength(1);
+    expect(await screen.findByRole('row', { name: /Ada Lovelace/u })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Grace Hopper/u })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Actions for/u })).toHaveLength(1);
+    expect(
+      screen.queryByRole('button', { name: 'Actions for Ada Lovelace' }),
+    ).not.toBeInTheDocument();
 
     await user.type(screen.getByRole('searchbox'), 'grace');
-    expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
-    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /Ada Lovelace/u })).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /Grace Hopper/u })).toBeInTheDocument();
   });
 
-  it('promotes and bans another user through authClient.admin', async () => {
+  it('promotes another user only after confirming', async () => {
     const user = userEvent.setup();
     renderCard();
 
-    await user.click(await screen.findByRole('button', { name: 'Make admin' }));
-    expect(setRoleMock).toHaveBeenCalledWith({ userId: 'user-2', role: 'admin' });
+    await user.click(await screen.findByRole('button', { name: 'Actions for Grace Hopper' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Make admin' }));
 
-    await user.click(screen.getByRole('button', { name: 'Ban' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Make Grace Hopper an admin?' });
+    expect(setRoleMock).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Make admin' }));
+    expect(setRoleMock).toHaveBeenCalledWith({ userId: 'user-2', role: 'admin' });
+  });
+
+  it('bans another user only after confirming, and cancelling changes nothing', async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(await screen.findByRole('button', { name: 'Actions for Grace Hopper' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Ban' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog', { name: 'Ban Grace Hopper?' })).getByRole(
+        'button',
+        { name: 'Cancel' },
+      ),
+    );
+    expect(banUserMock).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Grace Hopper' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Ban' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog', { name: 'Ban Grace Hopper?' })).getByRole(
+        'button',
+        { name: 'Ban user' },
+      ),
+    );
     expect(banUserMock).toHaveBeenCalledWith({ userId: 'user-2' });
   });
 });

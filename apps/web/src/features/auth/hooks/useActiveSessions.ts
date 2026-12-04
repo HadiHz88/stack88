@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toast } from '@monostack-kit/ui';
@@ -15,6 +16,7 @@ export function useActiveSessions() {
   const currentSession = useSession();
   const queryClient = useQueryClient();
   const sessionsQuery = useQuery(sessionsQueryOptions);
+  const [isConfirmingRevokeOthers, setConfirmingRevokeOthers] = useState(false);
 
   const revokeMutation = useMutation({
     mutationFn: async (token: string) => {
@@ -40,6 +42,7 @@ export function useActiveSessions() {
       await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.SESSIONS });
       toast.success(t('account.sessions.revokedOthers'));
     },
+    onSettled: () => setConfirmingRevokeOthers(false),
   });
 
   const sessions = sessionsQuery.data ?? [];
@@ -56,6 +59,8 @@ export function useActiveSessions() {
     isRevokingOthers: revokeOthersMutation.isPending,
     actionErrorMessage: actionError === null ? null : authErrorMessage(actionError),
     revokeSession: revokeMutation.mutate,
+    isConfirmingRevokeOthers,
+    setConfirmingRevokeOthers,
     revokeOtherSessions: () => revokeOthersMutation.mutate(),
   };
 }

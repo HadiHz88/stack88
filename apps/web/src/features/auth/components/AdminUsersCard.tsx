@@ -1,60 +1,67 @@
 import { useTranslation } from 'react-i18next';
 
-import { Callout, Card, Input, Spinner, Text } from '@monostack-kit/ui';
+import { Callout, Card, Input, Text } from '@monostack-kit/ui';
+import { MagnifyingGlassIcon } from '@monostack-kit/ui/icons';
 
-import { AdminUserRow } from '$/features/auth/components/AdminUserRow';
+import { AdminConfirmDialog } from '$/features/auth/components/AdminConfirmDialog';
+import { AdminUsersTable } from '$/features/auth/components/AdminUsersTable';
 import { useAdminUsers } from '$/features/auth/hooks/useAdminUsers';
+import { LoadingCard } from '$/shared/components/LoadingCard';
 
 export function AdminUsersCard() {
   const { t } = useTranslation('auth');
-  const { t: tCommon } = useTranslation();
   const vm = useAdminUsers();
-  const title = t('admin.usersTitle');
 
   if (vm.isPending) {
-    return (
-      <Card title={title}>
-        <div className="flex items-center gap-2">
-          <Spinner size="sm" />
-          <Text tone="muted">{tCommon('loading')}</Text>
-        </div>
-      </Card>
-    );
+    return <LoadingCard />;
   }
 
   if (vm.isError) {
     return (
-      <Card title={title}>
+      <Card>
         <Callout variant="danger">{t('admin.loadError')}</Callout>
       </Card>
     );
   }
 
   return (
-    <Card title={title}>
-      <Input
-        aria-label={t('admin.searchPlaceholder')}
-        onChange={(event) => vm.setSearch(event.target.value)}
-        placeholder={t('admin.searchPlaceholder')}
-        type="search"
-        value={vm.search}
-      />
+    <Card className="overflow-hidden" padding="none">
+      <div className="border-b border-line p-4 sm:px-6">
+        <div className="relative max-w-sm">
+          <MagnifyingGlassIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+          />
+          <Input
+            aria-label={t('admin.searchPlaceholder')}
+            className="ps-9"
+            onChange={(event) => vm.setSearch(event.target.value)}
+            placeholder={t('admin.searchPlaceholder')}
+            type="search"
+            value={vm.search}
+          />
+        </div>
+      </div>
       {vm.users.length === 0 ? (
-        <Text tone="muted">{t('admin.empty')}</Text>
+        <Text className="p-6" tone="muted">
+          {t('admin.empty')}
+        </Text>
       ) : (
-        <ul className="divide-y divide-line">
-          {vm.users.map((user) => (
-            <AdminUserRow
-              isBusy={vm.pendingUserId === user.id}
-              isCurrentUser={user.id === vm.currentUserId}
-              key={user.id}
-              onToggleBan={vm.toggleBan}
-              onToggleRole={vm.toggleRole}
-              user={user}
-            />
-          ))}
-        </ul>
+        <AdminUsersTable
+          currentUserId={vm.currentUserId}
+          onToggleBan={vm.requestBanToggle}
+          onToggleRole={vm.requestRoleToggle}
+          pendingUserId={vm.pendingUserId}
+          users={vm.users}
+        />
       )}
+      <AdminConfirmDialog
+        confirmation={vm.confirmation}
+        loading={vm.isConfirming}
+        onConfirm={vm.confirm}
+        onOpenChange={vm.setConfirmOpen}
+        open={vm.isConfirmOpen}
+      />
     </Card>
   );
 }

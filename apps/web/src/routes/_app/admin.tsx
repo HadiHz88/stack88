@@ -27,15 +27,17 @@ function AdminPage() {
   const { t } = useTranslation('auth');
 
   return (
-    <section className="max-w-3xl space-y-6">
-      <div className="space-y-1.5">
-        <Text variant="title">{t('admin.title')}</Text>
+    <div className="space-y-10">
+      <header className="space-y-2">
+        <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
+          {t('admin.title')}
+        </Text>
         <Text tone="muted" variant="body">
           {t('admin.subtitle')}
         </Text>
-      </div>
+      </header>
 
       <AdminUsersCard />
-    </section>
+    </div>
   );
 }

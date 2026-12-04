@@ -9,8 +9,8 @@ export function ChangePasswordForm() {
   const { register, onSubmit, fieldErrors, isPending, errorMessage } = useChangePassword();
 
   return (
-    <Card title={t('account.password.title')}>
-      <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void onSubmit(event)}>
+    <Card padding="none" render={<form noValidate onSubmit={(event) => void onSubmit(event)} />}>
+      <div className="flex flex-col gap-4 p-6">
         <FormField
           {...register('currentPassword')}
           autoComplete="current-password"
@@ -27,13 +27,12 @@ export function ChangePasswordForm() {
         />
 
         {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
-
-        <div className="flex justify-end">
-          <Button loading={isPending} type="submit">
-            {isPending ? t('account.password.submitting') : t('account.password.submit')}
-          </Button>
-        </div>
-      </form>
+      </div>
+      <div className="flex justify-end border-t border-line px-6 py-3">
+        <Button loading={isPending} type="submit">
+          {isPending ? t('account.password.submitting') : t('account.password.submit')}
+        </Button>
+      </div>
     </Card>
   );
 }

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
 import { Badge, Button, Text } from '@monostack-kit/ui';
+import { DesktopIcon, DeviceMobileIcon } from '@monostack-kit/ui/icons';
 
 import type { ActiveSession } from '$/features/auth/model/auth.types';
+import { summarizeUserAgent } from '$/features/auth/utils/user-agent.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
 
@@ -16,21 +18,28 @@ type Props = {
 export function SessionRow({ session, isCurrent, isRevoking, onRevoke }: Props) {
   const { t } = useTranslation('auth');
   const locale = useLocale();
-  const device = session.userAgent?.trim() || t('account.sessions.unknownDevice');
-  const startedDate = formatLongDate(session.createdAt, locale);
+  const { browser, os, isMobile } = summarizeUserAgent(session.userAgent);
+  const device =
+    browser !== null && os !== null
+      ? t('account.sessions.device', { browser, os })
+      : (browser ?? os ?? t('account.sessions.unknownDevice'));
+  const DeviceIcon = isMobile ? DeviceMobileIcon : DesktopIcon;
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0 space-y-0.5">
-        <div className="flex items-center gap-2">
+    <li className="flex items-center gap-4 px-6 py-4">
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-surface-subtle text-muted">
+        <DeviceIcon aria-hidden="true" className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Text className="truncate" variant="label">
             {device}
           </Text>
           {isCurrent ? <Badge variant="accent">{t('account.sessions.current')}</Badge> : null}
         </div>
         <Text variant="caption">
-          {t('account.sessions.startedOn', { date: startedDate })}
-          {session.ipAddress ? ` · ${session.ipAddress}` : ''}
+          {t('account.sessions.startedOn', { date: formatLongDate(session.createdAt, locale) })}
+          {session.ipAddress ? `, ${session.ipAddress}` : ''}
         </Text>
       </div>
       {isCurrent ? null : (
@@ -38,7 +47,7 @@ export function SessionRow({ session, isCurrent, isRevoking, onRevoke }: Props) 
           loading={isRevoking}
           onClick={() => onRevoke(session.token)}
           size="sm"
-          variant="outline"
+          variant="ghost"
         >
           {isRevoking ? t('account.sessions.revoking') : t('account.sessions.revoke')}
         </Button>

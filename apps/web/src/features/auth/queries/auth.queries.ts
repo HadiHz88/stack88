@@ -42,7 +42,7 @@ export const adminUsersQueryOptions = queryOptions({
   queryKey: AUTH_QUERY_KEYS.ADMIN_USERS,
   queryFn: async (): Promise<AdminUser[]> => {
     const { data, error } = await authClient.admin.listUsers({
-      query: { limit: ADMIN_USERS_LIMIT },
+      query: { limit: ADMIN_USERS_LIMIT, sortBy: 'createdAt', sortDirection: 'desc' },
     });
 
     if (error) {
