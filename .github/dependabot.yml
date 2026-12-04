@@ -10,9 +10,24 @@ updates:
     cooldown:
       default-days: 3
     versioning-strategy: increase
+    # The Expo SDK pins React and React Native, and the web app and packages share that React, so
+    # they move together through `expo install --fix` on an SDK upgrade, never one by one here.
+    ignore:
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-native
+      - dependency-name: '@types/react'
+      - dependency-name: '@types/react-dom'
+      - dependency-name: expo
+        update-types: [version-update:semver-major]
+      - dependency-name: expo-*
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ['*']
     commit-message:
       prefix: chore
       include: scope
