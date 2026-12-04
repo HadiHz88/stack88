@@ -1,16 +1,22 @@
 import { useTranslation } from 'react-i18next';
 
-import { Callout, Card, Input, Text } from '@monostack-kit/ui';
-import { MagnifyingGlassIcon } from '@monostack-kit/ui/icons';
+import { DataTable } from '@monostack-kit/table';
+import { Callout, Card } from '@monostack-kit/ui';
 
 import { AdminConfirmDialog } from '$/features/auth/components/AdminConfirmDialog';
-import { AdminUsersTable } from '$/features/auth/components/AdminUsersTable';
+import { AdminRoleFilter } from '$/features/auth/components/AdminRoleFilter';
 import { useAdminUsers } from '$/features/auth/hooks/useAdminUsers';
+import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
 import { LoadingCard } from '$/shared/components/LoadingCard';
 
-export function AdminUsersCard() {
+type Props = {
+  search: AdminUsersSearch;
+  onSearchChange: (patch: AdminUsersSearch) => void;
+};
+
+export function AdminUsersCard({ search, onSearchChange }: Props) {
   const { t } = useTranslation('auth');
-  const vm = useAdminUsers();
+  const vm = useAdminUsers(search, onSearchChange);
 
   if (vm.isPending) {
     return <LoadingCard />;
@@ -26,35 +32,13 @@ export function AdminUsersCard() {
 
   return (
     <Card className="overflow-hidden" padding="none">
-      <div className="border-b border-line p-4 sm:px-6">
-        <div className="relative max-w-sm">
-          <MagnifyingGlassIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
-          />
-          <Input
-            aria-label={t('admin.searchPlaceholder')}
-            className="ps-9"
-            onChange={(event) => vm.setSearch(event.target.value)}
-            placeholder={t('admin.searchPlaceholder')}
-            type="search"
-            value={vm.search}
-          />
-        </div>
-      </div>
-      {vm.users.length === 0 ? (
-        <Text className="p-6" tone="muted">
-          {t('admin.empty')}
-        </Text>
-      ) : (
-        <AdminUsersTable
-          currentUserId={vm.currentUserId}
-          onToggleBan={vm.requestBanToggle}
-          onToggleRole={vm.requestRoleToggle}
-          pendingUserId={vm.pendingUserId}
-          users={vm.users}
-        />
-      )}
+      <DataTable
+        empty={t('admin.empty')}
+        filters={<AdminRoleFilter onChange={vm.setRoleFilter} value={vm.roleFilter} />}
+        isFetching={vm.isFetching}
+        searchLabel={t('admin.searchPlaceholder')}
+        table={vm.table}
+      />
       <AdminConfirmDialog
         confirmation={vm.confirmation}
         loading={vm.isConfirming}

@@ -7,7 +7,9 @@ export const AUTH_HTTP_TOO_MANY_REQUESTS = 429;
 export const AUTH_FETCH_ERROR_TEXT = 'Fetch Error';
 export const ADMIN_ROLE = 'admin';
 export const DEFAULT_USER_ROLE = 'user';
-export const ADMIN_USERS_LIMIT = 50;
+export const ADMIN_USERS_DEFAULT_SORT = '-createdAt';
+
+export const ADMIN_USERS_EMAIL_MARKER = '@';
 
 // Any base works: a target is rejected unless it resolves back to it.
 export const AUTH_SAME_ORIGIN_BASE = 'http://redirect.invalid';

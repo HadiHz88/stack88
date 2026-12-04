@@ -1,0 +1,63 @@
+import { useTranslation } from 'react-i18next';
+
+import { createServerColumnHelper } from '@monostack-kit/table';
+
+import { AdminRoleBadge } from '$/features/auth/components/AdminRoleBadge';
+import { AdminUserActions } from '$/features/auth/components/AdminUserActions';
+import { AdminUserIdentity } from '$/features/auth/components/AdminUserIdentity';
+import type { AdminUser } from '$/features/auth/model/auth.types';
+import { useLocale } from '$/shared/hooks/useLocale';
+import { formatLongDate } from '$/shared/utils/date.utils';
+
+type Options = {
+  currentUserId: string;
+  pendingUserId: string | null;
+  onToggleRole: (user: AdminUser) => void;
+  onToggleBan: (user: AdminUser) => void;
+};
+
+const column = createServerColumnHelper<AdminUser>();
+
+// Column ids double as better-auth `sortBy` fields, so a sortable column keeps its field name.
+export function useAdminUserColumns(options: Options) {
+  const { t } = useTranslation('auth');
+  const locale = useLocale();
+
+  return column.columns([
+    column.accessor('name', {
+      header: t('admin.columns.user'),
+      enableHiding: false,
+      cell: ({ row }) => (
+        <AdminUserIdentity
+          isCurrentUser={row.original.id === options.currentUserId}
+          user={row.original}
+        />
+      ),
+    }),
+    column.accessor('role', {
+      header: t('admin.columns.role'),
+      meta: { className: 'max-sm:hidden' },
+      cell: ({ row }) => <AdminRoleBadge role={row.original.role} />,
+    }),
+    column.accessor('createdAt', {
+      header: t('admin.columns.joined'),
+      meta: { className: 'whitespace-nowrap text-muted max-md:hidden' },
+      cell: ({ row }) => formatLongDate(row.original.createdAt, locale),
+    }),
+    column.display({
+      id: 'actions',
+      header: () => <span className="sr-only">{t('admin.columns.actions')}</span>,
+      enableHiding: false,
+      meta: { className: 'w-px text-end' },
+      cell: ({ row }) =>
+        row.original.id === options.currentUserId ? null : (
+          <AdminUserActions
+            isBusy={options.pendingUserId === row.original.id}
+            onToggleBan={options.onToggleBan}
+            onToggleRole={options.onToggleRole}
+            user={row.original}
+          />
+        ),
+    }),
+  ]);
+}

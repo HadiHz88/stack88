@@ -54,6 +54,12 @@ export const CATALOG_SECTIONS = [
       'A table recipe for native elements: muted headers, hairline rows, and edge cells that line up with the card padding.',
   },
   {
+    id: 'data-tables',
+    title: 'Data tables',
+    description:
+      'The same recipe driven by @monostack-kit/table: search, a filter, sortable headers, column visibility, selection and pages. The admin page keeps this state in the URL; here it stays in memory.',
+  },
+  {
     id: 'avatars',
     title: 'Avatars',
     description:

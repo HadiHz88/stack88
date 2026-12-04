@@ -6,6 +6,8 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { z } from 'zod';
 
+const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
+
 function validateWebEnv(mode: string): Plugin {
   return {
     name: 'monostack-validate-web-env',
@@ -67,13 +69,19 @@ export default defineConfig(({ mode }) => ({
       semicolons: true,
     }),
     react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    babel({
+      presets: [
+        // Workspace packages resolve outside node_modules, so the compiler would otherwise
+        // memoize their dist too; TanStack Table rows keep one identity while their state changes.
+        reactCompilerPreset({ sources: (filename) => filename.startsWith(`${sourceDirectory}/`) }),
+      ],
+    }),
     tailwindcss(),
     contentSecurityPolicy(mode),
   ],
   resolve: {
     // Keep in sync with tsconfig.json and vitest.config.ts.
-    alias: { $: fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: { $: sourceDirectory },
   },
   server: {
     // Cargo writes thousands of files under src-tauri/target during `tauri dev`.

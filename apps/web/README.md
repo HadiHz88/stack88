@@ -116,6 +116,20 @@ every dev and build run — commit it, never edit it.
 6. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
    rendered by `<HeadContent />` in `__root.tsx`.
 
+## Tables
+
+Lists use `@monostack-kit/table` (see its README) with their state in the URL: the route's
+`validateSearch` extends `tableSearchSchema` with the screen's filters, its `loaderDeps` and loader
+prefetch the page, and the route hands `search` plus an `onSearchChange` that merges the patch into
+the URL to the feature, which stays router-agnostic. `features/auth` shows the whole path:
+`admin-users.schema.ts`, `adminUsersListQuery` turning the search into better-auth's `listUsers`
+query, `useAdminUserColumns`, and `useAdminUsers` composing them with `useServerTable`. Table copy
+comes from `AppTableLabels` in `__root.tsx`.
+
+React Compiler only compiles `src/` (the `sources` filter in `vite.config.ts`): workspace packages
+resolve outside `node_modules`, and TanStack Table's rows keep one identity while their state
+changes, so compiled package code would render stale selection.
+
 ## Dev routes
 
 Routes under `_dev/` exist only while `vite dev` runs: `_dev.tsx` throws `notFound()` in

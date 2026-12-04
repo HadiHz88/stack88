@@ -37,5 +37,20 @@
     "memberSince": "Member since {date}",
     "role": "Role: {role}",
     "loadError": "Your profile could not be loaded."
+  },
+  "table": {
+    "search": "Search…",
+    "columns": "Columns",
+    "selectAll": "Select all rows on this page",
+    "selectRow": "Select row",
+    "selected_one": "{count} selected",
+    "selected_other": "{count} selected",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "range": "{from}–{to} of {total}",
+    "pageSize": "{size} per page",
+    "empty": "Nothing to show yet.",
+    "filterAll": "All"
   }
 }

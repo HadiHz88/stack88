@@ -68,6 +68,11 @@ export type AdminUser = {
   createdAt: Date;
 };
 
+export type AdminUsersPage = {
+  users: AdminUser[];
+  total: number;
+};
+
 export type UserAgentSummary = {
   browser: string | null;
   os: string | null;

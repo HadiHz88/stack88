@@ -37,5 +37,20 @@
     "memberSince": "Membre depuis le {date}",
     "role": "Rôle : {role}",
     "loadError": "Impossible de charger votre profil."
+  },
+  "table": {
+    "search": "Rechercher…",
+    "columns": "Colonnes",
+    "selectAll": "Sélectionner toutes les lignes de la page",
+    "selectRow": "Sélectionner la ligne",
+    "selected_one": "{count} ligne sélectionnée",
+    "selected_other": "{count} lignes sélectionnées",
+    "pagination": "Pagination",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "range": "{from}–{to} sur {total}",
+    "pageSize": "{size} par page",
+    "empty": "Rien à afficher pour l’instant.",
+    "filterAll": "Tous"
   }
 }

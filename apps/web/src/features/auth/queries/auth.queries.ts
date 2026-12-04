@@ -1,13 +1,11 @@
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { authClient, type AuthSession } from '$/features/auth/api/auth-client';
+import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
-import {
-  ADMIN_USERS_LIMIT,
-  AUTH_QUERY_KEYS,
-  AUTH_SESSION_STALE_TIME_MS,
-} from '$/features/auth/model/auth.constants';
-import type { ActiveSession, AdminUser } from '$/features/auth/model/auth.types';
+import { AUTH_QUERY_KEYS, AUTH_SESSION_STALE_TIME_MS } from '$/features/auth/model/auth.constants';
+import type { ActiveSession, AdminUsersPage } from '$/features/auth/model/auth.types';
+import { adminUsersListQuery } from '$/features/auth/utils/admin-users.utils';
 
 // `null` is the signed-out state, not a failure.
 export const sessionQueryOptions = queryOptions({
@@ -38,17 +36,21 @@ export const sessionsQueryOptions = queryOptions({
   },
 });
 
-export const adminUsersQueryOptions = queryOptions({
-  queryKey: AUTH_QUERY_KEYS.ADMIN_USERS,
-  queryFn: async (): Promise<AdminUser[]> => {
-    const { data, error } = await authClient.admin.listUsers({
-      query: { limit: ADMIN_USERS_LIMIT, sortBy: 'createdAt', sortDirection: 'desc' },
-    });
+// The previous page stays on screen while the next one loads, so paging does not flash a spinner.
+export function adminUsersQueryOptions(search: AdminUsersSearch) {
+  return queryOptions({
+    queryKey: [...AUTH_QUERY_KEYS.ADMIN_USERS, search],
+    queryFn: async (): Promise<AdminUsersPage> => {
+      const { data, error } = await authClient.admin.listUsers({
+        query: adminUsersListQuery(search),
+      });
 
-    if (error) {
-      throw new AuthRequestError(error);
-    }
+      if (error) {
+        throw new AuthRequestError(error);
+      }
 
-    return data.users;
-  },
-});
+      return { users: data.users, total: data.total };
+    },
+    placeholderData: keepPreviousData,
+  });
+}
