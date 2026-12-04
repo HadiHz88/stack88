@@ -1,11 +1,10 @@
 # @monostack-kit/tailwind-config
 
-One file: `theme.css`, a Tailwind v4 stylesheet defining `@custom-variant dark (&:is(.dark *));`,
-light/dark CSS variables, a sans font stack, semantic color tokens (`canvas`, `surface`,
-`surface-subtle`, `ink`, `muted`, `line`, `accent`, `accent-ink`, `danger`, `danger-ink`, `success`,
-`warning`, `info`, `ring`), `--ease-enter`, and base ergonomics (`scrollbar-gutter: stable`,
-`touch-action: manipulation`, and `prefers-reduced-motion: reduce`). Tailwind turns each color token
-into utilities (`bg-canvas`, `text-ink`, `border-line`, etc.).
+One file: `theme.css`, the whole design system for every Tailwind workspace as a Tailwind v4
+stylesheet. It loads the fonts, defines light and dark CSS variables, registers every token with
+`@theme`, and sets base ergonomics (`scrollbar-gutter: stable`, `touch-action: manipulation`,
+`color-scheme`, `::selection`, and `prefers-reduced-motion: reduce`). Browse it rendered at `/ui` in
+the web app's dev server.
 
 An app imports it from its own CSS entry, after Tailwind itself:
 
@@ -13,6 +12,58 @@ An app imports it from its own CSS entry, after Tailwind itself:
 @import 'tailwindcss';
 @import '@monostack-kit/tailwind-config/theme.css';
 ```
+
+## Two layers: palette and roles
+
+Colours are defined in two layers, and components only ever use the second.
+
+1. **Palette** — raw ramps. `primary-50…950` is the brand violet, declared in `@theme static` so
+   every step exists as a CSS variable. Greys and status hues come from Tailwind's own ramps
+   (`neutral`, `white`, `red`, `green`, `amber`, `sky`). Neutrals are pure greys with no tint:
+   backgrounds are white or black shades, and colour is kept for things that act or report state.
+2. **Roles** — `canvas`, `surface`, `ink`, `accent`, … in `:root` and `.dark`, each pointing at a
+   palette step (`--accent: var(--color-primary-600)` in light, `primary-400` in dark).
+
+Dark mode is one block of role reassignments, never `dark:` classes in components. Rebranding is
+replacing the `primary` ramp; the role mapping stays. Ramp utilities like `bg-primary-200` still
+exist for charts and illustrations, but `@monostack-kit/ui` and feature components use roles only —
+a ramp step written into a component does not switch with the theme.
+
+## Tokens
+
+| Group      | Tokens                                                                                                                                     | Utilities                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| Palette    | `primary-50` … `primary-950`, plus Tailwind's `neutral`, `white`, `red`, `green`, `amber`, `sky` ramps                                     | charts and illustrations only    |
+| Neutrals   | `canvas`, `surface`, `surface-subtle`, `line`, `line-strong`, `muted`, `ink`                                                               | `bg-canvas`, `text-ink`, …       |
+| Accent     | `accent`, `accent-strong` (edges and pressed), `accent-subtle` (tinted fills), `accent-ink` (text on accent), `ring`                       | `bg-accent`, `ring-ring`, …      |
+| Status     | `success`, `warning`, `info`, `danger`, `danger-strong`, `danger-ink`                                                                      | `text-danger`, …                 |
+| Fonts      | `sans` (Instrument Sans), `display` (Bricolage Grotesque, optical sizes), `mono` (system)                                                  | `font-display`, …                |
+| Type scale | `xs` 12, `sm` 14, `base` 16, `lg` 18, `xl` 21, `2xl` 24, `3xl` 36, `4xl` 48, `5xl` 60, `6xl` 72 (px), each with its own line height        | `text-xl`, …                     |
+| Tracking   | `tighter`, `tight`, `normal`, `wide`                                                                                                       | `tracking-tight`, …              |
+| Spacing    | 4px base unit, plus fluid `gutter` (page side padding) and `section` (vertical rhythm between page sections)                               | `p-4`, `px-gutter`, `py-section` |
+| Containers | `prose` (40rem), `page` (72rem)                                                                                                            | `max-w-page`, …                  |
+| Radius     | `xs` 4, `sm` 6, `md` 8, `lg` 12, `xl` 16, `2xl` 22 (px), graded by size: badges `xs`, buttons and inputs `sm`–`lg`, cards `xl`             | `rounded-xl`, …                  |
+| Shadows    | `ledge-sm`, `ledge` (a hard edge under raised controls; recolour with `shadow-<colour>`), `raised` (cards), `overlay` (popovers and menus) | `shadow-ledge`, …                |
+| Insets     | `well` (the recessed top edge of inputs)                                                                                                   | `inset-shadow-well`              |
+| Easing     | `enter` (things appearing), `press` (things being pushed)                                                                                  | `ease-press`, …                  |
+
+Tailwind's default type scale is replaced by the classic 12–72 scale; its default colours,
+breakpoints, and the rest of its theme are untouched.
+
+## Changing the theme
+
+- **Colours**: to rebrand, replace the eleven `--color-primary-*` steps. To change what a role
+  uses, point it at another palette step in `:root` or `.dark`. Keep `accent-strong` two steps
+  darker than `accent`, since it draws the edge under primary buttons.
+- **A new named token** in `@theme` that `@monostack-kit/ui` uses in class names (a shadow, a font, a
+  spacing step) must also go into `twMergeConfig` in `packages/ui/src/styles/tv.utils.ts`.
+  Otherwise `tailwind-merge` misreads it — for example treating `shadow-ledge` as a shadow colour
+  and dropping it next to `shadow-accent-strong`.
+- **Fonts** come from `@fontsource-variable/*` packages imported at the top of `theme.css`. Vite and
+  Astro bundle the `woff2` files, so they load from the app's own origin and fit the web app's
+  `font-src 'self'` policy. Swapping a family means swapping the import and the `--font-*` value.
+
+## Tooling notes
 
 There is no JavaScript config: v4 reads the theme from the stylesheet. That has two consequences.
 
@@ -25,6 +76,5 @@ There is no JavaScript config: v4 reads the theme from the stylesheet. That has 
 - **Turborepo tracks `packages/tailwind-config/*.css`** in `globalDependencies`, so editing a token
   invalidates every cached build rather than shipping stale CSS.
 
-Add a token when two apps need it. One-app values belong in that app's `global.css`; anything with
-semantics beyond a palette (spacing scales, component classes) is a decision to make with a real
-design, not here.
+One-app values belong in that app's `global.css`; a token goes here when it is part of the shared
+visual language.
