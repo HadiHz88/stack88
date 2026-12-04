@@ -8,6 +8,7 @@ export const TEMPLATE_ONLY_PATHS = [
   '.agents/skills/git-workflow',
   'SECURITY.md',
   'CONTRIBUTING.md',
+  'CODE_OF_CONDUCT.md',
   '.github/ISSUE_TEMPLATE',
   '.github/pull_request_template.md',
 ] as const;
