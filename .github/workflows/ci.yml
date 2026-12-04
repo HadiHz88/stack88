@@ -25,14 +25,14 @@ jobs:
       matrix:
         task: [format:check, lint, build, typecheck, test, knip, depcruise, 'test:gate']
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Reads the pnpm version from the "packageManager" field in package.json.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       # Caches the pnpm store, not node_modules: every job installs, but from a
       # warm store, which is mostly symlinking.
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: pnpm
