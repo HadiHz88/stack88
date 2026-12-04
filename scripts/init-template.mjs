@@ -19,6 +19,7 @@ const SKIP_DIRS = new Set([
   'dist',
   'coverage',
   'cache',
+  'target',
 ]);
 
 const SKIP_FILES = new Set(['pnpm-lock.yaml', SELF_RELATIVE]);
@@ -33,10 +34,12 @@ const TEXT_EXTENSIONS = new Set([
   '.html',
   '.js',
   '.json',
+  '.lock',
   '.md',
   '.mjs',
   '.mts',
   '.sql',
+  '.toml',
   '.ts',
   '.tsx',
   '.txt',

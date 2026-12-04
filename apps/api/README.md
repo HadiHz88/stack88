@@ -77,30 +77,30 @@ pnpm --filter @monostack-kit/api dev
 `env.schema.spec.ts` fails if a variable is added to the schema without being documented in
 `.env.example`.
 
-| Variable               | Notes                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| `NODE_ENV`             | `development` \| `test` \| `production`, defaults to `development`            |
-| `PORT`                 | defaults to `3000`                                                            |
-| `DATABASE_URL`         | Postgres connection string                                                    |
-| `BETTER_AUTH_SECRET`   | at least 32 characters (`openssl rand -base64 32`)                            |
-| `BETTER_AUTH_URL`      | public origin of this API                                                     |
-| `TRUSTED_ORIGINS`      | comma-separated browser origins (and optional mobile schemes like `myapp://`) |
-| `TRUSTED_PROXIES`      | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`              |
-| `API_DOCS`             | optional `true` \| `false` override for `/docs` (defaults to off in prod)     |
-| `OBSERVE_APP_KEY`      | optional; must be paired with `OBSERVE_APP_SECRET`                            |
-| `OBSERVE_APP_SECRET`   | optional; must be paired with `OBSERVE_APP_KEY`                               |
-| `EMAIL_PROVIDER`       | `log` \| `resend`, defaults to `log`                                          |
-| `EMAIL_FROM`           | required when `EMAIL_PROVIDER=resend`                                         |
-| `RESEND_API_KEY`       | required when `EMAIL_PROVIDER=resend`                                         |
-| `STORAGE_PROVIDER`     | `local` \| `s3`, defaults to `local`                                          |
-| `STORAGE_LOCAL_DIR`    | local disk root for `@nestjs/storage`, defaults to `.storage`                 |
-| `S3_BUCKET`            | required when `STORAGE_PROVIDER=s3`                                           |
-| `S3_REGION`            | required when `STORAGE_PROVIDER=s3`                                           |
-| `S3_ACCESS_KEY_ID`     | required when `STORAGE_PROVIDER=s3`                                           |
-| `S3_SECRET_ACCESS_KEY` | required when `STORAGE_PROVIDER=s3`                                           |
-| `S3_ENDPOINT`          | optional S3-compatible endpoint (R2, MinIO, Tigris, Backblaze B2)             |
-| `CACHE_PROVIDER`       | `memory` \| `redis`, defaults to `memory`                                     |
-| `REDIS_URL`            | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`               |
+| Variable               | Notes                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `NODE_ENV`             | `development` \| `test` \| `production`, defaults to `development`           |
+| `PORT`                 | defaults to `3000`                                                           |
+| `DATABASE_URL`         | Postgres connection string                                                   |
+| `BETTER_AUTH_SECRET`   | at least 32 characters (`openssl rand -base64 32`)                           |
+| `BETTER_AUTH_URL`      | public origin of this API                                                    |
+| `TRUSTED_ORIGINS`      | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
+| `TRUSTED_PROXIES`      | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
+| `API_DOCS`             | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
+| `OBSERVE_APP_KEY`      | optional; must be paired with `OBSERVE_APP_SECRET`                           |
+| `OBSERVE_APP_SECRET`   | optional; must be paired with `OBSERVE_APP_KEY`                              |
+| `EMAIL_PROVIDER`       | `log` \| `resend`, defaults to `log`                                         |
+| `EMAIL_FROM`           | required when `EMAIL_PROVIDER=resend`                                        |
+| `RESEND_API_KEY`       | required when `EMAIL_PROVIDER=resend`                                        |
+| `STORAGE_PROVIDER`     | `local` \| `s3`, defaults to `local`                                         |
+| `STORAGE_LOCAL_DIR`    | local disk root for `@nestjs/storage`, defaults to `.storage`                |
+| `S3_BUCKET`            | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_REGION`            | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_ACCESS_KEY_ID`     | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_SECRET_ACCESS_KEY` | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_ENDPOINT`          | optional S3-compatible endpoint (R2, MinIO, Tigris, Backblaze B2)            |
+| `CACHE_PROVIDER`       | `memory` \| `redis`, defaults to `memory`                                    |
+| `REDIS_URL`            | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
 
 ## Request pipeline & NestJS 12 features
 
@@ -114,13 +114,16 @@ pnpm --filter @monostack-kit/api dev
   and NestJS 12.6's built-in `useSecurityHeaders()` (`x-content-type-options: nosniff`,
   `referrer-policy: no-referrer`, `x-frame-options: DENY`, `strict-transport-security` in
   production).
-- **CORS & CSRF protection:** CORS allows only `http(s)://` entries from `TRUSTED_ORIGINS` with
-  credentials. NestJS 12.6's built-in `enableCsrfProtection()` enforces Fetch Metadata
+- **CORS & CSRF protection:** CORS allows the `TRUSTED_ORIGINS` entries that have a host —
+  `http(s)://` sites and the desktop app's `tauri://localhost` — with credentials; bare mobile
+  schemes like `myapp://` are left to Better Auth. NestJS 12.6's built-in `enableCsrfProtection()` enforces Fetch Metadata
   (`Sec-Fetch-Site`) + `Origin`/`Host` checks on state-changing requests outside `/api/auth/*`,
   where Better Auth runs its own origin check.
 - **Rate limiting & auth guards:** `ThrottlerGuard` (`@nestjs/throttler`) runs before
   `@thallesp/nestjs-better-auth`'s global guard so anonymous floods are throttled before spending a
-  session lookup. Better Auth enables email/password + the `admin()` plugin (`role`, `banned`) and
+  session lookup. Better Auth enables email/password, the `admin()` plugin (`role`, `banned`), and `bearer()` for the
+  Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
+  `Authorization: Bearer`), and
   wires `sendResetPassword` / `sendVerificationEmail` through `MailComposer` (`@nestjs/mail` +
   `@nestjs/i18n`, resolving the request's `Accept-Language` header). Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.

@@ -7,4 +7,5 @@ export const DEFAULT_API_VERSION = '1';
 
 export const CORS_ALLOWED_METHODS = ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'];
 
-export const HTTP_ORIGIN_PATTERN = /^https?:\/\//;
+// An origin with a host (`https://app.example.com`, `tauri://localhost`), not a bare mobile scheme.
+export const WEB_ORIGIN_PATTERN = /^[a-z][a-z0-9+.-]*:\/\/[^/]+$/i;

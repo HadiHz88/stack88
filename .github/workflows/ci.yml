@@ -45,6 +45,11 @@ jobs:
         if: matrix.task == 'depcruise'
         run: pnpm exec turbo run build --filter='./packages/*'
 
+      # knip resolves `$paraglide/*` in apps/showcase only once its build has generated them.
+      - name: Build showcase
+        if: matrix.task == 'knip'
+        run: pnpm exec turbo run build --filter=@monostack-kit/showcase
+
       - name: ${{ matrix.task }}
         run: pnpm ${{ matrix.task }}
         env:

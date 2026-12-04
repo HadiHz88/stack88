@@ -16,6 +16,10 @@ dist/
 coverage/
 *.tsbuildinfo
 
+# Cargo output and schemas tauri-build regenerates on every build
+target/
+apps/web/src-tauri/gen/
+
 # Pulumi local state
 .pulumi/
 

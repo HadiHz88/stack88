@@ -75,6 +75,10 @@ export default defineConfig(({ mode }) => ({
     // Keep in sync with tsconfig.json and vitest.config.ts.
     alias: { $: fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  server: {
+    // Cargo writes thousands of files under src-tauri/target during `tauri dev`.
+    watch: { ignored: ['**/src-tauri/**'] },
+  },
   build: {
     assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
   },

@@ -22,7 +22,7 @@ process.env['NODE_ENV'] = 'test';
 process.env['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/monostack_kit_test';
 process.env['BETTER_AUTH_SECRET'] = 'test-secret-with-at-least-32-characters-0000';
 process.env['BETTER_AUTH_URL'] = 'http://localhost:3000';
-process.env['TRUSTED_ORIGINS'] = 'http://localhost:5174,monostack-kit://';
+process.env['TRUSTED_ORIGINS'] = 'http://localhost:5174,tauri://localhost,monostack-kit://';
 process.env['STORAGE_PROVIDER'] = 'local';
 process.env['STORAGE_LOCAL_DIR'] = storageDir;
 process.env['EMAIL_PROVIDER'] = 'log';
@@ -41,6 +41,8 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
   let app: NestNodeApplication;
   let adapter: NodeAdapter;
 
+  // Running every Drizzle migration in PGlite and compiling AppModule is most of this suite's ~8s
+  // on GitHub runners, too close to Vitest's 10s hook default.
   beforeAll(async () => {
     const [{ AppModule }, { configureApp, createHttpAdapter }] = await Promise.all([
       import('./app.module.js'),
@@ -63,7 +65,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     });
     await configureApp(app);
     await app.init();
-  });
+  }, 30_000);
 
   afterAll(async () => {
     await app.close();
@@ -234,5 +236,39 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     expect(signIn.statusCode).toBe(200);
     const cookie = extractCookies(signIn.headers['set-cookie']);
     expect(cookie).toContain('better-auth.session_token=');
+  });
+
+  it('authenticates the desktop app with a bearer token issued to its Tauri origin', async () => {
+    const preflight = await adapter.inject({
+      method: 'OPTIONS',
+      url: '/v1/users/me',
+      headers: {
+        origin: 'tauri://localhost',
+        'access-control-request-method': 'GET',
+        'access-control-request-headers': 'authorization',
+      },
+    });
+    expect(preflight.headers['access-control-allow-origin']).toBe('tauri://localhost');
+
+    const signIn = await adapter.inject({
+      method: 'POST',
+      url: '/api/auth/sign-in/email',
+      headers: { 'content-type': 'application/json', origin: 'tauri://localhost' },
+      payload: JSON.stringify({ email: 'ada@example.com', password: 'super-secure-password' }),
+    });
+
+    expect(signIn.statusCode).toBe(200);
+    expect(signIn.headers['access-control-expose-headers']).toContain('set-auth-token');
+    const token = signIn.headers['set-auth-token'];
+    expect(token).toEqual(expect.any(String));
+
+    const me = await adapter.inject({
+      method: 'GET',
+      url: '/v1/users/me',
+      headers: { origin: 'tauri://localhost', authorization: `Bearer ${String(token)}` },
+    });
+
+    expect(me.statusCode).toBe(200);
+    expect(userSchema.parse(me.json()).email).toBe('ada@example.com');
   });
 });

@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { clearDesktopAuthToken } from '$/lib/desktop-auth.utils';
 
 export function useSignOut() {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export function useSignOut() {
     },
     // A failed sign-out must still not leave the previous identity cached.
     onSettled: async () => {
+      clearDesktopAuthToken();
       queryClient.clear();
 
       await navigate({ to: '/sign-in', replace: true });

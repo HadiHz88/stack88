@@ -1,7 +1,7 @@
 import { VersioningType } from '@nestjs/common';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 
-import { DEFAULT_API_VERSION, HTTP_ORIGIN_PATTERN } from './app.constants.js';
+import { DEFAULT_API_VERSION, WEB_ORIGIN_PATTERN } from './app.constants.js';
 import {
   createCorsOptions,
   createCsrfOptions,
@@ -26,7 +26,7 @@ export function createHttpAdapter(): NodeAdapter {
 
 export async function configureApp(app: NestNodeApplication): Promise<void> {
   const { trustedOrigins, docs, isProduction } = app.get<AppConfig>(appConfig.KEY);
-  const webOrigins = trustedOrigins.filter((origin) => HTTP_ORIGIN_PATTERN.test(origin));
+  const webOrigins = trustedOrigins.filter((origin) => WEB_ORIGIN_PATTERN.test(origin));
 
   app.use(applyRequestId);
   app.useSecurityHeaders(createSecurityHeadersOptions(isProduction));

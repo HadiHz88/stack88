@@ -1,12 +1,14 @@
 import { createApiClient } from '@monostack-kit/contracts/client';
 
+import { desktopAuthHeaders } from '$/lib/desktop-auth.utils';
 import { env } from '$/lib/env';
 import { getLocale } from '$/lib/i18n/i18n';
 
 const apiClient = createApiClient({
   baseUrl: env.VITE_API_URL,
-  // Session cookies are set by the API on another origin.
+  // Browsers send the API's cross-origin session cookie; the desktop app sends a bearer token.
   credentials: 'include',
+  getHeaders: desktopAuthHeaders,
   getLocale,
 });
 
