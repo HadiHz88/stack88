@@ -1,0 +1,65 @@
+import type { PaginationState, SortingState } from '@tanstack/react-table';
+
+import { TABLE_DEFAULT_PAGE_SIZE, TABLE_DESCENDING_PREFIX } from '../model/table.constants.js';
+import type { TableSearch } from '../model/table.types.js';
+
+export function readSorting(sort: string | undefined): SortingState {
+  if (sort === undefined || sort.length === 0) {
+    return [];
+  }
+
+  const desc = sort.startsWith(TABLE_DESCENDING_PREFIX);
+
+  return [{ id: desc ? sort.slice(TABLE_DESCENDING_PREFIX.length) : sort, desc }];
+}
+
+function writeSorting(sorting: SortingState): string | undefined {
+  const [first] = sorting;
+
+  if (first === undefined) {
+    return undefined;
+  }
+
+  return first.desc ? `${TABLE_DESCENDING_PREFIX}${first.id}` : first.id;
+}
+
+export function readPagination(search: TableSearch): PaginationState {
+  return {
+    pageIndex: (search.page ?? 1) - 1,
+    pageSize: search.pageSize ?? TABLE_DEFAULT_PAGE_SIZE,
+  };
+}
+
+// Defaults are written as `undefined` so the URL only carries what differs from them, and a
+// new page size starts again from the first page.
+export function paginationPatch(next: PaginationState, previous: PaginationState): TableSearch {
+  const sizeChanged = next.pageSize !== previous.pageSize;
+  const pageIndex = sizeChanged ? 0 : next.pageIndex;
+
+  return {
+    page: pageIndex === 0 ? undefined : pageIndex + 1,
+    pageSize: next.pageSize === TABLE_DEFAULT_PAGE_SIZE ? undefined : next.pageSize,
+  };
+}
+
+export function sortingPatch(next: SortingState, defaultSort: string | undefined): TableSearch {
+  const sort = writeSorting(next);
+
+  return { sort: sort === defaultSort ? undefined : sort, page: undefined };
+}
+
+export function searchPatch(query: string): TableSearch {
+  const q = query.trim();
+
+  return { q: q.length === 0 ? undefined : q, page: undefined };
+}
+
+export function pageRange(pagination: PaginationState, rowCount: number) {
+  if (rowCount === 0) {
+    return { from: 0, to: 0 };
+  }
+
+  const from = pagination.pageIndex * pagination.pageSize + 1;
+
+  return { from, to: Math.min(from + pagination.pageSize - 1, rowCount) };
+}

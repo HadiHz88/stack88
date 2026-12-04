@@ -14,8 +14,8 @@ apps/showcase   Astro 7, en/fr through Paraglide JS
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
-                catalogs + helpers), ui (Base UI + Tailwind v4 primitives), utils, ts-config,
-                oxlint-config, tailwind-config
+                catalogs + helpers), ui (Base UI + Tailwind v4 primitives), table (TanStack Table
+                behaviour over ui), utils, ts-config, oxlint-config, tailwind-config
 ```
 
 ## Where code goes
@@ -86,7 +86,8 @@ ConfigType<typeof fooConfig>`.
 
 - Packages never import apps or `infra`. Apps never import each other or `infra`.
 - Shared package DAG: `schemas`, `i18n`, `utils` are pure leaves; `contracts` may depend only on
-  `schemas`.
+  `schemas`; `table` may depend only on `ui`. `ui` is presentational and prop-driven: state, URL
+  sync and data wiring go in a behaviour package such as `table`, never in `ui`.
 - Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
   it (for example `@monostack-kit/contracts/client` shared by `web` and `mobile`).
 - Apps take icons from `@monostack-kit/ui/icons` (Phosphor), never from `@phosphor-icons/react` or

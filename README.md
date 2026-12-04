@@ -21,6 +21,7 @@ packages/
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
   i18n/             Shared JSON translation catalogs (`en`, `fr`) and typed helpers for product apps
   ui/               Base UI + Tailwind v4 web primitives (`@monostack-kit/ui`); built to `dist/`
+  table/            TanStack Table behaviour over ui: URL state, server pagination; built to `dist/`
   utils/            reserved boundary for framework-independent helpers
   ts-config/        TypeScript presets: base, node, web, react-native
   oxlint-config/    oxlint presets: base, node, web, react-native
@@ -94,7 +95,7 @@ Run these from the repo root.
 
 | Command                             | What it does                                                                      |
 | ----------------------------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`                          | every app in watch mode, plus `@monostack-kit/schemas`, `contracts`, `i18n`, `ui` |
+| `pnpm dev`                          | every app in watch mode, and the `schemas`, `contracts`, `i18n`, `ui` and `table` |
 | `pnpm services:up`                  | Postgres and Redis in Docker, returning once both are healthy                     |
 | `pnpm services:down`                | stops them, keeping the database volume                                           |
 | `pnpm services:reset`               | stops them and drops the database volume                                          |
@@ -146,6 +147,8 @@ The working apps and packages document their own conventions:
   `@monostack-kit/schemas`.
 - [`packages/i18n/README.md`](packages/i18n/README.md) — shared JSON translation catalogs.
 - [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
+- [`packages/table/README.md`](packages/table/README.md) — TanStack Table with URL-backed,
+  server-side pagination, sorting and search.
 
 ## Continuous integration
 

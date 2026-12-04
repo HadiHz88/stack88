@@ -1,0 +1,53 @@
+{
+  "name": "@monostack-kit/table",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TanStack Table behaviour for monostack-kit web apps: URL-backed state, server pagination, and table views built from @monostack-kit/ui.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "files": [
+    "dist",
+    "styles.css"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "lint": "pnpm exec oxlint --type-aware .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@monostack-kit/ui": "workspace:*",
+    "@tanstack/react-table": "^9.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@monostack-kit/oxlint-config": "workspace:*",
+    "@monostack-kit/ts-config": "workspace:*",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
+    "happy-dom": "^21.0.4",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

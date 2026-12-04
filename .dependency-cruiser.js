@@ -115,6 +115,21 @@ module.exports = {
       from: { path: '^packages/contracts/' },
       to: { path: '^packages/', pathNot: '^packages/(?:contracts|schemas)/' },
     },
+    {
+      name: 'table-only-imports-ui',
+      comment: 'table may depend only on ui within workspace packages.',
+      severity: 'error',
+      from: { path: '^packages/table/' },
+      to: { path: '^packages/', pathNot: '^packages/(?:table|ui)/' },
+    },
+    {
+      name: 'ui-stays-presentational',
+      comment:
+        'ui is the design system; behaviour packages such as table build on it, not into it.',
+      severity: 'error',
+      from: { path: '^packages/ui/' },
+      to: { path: '^packages/table/' },
+    },
 
     // --- apps/api architecture ---
     {
