@@ -34,11 +34,10 @@ describe('scaffold', () => {
     const files = await listFiles(root);
     const texts = await Promise.all(files.map((file) => read(file).catch(() => '')));
 
-    expect(report.removed).toEqual(['scripts/init-template.mjs']);
+    expect(report.removed).toEqual(['.github/workflows/release.yml']);
     expect(report.edited).toEqual([]);
     expect(await exists(root, 'tooling/create')).toBe(false);
     expect(texts.filter((text) => text.includes('monostack'))).toEqual([]);
-    expect(await read('package.json')).not.toContain('template:init');
     expect(await read('apps/api/package.json')).toContain('"name": "@acme/api"');
     expect(await read('compose.yaml')).toContain('POSTGRES_DB: acme_app');
   });

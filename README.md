@@ -28,8 +28,6 @@ packages/
 tooling/
   cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
   create/           `create-monostack-kit` (npm): scaffolds a new project from a tagged release
-scripts/
-  init-template.mjs one-shot project rename helper (`pnpm template:init`)
 ```
 
 Every app and package has its own README covering its layout and conventions. `AGENTS.md` at the root
@@ -48,27 +46,28 @@ is the working guide for contributors and coding agents.
 
 ## Using this template
 
-1. Create your repository from this template (or clone it) and rename the workspace scope, package
-   names, and default database name in one step:
+1. Scaffold the project. The scaffolder asks which apps to keep, the name and the scope, then
+   renames everything, removes what you dropped, and offers to write `.env` files, install and make
+   the first commit:
 
    ```sh
-   pnpm template:init -- --name my-app --dry-run   # preview changes first
-   pnpm template:init -- --name my-app --remove-self
+   pnpm create monostack-kit my-app
    ```
 
-2. Install dependencies, configure local env files, start Postgres/Redis, migrate, and boot:
+   Every question has a flag (`pnpm create monostack-kit --help`); `--dry-run` shows the result
+   without writing anything. Made the repository with GitHub's "Use this template" instead? Run
+   `pnpm dlx create-monostack-kit --here` inside the clone.
+
+2. Start Postgres/Redis, migrate, and boot:
 
    ```sh
-   pnpm install
-   cp apps/api/.env.example apps/api/.env   # then set BETTER_AUTH_SECRET
-   cp apps/web/.env.example apps/web/.env
    pnpm services:up                         # Postgres and Redis, ready when it returns
    pnpm --filter @my-app/api db:migrate
    pnpm dev
    ```
 
-   If you are working directly in `monostack-kit` without renaming, replace `@my-app` with
-   `@monostack-kit`.
+   If you are working directly in `monostack-kit`, install, copy each app's `.env.example` to
+   `.env` (set `BETTER_AUTH_SECRET` in the API's), and use `@monostack-kit` in place of `@my-app`.
 
 `pnpm services:down` stops them and keeps the data; `pnpm services:reset` throws the database away
 along with the containers, which is the fastest way back to a clean migration run.
@@ -79,7 +78,8 @@ workspace with a `dev` script, so filter down when you only want part of it.
 
 ## Removing an app you don't need
 
-Delete the app's directory under `apps/` (or `infra/`), run `pnpm install` to refresh the lockfile,
+The scaffolder does this for you when you leave an app out. To drop one later, delete the app's
+directory under `apps/` (or `infra/`), run `pnpm install` to refresh the lockfile,
 and clean up any cross-repo references for the app you dropped:
 
 - **`apps/web` or `apps/showcase`:** remove its path from `tsconfig.depcruise.json` (`paths["$/*"]`),
@@ -111,7 +111,6 @@ Run these from the repo root.
 | `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                  |
 | `pnpm kit`                          | code generators, e.g. `pnpm kit generate api-domain blog-posts`                   |
 | `pnpm test:gate`                    | generates into a temp copy of the repo and runs the gate on the result            |
-| `pnpm template:init`                | renames scope, project name, and DB name when starting from this template         |
 | `pnpm clean`                        | removes build output                                                              |
 | `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise`         |
 

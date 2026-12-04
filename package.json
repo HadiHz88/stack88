@@ -18,7 +18,6 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "depcruise": "depcruise --config .dependency-cruiser.js apps packages infra tooling",
-    "template:init": "node scripts/init-template.mjs",
     "kit": "pnpm --filter @monostack-kit/cli --silent build && kit",
     "check": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm knip && pnpm depcruise"
   },
