@@ -13,17 +13,17 @@
     "clean": "rm -rf dist .astro src/.generated project.inlang/cache"
   },
   "dependencies": {
-    "astro": "^7.2.4"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@inlang/paraglide-js": "2.24.1",
-    "@inlang/plugin-i18next": "6.2.6",
+    "@inlang/plugin-i18next": "6.5.5",
     "@monostack-kit/oxlint-config": "workspace:*",
     "@monostack-kit/tailwind-config": "workspace:*",
     "@monostack-kit/ts-config": "workspace:*",
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }

@@ -33,13 +33,13 @@
     "giget": "^3.3.1",
     "ink": "^7.1.1",
     "prettier": "^3.10.1",
-    "react": "^19.2.8"
+    "react": "^19.3.1"
   },
   "devDependencies": {
     "@monostack-kit/oxlint-config": "workspace:*",
     "@monostack-kit/ts-config": "workspace:*",
     "@types/node": "^24.0.0",
-    "@types/react": "^19.2.18",
+    "@types/react": "^19.3.3",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
