@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Badge } from '@monostack-kit/ui';
+import { Badge } from '@stack88/ui';
 
 import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 

@@ -1,14 +1,7 @@
 import type { RowData } from '@tanstack/react-table';
 
-import {
-  Button,
-  Menu,
-  MenuContent,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuTrigger,
-} from '@monostack-kit/ui';
-import { CaretUpDownIcon } from '@monostack-kit/ui/icons';
+import { Button, Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@stack88/ui';
+import { CaretUpDownIcon } from '@stack88/ui/icons';
 
 import { useTableLabels } from '../hooks/useTableLabels.js';
 import { TABLE_PAGE_SIZES } from '../model/table.constants.js';

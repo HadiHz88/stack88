@@ -6,10 +6,9 @@ import { formatOptions, listFiles, reformat } from './tree.utils.js';
 
 function replacements({ name, scope }: ProjectOptions): readonly (readonly [string, string])[] {
   return [
-    ['@monostack-kit', scope],
-    ['monostack-kit', name],
-    ['monostack_kit', name.replaceAll('-', '_')],
-    ['monostack', name],
+    ['@stack88', scope],
+    ['stack88_', `${name.replaceAll('-', '_')}_`],
+    ['stack88', name],
   ];
 }
 

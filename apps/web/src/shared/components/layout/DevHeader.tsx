@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { linkVariants, Separator } from '@monostack-kit/ui';
-import { ArrowLeftIcon } from '@monostack-kit/ui/icons';
+import { linkVariants, Separator } from '@stack88/ui';
+import { ArrowLeftIcon } from '@stack88/ui/icons';
 
 import { BrandLink } from '$/shared/components/layout/BrandLink';
 import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';

@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@monostack-kit/ui';
+import { Button, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@stack88/ui';
 import {
   ArrowCounterClockwiseIcon,
   DotsThreeIcon,
   ProhibitIcon,
   ShieldCheckIcon,
   ShieldSlashIcon,
-} from '@monostack-kit/ui/icons';
+} from '@stack88/ui/icons';
 
 import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 import type { AdminUser } from '$/features/auth/model/auth.types';

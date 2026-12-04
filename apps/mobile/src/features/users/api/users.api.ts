@@ -1,5 +1,5 @@
-import { usersContract } from '@monostack-kit/contracts';
-import type { User } from '@monostack-kit/schemas';
+import { usersContract } from '@stack88/contracts';
+import type { User } from '@stack88/schemas';
 
 import { callEndpoint } from '@/lib/api-client';
 import { authClient } from '@/lib/auth-client';

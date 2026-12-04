@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { userSchema, type User } from '@monostack-kit/schemas';
+import { userSchema, type User } from '@stack88/schemas';
 
 import type { SessionUser } from '../../core/auth/auth.types.js';
 import { toIsoString } from './users.utils.js';

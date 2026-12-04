@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@monostack-kit/ui';
+import { Text } from '@stack88/ui';
 
 import { ActiveSessionsCard } from '$/features/auth/components/ActiveSessionsCard';
 import { ChangePasswordForm } from '$/features/auth/components/ChangePasswordForm';

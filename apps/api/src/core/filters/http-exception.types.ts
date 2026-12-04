@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@monostack-kit/schemas';
+import type { ErrorCode } from '@stack88/schemas';
 
 export type ExceptionBody = string | Record<string, unknown> | undefined;
 

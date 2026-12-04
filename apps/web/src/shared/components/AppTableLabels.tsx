@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TableLabelsProvider } from '@monostack-kit/table';
+import { TableLabelsProvider } from '@stack88/table';
 
 type Props = {
   children: ReactNode;

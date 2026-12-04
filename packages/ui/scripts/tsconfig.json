@@ -1,5 +1,5 @@
 {
-  "extends": "@monostack-kit/ts-config/node.json",
+  "extends": "@stack88/ts-config/node.json",
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"]

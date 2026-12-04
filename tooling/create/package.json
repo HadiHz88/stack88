@@ -1,16 +1,16 @@
 {
-  "name": "create-monostack-kit",
+  "name": "create-stack88",
   "version": "0.0.0",
   "type": "module",
-  "description": "Start a new project from the monostack-kit template: pick the apps, name it, and set it up.",
+  "description": "Start a new project from the stack88 template: pick the apps, name it, and set it up.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HadiHz88/monostack-kit.git",
+    "url": "git+https://github.com/HadiHz88/stack88.git",
     "directory": "tooling/create"
   },
   "bin": {
-    "create-monostack-kit": "./bin/create.js"
+    "create-stack88": "./bin/create.js"
   },
   "files": [
     "bin",
@@ -36,8 +36,8 @@
     "react": "^19.2.8"
   },
   "devDependencies": {
-    "@monostack-kit/oxlint-config": "workspace:*",
-    "@monostack-kit/ts-config": "workspace:*",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.18",
     "typescript": "~6.0.3",

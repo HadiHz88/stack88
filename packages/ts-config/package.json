@@ -1,8 +1,8 @@
 {
-  "name": "@monostack-kit/ts-config",
+  "name": "@stack88/ts-config",
   "version": "0.0.0",
   "private": true,
-  "description": "Reusable TypeScript presets for monostack-kit workspaces.",
+  "description": "Reusable TypeScript presets for stack88 workspaces.",
   "files": [
     "*.json"
   ],

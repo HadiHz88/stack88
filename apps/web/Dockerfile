@@ -5,7 +5,7 @@ ENV TURBO_TELEMETRY_DISABLED=1
 FROM base AS prune
 WORKDIR /repo
 COPY . .
-RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.replace(/^[^0-9]+/, "")')" prune @monostack-kit/web --docker
+RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.replace(/^[^0-9]+/, "")')" prune @stack88/web --docker
 
 FROM base AS build
 ARG VITE_API_URL
@@ -15,7 +15,7 @@ COPY --from=prune /repo/out/json/ .
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 RUN pnpm install --frozen-lockfile
 COPY --from=prune /repo/out/full/ .
-RUN pnpm --filter @monostack-kit/web... build
+RUN pnpm --filter @stack88/web... build
 
 FROM nginx:1.27-alpine AS runtime
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf

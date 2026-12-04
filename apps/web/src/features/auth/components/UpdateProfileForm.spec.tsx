@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { toast } from '@monostack-kit/ui';
+import { toast } from '@stack88/ui';
 
 import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';

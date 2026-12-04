@@ -1,15 +1,15 @@
-# @monostack-kit/showcase
+# @stack88/showcase
 
 Astro 7 static site. Three locales (`en` unprefixed, `fr` under `/fr`, `ar` under `/ar`, right to
 left), translations compiled by Paraglide JS, and one localized content collection. Tailwind v4
-through `@monostack-kit/tailwind-config`, in the same visual language as the web app.
+through `@stack88/tailwind-config`, in the same visual language as the web app.
 
 ```sh
-pnpm --filter @monostack-kit/showcase dev        # http://localhost:4321
-pnpm --filter @monostack-kit/showcase build      # -> dist/
-pnpm --filter @monostack-kit/showcase typecheck  # astro check
-pnpm --filter @monostack-kit/showcase test       # vitest
-pnpm --filter @monostack-kit/showcase run clean  # dist, .astro, generated output, inlang cache
+pnpm --filter @stack88/showcase dev        # http://localhost:4321
+pnpm --filter @stack88/showcase build      # -> dist/
+pnpm --filter @stack88/showcase typecheck  # astro check
+pnpm --filter @stack88/showcase test       # vitest
+pnpm --filter @stack88/showcase run clean  # dist, .astro, generated output, inlang cache
 ```
 
 `run` is required for `clean` only: pnpm 12 has a built-in `clean` command that shadows the script
@@ -120,7 +120,7 @@ produces a fully translated site (verified).
 
 `project.inlang/cache/` still holds Paraglide's own compile-output cache and stays gitignored --
 both by inlang's generated `.gitignore` and by `apps/showcase/.gitignore`, so the rule also holds
-on a fresh clone. `pnpm --filter @monostack-kit/showcase run clean` wipes it.
+on a fresh clone. `pnpm --filter @stack88/showcase run clean` wipes it.
 
 ## Routing
 
@@ -143,7 +143,7 @@ It imports nothing generated, so `tests/i18n/routes.test.ts` covers it without a
 ## Design and right to left
 
 The page uses the shared theme's role tokens, fonts, ledge shadows and raised cards, so it matches
-the web app without depending on `@monostack-kit/ui`. Those are React components, and this site
+the web app without depending on `@stack88/ui`. Those are React components, and this site
 renders none. For the same reason `SiteHeader` and `ArrowIcon` inline the two Phosphor paths they
 need. Reach for `ui` only if a React integration ever arrives.
 

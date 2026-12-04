@@ -30,7 +30,7 @@ jobs:
   # Publishing lives in this workflow rather than one triggered by the tag: a tag pushed with the
   # workflow's own token starts no other workflow.
   publish:
-    name: create-monostack-kit
+    name: create-stack88
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           if [ "v$version" != "$TAG" ]; then
-            echo "::error::Tag $TAG does not match create-monostack-kit $version"
+            echo "::error::Tag $TAG does not match create-stack88 $version"
             exit 1
           fi
 
@@ -71,7 +71,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check
-        run: pnpm exec turbo run lint typecheck test build --filter=create-monostack-kit
+        run: pnpm exec turbo run lint typecheck test build --filter=create-stack88
 
       # pnpm pack turns `workspace:*` into real versions; npm publish handles the OIDC exchange
       # (npm 11.5.1 or newer).

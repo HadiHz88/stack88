@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Branches, pull requests and releases in the monostack-kit template repo — topic branches squash into dev, dev promotes into master, master is the release. Use when branching, opening or merging a pull request, promoting dev, cutting a release, or shipping a hotfix.
+description: Branches, pull requests and releases in the stack88 template repo — topic branches squash into dev, dev promotes into master, master is the release. Use when branching, opening or merging a pull request, promoting dev, cutting a release, or shipping a hotfix.
 ---
 
 # Git workflow
@@ -47,7 +47,7 @@ Done when the squash commit is on `dev` and the topic branch is deleted.
    (below 1.0, `feat` and `!` bump the minor, `fix` the patch) and the `CHANGELOG.md` entry. CI does
    not run on this pull request: the workflow token that opened it starts no other workflow.
 3. Merge it with `gh pr merge --squash`. `release.yml` tags `vx.y.z`, creates the GitHub Release and
-   publishes `create-monostack-kit` to npm. Check the Release workflow run finished green.
+   publishes `create-stack88` to npm. Check the Release workflow run finished green.
 4. Back-merge, so `dev` carries the new version and changelog:
    `gh pr create --base dev --head master --title "chore: sync master into dev"`, then
    `gh pr merge --merge`.

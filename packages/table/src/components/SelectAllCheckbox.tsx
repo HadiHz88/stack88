@@ -1,6 +1,6 @@
 import type { RowData, Table } from '@tanstack/react-table';
 
-import { Checkbox } from '@monostack-kit/ui';
+import { Checkbox } from '@stack88/ui';
 
 import { useTableLabels } from '../hooks/useTableLabels.js';
 import type { ServerTableFeatures } from '../model/table.types.js';

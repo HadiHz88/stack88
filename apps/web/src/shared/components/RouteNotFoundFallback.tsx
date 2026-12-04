@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { buttonVariants, Text } from '@monostack-kit/ui';
+import { buttonVariants, Text } from '@stack88/ui';
 
 export function RouteNotFoundFallback() {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-import { createApiClient } from '@monostack-kit/contracts/client';
+import { createApiClient } from '@stack88/contracts/client';
 
 import { desktopAuthHeaders } from '$/lib/desktop-auth.utils';
 import { env } from '$/lib/env';

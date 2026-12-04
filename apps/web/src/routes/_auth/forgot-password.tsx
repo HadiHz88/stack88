@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { linkVariants } from '@monostack-kit/ui';
-import { ArrowLeftIcon } from '@monostack-kit/ui/icons';
+import { linkVariants } from '@stack88/ui';
+import { ArrowLeftIcon } from '@stack88/ui/icons';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ForgotPasswordForm } from '$/features/auth/components/ForgotPasswordForm';

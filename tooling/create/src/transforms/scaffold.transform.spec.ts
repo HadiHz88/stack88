@@ -48,9 +48,9 @@ describe('scaffold', () => {
       expect(await exists(root, path)).toBe(false);
     }
     expect(await json('package.json')).not.toHaveProperty('version');
-    expect(texts.filter((text) => text.includes('monostack'))).toEqual([]);
+    expect(texts.filter((text) => text.includes('stack88'))).toEqual([]);
     expect(await read('apps/api/package.json')).toContain('"name": "@acme/api"');
-    expect(await read('compose.yaml')).toContain('POSTGRES_DB: acme_app');
+    expect(await read('compose.yaml')).toContain('POSTGRES_DB: acme_app_db');
   });
 
   it('drops every app but the showcase along with its config', async () => {

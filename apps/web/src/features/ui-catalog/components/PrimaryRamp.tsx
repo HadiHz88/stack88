@@ -1,4 +1,4 @@
-import { Text, typography } from '@monostack-kit/ui';
+import { Text, typography } from '@stack88/ui';
 
 import { PRIMARY_RAMP } from '$/features/ui-catalog/model/ui-catalog.constants';
 

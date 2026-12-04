@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import type { User } from '@monostack-kit/schemas';
+import type { User } from '@stack88/schemas';
 
 import { getMe } from '@/features/users/api/users.api';
 

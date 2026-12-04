@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import '@monostack-kit/tailwind-config/theme.css';
-@import '@monostack-kit/ui/styles.css';
-@import '@monostack-kit/table/styles.css';
+@import '@stack88/tailwind-config/theme.css';
+@import '@stack88/ui/styles.css';
+@import '@stack88/table/styles.css';
 
 /* The macOS desktop window draws its traffic lights over the page (`titleBarStyle: Overlay`).
    They stay top-left in Arabic too, so the room made for them uses physical `pl-*`, not `ps-*`. */

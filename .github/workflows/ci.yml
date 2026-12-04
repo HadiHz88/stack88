@@ -40,7 +40,7 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # dependency-cruiser resolves @monostack-kit/schemas through its dist.
+      # dependency-cruiser resolves @stack88/schemas through its dist.
       # typecheck and test get their dependencies built by turbo itself.
       - name: Build packages
         if: matrix.task == 'depcruise'
@@ -49,7 +49,7 @@ jobs:
       # knip resolves `$paraglide/*` in apps/showcase only once its build has generated them.
       - name: Build showcase
         if: matrix.task == 'knip'
-        run: pnpm exec turbo run build --filter=@monostack-kit/showcase
+        run: pnpm exec turbo run build --filter=@stack88/showcase
 
       - name: ${{ matrix.task }}
         run: pnpm ${{ matrix.task }}

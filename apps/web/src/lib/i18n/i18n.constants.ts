@@ -1,11 +1,11 @@
-import arAuth from '@monostack-kit/i18n/locales/ar/auth.json';
-import arCommon from '@monostack-kit/i18n/locales/ar/common.json';
-import enAuth from '@monostack-kit/i18n/locales/en/auth.json';
-import enCommon from '@monostack-kit/i18n/locales/en/common.json';
-import frAuth from '@monostack-kit/i18n/locales/fr/auth.json';
-import frCommon from '@monostack-kit/i18n/locales/fr/common.json';
+import arAuth from '@stack88/i18n/locales/ar/auth.json';
+import arCommon from '@stack88/i18n/locales/ar/common.json';
+import enAuth from '@stack88/i18n/locales/en/auth.json';
+import enCommon from '@stack88/i18n/locales/en/common.json';
+import frAuth from '@stack88/i18n/locales/fr/auth.json';
+import frCommon from '@stack88/i18n/locales/fr/common.json';
 
-export const LOCALE_STORAGE_KEY = 'monostack-kit:locale';
+export const LOCALE_STORAGE_KEY = 'stack88:locale';
 export const I18N_DEFAULT_NS = 'common' as const;
 export const I18N_NAMESPACES = ['common', 'auth'] as const;
 export const I18N_INTERPOLATION_PREFIX = '{';

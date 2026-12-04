@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Text } from '@monostack-kit/ui';
+import { Button, Text } from '@stack88/ui';
 
 import { useSession } from '$/features/auth/hooks/useSession';
 import { useSignOut } from '$/features/auth/hooks/useSignOut';

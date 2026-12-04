@@ -1,21 +1,21 @@
-# @monostack-kit/mobile
+# @stack88/mobile
 
 Expo 57 + React Native app wired to the same backend, Better Auth session layer (`@better-auth/expo`
 
-- `expo-secure-store`), REST contracts (`@monostack-kit/contracts`), Zod schemas
-  (`@monostack-kit/schemas`), and shared translations (`@monostack-kit/i18n`) as `apps/web`.
+- `expo-secure-store`), REST contracts (`@stack88/contracts`), Zod schemas
+  (`@stack88/schemas`), and shared translations (`@stack88/i18n`) as `apps/web`.
 
 There is no `build` script — a native binary build is an EAS concern, and EAS is deferred until an
 Expo account is configured, so the root `pnpm build` skips this workspace.
 
 ```sh
 cp apps/mobile/.env.example apps/mobile/.env
-pnpm --filter @monostack-kit/mobile dev        # expo start
-pnpm --filter @monostack-kit/mobile ios        # expo start --ios
-pnpm --filter @monostack-kit/mobile android    # expo start --android
-pnpm --filter @monostack-kit/mobile test       # vitest unit tests
-pnpm --filter @monostack-kit/mobile typecheck
-pnpm --filter @monostack-kit/mobile run clean  # .expo
+pnpm --filter @stack88/mobile dev        # expo start
+pnpm --filter @stack88/mobile ios        # expo start --ios
+pnpm --filter @stack88/mobile android    # expo start --android
+pnpm --filter @stack88/mobile test       # vitest unit tests
+pnpm --filter @stack88/mobile typecheck
+pnpm --filter @stack88/mobile run clean  # .expo
 ```
 
 `run` is required for `clean` only: pnpm 12 has a built-in `clean` command that shadows the script
@@ -32,13 +32,13 @@ under a filter.
 ## Directory layout
 
 ```text
-app.json                           Expo config (`name`, `slug`, `scheme: "monostack-kit"`)
+app.json                           Expo config (`name`, `slug`, `scheme: "stack88"`)
 index.ts                           registerRootComponent(App)
 App.tsx                            session gate between AuthScreen and ProfileScreen
 src/
   lib/
     env.ts                         Zod-validated EXPO_PUBLIC_API_URL
-    i18n.ts                        i18next + react-i18next over @monostack-kit/i18n (en/fr/ar)
+    i18n.ts                        i18next + react-i18next over @stack88/i18n (en/fr/ar)
     api-client.ts                  contract-typed fetch client forwarding Better Auth cookies + Accept-Language
   features/
     auth/

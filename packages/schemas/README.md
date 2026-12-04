@@ -1,4 +1,4 @@
-# @monostack-kit/schemas
+# @stack88/schemas
 
 The contracts apps share. Zod 4 schemas and the types inferred from them, framework-independent: no
 Nest decorators, no React, no Astro, no database types, nothing that reads the environment. If a
@@ -6,8 +6,8 @@ schema only makes sense inside one app, it belongs in that app (`features/<domai
 beside the domain in the API), not here.
 
 ```sh
-pnpm --filter @monostack-kit/schemas build   # tsc -p tsconfig.build.json -> dist/
-pnpm --filter @monostack-kit/schemas test
+pnpm --filter @stack88/schemas build   # tsc -p tsconfig.build.json -> dist/
+pnpm --filter @stack88/schemas test
 ```
 
 ## Consumers resolve `dist`
@@ -18,7 +18,7 @@ stale or missing. Two ways to stay correct:
 
 - `pnpm dev` at the root runs this package's `dev` script (`tsc --watch`) alongside the apps.
 - `pnpm build` at the root builds packages before apps, so a one-off is
-  `pnpm --filter @monostack-kit/schemas build`.
+  `pnpm --filter @stack88/schemas build`.
 
 ## What is in it
 

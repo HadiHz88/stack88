@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Card, Spinner, Text } from '@monostack-kit/ui';
+import { Card, Spinner, Text } from '@stack88/ui';
 
 export function LoadingCard() {
   const { t } = useTranslation();

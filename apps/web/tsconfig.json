@@ -1,5 +1,5 @@
 {
-  "extends": "@monostack-kit/ts-config/web.json",
+  "extends": "@stack88/ts-config/web.json",
   "compilerOptions": {
     "paths": {
       "$/*": ["./src/*"]

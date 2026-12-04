@@ -1,4 +1,4 @@
-name: monostack-kit
+name: stack88
 
 services:
   postgres:
@@ -7,13 +7,13 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: monostack_kit
+      POSTGRES_DB: stack88_db
     ports:
       - '5432:5432'
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d monostack_kit']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d stack88_db']
       interval: 5s
       timeout: 3s
       retries: 10

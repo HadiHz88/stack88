@@ -1,4 +1,4 @@
-import { Text, typography } from '@monostack-kit/ui';
+import { Text, typography } from '@stack88/ui';
 
 import { PrimaryRamp } from '$/features/ui-catalog/components/PrimaryRamp';
 import { COLOR_TOKEN_GROUPS } from '$/features/ui-catalog/model/ui-catalog.constants';

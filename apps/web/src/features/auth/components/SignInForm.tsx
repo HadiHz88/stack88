@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, FormField, linkVariants, PasswordField } from '@monostack-kit/ui';
+import { Button, Callout, FormField, linkVariants, PasswordField } from '@stack88/ui';
 
 import { useSignIn } from '$/features/auth/hooks/useSignIn';
 

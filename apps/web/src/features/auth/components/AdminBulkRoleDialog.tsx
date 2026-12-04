@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogClose,
-  RadioCard,
-  RadioGroup,
-} from '@monostack-kit/ui';
+import { Button, Dialog, DialogActions, DialogClose, RadioCard, RadioGroup } from '@stack88/ui';
 
 import { ADMIN_ROLE, DEFAULT_USER_ROLE } from '$/features/auth/model/auth.constants';
 import type { AdminUserRole } from '$/features/auth/model/auth.types';

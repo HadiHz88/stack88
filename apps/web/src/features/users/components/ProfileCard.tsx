@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { ApiError } from '@monostack-kit/contracts/client';
-import { Badge, Callout, Card, Spinner, Text } from '@monostack-kit/ui';
+import { ApiError } from '@stack88/contracts/client';
+import { Badge, Callout, Card, Spinner, Text } from '@stack88/ui';
 
 import { useMe } from '$/features/users/hooks/useMe';
 import { useLocale } from '$/shared/hooks/useLocale';

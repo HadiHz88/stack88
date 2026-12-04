@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { SUPPORTED_LOCALES } from '@monostack-kit/i18n';
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 import {
   Avatar,
   Menu,
@@ -14,7 +14,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-} from '@monostack-kit/ui';
+} from '@stack88/ui';
 import {
   DesktopIcon,
   GearSixIcon,
@@ -22,7 +22,7 @@ import {
   SignOutIcon,
   SunIcon,
   TranslateIcon,
-} from '@monostack-kit/ui/icons';
+} from '@stack88/ui/icons';
 
 import { AccountMenuIdentity } from '$/features/auth/components/AccountMenuIdentity';
 import { useAccountMenu } from '$/features/auth/hooks/useAccountMenu';

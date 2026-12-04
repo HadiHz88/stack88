@@ -44,13 +44,13 @@ async function resolveTarget(args: CreateArgs, prompting: boolean, cwd: string):
 
 async function assertUntouchedTemplate(root: string): Promise<void> {
   const manifest = await readFile(join(root, 'package.json'), 'utf8').catch(() => '');
-  if (!manifest.includes('"name": "monostack-kit"')) {
-    throw new CliError(`${root} is not an unrenamed copy of the monostack-kit template.`);
+  if (!manifest.includes('"name": "stack88"')) {
+    throw new CliError(`${root} is not an unrenamed copy of the stack88 template.`);
   }
 }
 
 async function dryRun(source: string, cwd: string, project: ProjectOptions): Promise<void> {
-  const scratch = await mkdtemp(join(tmpdir(), 'create-monostack-kit-'));
+  const scratch = await mkdtemp(join(tmpdir(), 'create-stack88-'));
   try {
     await fetchTemplate(source, scratch, cwd);
     print(<ScaffoldReport report={await scaffold(scratch, project)} setup={undefined} />);

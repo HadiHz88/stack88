@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, buttonVariants, Callout, PasswordField, Text } from '@monostack-kit/ui';
+import { Button, buttonVariants, Callout, PasswordField, Text } from '@stack88/ui';
 
 import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
 

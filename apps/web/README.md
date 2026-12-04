@@ -1,19 +1,19 @@
-# @monostack-kit/web
+# @stack88/web
 
 React 19 + Vite 8 single-page application with React Compiler enabled. TanStack Router for routing,
 TanStack Query for server state, Zustand for client UI state, React Hook Form + Zod 4 for forms,
-better-auth for email/password sessions and admin management, `@monostack-kit/ui` (Base UI +
+better-auth for email/password sessions and admin management, `@stack88/ui` (Base UI +
 Tailwind v4 + Sonner toasts) for primitives, and shared light/dark theme tokens.
 
 ## Running it
 
 ```sh
 cp apps/web/.env.example apps/web/.env
-pnpm --filter @monostack-kit/web dev      # http://localhost:5174
+pnpm --filter @stack88/web dev      # http://localhost:5174
 ```
 
 Signing in needs the API on `http://localhost:3000`; run both with
-`pnpm exec turbo run dev --filter='@monostack-kit/web...' --filter=@monostack-kit/api`, or `pnpm dev`
+`pnpm exec turbo run dev --filter='@stack88/web...' --filter=@stack88/api`, or `pnpm dev`
 at the root.
 
 | Script          | What it does                                              |
@@ -63,10 +63,10 @@ src/
     _auth/forgot-password.tsx     `/forgot-password`
     _auth/reset-password.tsx      `/reset-password?token=...`
     _dev.tsx              Dev-only layout: `beforeLoad` throws `notFound()` outside `vite dev`
-    _dev/ui.tsx           `/ui` — catalogue of every `@monostack-kit/ui` primitive and theme token
+    _dev/ui.tsx           `/ui` — catalogue of every `@stack88/ui` primitive and theme token
   features/<domain>/    Product code, one folder per domain
     api/                Transport: clients and request functions
-    components/         Thin Views; compose `@monostack-kit/ui` and read from a ViewModel hook
+    components/         Thin Views; compose `@stack88/ui` and read from a ViewModel hook
     hooks/              Per-use-case MVVM ViewModels (own forms, queries, mutations, and derived state)
     model/              Schemas, types, constants
     queries/            TanStack Query `queryOptions` factories
@@ -78,7 +78,7 @@ src/
     store/              App-wide client UI stores (e.g. `theme.store.ts`)
     utils/              Pure cross-feature utilities
   lib/                  App-wide infrastructure: env, API client, i18n, query client, router utils
-  styles/global.css     Tailwind entry + `@monostack-kit/tailwind-config` + `@monostack-kit/ui/styles.css`
+  styles/global.css     Tailwind entry + `@stack88/tailwind-config` + `@stack88/ui/styles.css`
   test/vitest.setup.ts  Testing Library jest-dom matchers and DOM cleanup
 src-tauri/              Tauri 2 desktop shell around the built SPA (see Desktop app)
 Dockerfile              Multi-stage static build served by nginx with SPA fallback
@@ -118,7 +118,7 @@ every dev and build run — commit it, never edit it.
 
 ## Tables
 
-Lists use `@monostack-kit/table` (see its README) with their state in the URL: the route's
+Lists use `@stack88/table` (see its README) with their state in the URL: the route's
 `validateSearch` extends `tableSearchSchema` with the screen's filters, its `loaderDeps` and loader
 prefetch the page, and the route hands `search` plus an `onSearchChange` that merges the patch into
 the URL to the feature, which stays router-agnostic. `features/auth` shows the whole path:
@@ -135,7 +135,7 @@ changes, so compiled package code would render stale selection.
 Routes under `_dev/` exist only while `vite dev` runs: `_dev.tsx` throws `notFound()` in
 `beforeLoad` when `env.isDev` is false, so a production build answers them with the not-found page.
 `/ui` renders `features/ui-catalog`, a catalogue of every primitive and token, and is the place to
-check a change to `@monostack-kit/ui` or the theme in both colour schemes. Its copy is English-only
+check a change to `@stack88/ui` or the theme in both colour schemes. Its copy is English-only
 on purpose: it is a tool for whoever works on the kit, not product UI. Route code-splitting keeps it
 in its own lazy chunk; excluding it from the production build entirely is the upgrade path if that
 ever matters.
@@ -186,7 +186,7 @@ view-model hook owns its open state, and unbanning or signing out one device doe
 
 ## Internationalization
 
-`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@monostack-kit/i18n` (`common`
+`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`
 and `auth` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
@@ -205,8 +205,8 @@ top-left in every language, and Latin-only text that may truncate (email address
 
 ## Talking to the API
 
-`lib/api-client.ts` wraps `createApiClient` from `@monostack-kit/contracts/client`. Prefer
-`callEndpoint(contract, options)` for endpoints declared in `@monostack-kit/contracts` — it derives
+`lib/api-client.ts` wraps `createApiClient` from `@stack88/contracts/client`. Prefer
+`callEndpoint(contract, options)` for endpoints declared in `@stack88/contracts` — it derives
 the HTTP method, path params, query string, body type, and Zod response schema from the shared
 contract.
 
@@ -215,7 +215,7 @@ on `errorCode`. better-auth errors are the exception: they arrive in English, so
 `authErrorMessage` maps their codes to `auth` copy (`AUTH_ERROR_KEYS`).
 
 Type the session user from better-auth's client inference (`AuthSession` in
-`features/auth/api/auth-client.ts`), not from `@monostack-kit/schemas`.
+`features/auth/api/auth-client.ts`), not from `@stack88/schemas`.
 
 ## Desktop app (Tauri)
 
@@ -225,8 +225,8 @@ WebKitGTK on Linux). It needs a Rust toolchain (`rustup`) plus the
 [platform prerequisites](https://v2.tauri.app/start/prerequisites/); nothing else in the repo does.
 
 ```sh
-pnpm --filter @monostack-kit/web desktop:dev    # API on :3000 must be running for sign-in
-pnpm --filter @monostack-kit/web desktop:build  # VITE_API_URL is baked into the bundle
+pnpm --filter @stack88/web desktop:dev    # API on :3000 must be running for sign-in
+pnpm --filter @stack88/web desktop:build  # VITE_API_URL is baked into the bundle
 ```
 
 `desktop:dev` starts Vite on 5174 (`--strictPort`) and points the window at it; `desktop:build` runs
@@ -257,7 +257,7 @@ when a feature needs one.
 
 **Icon.** `src-tauri/app-icon.svg` follows Apple's grid: the body is 824 px inside the 1024 px canvas,
 the rest is room for the shadow, so the Dock shows it at the same size as other apps. Regenerate
-with `pnpm --filter @monostack-kit/web exec tauri icon src-tauri/app-icon.svg`, then delete the
+with `pnpm --filter @stack88/web exec tauri icon src-tauri/app-icon.svg`, then delete the
 `android/`, `ios/`, `64x64.png` and Windows Store variants it also writes.
 
 ## Docker
@@ -265,5 +265,5 @@ with `pnpm --filter @monostack-kit/web exec tauri icon src-tauri/app-icon.svg`, 
 Build from the repository root:
 
 ```sh
-docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.example.com -t monostack-kit-web .
+docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.example.com -t stack88-web .
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "@monostack-kit/utils",
+  "name": "@stack88/utils",
   "version": "0.0.0",
   "private": true,
   "description": "Reserved boundary for future framework-independent utilities."

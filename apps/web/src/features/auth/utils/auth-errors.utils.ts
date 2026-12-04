@@ -1,4 +1,4 @@
-import type { Locale } from '@monostack-kit/i18n';
+import type { Locale } from '@stack88/i18n';
 
 import {
   AUTH_ERROR_KEYS,

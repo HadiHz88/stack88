@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "treatConfigHintsAsErrors": true,
-  "ignoreDependencies": ["@monostack-kit/oxlint-config"],
+  "ignoreDependencies": ["@stack88/oxlint-config"],
   "rules": {
     "files": "error",
     "dependencies": "error",

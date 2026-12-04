@@ -1,13 +1,13 @@
-# create-monostack-kit
+# create-stack88
 
 The scaffolder for this template, published to npm. It downloads the template at the tag that
 matches its own version, removes the apps you do not want, renames the workspace, and optionally
 writes `.env` files, installs and commits. It never ships inside the projects it creates.
 
 ```sh
-pnpm create monostack-kit acme-app                         # asks for everything it was not told
-pnpm create monostack-kit acme-app --apps api,web -y --install --git --env
-pnpm create monostack-kit --here                           # in a copy made with "Use this template"
+pnpm create stack88 acme-app                         # asks for everything it was not told
+pnpm create stack88 acme-app --apps api,web -y --install --git --env
+pnpm create stack88 --here                           # in a copy made with "Use this template"
 ```
 
 Every prompt has a flag (`--help` lists them). With `-y`, or without a terminal, it never prompts:
@@ -17,7 +17,7 @@ temporary directory, prints the report and deletes it.
 
 ## What it does, in order
 
-1. **Fetch** — `github:HadiHz88/monostack-kit#v<version>` through giget, skipping `tooling/create`.
+1. **Fetch** — `github:HadiHz88/stack88#v<version>` through giget, skipping `tooling/create`.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
 2. **Template-only files** — `tooling/create`, the release workflow, the release-please config and
@@ -30,8 +30,8 @@ temporary directory, prints the report and deletes it.
    app.
 4. **Desktop shell** — `src-tauri/`, the `desktop:*` scripts, `@tauri-apps/cli` and the README
    section. The browser-safe desktop code in `apps/web/src` stays.
-5. **Rename** — `@monostack-kit` → scope, `monostack-kit` → name, `monostack_kit` → snake name, in
-   every text file; changed files are reformatted because the line widths moved.
+5. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
+   name, in every text file; changed files are reformatted because the line widths moved.
 6. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
    `pnpm install`, then `git init` and one commit when git knows who you are.
 
@@ -79,5 +79,5 @@ both read them. The GitHub settings that go with it:
 
 Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
 version is published by hand: merge the first release pull request (its publish job fails), then
-from the new tag run `pnpm pack` and `npm publish <tarball>`, and name `HadiHz88/monostack-kit` and
+from the new tag run `pnpm pack` and `npm publish <tarball>`, and name `HadiHz88/stack88` and
 `release.yml` as the package's trusted publisher.
