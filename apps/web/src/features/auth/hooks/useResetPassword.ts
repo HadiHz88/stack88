@@ -13,8 +13,10 @@ import {
   authErrorKey,
   authErrorMessage,
 } from '$/features/auth/utils/auth-errors.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useResetPassword(token: string) {
+  const locale = useLocale();
   const form = useForm({
     resolver: zodResolver(resetPasswordFormSchema),
     defaultValues: { newPassword: '' },
@@ -54,6 +56,6 @@ export function useResetPassword(token: string) {
     errorMessage:
       error === null || authErrorField(error, RESET_PASSWORD_ERROR_FIELDS) !== undefined
         ? null
-        : authErrorMessage(error),
+        : authErrorMessage(error, locale),
   };
 }

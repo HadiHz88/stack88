@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, FormField } from '@monostack-kit/ui';
+import { Button, Callout, FormField, PasswordField } from '@monostack-kit/ui';
 
 import { useSignUp } from '$/features/auth/hooks/useSignUp';
 
@@ -10,6 +10,7 @@ type Props = {
 
 export function SignUpForm({ redirect }: Props) {
   const { t } = useTranslation('auth');
+  const { t: tCommon } = useTranslation();
   const { register, onSubmit, fieldErrors, isPending, errorMessage } = useSignUp(redirect);
 
   return (
@@ -27,12 +28,12 @@ export function SignUpForm({ redirect }: Props) {
         label={t('fields.email')}
         type="email"
       />
-      <FormField
+      <PasswordField
         {...register('password')}
         autoComplete="new-password"
         error={fieldErrors.password}
         label={t('fields.password')}
-        type="password"
+        revealLabel={tCommon('showPassword')}
       />
 
       {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}

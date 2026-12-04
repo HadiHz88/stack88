@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { linkVariants } from '@monostack-kit/ui';
+import { ArrowLeftIcon } from '@monostack-kit/ui/icons';
+
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ForgotPasswordForm } from '$/features/auth/components/ForgotPasswordForm';
 import { i18n } from '$/lib/i18n/i18n';
@@ -17,7 +20,8 @@ function ForgotPasswordPage() {
   return (
     <AuthCard
       footer={
-        <Link className="font-medium text-accent" to="/sign-in">
+        <Link className={linkVariants()} to="/sign-in">
+          <ArrowLeftIcon aria-hidden="true" className="size-4 rtl:-scale-x-100" />
           {t('forgotPassword.backToSignIn')}
         </Link>
       }

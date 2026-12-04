@@ -10,8 +10,10 @@ import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
 import { sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useActiveSessions() {
+  const locale = useLocale();
   const { t } = useTranslation('auth');
   const currentSession = useSession();
   const queryClient = useQueryClient();
@@ -57,7 +59,7 @@ export function useActiveSessions() {
     hasOtherSessions: sessions.some((item) => item.id !== currentSessionId),
     revokingToken: revokeMutation.isPending ? revokeMutation.variables : null,
     isRevokingOthers: revokeOthersMutation.isPending,
-    actionErrorMessage: actionError === null ? null : authErrorMessage(actionError),
+    actionErrorMessage: actionError === null ? null : authErrorMessage(actionError, locale),
     revokeSession: revokeMutation.mutate,
     isConfirmingRevokeOthers,
     setConfirmingRevokeOthers,

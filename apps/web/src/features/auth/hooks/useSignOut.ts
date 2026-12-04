@@ -5,8 +5,10 @@ import { authClient } from '$/features/auth/api/auth-client';
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 import { clearDesktopAuthToken } from '$/lib/desktop-auth.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useSignOut() {
+  const locale = useLocale();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -30,6 +32,6 @@ export function useSignOut() {
   return {
     signOut: mutate,
     isPending,
-    errorMessage: error === null ? null : authErrorMessage(error),
+    errorMessage: error === null ? null : authErrorMessage(error, locale),
   };
 }

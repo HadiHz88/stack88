@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { linkVariants } from '@monostack-kit/ui';
+
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { SignInForm } from '$/features/auth/components/SignInForm';
 import { i18n } from '$/lib/i18n/i18n';
@@ -20,7 +22,7 @@ function SignInPage() {
       footer={
         <>
           {t('signIn.noAccount')}{' '}
-          <Link className="font-medium text-accent" search={{ redirect }} to="/sign-up">
+          <Link className={linkVariants()} search={{ redirect }} to="/sign-up">
             {t('signIn.createOne')}
           </Link>
         </>

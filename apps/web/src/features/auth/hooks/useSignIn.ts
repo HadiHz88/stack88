@@ -11,8 +11,10 @@ import type { SignInInput } from '$/features/auth/model/auth.types';
 import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useSignIn(redirect: string | undefined) {
+  const locale = useLocale();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const form = useForm<SignInInput>({
@@ -49,6 +51,6 @@ export function useSignIn(redirect: string | undefined) {
       password: fieldError('password'),
     },
     isPending,
-    errorMessage: error === null ? null : authErrorMessage(error),
+    errorMessage: error === null ? null : authErrorMessage(error, locale),
   };
 }

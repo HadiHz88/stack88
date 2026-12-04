@@ -20,6 +20,13 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(error)).toBe('Ce mot de passe est incorrect.');
   });
 
+  it('translates into the locale it is given, whatever the active language', () => {
+    const error = new AuthRequestError({ code: 'INVALID_PASSWORD', message: 'Invalid password' });
+
+    expect(authErrorMessage(error, 'fr')).toBe('Ce mot de passe est incorrect.');
+    expect(authErrorMessage(new AuthRequestError({ status: 429 }), 'fr')).not.toMatch(/attempts/);
+  });
+
   it('asks the user to wait when rate limited', () => {
     expect(authErrorMessage(new AuthRequestError({ status: 429 }))).toBe(
       'Too many attempts. Wait a moment and try again.',

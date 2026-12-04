@@ -16,8 +16,10 @@ import {
   authErrorKey,
   authErrorMessage,
 } from '$/features/auth/utils/auth-errors.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useChangePassword() {
+  const locale = useLocale();
   const { t } = useTranslation('auth');
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordFormSchema),
@@ -66,6 +68,6 @@ export function useChangePassword() {
     errorMessage:
       error === null || authErrorField(error, CHANGE_PASSWORD_ERROR_FIELDS) !== undefined
         ? null
-        : authErrorMessage(error),
+        : authErrorMessage(error, locale),
   };
 }

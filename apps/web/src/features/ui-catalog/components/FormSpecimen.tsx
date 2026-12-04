@@ -1,4 +1,4 @@
-import { Button, Card, FormField, Input } from '@monostack-kit/ui';
+import { Button, Card, FormField, Input, PasswordField } from '@monostack-kit/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 
@@ -14,11 +14,11 @@ export function FormSpecimen() {
             placeholder="ada@example.com"
             type="email"
           />
-          <FormField
+          <PasswordField
             defaultValue="hunter2"
             error="Use at least 8 characters."
             label="New password"
-            type="password"
+            revealLabel="Show password"
           />
           <Button type="submit">Save changes</Button>
         </div>

@@ -16,8 +16,10 @@ import {
   authErrorMessage,
 } from '$/features/auth/utils/auth-errors.utils';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useSignUp(redirect: string | undefined) {
+  const locale = useLocale();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const form = useForm<SignUpInput>({
@@ -68,6 +70,6 @@ export function useSignUp(redirect: string | undefined) {
     errorMessage:
       error === null || authErrorField(error, SIGN_UP_ERROR_FIELDS) !== undefined
         ? null
-        : authErrorMessage(error),
+        : authErrorMessage(error, locale),
   };
 }

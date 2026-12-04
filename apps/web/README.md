@@ -57,7 +57,7 @@ src/
     _app/index.tsx      `/` — prefetches `meQueryOptions`, greets user, renders `ProfileCard`
     _app/settings.tsx   `/settings` — profile update, password change, active sessions
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
-    _auth.tsx                     Centered layout for signed-out visitors, `beforeLoad` redirect
+    _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
     _auth/sign-in.tsx             `/sign-in`
     _auth/sign-up.tsx             `/sign-up`
     _auth/forgot-password.tsx     `/forgot-password`
@@ -139,7 +139,8 @@ Auth calls throw `AuthRequestError`, which keeps better-auth's `code` and HTTP s
 and network failures; an unmapped code falls back to the server's message. A code that belongs to
 one input (`*_ERROR_FIELDS`, such as a wrong current password) is set on that field with
 `setError` and focused; everything else shows in a danger `Callout` above the submit button.
-Success is a toast, not a callout.
+Success is a toast, not a callout. Hooks pass `useLocale()` to `authErrorMessage`, so the compiler
+recomputes a banner when the language changes instead of keeping the cached string.
 
 ## App shell
 
@@ -147,7 +148,12 @@ Success is a toast, not a callout.
 admins, and a Design link to `/ui` while `vite dev` runs), and an `account` slot. The route fills
 that slot with `features/auth/components/AccountMenu`, which holds settings, theme, language and
 sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
-the labels. Signed-out pages keep `ThemeToggle` and `LocaleSwitcher` in `_auth.tsx` instead.
+the labels.
+
+Signed-out pages render inside `features/auth/components/AuthShell`: a column with the brand,
+`ThemeToggle` and `LocaleSwitcher` above the form, and from `lg` up an `AuthAside` panel that
+lists what the kit ships (stack names in `model/auth-aside.constants.ts`, copy in `auth:aside`).
+Every page opens with `AuthHeading`, the page's only `h1`.
 
 `/settings` stacks `shared/components/layout/SettingsSection` rows: heading and description on the
 left, the feature's card on the right (one column below `lg`). Forms render as `Card` with

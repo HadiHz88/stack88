@@ -1,3 +1,5 @@
+import type { Locale } from '@monostack-kit/i18n';
+
 import {
   AUTH_ERROR_KEYS,
   AUTH_FETCH_ERROR_TEXT,
@@ -34,9 +36,9 @@ export function authErrorField<TField extends string>(
   return typeof code === 'string' && Object.hasOwn(fields, code) ? fields[code] : undefined;
 }
 
-export function authErrorMessage(error: unknown): string {
+export function authErrorMessage(error: unknown, locale?: Locale): string {
   if (error instanceof TypeError) {
-    return i18n.t('errors.network');
+    return i18n.t('errors.network', { lng: locale });
   }
 
   const status = readErrorProperty(error, 'status');
@@ -45,24 +47,24 @@ export function authErrorMessage(error: unknown): string {
   const key = authErrorKey(error);
 
   if (status === 0 || statusText === AUTH_FETCH_ERROR_TEXT) {
-    return i18n.t('errors.network');
+    return i18n.t('errors.network', { lng: locale });
   }
 
   if (key !== undefined) {
-    return i18n.t(key, { ns: 'auth' });
+    return i18n.t(key, { ns: 'auth', lng: locale });
   }
 
   if (status === AUTH_HTTP_TOO_MANY_REQUESTS) {
-    return i18n.t('errors.tooManyRequests');
+    return i18n.t('errors.tooManyRequests', { lng: locale });
   }
 
   if (typeof status === 'number' && status >= AUTH_HTTP_SERVER_ERROR_MIN) {
-    return i18n.t('errors.serviceUnavailable');
+    return i18n.t('errors.serviceUnavailable', { lng: locale });
   }
 
   if (typeof message === 'string' && message.trim().length > 0) {
     return message;
   }
 
-  return i18n.t('errors.unexpected');
+  return i18n.t('errors.unexpected', { lng: locale });
 }

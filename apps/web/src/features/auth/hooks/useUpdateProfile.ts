@@ -12,8 +12,10 @@ import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { updateProfileFormSchema } from '$/features/auth/model/auth.schema';
 import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useUpdateProfile() {
+  const locale = useLocale();
   const { t } = useTranslation('auth');
   const session = useSession();
   const queryClient = useQueryClient();
@@ -46,6 +48,6 @@ export function useUpdateProfile() {
       name: fieldError('name'),
     },
     isPending,
-    errorMessage: error === null ? null : authErrorMessage(error),
+    errorMessage: error === null ? null : authErrorMessage(error, locale),
   };
 }

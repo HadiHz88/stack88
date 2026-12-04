@@ -7,8 +7,10 @@ import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useForgotPassword() {
+  const locale = useLocale();
   const form = useForm({
     resolver: zodResolver(forgotPasswordFormSchema),
     defaultValues: { email: '' },
@@ -38,6 +40,6 @@ export function useForgotPassword() {
     isPending,
     isSuccess,
     submittedEmail: variables ?? '',
-    errorMessage: error === null ? null : authErrorMessage(error),
+    errorMessage: error === null ? null : authErrorMessage(error, locale),
   };
 }

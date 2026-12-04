@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { buttonVariants } from '@monostack-kit/ui';
+
 import { AuthCard } from '$/features/auth/components/AuthCard';
+import { AuthHeading } from '$/features/auth/components/AuthHeading';
 import { ResetPasswordForm } from '$/features/auth/components/ResetPasswordForm';
 import { resetPasswordSearchSchema } from '$/features/auth/model/auth.schema';
 import { i18n } from '$/lib/i18n/i18n';
@@ -19,17 +22,12 @@ function ResetPasswordPage() {
 
   if (!token || error) {
     return (
-      <div className="space-y-6 text-center">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {t('resetPassword.missingTokenTitle')}
-          </h1>
-          <p className="text-sm text-muted">{t('resetPassword.missingTokenBody')}</p>
-        </div>
-        <Link
-          className="inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-white"
-          to="/forgot-password"
-        >
+      <div className="space-y-6">
+        <AuthHeading
+          subtitle={t('resetPassword.missingTokenBody')}
+          title={t('resetPassword.missingTokenTitle')}
+        />
+        <Link className={buttonVariants({ variant: 'primary' })} to="/forgot-password">
           {t('resetPassword.requestNewLink')}
         </Link>
       </div>

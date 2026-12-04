@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, buttonVariants, Callout, FormField, Text } from '@monostack-kit/ui';
+import { Button, buttonVariants, Callout, PasswordField, Text } from '@monostack-kit/ui';
 
 import { useResetPassword } from '$/features/auth/hooks/useResetPassword';
 
@@ -11,6 +11,7 @@ type Props = {
 
 export function ResetPasswordForm({ token }: Props) {
   const { t } = useTranslation('auth');
+  const { t: tCommon } = useTranslation();
   const { register, onSubmit, fieldErrors, isPending, isSuccess, errorMessage } =
     useResetPassword(token);
 
@@ -32,12 +33,12 @@ export function ResetPasswordForm({ token }: Props) {
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void onSubmit(event)}>
-      <FormField
+      <PasswordField
         {...register('newPassword')}
         autoComplete="new-password"
         error={fieldErrors.newPassword}
         label={t('fields.newPassword')}
-        type="password"
+        revealLabel={tCommon('showPassword')}
       />
 
       {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
