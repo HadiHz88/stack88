@@ -296,7 +296,9 @@ module.exports = {
     // Skip app build output, which mirrors source and inflates the graph.
     // packages/*/dist is kept: it is what consumers actually resolve to, so
     // excluding it would silently drop every shared-package edge.
-    exclude: { path: '^apps/[^/]+/(dist|[.]astro|[.]expo|src/[.]generated)/|(^|/)coverage/' },
+    exclude: {
+      path: '^apps/[^/]+/(dist|[.]astro|[.]expo|src/[.]generated|src-tauri/target)/|(^|/)coverage/',
+    },
     doNotFollow: { path: ['node_modules'] },
     moduleSystems: ['cjs', 'es6'],
     tsPreCompilationDeps: 'specify',
