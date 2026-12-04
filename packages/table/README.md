@@ -25,7 +25,8 @@ A table then takes three steps:
 2. **Columns.** Build them with `createServerColumnHelper<Row>()`. A sortable column's id is the
    field name the API sorts by; `meta.className` styles both its header and cells, and
    `meta.label` names it in the columns menu when the header is not a string.
-   `createSelectionColumn<Row>()` adds the checkbox column.
+   `createSelectionColumn<Row>((row) => row.name)` adds the checkbox column; the function names
+   each row in its checkbox label ("Select Ada Lovelace").
 3. **Table.** `useServerTable({ data, columns, rowCount, search, onSearchChange, getRowId })`
    returns the table, and `<DataTable table={table} />` renders the toolbar, the table and the
    pagination.

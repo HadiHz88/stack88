@@ -4,7 +4,7 @@ export const TEST_TABLE_LABELS: TableLabels = {
   search: 'Search people',
   columns: 'Columns',
   selectAll: 'Select all rows',
-  selectRow: 'Select row',
+  selectRow: (name) => `Select ${name}`,
   selected: (count) => `${count} selected`,
   pagination: 'Pages',
   previousPage: 'Previous page',

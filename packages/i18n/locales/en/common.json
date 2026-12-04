@@ -42,7 +42,7 @@
     "search": "Search…",
     "columns": "Columns",
     "selectAll": "Select all rows on this page",
-    "selectRow": "Select row",
+    "selectRow": "Select {name}",
     "selected_one": "{count} selected",
     "selected_other": "{count} selected",
     "pagination": "Pagination",

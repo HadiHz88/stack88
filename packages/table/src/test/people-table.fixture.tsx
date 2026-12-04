@@ -20,7 +20,7 @@ const PEOPLE: Person[] = Array.from({ length: 45 }, (_, index) => ({
 const helper = createServerColumnHelper<Person>();
 
 const COLUMNS = helper.columns([
-  createSelectionColumn<Person>(),
+  createSelectionColumn<Person>((person) => person.name),
   helper.accessor('name', { header: 'Name' }),
   helper.accessor('email', { header: 'Email', enableSorting: false }),
 ]);

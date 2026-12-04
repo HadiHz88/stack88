@@ -16,7 +16,7 @@ export function AppTableLabels({ children }: Props) {
         search: t('table.search'),
         columns: t('table.columns'),
         selectAll: t('table.selectAll'),
-        selectRow: t('table.selectRow'),
+        selectRow: (name) => t('table.selectRow', { name }),
         selected: (count) => t('table.selected', { count }),
         pagination: t('table.pagination'),
         previousPage: t('table.previousPage'),

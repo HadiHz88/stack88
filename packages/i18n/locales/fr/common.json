@@ -42,7 +42,7 @@
     "search": "Rechercher…",
     "columns": "Colonnes",
     "selectAll": "Sélectionner toutes les lignes de la page",
-    "selectRow": "Sélectionner la ligne",
+    "selectRow": "Sélectionner {name}",
     "selected_one": "{count} ligne sélectionnée",
     "selected_other": "{count} lignes sélectionnées",
     "pagination": "Pagination",

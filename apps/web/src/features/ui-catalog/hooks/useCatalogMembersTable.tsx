@@ -28,7 +28,7 @@ export function useCatalogMembersTable() {
   const table = useServerTable({
     data: page.rows,
     columns: column.columns([
-      createSelectionColumn<CatalogMember>(),
+      createSelectionColumn<CatalogMember>((member) => member.name),
       column.accessor('name', {
         header: 'Member',
         enableHiding: false,

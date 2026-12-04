@@ -36,7 +36,7 @@ export type TableLabels = {
   search: string;
   columns: string;
   selectAll: string;
-  selectRow: string;
+  selectRow: (name: string) => string;
   selected: (count: number) => string;
   pagination: string;
   previousPage: string;

@@ -58,7 +58,7 @@ describe('DataTable', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Select all rows' }));
 
     expect(screen.getByText('20 selected')).toBeInTheDocument();
-    expect(screen.getAllByRole('checkbox', { name: 'Select row' })[0]).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Select Person 1' })).toBeChecked();
 
     await user.click(screen.getByRole('button', { name: 'Next page' }));
 
