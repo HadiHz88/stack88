@@ -41,6 +41,8 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
   let app: NestNodeApplication;
   let adapter: NodeAdapter;
 
+  // Running every Drizzle migration in PGlite and compiling AppModule is most of this suite's ~8s
+  // on GitHub runners, too close to Vitest's 10s hook default.
   beforeAll(async () => {
     const [{ AppModule }, { configureApp, createHttpAdapter }] = await Promise.all([
       import('./app.module.js'),
@@ -63,7 +65,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     });
     await configureApp(app);
     await app.init();
-  });
+  }, 30_000);
 
   afterAll(async () => {
     await app.close();
