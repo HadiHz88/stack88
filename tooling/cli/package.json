@@ -1,5 +1,5 @@
 {
-  "name": "@monostack-kit/cli",
+  "name": "@stack88/cli",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,8 +26,8 @@
     "typescript": "~6.0.3"
   },
   "devDependencies": {
-    "@monostack-kit/oxlint-config": "workspace:*",
-    "@monostack-kit/ts-config": "workspace:*",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.18",
     "vitest": "^5.1.2"

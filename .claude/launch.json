@@ -4,19 +4,19 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@monostack-kit/web", "dev"],
+      "runtimeArgs": ["--filter", "@stack88/web", "dev"],
       "port": 5174
     },
     {
       "name": "api",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@monostack-kit/api", "dev"],
+      "runtimeArgs": ["--filter", "@stack88/api", "dev"],
       "port": 3000
     },
     {
       "name": "showcase",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@monostack-kit/showcase", "dev"],
+      "runtimeArgs": ["--filter", "@stack88/showcase", "dev"],
       "port": 4321
     }
   ]

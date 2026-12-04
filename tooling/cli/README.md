@@ -1,4 +1,4 @@
-# @monostack-kit/cli
+# @stack88/cli
 
 The `kit` command: generators that write code the way this repository expects it, so the result
 passes `pnpm check` without hand edits. It ships inside every project made from the template, and
@@ -34,7 +34,7 @@ writes nothing.
 It updates `packages/schemas/src/index.ts`, `packages/contracts/src/index.ts`,
 `apps/api/src/app.module.ts`, and with `--table` `apps/api/src/database/schema/index.ts`. It refuses
 to overwrite a file that exists or to register a module twice. Migrations stay a manual step:
-`pnpm --filter @monostack-kit/api db:generate`, printed with the other next steps.
+`pnpm --filter @stack88/api db:generate`, printed with the other next steps.
 
 ## How it is built
 
@@ -52,7 +52,7 @@ together.
 
 ## Tests
 
-- `pnpm --filter @monostack-kit/cli test` — unit tests and snapshots of every generated file.
+- `pnpm --filter @stack88/cli test` — unit tests and snapshots of every generated file.
   Update snapshots with `vitest run -u` when a template changes on purpose.
 - `pnpm test:gate` — copies the working tree to a temp directory, installs offline from the local
   pnpm store, generates a table-backed and a plain domain, then runs build, typecheck, lint and

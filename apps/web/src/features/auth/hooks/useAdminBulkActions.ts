@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toast } from '@monostack-kit/ui';
+import { toast } from '@stack88/ui';
 
 import { banUsers, setUsersRole } from '$/features/auth/api/admin-users.api';
 import { AUTH_QUERY_KEYS, DEFAULT_USER_ROLE } from '$/features/auth/model/auth.constants';

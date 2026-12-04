@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { ERROR_CODES, type ErrorCode } from '@monostack-kit/schemas';
+import { ERROR_CODES, type ErrorCode } from '@stack88/schemas';
 
 export const STATUS_ERROR_CODES: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ERROR_CODES.BAD_REQUEST,

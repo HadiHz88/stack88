@@ -1,6 +1,6 @@
 import type { RowData } from '@tanstack/react-table';
 
-import { Pagination } from '@monostack-kit/ui';
+import { Pagination } from '@stack88/ui';
 
 import { useTableLabels } from '../hooks/useTableLabels.js';
 import type { ServerTable } from '../model/table.types.js';

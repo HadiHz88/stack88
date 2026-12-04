@@ -7,7 +7,7 @@ afterEach(async () => {
 });
 
 describe('mobile i18next instance', () => {
-  it('switches locales and interpolates shared @monostack-kit/i18n catalogs', async () => {
+  it('switches locales and interpolates shared @stack88/i18n catalogs', async () => {
     expect(getLocale()).toBe('en');
     expect(i18n.t('signIn.title', { ns: 'auth' })).toBe('Sign in');
 

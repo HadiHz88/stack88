@@ -1,5 +1,5 @@
 {
-  "name": "@monostack-kit/infra",
+  "name": "@stack88/infra",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "@pulumi/pulumi": "^3.259.0"
   },
   "devDependencies": {
-    "@monostack-kit/oxlint-config": "workspace:*",
-    "@monostack-kit/ts-config": "workspace:*",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
     "@types/node": "^24.0.0",
     "typescript": "~6.0.3"
   }

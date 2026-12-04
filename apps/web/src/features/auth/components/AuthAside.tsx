@@ -1,12 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@monostack-kit/ui';
-import {
-  BrowserIcon,
-  DeviceMobileIcon,
-  HardDrivesIcon,
-  PackageIcon,
-} from '@monostack-kit/ui/icons';
+import { Text } from '@stack88/ui';
+import { BrowserIcon, DeviceMobileIcon, HardDrivesIcon, PackageIcon } from '@stack88/ui/icons';
 
 import { AuthAsidePlate } from '$/features/auth/components/AuthAsidePlate';
 import { AUTH_ASIDE_STACKS } from '$/features/auth/model/auth-aside.constants';

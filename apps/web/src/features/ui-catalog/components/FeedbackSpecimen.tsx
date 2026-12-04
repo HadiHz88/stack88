@@ -1,4 +1,4 @@
-import { Badge, Button, Callout, Card, Spinner, Text, toast } from '@monostack-kit/ui';
+import { Badge, Button, Callout, Card, Spinner, Text, toast } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 import {

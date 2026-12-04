@@ -1,4 +1,4 @@
-# @monostack-kit/i18n
+# @stack88/i18n
 
 Shared JSON translation catalogs and locale constants consumed by `apps/api` (`@nestjs/i18n`),
 `apps/web` (`i18next` + `react-i18next`), and `apps/mobile` (`i18next` + `react-i18next`).
@@ -38,7 +38,7 @@ line.
 namespace keeps the API's dictionary apart from the apps' UI copy in `common` and `auth`, which
 the API never sends.
 
-- `codes` holds one message per `ERROR_CODES` entry of `@monostack-kit/schemas`, keyed by the code
+- `codes` holds one message per `ERROR_CODES` entry of `@stack88/schemas`, keyed by the code
   itself: `errors.codes.NOT_FOUND`. There is no mapping table to keep in sync; the API types
   `errors.codes.${ErrorCode}` against the English catalog, so a code without copy fails its
   typecheck.

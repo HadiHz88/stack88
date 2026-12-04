@@ -1,7 +1,7 @@
 import { STATUS_CODES } from 'node:http';
 import { HttpStatus, type HttpException } from '@nestjs/common';
 
-import { ERROR_CODES, type ApiErrorBody, type ErrorCode } from '@monostack-kit/schemas';
+import { ERROR_CODES, type ApiErrorBody, type ErrorCode } from '@stack88/schemas';
 
 import { DEFAULT_ERROR_LABEL, STATUS_ERROR_CODES } from './http-exception.constants.js';
 import type {

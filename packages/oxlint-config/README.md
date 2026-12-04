@@ -1,4 +1,4 @@
-# @monostack-kit/oxlint-config
+# @stack88/oxlint-config
 
 Shared Oxlint presets and custom architecture lint rules (`plugins/architecture.plugin.mjs`).
 `base.json` sets strict type-aware correctness, complexity/size caps (`max-lines: 150`,
@@ -27,6 +27,6 @@ as a package specifier:
 scripts pass no `--config` flag. A config named anything else — `oxlint.json`, `oxlintrc.json` — is
 silently ignored: the command still exits 0, having checked nothing but oxlint's defaults.
 
-Run the architecture plugin's `RuleTester` suite with `pnpm --filter @monostack-kit/oxlint-config test`.
+Run the architecture plugin's `RuleTester` suite with `pnpm --filter @stack88/oxlint-config test`.
 Turborepo tracks `packages/oxlint-config/*.json` and `packages/oxlint-config/plugins/*` in
 `globalDependencies`, so editing a preset or rule invalidates every cached `lint` result.

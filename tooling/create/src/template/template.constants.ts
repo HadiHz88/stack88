@@ -1,4 +1,4 @@
-export const TEMPLATE_REPOSITORY = 'github:HadiHz88/monostack-kit';
+export const TEMPLATE_REPOSITORY = 'github:HadiHz88/stack88';
 
 export const SCAFFOLDER_DIRECTORY = 'tooling/create';
 

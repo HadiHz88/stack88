@@ -1,4 +1,4 @@
-import { Avatar, Text } from '@monostack-kit/ui';
+import { Avatar, Text } from '@stack88/ui';
 
 type AccountMenuIdentityProps = {
   name: string;

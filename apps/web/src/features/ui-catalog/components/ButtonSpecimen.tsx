@@ -1,5 +1,5 @@
-import { Button, Card } from '@monostack-kit/ui';
-import { PlusIcon } from '@monostack-kit/ui/icons';
+import { Button, Card } from '@stack88/ui';
+import { PlusIcon } from '@stack88/ui/icons';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '$/features/ui-catalog/model/ui-catalog.constants';

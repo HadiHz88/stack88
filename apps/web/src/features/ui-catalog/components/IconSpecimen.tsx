@@ -1,4 +1,4 @@
-import { Card, Text } from '@monostack-kit/ui';
+import { Card, Text } from '@stack88/ui';
 import {
   BellIcon,
   CalendarBlankIcon,
@@ -10,7 +10,7 @@ import {
   SignOutIcon,
   UserCircleIcon,
   UsersThreeIcon,
-} from '@monostack-kit/ui/icons';
+} from '@stack88/ui/icons';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 import { ICON_WEIGHTS } from '$/features/ui-catalog/model/ui-catalog.constants';

@@ -1,7 +1,7 @@
 import type { FetchQueryOptions, QueryClient, QueryKey } from '@tanstack/react-query';
 
-import { ApiError } from '@monostack-kit/contracts/client';
-import { ERROR_CODES } from '@monostack-kit/schemas';
+import { ApiError } from '@stack88/contracts/client';
+import { ERROR_CODES } from '@stack88/schemas';
 
 import {
   HTTP_CLIENT_ERROR_MAX,

@@ -13,7 +13,7 @@
     "<BUILTIN_MODULES>",
     "<THIRD_PARTY_MODULES>",
     "",
-    "^@monostack-kit/(.*)$",
+    "^@stack88/(.*)$",
     "",
     "^\\$paraglide/(.*)$",
     "^\\$/(.*)$",

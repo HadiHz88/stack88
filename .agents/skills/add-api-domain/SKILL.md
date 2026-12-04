@@ -14,7 +14,7 @@ Follow this sequence so the new domain passes `oxlint`, `depcruise`, `knip`, and
 `--table` a Drizzle table plus row mapping) and updates both package indexes, `app.module.ts`, and the
 table index. Add `--dry-run` to see the files first. Then extend the generated files by hand (more
 fields, endpoints, smoke tests) following the rest of this guide, and run
-`pnpm --filter @monostack-kit/api db:generate` if you added a table.
+`pnpm --filter @stack88/api db:generate` if you added a table.
 
 ## 1. Shared schemas (`packages/schemas`)
 
@@ -31,7 +31,7 @@ Add role-suffixed files under `packages/schemas/src/`:
 Add `packages/contracts/src/<domain>.contract.ts` using `defineEndpoint`:
 
 ```ts
-import { createPostSchema, postSchema } from '@monostack-kit/schemas';
+import { createPostSchema, postSchema } from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 
@@ -47,7 +47,7 @@ export const postsContract = {
 
 - Re-export explicitly from `packages/contracts/src/index.ts`.
 - Rebuild shared packages before typechecking apps:
-  `pnpm --filter @monostack-kit/schemas --filter @monostack-kit/contracts build`
+  `pnpm --filter @stack88/schemas --filter @stack88/contracts build`
 
 ## 3. NestJS domain (`apps/api/src/api/<domain>/`)
 
@@ -88,8 +88,8 @@ create(
 ## 6. Verify
 
 ```bash
-pnpm --filter @monostack-kit/api typecheck
-pnpm --filter @monostack-kit/api lint
-pnpm --filter @monostack-kit/api test
+pnpm --filter @stack88/api typecheck
+pnpm --filter @stack88/api lint
+pnpm --filter @stack88/api test
 pnpm check
 ```

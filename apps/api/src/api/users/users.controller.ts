@@ -6,8 +6,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
-import { usersContract } from '@monostack-kit/contracts';
-import type { User } from '@monostack-kit/schemas';
+import { usersContract } from '@stack88/contracts';
+import type { User } from '@stack88/schemas';
 
 import { Session } from '../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../core/auth/auth.types.js';

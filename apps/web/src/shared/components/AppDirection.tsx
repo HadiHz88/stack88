@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { localeDirection } from '@monostack-kit/i18n';
-import { DirectionProvider } from '@monostack-kit/ui';
+import { localeDirection } from '@stack88/i18n';
+import { DirectionProvider } from '@stack88/ui';
 
 import { useLocale } from '$/shared/hooks/useLocale';
 

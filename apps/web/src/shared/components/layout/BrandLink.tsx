@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { StackIcon } from '@monostack-kit/ui/icons';
+import { StackIcon } from '@stack88/ui/icons';
 
 export function BrandLink() {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-# monostack-kit
+# stack88
 
 A TypeScript monorepo template: several independently deployable applications on one pnpm workspace,
 sharing Zod contracts, REST endpoint descriptors, i18n catalogs, and tool presets through
@@ -11,7 +11,7 @@ and CI so a feature can start in any of them without first deciding on infrastru
 ```text
 apps/
   api/        NestJS 12.6 (@nestjs/platform-node), SWC, Drizzle 1.0 RC, better-auth — port 3000
-  web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @monostack-kit/ui — port 5174
+  web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @stack88/ui — port 5174
               Tauri 2 desktop shell in src-tauri/
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
@@ -20,7 +20,7 @@ packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
   i18n/             Shared JSON translation catalogs (`en`, `fr`) and typed helpers for product apps
-  ui/               Base UI + Tailwind v4 web primitives (`@monostack-kit/ui`); built to `dist/`
+  ui/               Base UI + Tailwind v4 web primitives (`@stack88/ui`); built to `dist/`
   table/            TanStack Table behaviour over ui: URL state, server pagination; built to `dist/`
   utils/            reserved boundary for framework-independent helpers
   ts-config/        TypeScript presets: base, node, web, react-native
@@ -28,7 +28,7 @@ packages/
   tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
 tooling/
   cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
-  create/           `create-monostack-kit` (npm): scaffolds a new project from a tagged release
+  create/           `create-stack88` (npm): scaffolds a new project from a tagged release
 ```
 
 Every app and package has its own README covering its layout and conventions. `AGENTS.md` at the root
@@ -52,12 +52,12 @@ is the working guide for contributors and coding agents.
    the first commit:
 
    ```sh
-   pnpm create monostack-kit my-app
+   pnpm create stack88 my-app
    ```
 
-   Every question has a flag (`pnpm create monostack-kit --help`); `--dry-run` shows the result
+   Every question has a flag (`pnpm create stack88 --help`); `--dry-run` shows the result
    without writing anything. Made the repository with GitHub's "Use this template" instead? Run
-   `pnpm dlx create-monostack-kit --here` inside the clone.
+   `pnpm dlx create-stack88 --here` inside the clone.
 
 2. Start Postgres/Redis, migrate, and boot:
 
@@ -67,8 +67,8 @@ is the working guide for contributors and coding agents.
    pnpm dev
    ```
 
-   If you are working directly in `monostack-kit`, install, copy each app's `.env.example` to
-   `.env` (set `BETTER_AUTH_SECRET` in the API's), and use `@monostack-kit` in place of `@my-app`.
+   If you are working directly in `stack88`, install, copy each app's `.env.example` to
+   `.env` (set `BETTER_AUTH_SECRET` in the API's), and use `@stack88` in place of `@my-app`.
 
 `pnpm services:down` stops them and keeps the data; `pnpm services:reset` throws the database away
 along with the containers, which is the fastest way back to a clean migration run.
@@ -123,14 +123,14 @@ or an environment variable as CI sets.
 Run one app with its workspace dependencies watched via Turborepo:
 
 ```sh
-pnpm exec turbo run dev --filter='@monostack-kit/web...'
+pnpm exec turbo run dev --filter='@stack88/web...'
 ```
 
 Note: pnpm has a built-in `clean` command that shadows workspace scripts under `--filter`, so an
 app's `clean` script needs an explicit `run`:
 
 ```sh
-pnpm --filter @monostack-kit/showcase run clean   # `pnpm clean` at the root is fine
+pnpm --filter @stack88/showcase run clean   # `pnpm clean` at the root is fine
 ```
 
 ## Where things live
@@ -141,14 +141,14 @@ The working apps and packages document their own conventions:
   modules (`@nestjs/drizzle`, `@nestjs/cache-manager`, `@nestjs/mail`, `@nestjs/storage`,
   `@nestjs/i18n`, `@nestjs/terminus`, `@nestjs/throttler`), better-auth, Scalar `/docs`, and Docker.
 - [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, MVVM
-  ViewModel hooks, `$/*`, auth/settings/admin flows, `@monostack-kit/ui`, `@monostack-kit/i18n`,
+  ViewModel hooks, `$/*`, auth/settings/admin flows, `@stack88/ui`, `@stack88/i18n`,
   contract-typed `callEndpoint`, the Tauri desktop app, and Docker.
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
-  shared contracts, `@monostack-kit/i18n`, and auth/profile screens.
+  shared contracts, `@stack88/i18n`, and auth/profile screens.
 - [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, locale-prefixed routing,
   and localized content collections.
 - [`packages/contracts/README.md`](packages/contracts/README.md) — REST endpoint descriptors over
-  `@monostack-kit/schemas`.
+  `@stack88/schemas`.
 - [`packages/i18n/README.md`](packages/i18n/README.md) — shared JSON translation catalogs.
 - [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
 - [`packages/table/README.md`](packages/table/README.md) — TanStack Table with URL-backed,

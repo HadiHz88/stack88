@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, Card, FormField } from '@monostack-kit/ui';
+import { Button, Callout, Card, FormField } from '@stack88/ui';
 
 import { useUpdateProfile } from '$/features/auth/hooks/useUpdateProfile';
 

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
 import { html, Mailer } from '@nestjs/mail';
 
-import { DEFAULT_LOCALE, localeDirection, matchLocale } from '@monostack-kit/i18n';
+import { DEFAULT_LOCALE, localeDirection, matchLocale } from '@stack88/i18n';
 
 import { parseAcceptLanguage } from '../i18n/accept-language.utils.js';
 import type { AuthActionMailInput, AuthActionTemplateKey } from './mail.types.js';

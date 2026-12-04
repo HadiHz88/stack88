@@ -1,5 +1,5 @@
-import type { EndpointContract, EndpointResponse } from '@monostack-kit/contracts';
-import { createApiClient, type CallEndpointOptions } from '@monostack-kit/contracts/client';
+import type { EndpointContract, EndpointResponse } from '@stack88/contracts';
+import { createApiClient, type CallEndpointOptions } from '@stack88/contracts/client';
 
 import { env } from './env';
 import { getLocale } from './i18n/i18n';

@@ -1,4 +1,4 @@
-# @monostack-kit/utils
+# @stack88/utils
 
 A reserved boundary, deliberately empty: no code, no build, no dependencies. It exists so that the
 first helper two apps need has an obvious home instead of being copied.
@@ -13,5 +13,5 @@ that reads configuration, and anything only one app uses — an app-local `lib/`
 
 Promote a helper only when that second consumer exists. Moving it means adding a build here
 (mirroring `packages/schemas`: `tsc` to `dist`, `exports` pointing at it) and importing through
-`@monostack-kit/utils`. Domain rules stay in `@monostack-kit/schemas` instead: a bound expressed as a
+`@stack88/utils`. Domain rules stay in `@stack88/schemas` instead: a bound expressed as a
 schema is checked at runtime, a bound expressed as a helper is not.

@@ -1,1 +1,1 @@
-export const OBSERVE_SERVICE_ID = 'monostack-kit-api';
+export const OBSERVE_SERVICE_ID = 'stack88-api';

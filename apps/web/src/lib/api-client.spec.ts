@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { defineEndpoint } from '@monostack-kit/contracts';
-import { ApiError } from '@monostack-kit/contracts/client';
+import { defineEndpoint } from '@stack88/contracts';
+import { ApiError } from '@stack88/contracts/client';
 
 import { setLocale } from '$/lib/i18n/i18n';
 

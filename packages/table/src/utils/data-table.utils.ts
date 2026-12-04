@@ -1,6 +1,6 @@
 import type { AriaAttributes } from 'react';
 
-import type { TableSortDirection } from '@monostack-kit/ui';
+import type { TableSortDirection } from '@stack88/ui';
 
 export function ariaSort(
   canSort: boolean,

@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { envSchema, parseEnv } from './env.schema.js';
 
 const valid = {
-  DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/monostack_kit',
+  DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/stack88_db',
   BETTER_AUTH_SECRET: 'a'.repeat(32),
   BETTER_AUTH_URL: 'http://localhost:3000',
   TRUSTED_ORIGINS: 'http://localhost:5174',
 };
 
 const s3 = {
-  S3_BUCKET: 'monostack-kit',
+  S3_BUCKET: 'stack88',
   S3_REGION: 'eu-west-3',
   S3_ACCESS_KEY_ID: 'key-id',
   S3_SECRET_ACCESS_KEY: 'secret',
@@ -30,13 +30,13 @@ describe('parseEnv', () => {
   it('normalizes http(s) origins and preserves custom URL schemes in TRUSTED_ORIGINS', () => {
     const env = parseEnv({
       ...valid,
-      TRUSTED_ORIGINS: 'https://app.example.com/dashboard/, http://localhost:5173, monostack://',
+      TRUSTED_ORIGINS: 'https://app.example.com/dashboard/, http://localhost:5173, stack88://',
     });
 
     expect(env.TRUSTED_ORIGINS).toEqual([
       'https://app.example.com',
       'http://localhost:5173',
-      'monostack://',
+      'stack88://',
     ]);
   });
 

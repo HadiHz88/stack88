@@ -1,5 +1,5 @@
 export const AUTH_BASE_PATH = '/api/auth';
-export const AUTH_APP_NAME = 'monostack-kit';
+export const AUTH_APP_NAME = 'stack88';
 
 // Better Auth validates proxy entries as IP/CIDR only; expand NodeAdapter keywords.
 export const PROXY_KEYWORDS: Record<string, readonly string[]> = {

@@ -1,4 +1,4 @@
-import { readPagination, readSorting } from '@monostack-kit/table';
+import { readPagination, readSorting } from '@stack88/table';
 
 import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
 import {

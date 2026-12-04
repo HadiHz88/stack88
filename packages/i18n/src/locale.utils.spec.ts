@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale.constants.js';
 import { isLocale, localeDirection, matchLocale } from './locale.utils.js';
 
-describe('@monostack-kit/i18n locale helpers', () => {
+describe('@stack88/i18n locale helpers', () => {
   it('validates and matches supported locales from BCP-47 tags', () => {
     expect(SUPPORTED_LOCALES).toEqual(['en', 'fr', 'ar']);
     expect(DEFAULT_LOCALE).toBe('en');

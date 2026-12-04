@@ -12,7 +12,7 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
-} from '@monostack-kit/ui';
+} from '@stack88/ui';
 import {
   CaretDownIcon,
   CopyIcon,
@@ -20,7 +20,7 @@ import {
   SortAscendingIcon,
   SortDescendingIcon,
   TrashIcon,
-} from '@monostack-kit/ui/icons';
+} from '@stack88/ui/icons';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 

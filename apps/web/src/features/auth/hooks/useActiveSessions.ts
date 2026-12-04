@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toast } from '@monostack-kit/ui';
+import { toast } from '@stack88/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useSession } from '$/features/auth/hooks/useSession';

@@ -40,7 +40,7 @@ export const CI_SNIPPETS = {
       # knip resolves \`$paraglide/*\` in apps/showcase only once its build has generated them.
       - name: Build showcase
         if: matrix.task == 'knip'
-        run: pnpm exec turbo run build --filter=@monostack-kit/showcase
+        run: pnpm exec turbo run build --filter=@stack88/showcase
 `,
 } as const;
 

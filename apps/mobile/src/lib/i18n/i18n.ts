@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { DEFAULT_LOCALE, matchLocale, SUPPORTED_LOCALES, type Locale } from '@monostack-kit/i18n';
+import { DEFAULT_LOCALE, matchLocale, SUPPORTED_LOCALES, type Locale } from '@stack88/i18n';
 
 import {
   I18N_DEFAULT_NS,
@@ -21,7 +21,7 @@ void i18n.use(initReactI18next).init({
   supportedLngs: [...SUPPORTED_LOCALES],
   defaultNS: defaultNamespace,
   ns: [...I18N_NAMESPACES],
-  // Match @nestjs/i18n single-brace `{var}` placeholders in @monostack-kit/i18n.
+  // Match @nestjs/i18n single-brace `{var}` placeholders in @stack88/i18n.
   interpolation: {
     escapeValue: false,
     prefix: I18N_INTERPOLATION_PREFIX,

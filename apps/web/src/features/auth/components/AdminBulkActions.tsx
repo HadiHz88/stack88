@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@monostack-kit/ui';
-import { ProhibitIcon, UserSwitchIcon } from '@monostack-kit/ui/icons';
+import { Button } from '@stack88/ui';
+import { ProhibitIcon, UserSwitchIcon } from '@stack88/ui/icons';
 
 import type { AdminUser } from '$/features/auth/model/auth.types';
 

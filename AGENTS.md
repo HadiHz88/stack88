@@ -8,16 +8,16 @@ the one you are about to touch.
 
 ```text
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
-apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @monostack-kit/ui & i18n;
+apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @stack88/ui & i18n;
                 Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
 apps/showcase   Astro 7, en/fr/ar through Paraglide JS (ar right to left)
-apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @monostack-kit/i18n
+apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @stack88/i18n
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
                 catalogs + helpers), ui (Base UI + Tailwind v4 primitives), table (TanStack Table
                 behaviour over ui), utils, ts-config, oxlint-config, tailwind-config
 tooling/cli     the `kit` command (Ink + Node): generators whose output passes `pnpm check`
-tooling/create  `create-monostack-kit`, the npm scaffolder; removed from the projects it creates
+tooling/create  `create-stack88`, the npm scaffolder; removed from the projects it creates
 ```
 
 ## Where code goes
@@ -63,8 +63,8 @@ Keep every file small, focused, and single-responsibility. Do not mix constants,
 helpers, and classes into one file — extract them into sibling role-suffixed files:
 
 - **`*.constants.ts`** — `UPPER_SNAKE_CASE` immutable constants only (`as const`). Leaf modules: may
-  import only other `*.constants.ts`, `*.types.ts`, or leaf packages (`@monostack-kit/schemas`,
-  `@monostack-kit/i18n`).
+  import only other `*.constants.ts`, `*.types.ts`, or leaf packages (`@stack88/schemas`,
+  `@stack88/i18n`).
 - **`*.types.ts`** — `type` aliases and `declare module` augmentations only. Zero runtime imports
   (`import type` only). Prefer `type` over `interface` globally (`consistent-type-definitions`).
 - **`*.schema.ts`** — Zod 4 schemas only; numeric bounds come from `*.constants.ts`.
@@ -105,8 +105,8 @@ ConfigType<typeof fooConfig>`.
   `schemas`; `table` may depend only on `ui`. `ui` is presentational and prop-driven: state, URL
   sync and data wiring go in a behaviour package such as `table`, never in `ui`.
 - Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
-  it (for example `@monostack-kit/contracts/client` shared by `web` and `mobile`).
-- Apps take icons from `@monostack-kit/ui/icons` (Phosphor), never from `@phosphor-icons/react` or
+  it (for example `@stack88/contracts/client` shared by `web` and `mobile`).
+- Apps take icons from `@stack88/ui/icons` (Phosphor), never from `@phosphor-icons/react` or
   `lucide-react` directly. UI colours come from role tokens (`bg-surface`, `text-accent`); palette
   steps (`bg-primary-600`) are for charts and illustrations only, since they do not switch with
   the theme — see `packages/tailwind-config/README.md`.
@@ -132,7 +132,7 @@ ConfigType<typeof fooConfig>`.
 
 `pnpm check` must pass before anything is committed: `format:check`, `lint`, `build`, `typecheck`,
 `test`, `knip`, `depcruise`. CI runs the same seven steps as parallel jobs. While iterating, filter
-to one workspace (`pnpm --filter @monostack-kit/web typecheck`), then run the whole gate once at
+to one workspace (`pnpm --filter @stack88/web typecheck`), then run the whole gate once at
 the end. `pnpm test:gate` (its own CI job) checks that `kit` generators still produce code that
 passes; run it after touching `tooling/cli` or a convention a template follows.
 
@@ -152,7 +152,7 @@ verifying something by hand, and bring Docker containers back down with `pnpm se
 ## Style
 
 Prettier owns formatting: 100 columns, single quotes, trailing commas, LF line endings (`.editorconfig`
-aligned). Import groups are builtins, third-party, `@monostack-kit/*`, then `$paraglide/*`, `$/*`,
+aligned). Import groups are builtins, third-party, `@stack88/*`, then `$paraglide/*`, `$/*`,
 and `@/*`, then relative — the plugin does this, do not hand-sort. PascalCase components,
 `useCamelCase` hooks, camelCase functions, `kebab-case.<role>.ts` modules.
 
@@ -191,13 +191,13 @@ leave them alone.
   `ConfigModule.forFeature(...)` and the constructor injects the exported `FooConfig` type. Only
   `config/`, `lib/observe/`, and `main.ts` may import `config/env.ts` directly (`database/migrate.ts`
   reads only `process.env.DATABASE_URL` directly so migrations run without app secrets).
-- **Cross-app contracts live in `@monostack-kit/schemas` and `@monostack-kit/contracts`**, not in an
+- **Cross-app contracts live in `@stack88/schemas` and `@stack88/contracts`**, not in an
   app. Consumers resolve their `dist/`, so rebuild after changing them (`pnpm dev` at the root
   watches them). The exception is the session user in `apps/web` and `apps/mobile`, which is typed
   from the better-auth client's inference — better-auth owns that shape.
 - **Generated files are never hand-edited**: `apps/web/src/routeTree.gen.ts` (committed, rewritten on
   every dev and build run), `apps/api/drizzle/`, `apps/api/src/database/schema/.auth.generated.ts`,
-  `packages/ui/src/icons.ts` (`pnpm --filter @monostack-kit/ui generate:icons`), and anything under
+  `packages/ui/src/icons.ts` (`pnpm --filter @stack88/ui generate:icons`), and anything under
   `src/.generated/`. Change the source and regenerate.
 - **oxlint config files must be named `.oxlintrc.json`.** oxlint 1.x auto-discovers only that name
   and the lint scripts pass no `--config`. TypeScript workspaces run `oxlint --type-aware`; Astro

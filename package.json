@@ -1,5 +1,5 @@
 {
-  "name": "monostack-kit",
+  "name": "stack88",
   "version": "0.0.0",
   "private": true,
   "description": "A minimal, modular TypeScript monorepo foundation.",
@@ -19,12 +19,12 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "depcruise": "depcruise --config .dependency-cruiser.js apps packages infra tooling",
-    "kit": "pnpm --filter @monostack-kit/cli --silent build && kit",
+    "kit": "pnpm --filter @stack88/cli --silent build && kit",
     "check": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm test && pnpm knip && pnpm depcruise"
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
-    "@monostack-kit/cli": "workspace:*",
+    "@stack88/cli": "workspace:*",
     "dependency-cruiser": "^18.9.0",
     "knip": "^6.50.0",
     "oxlint": "^1.96.0",

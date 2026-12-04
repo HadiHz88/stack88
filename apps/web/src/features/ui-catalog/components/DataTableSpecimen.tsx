@@ -1,5 +1,5 @@
-import { DataTable } from '@monostack-kit/table';
-import { Button, FilterMenu } from '@monostack-kit/ui';
+import { DataTable } from '@stack88/table';
+import { Button, FilterMenu } from '@stack88/ui';
 
 import { useCatalogMembersTable } from '$/features/ui-catalog/hooks/useCatalogMembersTable';
 import { CATALOG_MEMBER_ROLES } from '$/features/ui-catalog/model/ui-catalog.constants';

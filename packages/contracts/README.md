@@ -1,6 +1,6 @@
-# @monostack-kit/contracts
+# @stack88/contracts
 
-Typed REST endpoint contracts and shared HTTP client built over `@monostack-kit/schemas` and Zod 4.
+Typed REST endpoint contracts and shared HTTP client built over `@stack88/schemas` and Zod 4.
 Each contract binds an HTTP method, path pattern, and Standard Schema definitions (`params`, `query`,
 `body`, `response`) in one place.
 
@@ -22,7 +22,7 @@ export const usersContract = {
   decorators (`@Body({ schema: ... })`) and `contract.response` to
   `@ApiOkResponse({ standardSchema: ... })`.
 - **`apps/web` and `apps/mobile`** import `createApiClient` and `ApiError` from
-  `@monostack-kit/contracts/client` and call `callEndpoint(usersContract.me)` to infer the method,
+  `@stack88/contracts/client` and call `callEndpoint(usersContract.me)` to infer the method,
   path, inputs, and parsed response type from the same object.
 
 `ApiError` carries the envelope the API sends. Branch on `errorCode` (stable, from `ERROR_CODES`)

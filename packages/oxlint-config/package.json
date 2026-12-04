@@ -1,9 +1,9 @@
 {
-  "name": "@monostack-kit/oxlint-config",
+  "name": "@stack88/oxlint-config",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Shared Oxlint configurations and architecture rules for monostack-kit workspaces.",
+  "description": "Shared Oxlint configurations and architecture rules for stack88 workspaces.",
   "files": [
     "*.json",
     "plugins"

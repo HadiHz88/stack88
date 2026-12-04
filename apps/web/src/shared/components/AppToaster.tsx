@@ -1,5 +1,5 @@
-import { localeDirection } from '@monostack-kit/i18n';
-import { Toaster } from '@monostack-kit/ui';
+import { localeDirection } from '@stack88/i18n';
+import { Toaster } from '@stack88/ui';
 
 import { useLocale } from '$/shared/hooks/useLocale';
 import { useThemeStore } from '$/shared/store/theme.store';

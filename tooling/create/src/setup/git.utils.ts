@@ -13,11 +13,7 @@ export async function initRepository(root: string, templateRef: string): Promise
   }
 
   await run('git', ['add', '--all'], root);
-  await run(
-    'git',
-    ['commit', '--quiet', '-m', `chore: start from monostack-kit ${templateRef}`],
-    root,
-  );
+  await run('git', ['commit', '--quiet', '-m', `chore: start from stack88 ${templateRef}`], root);
 
   return 'committed';
 }

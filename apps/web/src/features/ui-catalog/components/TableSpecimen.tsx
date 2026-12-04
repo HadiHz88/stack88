@@ -1,4 +1,4 @@
-import { Avatar, Badge, Card, tableVariants, Text } from '@monostack-kit/ui';
+import { Avatar, Badge, Card, tableVariants, Text } from '@stack88/ui';
 
 import { TABLE_SAMPLE_ROWS } from '$/features/ui-catalog/model/ui-catalog.constants';
 

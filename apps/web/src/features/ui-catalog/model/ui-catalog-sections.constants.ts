@@ -33,7 +33,7 @@ export const CATALOG_SECTIONS = [
     id: 'icons',
     title: 'Icons',
     description:
-      'Phosphor, re-exported from @monostack-kit/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
+      'Phosphor, re-exported from @stack88/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
   },
   {
     id: 'menus',
@@ -57,7 +57,7 @@ export const CATALOG_SECTIONS = [
     id: 'data-tables',
     title: 'Data tables',
     description:
-      'The same recipe driven by @monostack-kit/table: search, a filter, sortable headers, column visibility, selection and pages. The admin page keeps this state in the URL; here it stays in memory.',
+      'The same recipe driven by @stack88/table: search, a filter, sortable headers, column visibility, selection and pages. The admin page keeps this state in the URL; here it stays in memory.',
   },
   {
     id: 'avatars',

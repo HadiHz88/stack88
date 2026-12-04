@@ -1,7 +1,7 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Text } from '@monostack-kit/ui';
+import { Button, Text } from '@stack88/ui';
 
 import { env } from '$/lib/env';
 

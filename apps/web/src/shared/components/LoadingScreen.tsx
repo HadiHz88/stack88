@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { Spinner } from '@monostack-kit/ui';
+import { Spinner } from '@stack88/ui';
 
 export function LoadingScreen() {
   const { t } = useTranslation();

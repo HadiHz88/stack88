@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { useServerTable } from '@monostack-kit/table';
+import { useServerTable } from '@stack88/table';
 
 import { useAdminBulkActions } from '$/features/auth/hooks/useAdminBulkActions';
 import { useAdminUserColumns } from '$/features/auth/hooks/useAdminUserColumns';

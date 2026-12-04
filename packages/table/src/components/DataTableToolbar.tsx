@@ -1,7 +1,7 @@
 import type { RowData } from '@tanstack/react-table';
 import type { ReactNode } from 'react';
 
-import { SearchInput } from '@monostack-kit/ui';
+import { SearchInput } from '@stack88/ui';
 
 import { useSearchDraft } from '../hooks/useSearchDraft.js';
 import { useTableLabels } from '../hooks/useTableLabels.js';
