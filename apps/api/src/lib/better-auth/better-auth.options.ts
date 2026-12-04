@@ -1,7 +1,7 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { expo } from '@better-auth/expo';
 import type { BetterAuthOptions } from 'better-auth';
-import { admin, openAPI } from 'better-auth/plugins';
+import { admin, bearer, openAPI } from 'better-auth/plugins';
 
 import * as schema from '../../database/schema/index.js';
 import { AUTH_APP_NAME, AUTH_BASE_PATH } from './better-auth.constants.js';
@@ -84,6 +84,8 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     },
     plugins: [
       admin(),
+      // The desktop webview cannot keep cross-site cookies, so it authenticates with a token.
+      bearer(),
       expo(),
       // Only for the schema handed to /docs; its Scalar page stays off.
       ...(options.describeRoutes ? [openAPI({ disableDefaultReference: true })] : []),
