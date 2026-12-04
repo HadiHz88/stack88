@@ -1,0 +1,50 @@
+name: Feature request
+description: Propose an addition or a change to the template or the scaffolder.
+labels: ['TYPE:FEAT', 'STATUS:TRIAGE']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything in the template is copied into every project made from it, so it grows only when an addition serves most of them, and the smaller option wins when two would work. Agreeing on the shape here comes before a pull request.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - apps/api
+        - apps/web
+        - Desktop shell (apps/web/src-tauri)
+        - apps/mobile
+        - apps/showcase
+        - packages/*
+        - kit CLI (tooling/cli)
+        - create-stack88
+        - CI or repository tooling
+        - infra
+        - Something new
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+      description: The change you have in mind, including any new dependency and why it earns its place.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Smaller options you considered, or how projects work around it now.

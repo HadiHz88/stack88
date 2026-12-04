@@ -7,6 +7,8 @@ export const TEMPLATE_ONLY_PATHS = [
   '.agents/skills/git-workflow',
   'SECURITY.md',
   'CONTRIBUTING.md',
+  '.github/ISSUE_TEMPLATE',
+  '.github/pull_request_template.md',
 ] as const;
 
 export const TEMPLATE_ONLY_KNIP_WORKSPACES = ['tooling/create'] as const;

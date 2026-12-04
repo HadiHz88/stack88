@@ -21,8 +21,9 @@ temporary directory, prints the report and deletes it.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
 2. **Template-only files** — `tooling/create`, the release workflow, the release-please config and
-   manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md` and the `git-workflow` skill go, with
-   the knip entry and the root `version`: they describe this repository, not the new one.
+   manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`, the issue forms, the pull request
+   template and the `git-workflow` skill go, with the knip entry and the root `version`: they
+   describe this repository, not the new one.
    Dependabot and the PR title check stay: they serve any project.
 3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
