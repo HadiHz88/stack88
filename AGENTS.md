@@ -17,6 +17,7 @@ packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP clien
                 catalogs + helpers), ui (Base UI + Tailwind v4 primitives), utils, ts-config,
                 oxlint-config, tailwind-config
 tooling/cli     the `kit` command (Ink + Node): generators whose output passes `pnpm check`
+tooling/create  `create-monostack-kit`, the npm scaffolder; removed from the projects it creates
 ```
 
 ## Where code goes
@@ -49,6 +50,12 @@ return source text, `*.files.ts` maps them to paths, `*.generator.ts` plans the 
 the file plan, Prettier formatting and TypeScript-compiler edits to existing files; `ui/` Ink
 components; `commands/` one file per command. When a convention in this guide changes, change the
 matching template in the same commit — `pnpm test:gate` fails until they agree.
+
+**`tooling/create/src`** — `transforms/` one file per step of the scaffold (template-only files,
+dropped apps, desktop shell, rename), each naming the exact files and snippets it edits; `setup/`
+the optional `.env`, install and git steps; `template/` fetching. When a root config gains a line
+that names an app, teach `transforms/apps.transform.ts` to remove it; `scaffold.transform.spec.ts`
+runs the transforms on this checkout and fails when a snippet they cut is gone.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 

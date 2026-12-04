@@ -27,6 +27,7 @@ packages/
   tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
 tooling/
   cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
+  create/           `create-monostack-kit` (npm): scaffolds a new project from a tagged release
 scripts/
   init-template.mjs one-shot project rename helper (`pnpm template:init`)
 ```
@@ -152,6 +153,8 @@ The working apps and packages document their own conventions:
 - [`packages/ui/README.md`](packages/ui/README.md) — Base UI + Tailwind v4 web primitives.
 - [`tooling/cli/README.md`](tooling/cli/README.md) — the `kit` generators, their templates, and the
   gate test that keeps their output passing `pnpm check`.
+- [`tooling/create/README.md`](tooling/create/README.md) — the scaffolder: what it removes for each
+  dropped app, the rename, and the tests that keep it in step with the template.
 
 ## Continuous integration
 
