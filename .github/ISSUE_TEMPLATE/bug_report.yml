@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in the template or the scaffolder does not work as documented.
+labels: ['TYPE:FIX', 'STATUS:TRIAGE']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A security issue goes through [private reporting](https://github.com/HadiHz88/stack88/security/advisories/new) instead, as `SECURITY.md` describes.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - apps/api
+        - apps/web
+        - Desktop shell (apps/web/src-tauri)
+        - apps/mobile
+        - apps/showcase
+        - packages/*
+        - kit CLI (tooling/cli)
+        - create-stack88
+        - CI or repository tooling
+        - infra
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Include the error message if there is one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence that shows it, starting from a fresh clone or `pnpm create stack88`.
+      placeholder: |
+        1. pnpm create stack88 my-app --apps api,web
+        2. pnpm dev
+        3. …
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: stack88 version or commit
+      placeholder: 0.1.0, or a commit SHA
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Node, pnpm and OS
+      description: The repository pins Node 24 and pnpm 12; a mismatch explains many surprises.
+      placeholder: Node 24.11.0, pnpm 12.25.1, macOS 26
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Terminal or browser console output, if any.
+      render: shell
