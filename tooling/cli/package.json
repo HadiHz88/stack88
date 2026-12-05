@@ -20,7 +20,7 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "dependencies": {
-    "ink": "^7.1.1",
+    "ink": "^8.0.0",
     "prettier": "^3.10.1",
     "react": "^19.2.8",
     "typescript": "~6.0.3"
