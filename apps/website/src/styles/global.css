@@ -1,3 +1,32 @@
 @import 'tailwindcss';
 @import '@stack88/tailwind-config/theme.css';
 @import '@stack88/ui/styles.css';
+
+/* The markup comes from the code-frame transformer in src/lib/shiki.options.ts. */
+@layer components {
+  .code-frame {
+    @apply overflow-hidden rounded-lg border border-line bg-surface shadow-ledge-sm;
+    direction: ltr;
+  }
+
+  .code-frame figcaption {
+    @apply flex min-h-10 items-center justify-between gap-3 border-b border-line ps-4 pe-1.5 text-xs font-medium text-muted;
+  }
+
+  .code-frame figcaption > span {
+    @apply min-w-0 truncate;
+  }
+
+  .code-frame .code-frame-file {
+    @apply font-mono text-ink;
+  }
+
+  .code-frame button {
+    @apply h-7 shrink-0 cursor-pointer rounded-sm px-2.5 font-medium text-muted transition-colors duration-150 ease-press hover:bg-surface-subtle hover:text-ink;
+    @apply outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring;
+  }
+
+  .code-frame pre {
+    @apply overflow-x-auto px-4 py-3.5 text-sm leading-relaxed;
+  }
+}

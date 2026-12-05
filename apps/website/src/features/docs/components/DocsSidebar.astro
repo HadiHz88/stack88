@@ -1,0 +1,37 @@
+---
+import { CaretDownIcon } from '@stack88/ui/icons';
+
+import DocsNav from '~/features/docs/components/DocsNav.astro';
+import type { DocsPage } from '~/features/docs/docs.data';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  pages: DocsPage[];
+  currentId: string;
+};
+
+const { pages, currentId } = Astro.props;
+
+const t = getMessages('en');
+---
+
+<details class="group border-b border-line py-4 lg:hidden">
+  <summary
+    class="flex cursor-pointer list-none items-center justify-between rounded-md text-sm font-semibold outline-2 outline-offset-4 outline-transparent focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+  >
+    {t['docs:nav.menu']()}
+    <CaretDownIcon
+      aria-hidden="true"
+      className="size-4 text-muted transition-transform duration-150 ease-press group-open:rotate-180"
+    />
+  </summary>
+  <nav aria-label={t['docs:nav.label']()} class="pt-5 pb-2">
+    <DocsNav currentId={currentId} pages={pages} />
+  </nav>
+</details>
+<nav
+  aria-label={t['docs:nav.label']()}
+  class="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-12 max-lg:hidden"
+>
+  <DocsNav currentId={currentId} pages={pages} />
+</nav>

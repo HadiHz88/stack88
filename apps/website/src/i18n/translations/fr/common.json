@@ -6,6 +6,7 @@
   },
   "nav": {
     "label": "Principal",
+    "docs": "Docs",
     "changelog": "Notes de version",
     "github": "GitHub"
   },
@@ -13,6 +14,7 @@
     "label": "Site",
     "tagline": "Un modèle de monorepo TypeScript open source.",
     "builtWith": "Ce site est construit à partir de l'application Astro du modèle.",
+    "docs": "Documentation",
     "privacy": "Confidentialité",
     "changelog": "Notes de version",
     "source": "Code source sur GitHub",
