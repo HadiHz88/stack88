@@ -34,6 +34,7 @@ apps/
               Tauri 2 desktop shell in src-tauri/
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
+  website/    this template's own site, built like the showcase; not in created projects — port 4322
 infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`

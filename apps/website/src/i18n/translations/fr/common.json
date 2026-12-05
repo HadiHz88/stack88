@@ -1,0 +1,21 @@
+{
+  "brand": "stack88",
+  "homeLink": "Accueil de stack88",
+  "language": {
+    "label": "Langue"
+  },
+  "nav": {
+    "label": "Principal",
+    "changelog": "Notes de version",
+    "github": "GitHub"
+  },
+  "footer": {
+    "label": "Site",
+    "tagline": "Un modèle de monorepo TypeScript open source.",
+    "builtWith": "Ce site est construit à partir de l'application Astro du modèle.",
+    "privacy": "Confidentialité",
+    "changelog": "Notes de version",
+    "source": "Code source sur GitHub",
+    "license": "Licence MIT"
+  }
+}

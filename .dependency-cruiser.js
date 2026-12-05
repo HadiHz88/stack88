@@ -269,7 +269,7 @@ module.exports = {
       name: 'no-cross-feature-imports',
       comment: 'Keep features isolated; promote cross-feature primitives into shared/ or lib/.',
       severity: 'error',
-      from: { path: '^apps/(web|mobile|showcase)/src/features/([^/]+)/' },
+      from: { path: '^apps/([^/]+)/src/features/([^/]+)/' },
       to: { path: '^apps/$1/src/features/', pathNot: '^apps/$1/src/features/$2/' },
     },
     {
@@ -288,12 +288,11 @@ module.exports = {
       to: { path: '^apps/$1/src/features/[^/]+/(?:components|screens|hooks|queries)/' },
     },
     {
-      name: 'showcase-bottom-layers-stay-clean',
-      comment:
-        'showcase i18n/ and lib/ must not import features/, components/, layouts/, or pages/.',
+      name: 'astro-bottom-layers-stay-clean',
+      comment: 'Astro i18n/ and lib/ must not import features/, components/, layouts/, or pages/.',
       severity: 'error',
-      from: { path: '^apps/showcase/src/(?:i18n|lib)/' },
-      to: { path: '^apps/showcase/src/(?:features|components|layouts|pages)/' },
+      from: { path: '^apps/([^/]+)/src/(?:i18n|lib)/' },
+      to: { path: '^apps/$1/src/(?:features|components|layouts|pages)/' },
     },
 
     // --- File-role leaf invariants ---
@@ -333,8 +332,9 @@ module.exports = {
     doNotFollow: { path: ['node_modules'] },
     moduleSystems: ['cjs', 'es6'],
     tsPreCompilationDeps: 'specify',
-    // One tsconfig for the whole cruise: `$/*` covers web and showcase (disjoint paths)
-    // and `@/*` covers mobile so paths never collide across apps.
+    // One tsconfig for the whole cruise: `$/*` covers web and showcase (disjoint paths), `~/*`
+    // the website, whose files share names with the showcase's, and `@/*` mobile, so paths never
+    // collide across apps.
     tsConfig: { fileName: 'tsconfig.depcruise.json' },
     enhancedResolveOptions: {
       exportsFields: ['exports'],

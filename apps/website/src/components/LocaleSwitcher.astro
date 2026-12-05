@@ -1,0 +1,47 @@
+---
+import { getAlternates, getLocalizedPath } from 'virtual:astro-localized-routes';
+
+import { LOCALE_NAMES, WEBSITE_LOCALES } from '~/i18n/i18n.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+const alternates = getAlternates(Astro);
+
+// Error pages have no alternates, and a page may be missing in a locale: both link to its home page.
+const hrefOf = (alternate: Locale) =>
+  alternates.find((entry) => entry.locale === alternate)?.path ?? getLocalizedPath('/', alternate);
+---
+
+<nav aria-label={t['common:language.label']()}>
+  <ul class="flex items-center gap-1 rounded-lg bg-surface-subtle p-1">
+    {
+      WEBSITE_LOCALES.map((alternate) => (
+        <li>
+          <a
+            aria-current={alternate === locale ? 'true' : undefined}
+            class:list={[
+              'inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted sm:px-3',
+              'transition-[background-color,color,box-shadow] duration-150 ease-press',
+              'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
+              'hover:text-ink',
+              'aria-[current]:bg-surface aria-[current]:text-ink aria-[current]:shadow-ledge-sm',
+              'aria-[current]:inset-ring aria-[current]:inset-ring-line',
+            ]}
+            href={hrefOf(alternate)}
+            hreflang={alternate}
+            lang={alternate}
+          >
+            {LOCALE_NAMES[alternate]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

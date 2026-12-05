@@ -1,0 +1,41 @@
+---
+import { linkVariants } from '@stack88/ui';
+
+import ArrowIcon from '~/components/ArrowIcon.astro';
+import CommandWell from '~/features/home/components/CommandWell.astro';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+import { REPOSITORY_URL } from '~/lib/site.constants';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<section aria-labelledby="start" class="border-t border-line">
+  <div class="mx-auto grid max-w-page gap-10 px-gutter py-section lg:grid-cols-2 lg:items-end">
+    <div>
+      <h2
+        class="font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl"
+        id="start"
+      >
+        {t['home:start.heading']()}
+      </h2>
+      <p class="mt-4 max-w-md text-lg text-pretty text-muted">{t['home:start.body']()}</p>
+    </div>
+    <div>
+      <CommandWell label={t['home:hero.command']()} />
+      <a
+        class:list={[linkVariants({ size: 'md' }), 'mt-6 inline-flex items-center gap-1.5']}
+        href={`${REPOSITORY_URL}#readme`}
+      >
+        {t['home:start.readme']()}
+        <ArrowIcon class="size-4" direction="forward" />
+      </a>
+    </div>
+  </div>
+</section>

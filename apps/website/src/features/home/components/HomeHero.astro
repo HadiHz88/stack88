@@ -1,0 +1,51 @@
+---
+import { getLocalizedPath } from 'virtual:astro-localized-routes';
+
+import { buttonVariants, linkVariants } from '@stack88/ui';
+import { GithubLogoIcon } from '@stack88/ui/icons';
+
+import ArrowIcon from '~/components/ArrowIcon.astro';
+import CommandWell from '~/features/home/components/CommandWell.astro';
+import ProjectTree from '~/features/home/components/ProjectTree.astro';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+import { REPOSITORY_URL } from '~/lib/site.constants';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<section class="mx-auto max-w-page px-gutter pt-14 pb-section sm:pt-20">
+  <div class="grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
+    <div>
+      <h1
+        class="max-w-2xl font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl lg:text-[3.5rem] lg:leading-[1.02] rtl:leading-[1.2]"
+      >
+        {t['home:hero.heading']()}
+      </h1>
+      <p class="mt-6 max-w-xl text-lg text-pretty text-muted">{t['home:hero.lede']()}</p>
+      <div class="mt-9">
+        <CommandWell label={t['home:hero.command']()} />
+      </div>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a class={buttonVariants({ variant: 'primary', size: 'lg' })} href={REPOSITORY_URL}>
+          <GithubLogoIcon aria-hidden="true" className="size-5" weight="bold" />
+          {t['home:hero.github']()}
+        </a>
+        <a
+          class:list={[linkVariants({ size: 'md' }), 'inline-flex items-center gap-1.5']}
+          href={getLocalizedPath('/changelog', locale)}
+        >
+          {t['home:hero.changelog']()}
+          <ArrowIcon class="size-4" direction="forward" />
+        </a>
+      </div>
+    </div>
+    <ProjectTree locale={locale} />
+  </div>
+</section>

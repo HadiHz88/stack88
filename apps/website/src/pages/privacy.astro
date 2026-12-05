@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import { getLocale } from 'virtual:astro-localized-routes';
+
+import PageHeader from '~/components/PageHeader.astro';
+import Prose from '~/components/Prose.astro';
+import { getLegalPage } from '~/features/legal/legal.data';
+import { getMessages } from '~/i18n/messages.utils';
+import RootLayout from '~/layouts/RootLayout.astro';
+import { formatIsoDate, formatLongDate } from '~/lib/date.utils';
+
+const locale = getLocale(Astro);
+const t = getMessages(locale);
+
+const page = await getLegalPage('privacy', locale);
+const { Content } = await render(page);
+const { title, description, updatedAt } = page.data;
+---
+
+<RootLayout description={description} title={`${title} | ${t['common:brand']()}`}>
+  <PageHeader heading={title}>
+    <p class="mt-4 text-muted">
+      <time datetime={formatIsoDate(updatedAt)}>
+        {t['privacy:updated']({ date: formatLongDate(updatedAt, locale) })}
+      </time>
+    </p>
+  </PageHeader>
+  <div class="mx-auto max-w-page px-gutter py-section">
+    <Prose class="max-w-prose">
+      <Content />
+    </Prose>
+  </div>
+</RootLayout>

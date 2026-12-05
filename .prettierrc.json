@@ -18,6 +18,7 @@
     "^\\$paraglide/(.*)$",
     "^\\$/(.*)$",
     "^@/(.*)$",
+    "^~/(.*)$",
     "",
     "^[.]"
   ],
@@ -34,6 +35,12 @@
       "files": "apps/showcase/**",
       "options": {
         "tailwindStylesheet": "./apps/showcase/src/styles/global.css"
+      }
+    },
+    {
+      "files": "apps/website/**",
+      "options": {
+        "tailwindStylesheet": "./apps/website/src/styles/global.css"
       }
     },
     {

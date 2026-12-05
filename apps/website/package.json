@@ -1,0 +1,37 @@
+{
+  "name": "@stack88/website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev --port 4322",
+    "preview": "astro preview --port 4322",
+    "lint": "pnpm exec oxlint .",
+    "test": "vitest run",
+    "typecheck": "astro check",
+    "clean": "rm -rf dist .astro src/.generated project.inlang/cache"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
+    "@stack88/ui": "workspace:*",
+    "astro": "^7.4.14",
+    "astro-localized-routes": "^0.4.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@inlang/paraglide-js": "2.24.1",
+    "@inlang/plugin-i18next": "6.5.5",
+    "@stack88/oxlint-config": "workspace:*",
+    "@stack88/tailwind-config": "workspace:*",
+    "@stack88/ts-config": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.2.18",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
