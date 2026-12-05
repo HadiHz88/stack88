@@ -1,5 +1,60 @@
 ---
-import HomePage from '$/components/HomePage.astro';
+import { getLocale } from 'virtual:astro-localized-routes';
+
+import PostCard from '$/features/posts/components/PostCard.astro';
+import { getPosts } from '$/features/posts/posts.data';
+import { getMessages } from '$/i18n/messages.utils';
+import RootLayout from '$/layouts/RootLayout.astro';
+
+const locale = getLocale(Astro);
+const t = getMessages(locale);
+const posts = await getPosts(locale);
 ---
 
-<HomePage />
+<RootLayout title={t['home:seo.title']()} description={t['home:seo.description']()}>
+  <section class="relative overflow-hidden border-b border-line bg-surface">
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-[radial-gradient(var(--color-line-strong)_1px,transparent_1px)] mask-radial-from-10% mask-radial-to-70% mask-radial-at-right bg-size-[22px_22px] rtl:mask-radial-at-left"
+    >
+    </div>
+    <div class="relative mx-auto max-w-page px-gutter py-section">
+      <div class="max-w-2xl">
+        <p
+          class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-muted shadow-ledge-sm"
+        >
+          <span aria-hidden="true" class="size-1.5 rounded-full bg-accent"></span>
+          {t['common:tagline']()}
+        </p>
+        <h1 class="mt-6 font-display text-5xl font-bold tracking-tighter text-balance sm:text-6xl">
+          {t['home:heading']()}
+        </h1>
+        <p class="mt-5 max-w-xl text-lg text-pretty text-muted">{t['home:intro']()}</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="posts-heading" class="mx-auto max-w-page px-gutter py-section">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <h2 class="font-display text-3xl font-bold tracking-tight" id="posts-heading">
+        {t['home:posts.heading']()}
+      </h2>
+      <p class="text-sm text-muted">{t['home:posts.count']({ count: posts.length })}</p>
+    </div>
+    {
+      posts.length === 0 ? (
+        <p class="mt-8 rounded-xl border border-dashed border-line-strong px-6 py-12 text-center text-muted">
+          {t['home:posts.empty']()}
+        </p>
+      ) : (
+        <ul class="mt-8 grid gap-5 sm:grid-cols-2">
+          {posts.map((post) => (
+            <li>
+              <PostCard locale={locale} post={post} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</RootLayout>
