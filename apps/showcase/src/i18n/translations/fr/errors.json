@@ -1,0 +1,8 @@
+{
+  "notFound": {
+    "title": "Page introuvable",
+    "code": "Erreur 404",
+    "body": "La page que vous cherchez n'existe pas, ou elle a été déplacée.",
+    "backToHome": "Retour à l'accueil"
+  }
+}
