@@ -1,0 +1,39 @@
+---
+import type { DocsPage } from '~/features/docs/docs.data';
+import { docsPath, groupDocs } from '~/features/docs/docs.utils';
+
+type Props = {
+  pages: DocsPage[];
+  currentId: string;
+};
+
+const { pages, currentId } = Astro.props;
+---
+
+<div class="space-y-7">
+  {
+    groupDocs(pages).map((group) => (
+      <div>
+        <p class="text-sm font-semibold text-ink">{group.section}</p>
+        <ul class="mt-2.5 border-s border-line">
+          {group.pages.map((page) => (
+            <li>
+              <a
+                aria-current={page.id === currentId ? 'page' : undefined}
+                class:list={[
+                  '-ms-px block border-s-2 border-transparent py-1.5 ps-4 text-sm text-muted',
+                  'transition-colors duration-150 ease-press hover:border-line-strong hover:text-ink',
+                  'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring',
+                  'aria-[current]:border-accent aria-[current]:font-semibold aria-[current]:text-ink',
+                ]}
+                href={docsPath(page.id)}
+              >
+                {page.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>

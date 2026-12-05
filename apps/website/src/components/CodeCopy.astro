@@ -1,0 +1,17 @@
+<script>
+  import { COPIED_LABEL_MS } from '~/lib/shiki.constants';
+
+  // Reveals the copy buttons src/lib/shiki.options.ts renders hidden, and copies the block's text.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+    const label = button.textContent ?? '';
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const code = button.closest('figure')?.querySelector('pre')?.textContent ?? '';
+      await navigator.clipboard.writeText(code);
+      button.textContent = button.dataset['copiedLabel'] ?? label;
+      setTimeout(() => {
+        button.textContent = label;
+      }, COPIED_LABEL_MS);
+    });
+  }
+</script>

@@ -6,6 +6,7 @@
   },
   "nav": {
     "label": "Main",
+    "docs": "Docs",
     "changelog": "Changelog",
     "github": "GitHub"
   },
@@ -13,6 +14,7 @@
     "label": "Site",
     "tagline": "An open-source TypeScript monorepo template.",
     "builtWith": "This site is built from the template's own Astro app.",
+    "docs": "Documentation",
     "privacy": "Privacy",
     "changelog": "Changelog",
     "source": "Source on GitHub",

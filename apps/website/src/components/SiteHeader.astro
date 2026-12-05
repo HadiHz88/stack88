@@ -5,9 +5,10 @@ import { GithubLogoIcon } from '@stack88/ui/icons';
 
 import BrandMark from '~/components/BrandMark.astro';
 import LocaleSwitcher from '~/components/LocaleSwitcher.astro';
+import { DEFAULT_WEBSITE_LOCALE } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { REPOSITORY_URL } from '~/lib/site.constants';
+import { DOCS_PATH, REPOSITORY_URL } from '~/lib/site.constants';
 
 type Props = {
   locale: Locale;
@@ -40,6 +41,16 @@ const navLink = [
     </a>
     <nav aria-label={t['common:nav.label']()} class="ms-auto">
       <ul class="flex items-center gap-1">
+        <li>
+          <a
+            aria-current={Astro.url.pathname.startsWith(DOCS_PATH) ? 'page' : undefined}
+            class:list={navLink}
+            href={DOCS_PATH}
+            hreflang={locale === DEFAULT_WEBSITE_LOCALE ? undefined : DEFAULT_WEBSITE_LOCALE}
+          >
+            {t['common:nav.docs']()}
+          </a>
+        </li>
         <li class="max-sm:hidden">
           <a
             aria-current={Astro.url.pathname === changelogHref ? 'page' : undefined}
@@ -49,7 +60,7 @@ const navLink = [
             {t['common:nav.changelog']()}
           </a>
         </li>
-        <li>
+        <li class="max-sm:hidden">
           <a class:list={navLink} href={REPOSITORY_URL}>
             <GithubLogoIcon aria-hidden="true" className="size-5" />
             <span class="max-md:sr-only">{t['common:nav.github']()}</span>

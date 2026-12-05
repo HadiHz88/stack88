@@ -1,0 +1,16 @@
+{
+  "nav": {
+    "label": "Documentation",
+    "menu": "Browse the documentation"
+  },
+  "toc": {
+    "label": "On this page"
+  },
+  "pager": {
+    "label": "Previous and next pages",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "edit": "Edit this page on GitHub",
+  "englishOnly": "The documentation is written in English."
+}

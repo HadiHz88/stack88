@@ -1,0 +1,59 @@
+---
+import { render } from 'astro:content';
+
+import { linkVariants } from '@stack88/ui';
+import { PencilSimpleIcon } from '@stack88/ui/icons';
+
+import CodeCopy from '~/components/CodeCopy.astro';
+import Prose from '~/components/Prose.astro';
+import DocsPager from '~/features/docs/components/DocsPager.astro';
+import DocsSidebar from '~/features/docs/components/DocsSidebar.astro';
+import DocsToc from '~/features/docs/components/DocsToc.astro';
+import type { DocsPage } from '~/features/docs/docs.data';
+import { neighbours } from '~/features/docs/docs.utils';
+import { getMessages } from '~/i18n/messages.utils';
+import { DOCS_SOURCE_URL } from '~/lib/site.constants';
+
+type Props = {
+  page: DocsPage;
+  pages: DocsPage[];
+};
+
+const { page, pages } = Astro.props;
+
+const t = getMessages('en');
+const { Content, headings } = await render(page.entry);
+const { previous, next } = neighbours(pages, page.id);
+---
+
+<div
+  class="mx-auto max-w-page px-gutter lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[12rem_minmax(0,1fr)_11rem]"
+>
+  <DocsSidebar currentId={page.id} pages={pages} />
+  <article class="min-w-0 pt-10 pb-section lg:pt-12">
+    <header class="max-w-prose">
+      <p class="text-sm font-medium text-accent">{page.section}</p>
+      <h1 class="mt-2 font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl">
+        {page.title}
+      </h1>
+      <p class="mt-4 text-lg text-pretty text-muted">{page.description}</p>
+    </header>
+    <Prose class="mt-10 max-w-prose">
+      <Content />
+    </Prose>
+    <footer class="mt-14 max-w-prose space-y-8 border-t border-line pt-6">
+      <a
+        class:list={[linkVariants({ size: 'md' }), 'gap-1.5']}
+        href={`${DOCS_SOURCE_URL}${page.entry.filePath ?? ''}`}
+      >
+        <PencilSimpleIcon aria-hidden="true" className="size-4" />
+        {t['docs:edit']()}
+      </a>
+      <DocsPager next={next} previous={previous} />
+    </footer>
+  </article>
+  <div class="max-xl:hidden">
+    <DocsToc headings={headings} />
+  </div>
+</div>
+<CodeCopy />
