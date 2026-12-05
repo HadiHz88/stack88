@@ -4,7 +4,7 @@ import { getLocalizedPath } from 'virtual:astro-localized-routes';
 import BrandMark from '~/components/BrandMark.astro';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { REPOSITORY_URL } from '~/lib/site.constants';
+import { DOCS_PATH, REPOSITORY_URL } from '~/lib/site.constants';
 
 type Props = {
   locale: Locale;
@@ -15,6 +15,7 @@ const { locale } = Astro.props;
 const t = getMessages(locale);
 
 const links = [
+  { href: DOCS_PATH, label: t['common:footer.docs']() },
   { href: getLocalizedPath('/changelog', locale), label: t['common:footer.changelog']() },
   { href: getLocalizedPath('/privacy', locale), label: t['common:footer.privacy']() },
   { href: REPOSITORY_URL, label: t['common:footer.source']() },

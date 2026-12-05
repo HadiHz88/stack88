@@ -1,0 +1,79 @@
+---
+title: 'Getting started'
+description: 'Create a project, choose its apps, and run everything locally.'
+section: 'Start'
+order: 2
+---
+
+## Requirements
+
+- **Node 24.** The version is pinned in `.nvmrc` and enforced by `engines`.
+- **pnpm 12.** Corepack or a global install both work.
+- **Docker**, if you keep the API. It runs Postgres and Redis; nothing else needs it, and the tests
+  need neither.
+- **Rust**, only to build the desktop app from `apps/web`.
+
+## Create a project
+
+```sh
+pnpm create stack88 my-app
+```
+
+The scaffolder asks which apps to keep, the project name and its npm scope. It then downloads the
+template at the release matching its own version, removes the apps you left out, renames every
+`@stack88` package to your scope, and offers to write `.env` files, install dependencies and make
+the first commit.
+
+Every question has a flag, so the same project can be created without prompts:
+
+```sh
+pnpm create stack88 my-app --apps api,web --no-desktop -y --env --install --git
+```
+
+`--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
+
+If you created the repository with GitHub's **Use this template** button, run the scaffolder inside
+the clone instead:
+
+```sh
+pnpm dlx create-stack88 --here
+```
+
+## Run it
+
+With the API kept, start its services and apply the migrations once:
+
+```sh
+pnpm services:up
+pnpm --filter @my-app/api db:migrate
+```
+
+`services:up` returns once Postgres and Redis answer. Then start every app:
+
+```sh
+pnpm dev
+```
+
+| App      | Address                                                |
+| -------- | ------------------------------------------------------ |
+| API      | `http://localhost:3000`, with its reference at `/docs` |
+| Web      | `http://localhost:5174`                                |
+| Showcase | `http://localhost:4321`                                |
+
+`pnpm dev` starts every workspace with a `dev` script, and watches the shared packages so a change
+to a schema reaches the apps at once. To run one app and the packages it uses:
+
+```sh
+pnpm exec turbo run dev --filter='@my-app/web...'
+```
+
+`pnpm services:down` stops Postgres and Redis and keeps the data. `pnpm services:reset` drops the
+database as well, the quickest way back to a clean migration run.
+
+## Next steps
+
+- Read [Project layout](/docs/project-layout/) before adding code, so each file lands where the
+  checks expect it.
+- Add your first endpoint with `pnpm kit generate api-domain`, described in
+  [Code generators](/docs/generators/).
+- Run `pnpm check` before every commit. [The quality gate](/docs/quality-gate/) explains each step.

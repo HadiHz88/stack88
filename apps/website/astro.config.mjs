@@ -7,7 +7,8 @@ import localizedRoutes from 'astro-localized-routes';
 import { defineConfig } from 'astro/config';
 
 import { DEFAULT_WEBSITE_LOCALE, WEBSITE_LOCALES } from './src/i18n/i18n.constants';
-import { LOCALIZED_ROUTES } from './src/i18n/routes.constants';
+import { ENGLISH_ONLY_ROUTE_PREFIX, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
+import { SHIKI_OPTIONS } from './src/lib/shiki.options';
 import { SITE_URL } from './src/lib/site.constants';
 
 // Static hosts serve the `404.html` nearest the missing path (Cloudflare Pages walks up to it), but
@@ -32,12 +33,18 @@ export default defineConfig({
       locales: WEBSITE_LOCALES,
       defaultLocale: DEFAULT_WEBSITE_LOCALE,
       routes: LOCALIZED_ROUTES,
-      missingRouteBehavior: 'use_default',
+      missingRouteBehavior: (route, locale) =>
+        route.startsWith(ENGLISH_ONLY_ROUTE_PREFIX) && locale !== DEFAULT_WEBSITE_LOCALE
+          ? 'ignore'
+          : 'use_default',
     }),
     react(),
     sitemap(),
     localizedNotFoundFiles,
   ],
+  markdown: {
+    shikiConfig: SHIKI_OPTIONS,
+  },
   vite: {
     plugins: [
       tailwindcss(),

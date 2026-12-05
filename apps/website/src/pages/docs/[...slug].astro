@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import DocsPage from '~/features/docs/components/DocsPage.astro';
+import { getDocs, type DocsPage as DocsPageData } from '~/features/docs/docs.data';
+import { docsSlug } from '~/features/docs/docs.utils';
+import { getMessages } from '~/i18n/messages.utils';
+import RootLayout from '~/layouts/RootLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const pages = await getDocs();
+  return pages.map((page) => ({ params: { slug: docsSlug(page.id) }, props: { page, pages } }));
+}) satisfies GetStaticPaths;
+
+type Props = {
+  page: DocsPageData;
+  pages: DocsPageData[];
+};
+
+const { page, pages } = Astro.props;
+
+const t = getMessages('en');
+---
+
+<RootLayout description={page.description} title={`${page.title} | ${t['common:brand']()}`}>
+  <DocsPage page={page} pages={pages} />
+</RootLayout>
