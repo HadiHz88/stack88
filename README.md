@@ -34,6 +34,7 @@ apps/
               Tauri 2 desktop shell in src-tauri/
   mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
+  website/    this template's own site, built like the showcase; not in created projects — port 4322
 infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
@@ -164,7 +165,7 @@ The working apps and packages document their own conventions:
   contract-typed `callEndpoint`, the Tauri desktop app, and Docker.
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
   shared contracts, `@stack88/i18n`, and auth/profile screens.
-- [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, locale-prefixed routing,
+- [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, translated routes,
   and localized content collections.
 - [`packages/contracts/README.md`](packages/contracts/README.md) — REST endpoint descriptors over
   `@stack88/schemas`.

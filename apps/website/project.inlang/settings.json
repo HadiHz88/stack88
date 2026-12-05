@@ -1,0 +1,16 @@
+{
+  "$schema": "https://inlang.com/schema/project-settings",
+  "baseLocale": "en",
+  "locales": ["en", "fr", "ar"],
+  "modules": ["./node_modules/@inlang/plugin-i18next/dist/index.js"],
+  "plugin.inlang.i18next": {
+    "pathPattern": {
+      "changelog": "./src/i18n/translations/{locale}/changelog.json",
+      "common": "./src/i18n/translations/{locale}/common.json",
+      "errors": "./src/i18n/translations/{locale}/errors.json",
+      "home": "./src/i18n/translations/{locale}/home.json",
+      "privacy": "./src/i18n/translations/{locale}/privacy.json"
+    },
+    "variableReferencePattern": ["{{", "}}"]
+  }
+}

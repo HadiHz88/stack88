@@ -1,7 +1,8 @@
 # @stack88/showcase
 
 Astro 7 static site. Three locales (`en` unprefixed, `fr` under `/fr`, `ar` under `/ar`, right to
-left), translations compiled by Paraglide JS, and one localized content collection. Tailwind v4
+left), routes localized by `astro-localized-routes`, translations compiled by Paraglide JS, and one
+localized content collection. Tailwind v4
 through `@stack88/tailwind-config`, in the same visual language as the web app.
 
 ```sh
@@ -15,30 +16,33 @@ pnpm --filter @stack88/showcase run clean  # dist, .astro, generated output, inl
 `run` is required for `clean` only: pnpm 12 has a built-in `clean` command that shadows the script
 under a filter.
 
-No env vars. There is no `.env.example` because nothing here reads the environment.
+No env vars. There is no `.env.example` because nothing here reads the environment. The deployed
+origin is a constant, `SITE_URL` in `src/lib/site.constants.ts`: set it before the first deploy (see
+[SEO](#seo)).
 
 ## Layout
 
 ```text
-astro.config.mjs             tailwind + paraglide vite plugins, Astro's built-in `i18n` block
+astro.config.mjs             astro-localized-routes, tailwind + paraglide vite plugins
 project.inlang/settings.json inlang project: locales and the catalog path pattern
 vitest.config.ts             Astro's `getViteConfig`, so tests resolve the same aliases as a build
 src/
   i18n/
     i18n.constants.ts        SHOWCASE_LOCALES, DEFAULT_SHOWCASE_LOCALE, LOCALE_NAMES -- source of truth
     i18n.types.ts            Locale and Messages types
-    i18n.utils.ts            isLocale type guard
+    i18n.utils.ts            isLocale, localeFromRoutePattern (for getStaticPaths)
     messages.utils.ts        getMessages(locale): the catalogue bound to one locale
-    routes.utils.ts          localeFromUrl, localizedHref, alternateHrefs -- no generated imports
-    translations/{en,fr,ar}/ namespaced JSON catalogs (common, home, posts)
+    routes.constants.ts      LOCALIZED_ROUTES: the translated paths, read by astro.config.mjs
+    translations/{en,fr,ar}/ namespaced JSON catalogs (common, errors, home, posts)
   .generated/paraglide/      compiled messages -- gitignored, written by the Paraglide Vite plugin
   content.config.ts          the collection manifest
   content/posts/{en,fr,ar}/  sample markdown; locale is the first path segment
   features/posts/            posts.schema.ts, posts.data.ts, posts.types.ts, components/{PostCard,PostPage}.astro
-  lib/                       content.utils.ts, date.constants.ts, date.utils.ts
-  layouts/RootLayout.astro   html shell (lang, dir, head) around SiteHeader
-  components/                cross-feature pieces: HomePage, SiteHeader, LocaleSwitcher, ArrowIcon
-  pages/                     index.astro and posts/[slug].astro, then the same two under fr/ and ar/
+  lib/                       content.utils.ts, date.*.ts, site.constants.ts (SITE_URL)
+  layouts/RootLayout.astro   html shell (lang, dir, Seo head) around SiteHeader
+  components/                cross-feature pieces: Seo, SiteHeader, LocaleSwitcher, ArrowIcon
+  pages/                     index, posts/[slug] and 404, once each (the integration adds the
+                             locales), and the robots.txt endpoint
   styles/global.css          tailwind entry
 ```
 
@@ -56,7 +60,7 @@ cross-folder import; keep relative `./` imports strictly for siblings in the sam
 ## Internationalization
 
 `src/i18n/i18n.constants.ts` is the single source of truth for `SHOWCASE_LOCALES` and
-`DEFAULT_SHOWCASE_LOCALE`. `astro.config.mjs` imports it, and `project.inlang/settings.json` must
+`DEFAULT_SHOWCASE_LOCALE`. `astro.config.mjs` imports it for the routes integration, and `project.inlang/settings.json` must
 stay aligned with it by hand; `src/i18n/settings.spec.ts` fails the run if the two drift apart.
 
 Rules, all of which exist for a reason:
@@ -70,10 +74,9 @@ Rules, all of which exist for a reason:
   passes `{ locale }` itself, because `getMessages` wraps a barrel that re-exports every message in
   every locale. There are no islands here yet -- when the first one arrives, give it a `locale` prop
   and keep `$/i18n/messages.utils` out of its import graph.
-- Paraglide's strategy is `['url', 'baseLocale']`. `urlPatterns` is deliberately unset: Paraglide's
-  default already leaves the base locale unprefixed and prefixes every other locale with
-  `/{locale}`, which is exactly the Astro routing below, and it also skips the `URLPattern`
-  polyfill.
+- Paraglide's strategy is `['baseLocale']` only. Nothing reads Paraglide's own locale detection --
+  the locale comes from the routes integration and is passed explicitly -- and the routes
+  integration localizes URLs, so Paraglide gets no `urlPatterns` copy of the route table to drift.
 - A missing key throws at build time with the key name, from the `getMessages` proxy.
 
 ### Adding a locale
@@ -83,8 +86,8 @@ Rules, all of which exist for a reason:
 3. Create `src/i18n/translations/<locale>/` with every namespace file and every key translated.
 4. Add its name, written in that language, to `LOCALE_NAMES` in the same file. The switcher shows
    every language in itself, so the names are not translated.
-5. Add `src/pages/<locale>/index.astro` and `src/pages/<locale>/posts/[slug].astro`, each a
-   two-line file rendering the shared component with that locale.
+5. Add its paths to every entry of `LOCALIZED_ROUTES` in `src/i18n/routes.constants.ts`; a route
+   it is missing from keeps its English path under `/<locale>`.
 6. Add the sample posts under `src/content/posts/<locale>/`.
 
 ### Adding a namespace or a key
@@ -124,21 +127,89 @@ on a fresh clone. `pnpm --filter @stack88/showcase run clean` wipes it.
 
 ## Routing
 
-Astro's built-in `i18n` config with `prefixDefaultLocale: false`, plus one page file per locale.
-There is no route-generating integration: `src/pages/fr/index.astro` exists as a real file and is
-two lines, because the page body lives in a shared component under `src/components/`.
+[`astro-localized-routes`](https://github.com/genzzo/astro-localized-routes) injects every
+`.astro` page under `src/pages/` once per non-default locale: `pages/posts/[slug].astro` is served
+at `/posts/x`, `/fr/articles/x` and `/ar/مقالات/x`. A page is written once; there are no locale
+folders under `src/pages/`, and adding one would collide with the injected routes (the integration
+fails the build when it does).
 
-`src/i18n/routes.ts` is plain string work -- slugs are shared across locales, so localizing a path
-is prefixing it:
+`src/i18n/routes.constants.ts` holds only the translated paths, keyed by the page's route. With
+`missingRouteBehavior: 'use_default'`, a page absent from it is served at its own path under each
+locale prefix, so a new page needs no entry until its path is translated. A translated path keeps
+the page's parameter names (`/articles/[slug]` for `/posts/[slug]`); the integration rejects a
+renamed one.
 
-- `localeFromUrl(url)` -- the locale a URL belongs to. A leading `/en` is a normal segment, since the
-  default locale is never prefixed.
-- `localizedHref('/posts/x', { locale })` -- a canonical Astro path, prefixed for one locale.
-- `alternateHrefs(url)` -- the same page in every locale, for the switcher (and for `hreflang`
-  tags once `astro.config.mjs` gets a `site`).
+Astro's own `i18n` config is not used, so `Astro.currentLocale` is `undefined` and `astro:i18n`
+cannot be imported. Read routing from `virtual:astro-localized-routes` instead (typed after
+`astro sync`, which `astro check` and every build run):
 
-It imports nothing generated, so `tests/i18n/routes.test.ts` covers it without a Paraglide compile.
-`getTextDirection` comes from `$paraglide/runtime.js`, imported by `RootLayout.astro` directly.
+- `getLocale(Astro)` -- the locale of the current page.
+- `getLocalizedPath('/posts/[slug]', locale, { slug })` -- a link to a page in one locale. Pass the
+  page's route, as in `routes.constants.ts`, never a hand-built path.
+- `getAlternates(Astro)` -- the current page in every locale, for the switcher and the `hreflang`
+  tags. It is empty on error pages, which is why `LocaleSwitcher` falls back to each locale's home
+  page.
+
+`getStaticPaths` runs once per localized route but gets no URL, so `getLocale` cannot run there.
+`localeFromRoutePattern(routePattern)` from `$/i18n/i18n.utils` reads the locale from the route's
+prefix instead, and `getPostPaths(locale)` builds that locale's posts only.
+
+Endpoints are not localized: the integration only reads `.astro` pages, so `robots.txt.ts` is
+served once, at the root.
+
+### The 404 page
+
+`pages/404.astro` is written once, and the integration builds a copy per locale. The copies are
+left out of the sitemap and carry `noindex`. In `astro dev`, the integration's middleware answers a
+missing `/fr/...` path with the French copy and a 404 status.
+
+In a build, the static host picks the error page, so the files have to be where hosts look:
+`dist/404.html`, `dist/fr/404.html` and `dist/ar/404.html`. Astro names only the root copy that
+way and builds the others to `<locale>/404/index.html`, so the `localized-404-files` integration in
+`astro.config.mjs` moves them after the build. [Deploying](#deploying) covers what each host does
+with them.
+
+Dev registers the routes when the server starts. Restart `astro dev` after adding or removing a
+page, or after editing `routes.constants.ts`, otherwise the new page answers only at its English
+path.
+
+## SEO
+
+`site` in `astro.config.mjs` is `SITE_URL` from `src/lib/site.constants.ts`, a placeholder
+(`https://example.com`) to replace with the deployed origin. Every absolute URL comes from it:
+search engines ignore relative `hreflang` and canonical hrefs, and the sitemap needs full URLs. It is
+a constant rather than an env var because a static site has one origin; when preview and production
+deploys need different ones, read it from the environment in `astro.config.mjs` instead.
+
+`components/Seo.astro`, rendered by `RootLayout` in `<head>`, writes the title and description, a
+canonical link, one `hreflang` link per locale from `getAlternates` plus `x-default` for English,
+and the Open Graph and Twitter tags. A page passes `noindex` to `RootLayout` (the 404 page does),
+which swaps the canonical and `hreflang` links for `<meta name="robots" content="noindex">`.
+
+`@astrojs/sitemap` writes `sitemap-index.xml`. The routes integration filters what it sees, so the
+sitemap lists every page in every locale and none of the 404 copies. `pages/robots.txt.ts` points
+crawlers at it.
+
+## Deploying
+
+`dist/` is a plain static site and any static host serves it. Hosts differ in one thing, the 404
+page:
+
+- **Cloudflare Pages** serves the `404.html` closest to the missing path, walking up to the root
+  one, so `/fr/missing` gets `fr/404.html` with no configuration. A subdomain whose DNS lives
+  elsewhere (Route 53, a registrar) only needs a CNAME to `<project>.pages.dev`.
+- **Cloudflare Workers static assets** does the same lookup with `not_found_handling: "404-page"`
+  under `assets` in the Wrangler config. Its custom domains need the zone on Cloudflare's DNS.
+- **Netlify** serves only the root `404.html` until `public/_redirects` maps the locales. A rule
+  never shadows a file that exists, so pages are unaffected:
+
+  ```text
+  /fr/*  /fr/404.html  404
+  /ar/*  /ar/404.html  404
+  ```
+
+- **GitHub Pages, S3 website hosting and CloudFront** serve one error page for the whole site, so
+  every miss gets the English one. Localized 404s there need an edge function.
 
 ## Design and right to left
 
@@ -170,11 +241,10 @@ actually exercised. The same slug exists in every locale.
 
 Each of these is a documented seam, not an oversight.
 
-- **A route-generating integration and a translated-route manifest.** An Astro integration can
-  inject locale-prefixed routes from `src/pages/` and map translated slugs
-  (`/projects/[slug]` -> `/fr/projets/[slug]`). Bring one in when translated slugs are wanted, or
-  when hand-writing one page file per locale stops being cheaper than validating a manifest --
-  roughly past half a dozen pages.
+- **Translated post slugs.** Routes are translated, slugs are not: `shared-slugs` is the same in
+  every locale. To translate them, give each entry its slug per locale and link with
+  `getLocalizedPath('/posts/[slug]', locale, { slug })`, passing `null` for a locale the post is
+  missing in; `getAlternates` cannot know those slugs, so the switcher would need the same.
 - **Remote/CMS content loaders.** A `src/lib/content-loader.ts` helper can expose localized
   collection loaders that call a feature's `api.ts` over `fetch` and write `<locale>/<key>` entries
   into the store. They are the drop-in replacement for the `glob` loader in `content.config.ts` when
@@ -183,7 +253,5 @@ Each of these is a documented seam, not an oversight.
   it `locale` as a prop and import individual generated message modules inside it.
 - **Dark mode.** The theme's `.dark` roles exist, but nothing sets the class: doing so before first
   paint needs an inline `<script>`, and the site ships none yet.
-- **SEO beyond `<title>` and `<meta name="description">`.** No canonical URLs, no Open Graph, no
-  JSON-LD, no sitemap, no `hreflang` links -- all of them need a `site` in `astro.config.mjs`, since
-  search engines ignore relative `hreflang` hrefs. `alternateHrefs` already computes what the tags
-  need, so they come back together with `site`.
+- **Social images and JSON-LD.** `Seo` emits no `og:image` and no structured data. An image needs
+  a file per page or a build-time generator; JSON-LD belongs in `Seo` next to the tags it repeats.

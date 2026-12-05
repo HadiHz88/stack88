@@ -52,6 +52,15 @@ describe('scaffold', () => {
     expect(texts.filter((text) => text.includes('stack88'))).toEqual([]);
     expect(await read('apps/api/package.json')).toContain('"name": "@acme/api"');
     expect(await read('compose.yaml')).toContain('POSTGRES_DB: acme_app_db');
+    for (const config of [
+      'knip.json',
+      'tsconfig.depcruise.json',
+      '.prettierrc.json',
+      '.claude/launch.json',
+      '.github/workflows/ci.yml',
+    ]) {
+      expect(await read(config)).not.toMatch(/apps\/website|"website"|Build website|~\//);
+    }
   });
 
   it('drops every app but the showcase along with its config', async () => {

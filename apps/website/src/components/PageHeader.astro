@@ -1,0 +1,16 @@
+---
+type Props = {
+  heading: string;
+};
+
+const { heading } = Astro.props;
+---
+
+<header class="border-b border-line">
+  <div class="mx-auto max-w-page px-gutter pt-14 pb-10 sm:pt-20">
+    <h1 class="font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl">
+      {heading}
+    </h1>
+    <slot />
+  </div>
+</header>

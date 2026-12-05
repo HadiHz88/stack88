@@ -1,0 +1,31 @@
+---
+import { getLocale, getLocalizedPath } from 'virtual:astro-localized-routes';
+
+import { buttonVariants } from '@stack88/ui';
+
+import ArrowIcon from '~/components/ArrowIcon.astro';
+import { getMessages } from '~/i18n/messages.utils';
+import RootLayout from '~/layouts/RootLayout.astro';
+
+const locale = getLocale(Astro);
+const t = getMessages(locale);
+---
+
+<RootLayout description={t['errors:notFound.body']()} noindex title={t['errors:notFound.title']()}>
+  <section class="mx-auto max-w-page px-gutter py-section">
+    <div class="max-w-2xl">
+      <p class="font-mono text-sm font-semibold text-accent">{t['errors:notFound.code']()}</p>
+      <h1 class="mt-4 font-display text-5xl font-bold tracking-tighter text-balance sm:text-6xl">
+        {t['errors:notFound.title']()}
+      </h1>
+      <p class="mt-5 max-w-xl text-lg text-pretty text-muted">{t['errors:notFound.body']()}</p>
+      <a
+        class:list={[buttonVariants({ variant: 'outline', size: 'md' }), 'mt-9']}
+        href={getLocalizedPath('/', locale)}
+      >
+        <ArrowIcon class="size-4" direction="back" />
+        {t['errors:notFound.backToHome']()}
+      </a>
+    </div>
+  </section>
+</RootLayout>

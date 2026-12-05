@@ -1,12 +1,13 @@
 ---
 title: 'Shared slugs'
-description: 'One slug per post, reused by every locale, so no route manifest is needed.'
+description: 'One slug per post, reused by every locale under a translated route.'
 publishedAt: 2026-01-15
 tags: ['sample', 'i18n']
 ---
 
-Placeholder content. `/posts/shared-slugs` and `/fr/posts/shared-slugs` are the
-same post in two locales: the slug is shared, only the locale prefix differs.
+Placeholder content. `/posts/shared-slugs`, `/fr/articles/shared-slugs` and
+`/ar/مقالات/shared-slugs` are the same post in three locales: the slug is shared,
+and only the route around it is translated.
 
-Translated slugs would need a route manifest and a route-injecting integration.
-The README explains when that becomes worth adding.
+The translated routes live in `src/i18n/routes.constants.ts`. Translating the slug
+itself would take a per-entry mapping; the README explains how.

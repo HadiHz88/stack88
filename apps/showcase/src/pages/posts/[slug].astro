@@ -1,8 +1,12 @@
 ---
+import type { GetStaticPathsOptions } from 'astro';
+
 import PostPage from '$/features/posts/components/PostPage.astro';
 import { getPostPaths } from '$/features/posts/posts.data';
+import { localeFromRoutePattern } from '$/i18n/i18n.utils';
 
-export const getStaticPaths = () => getPostPaths('en');
+export const getStaticPaths = ({ routePattern }: GetStaticPathsOptions) =>
+  getPostPaths(localeFromRoutePattern(routePattern));
 
 const { post } = Astro.props;
 ---

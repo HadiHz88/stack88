@@ -1,10 +1,10 @@
 ---
 import { render } from 'astro:content';
+import { getLocale, getLocalizedPath } from 'virtual:astro-localized-routes';
 
 import ArrowIcon from '$/components/ArrowIcon.astro';
 import type { PostEntry } from '$/features/posts/posts.types';
 import { getMessages } from '$/i18n/messages.utils';
-import { localeFromUrl, localizedHref } from '$/i18n/routes.utils';
 import RootLayout from '$/layouts/RootLayout.astro';
 import { formatIsoDate, formatLongDate } from '$/lib/date.utils';
 
@@ -14,7 +14,7 @@ type Props = {
 
 const { post } = Astro.props;
 
-const locale = localeFromUrl(Astro.url);
+const locale = getLocale(Astro);
 const t = getMessages(locale);
 const { Content } = await render(post);
 const publishedIso = formatIsoDate(post.data.publishedAt);
@@ -26,7 +26,7 @@ const published = formatLongDate(post.data.publishedAt, locale);
     <div class="mx-auto max-w-prose">
       <a
         class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted outline-2 outline-offset-4 outline-transparent hover:text-ink focus-visible:outline-ring"
-        href={localizedHref('/', { locale })}
+        href={getLocalizedPath('/', locale)}
       >
         <ArrowIcon class="size-4" direction="back" />
         {t['posts:backToHome']()}

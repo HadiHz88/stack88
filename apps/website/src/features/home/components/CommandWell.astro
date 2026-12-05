@@ -1,0 +1,24 @@
+---
+import { TerminalWindowIcon } from '@stack88/ui/icons';
+
+import { CREATE_COMMAND } from '~/features/home/home.constants';
+
+type Props = {
+  label: string;
+};
+
+const { label } = Astro.props;
+---
+
+<figure class="max-w-lg">
+  <figcaption class="text-sm font-medium text-muted">{label}</figcaption>
+  <div
+    class="mt-2 flex items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 py-3 inset-shadow-well"
+    dir="ltr"
+  >
+    <TerminalWindowIcon aria-hidden="true" className="size-5 shrink-0 text-muted" />
+    <code class="min-w-0 font-mono text-sm font-medium break-all select-all sm:text-base">
+      {CREATE_COMMAND}
+    </code>
+  </div>
+</figure>
