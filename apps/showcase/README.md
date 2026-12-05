@@ -159,14 +159,15 @@ served once, at the root.
 
 ### The 404 page
 
-`pages/404.astro` is written once, and the integration builds a copy per locale: `dist/404.html`
-in English, `dist/fr/404/index.html` and `dist/ar/404/index.html`. The copies are left out of the
-sitemap and carry `noindex`. In `astro dev`, the integration's middleware answers a missing
-`/fr/...` path with the French copy and a 404 status.
+`pages/404.astro` is written once, and the integration builds a copy per locale. The copies are
+left out of the sitemap and carry `noindex`. In `astro dev`, the integration's middleware answers a
+missing `/fr/...` path with the French copy and a 404 status.
 
-A static host serves the error page itself, so it has to be told about the copies: point `/fr/*`
-misses at `/fr/404/index.html` and `/ar/*` misses at `/ar/404/index.html`, or every miss gets the
-English page. Without that, the copies only show in `astro dev`.
+In a build, the static host picks the error page, so the files have to be where hosts look:
+`dist/404.html`, `dist/fr/404.html` and `dist/ar/404.html`. Astro names only the root copy that
+way and builds the others to `<locale>/404/index.html`, so the `localized-404-files` integration in
+`astro.config.mjs` moves them after the build. [Deploying](#deploying) covers what each host does
+with them.
 
 Dev registers the routes when the server starts. Restart `astro dev` after adding or removing a
 page, or after editing `routes.constants.ts`, otherwise the new page answers only at its English
@@ -188,6 +189,27 @@ which swaps the canonical and `hreflang` links for `<meta name="robots" content=
 `@astrojs/sitemap` writes `sitemap-index.xml`. The routes integration filters what it sees, so the
 sitemap lists every page in every locale and none of the 404 copies. `pages/robots.txt.ts` points
 crawlers at it.
+
+## Deploying
+
+`dist/` is a plain static site and any static host serves it. Hosts differ in one thing, the 404
+page:
+
+- **Cloudflare Pages** serves the `404.html` closest to the missing path, walking up to the root
+  one, so `/fr/missing` gets `fr/404.html` with no configuration. A subdomain whose DNS lives
+  elsewhere (Route 53, a registrar) only needs a CNAME to `<project>.pages.dev`.
+- **Cloudflare Workers static assets** does the same lookup with `not_found_handling: "404-page"`
+  under `assets` in the Wrangler config. Its custom domains need the zone on Cloudflare's DNS.
+- **Netlify** serves only the root `404.html` until `public/_redirects` maps the locales. A rule
+  never shadows a file that exists, so pages are unaffected:
+
+  ```text
+  /fr/*  /fr/404.html  404
+  /ar/*  /ar/404.html  404
+  ```
+
+- **GitHub Pages, S3 website hosting and CloudFront** serve one error page for the whole site, so
+  every miss gets the English one. Localized 404s there need an edge function.
 
 ## Design and right to left
 
