@@ -10,7 +10,7 @@ the one you are about to touch.
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
 apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @stack88/ui & i18n;
                 Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
-apps/showcase   Astro 7, en/fr/ar through Paraglide JS (ar right to left)
+apps/showcase   Astro 7, en/fr/ar: astro-localized-routes and Paraglide JS (ar right to left)
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @stack88/i18n
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
@@ -43,7 +43,8 @@ infrastructure (env, API client, i18n, query client).
 **`apps/showcase/src`** — `i18n/` locale constants, types, route & message utilities;
 `features/<domain>/` `*.schema.ts`, `*.data.ts`, `*.types.ts`, and `components/`; `content/` and
 `content.config.ts` the collections; `lib/` cross-feature helpers; `layouts/` html shells;
-`components/` cross-feature page shells; `pages/` one thin file per locale.
+`components/` cross-feature page shells; `pages/` one thin file per route, which
+`astro-localized-routes` serves in every locale.
 
 **`tooling/cli/src`** — `generators/<name>/` one folder per generator (`templates/*.template.ts`
 return source text, `*.files.ts` maps them to paths, `*.generator.ts` plans the change); `files/`

@@ -164,7 +164,7 @@ The working apps and packages document their own conventions:
   contract-typed `callEndpoint`, the Tauri desktop app, and Docker.
 - [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
   shared contracts, `@stack88/i18n`, and auth/profile screens.
-- [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, locale-prefixed routing,
+- [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, translated routes,
   and localized content collections.
 - [`packages/contracts/README.md`](packages/contracts/README.md) — REST endpoint descriptors over
   `@stack88/schemas`.

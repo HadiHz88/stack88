@@ -1,10 +1,11 @@
 ---
+import { getLocalizedPath } from 'virtual:astro-localized-routes';
+
 import ArrowIcon from '$/components/ArrowIcon.astro';
 import { getPostSlug } from '$/features/posts/posts.data';
 import type { PostEntry } from '$/features/posts/posts.types';
 import type { Locale } from '$/i18n/i18n.types';
 import { getMessages } from '$/i18n/messages.utils';
-import { localizedHref } from '$/i18n/routes.utils';
 import { formatIsoDate, formatLongDate } from '$/lib/date.utils';
 
 type Props = {
@@ -15,7 +16,7 @@ type Props = {
 const { post, locale } = Astro.props;
 
 const t = getMessages(locale);
-const href = localizedHref(`/posts/${getPostSlug(post)}`, { locale });
+const href = getLocalizedPath('/posts/[slug]', locale, { slug: getPostSlug(post) });
 ---
 
 <article

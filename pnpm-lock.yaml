@@ -424,6 +424,9 @@ importers:
       astro:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@24.13.3)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      astro-localized-routes:
+        specifier: ^0.4.0
+        version: 0.4.0(astro@7.4.14(@types/node@24.13.3)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12
@@ -4632,6 +4635,11 @@ packages:
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
+
+  astro-localized-routes@0.4.0:
+    resolution: {integrity: sha512-cCWpvD8ccnyd939s6tAS+vyM0MBYh9rrZmCJHBLAXE+urfODEM+5XYYwoubEOMLxEsgZ3YpdwK+PtmUnk4jSJw==}
+    peerDependencies:
+      astro: ^6.0.3 || ^7.0.0
 
   astro@7.4.14:
     resolution: {integrity: sha512-sMmTJj1MqMUTp0XgV0Hiz9K1KQoS5nEzMNYNtUV23fMdExW0a10P1Z+Or8hm+znnEwcivHO5iuH1LwH6Gp+txg==}
@@ -12004,6 +12012,10 @@ snapshots:
   asap@2.0.6: {}
 
   assertion-error@2.0.1: {}
+
+  astro-localized-routes@0.4.0(astro@7.4.14(@types/node@24.13.3)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)):
+    dependencies:
+      astro: 7.4.14(@types/node@24.13.3)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
   astro@7.4.14(@types/node@24.13.3)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1):
     dependencies:

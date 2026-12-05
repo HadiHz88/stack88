@@ -1,13 +1,14 @@
 ---
 title: 'Identifiants partagés'
-description: "Un seul identifiant par article, réutilisé par chaque langue, donc aucun manifeste de routes n'est nécessaire."
+description: 'Un seul identifiant par article, réutilisé par chaque langue sous une route traduite.'
 publishedAt: 2026-01-15
 tags: ['exemple', 'i18n']
 ---
 
-Contenu de démonstration. `/posts/shared-slugs` et `/fr/posts/shared-slugs` sont le
-même article dans deux langues : l'identifiant est partagé, seul le préfixe de
-langue change.
+Contenu de démonstration. `/posts/shared-slugs`, `/fr/articles/shared-slugs` et
+`/ar/مقالات/shared-slugs` sont le même article dans trois langues : l'identifiant
+est partagé, seule la route qui l'entoure est traduite.
 
-Des identifiants traduits demanderaient un manifeste de routes et une intégration
-qui injecte les routes. Le README explique quand cela vaut la peine.
+Les routes traduites sont dans `src/i18n/routes.constants.ts`. Traduire
+l'identifiant lui-même demanderait une correspondance par article ; le README
+explique comment.
