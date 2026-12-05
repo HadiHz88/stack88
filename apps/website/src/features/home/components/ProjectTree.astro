@@ -1,0 +1,50 @@
+---
+import { FolderSimpleIcon } from '@stack88/ui/icons';
+
+import { PROJECT_TREE } from '~/features/home/home.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<figure class="rounded-xl border border-line bg-surface shadow-raised">
+  <figcaption
+    class="flex items-center gap-2.5 border-b border-line px-5 py-3.5 text-sm font-medium text-muted"
+  >
+    <FolderSimpleIcon aria-hidden="true" className="size-5 text-accent" weight="duotone" />
+    {t['home:tree.label']()}
+  </figcaption>
+  <ul class="space-y-5 p-5 text-sm sm:p-6">
+    {
+      PROJECT_TREE.map((group) => (
+        <li>
+          <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <code class="font-mono font-semibold" dir="ltr">
+              {group.folder}/
+            </code>
+            {'note' in group && <span class="text-muted">{t[group.note]()}</span>}
+          </p>
+          {group.entries.length > 0 && (
+            <ul class="ms-1.5 mt-2.5 space-y-2 border-s border-line-strong ps-4">
+              {group.entries.map((entry) => (
+                <li class="grid gap-x-4 gap-y-0.5 sm:grid-cols-[6rem_1fr]">
+                  <code class="font-mono font-medium" dir="ltr">
+                    {entry.name}
+                  </code>
+                  <span class="text-pretty text-muted">{t[entry.note]()}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</figure>

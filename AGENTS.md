@@ -12,6 +12,7 @@ apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zus
                 Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
 apps/showcase   Astro 7, en/fr/ar: astro-localized-routes and Paraglide JS (ar right to left)
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @stack88/i18n
+apps/website    this template's own site, built like the showcase; removed from the projects it creates
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
                 catalogs + helpers), ui (Base UI + Tailwind v4 primitives), table (TanStack Table
@@ -44,7 +45,7 @@ infrastructure (env, API client, i18n, query client).
 `features/<domain>/` `*.schema.ts`, `*.data.ts`, `*.types.ts`, and `components/`; `content/` and
 `content.config.ts` the collections; `lib/` cross-feature helpers; `layouts/` html shells;
 `components/` cross-feature page shells; `pages/` one thin file per route, which
-`astro-localized-routes` serves in every locale.
+`astro-localized-routes` serves in every locale. `apps/website/src` follows the same layout.
 
 **`tooling/cli/src`** — `generators/<name>/` one folder per generator (`templates/*.template.ts`
 return source text, `*.files.ts` maps them to paths, `*.generator.ts` plans the change); `files/`
@@ -119,13 +120,13 @@ ConfigType<typeof fooConfig>`.
   - `core/` never imports `api/`. `lib/` never imports `core/`, `api/`, or sibling `lib/<vendor>/`.
   - `database/` and `config/` are pure leaves (never import `api/`, `core/`, `lib/`).
   - `core/auth` uses `core/cache` (`CacheKvService`), never `@keyv/redis` or `storage.config.ts`.
-- In `apps/web`, `apps/mobile`, and `apps/showcase`:
+- In `apps/web`, `apps/mobile`, `apps/showcase`, and `apps/website`:
   - `lib/` never imports `shared/`, `features/`, or `routes/`. `shared/` never imports `features/`
     or `routes/`. `features/` never imports `routes/`.
   - No cross-feature imports; promote shared primitives into `shared/` or `lib/`.
   - `model/` and `utils/` never import `components/`, `screens/`, `hooks/`, `queries/`, or `api/`.
   - No parent relative imports (`../`) in apps (`import/no-relative-parent-imports`): use `$/*` in
-    `apps/web` and `apps/showcase` and `@/*` in `apps/mobile` for every cross-folder import; keep
+    `apps/web` and `apps/showcase`, `~/*` in `apps/website` and `@/*` in `apps/mobile` for every cross-folder import; keep
     `./` relative imports strictly for siblings in the same folder. Keep aliases in sync across
     each app's `tsconfig.json`, bundler/Vitest config, and root `tsconfig.depcruise.json`.
 
@@ -154,7 +155,7 @@ verifying something by hand, and bring Docker containers back down with `pnpm se
 
 Prettier owns formatting: 100 columns, single quotes, trailing commas, LF line endings (`.editorconfig`
 aligned). Import groups are builtins, third-party, `@stack88/*`, then `$paraglide/*`, `$/*`,
-and `@/*`, then relative — the plugin does this, do not hand-sort. PascalCase components,
+`@/*` and `~/*`, then relative — the plugin does this, do not hand-sort. PascalCase components,
 `useCamelCase` hooks, camelCase functions, `kebab-case.<role>.ts` modules.
 
 Comments: **default to none**. Code needing a sentence to be understood usually needs a better name

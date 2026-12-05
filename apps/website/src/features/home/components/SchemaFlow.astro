@@ -1,0 +1,56 @@
+---
+import ArrowIcon from '~/components/ArrowIcon.astro';
+import SectionIntro from '~/features/home/components/SectionIntro.astro';
+import { SCHEMA_FLOW_CONSUMERS, SCHEMA_FLOW_SOURCES } from '~/features/home/home.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+
+const node = 'rounded-lg border border-line bg-surface px-4 py-3 shadow-ledge-sm';
+const arrow =
+  'size-5 self-center justify-self-center text-muted max-lg:rotate-90 rtl:max-lg:-rotate-90';
+---
+
+<section aria-labelledby="schema-flow" class="border-t border-line">
+  <div class="mx-auto grid max-w-page gap-12 px-gutter py-section lg:grid-cols-[1fr_1.5fr]">
+    <SectionIntro
+      body={t['home:contracts.body']()}
+      heading={t['home:contracts.heading']()}
+      id="schema-flow"
+    />
+    <div class="grid gap-3 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center lg:gap-4">
+      {
+        SCHEMA_FLOW_SOURCES.map((source) => (
+          <>
+            <div class={node}>
+              <code class="block font-mono text-sm font-semibold" dir="ltr">
+                {source.path}
+              </code>
+              <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
+            </div>
+            <ArrowIcon class={arrow} direction="forward" />
+          </>
+        ))
+      }
+      <ul class="grid gap-2.5">
+        {
+          SCHEMA_FLOW_CONSUMERS.map((consumer) => (
+            <li class={node}>
+              <code class="block font-mono text-sm font-semibold" dir="ltr">
+                {consumer.path}
+              </code>
+              <p class="mt-1 text-sm text-pretty text-muted">{t[consumer.note]()}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+{
+  "brand": "stack88",
+  "homeLink": "الصفحة الرئيسية لـ stack88",
+  "language": {
+    "label": "اللغة"
+  },
+  "nav": {
+    "label": "التنقل الرئيسي",
+    "changelog": "سجل التغييرات",
+    "github": "GitHub"
+  },
+  "footer": {
+    "label": "الموقع",
+    "tagline": "قالب مفتوح المصدر لمستودع TypeScript أحادي.",
+    "builtWith": "بُني هذا الموقع انطلاقًا من تطبيق Astro الموجود في القالب نفسه.",
+    "privacy": "الخصوصية",
+    "changelog": "سجل التغييرات",
+    "source": "الشيفرة المصدرية على GitHub",
+    "license": "رخصة MIT"
+  }
+}

@@ -1,0 +1,45 @@
+---
+import { CheckIcon } from '@stack88/ui/icons';
+
+import SectionIntro from '~/features/home/components/SectionIntro.astro';
+import { CHECK_STEPS } from '~/features/home/home.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<section aria-labelledby="quality-gate" class="border-t border-line">
+  <div class="mx-auto max-w-page px-gutter py-section">
+    <SectionIntro
+      body={t['home:gate.body']()}
+      heading={t['home:gate.heading']()}
+      id="quality-gate"
+    />
+    <ul class="mt-12 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        CHECK_STEPS.map((step) => (
+          <li>
+            <kbd
+              class="inline-flex h-9 items-center rounded-md border border-line-strong bg-surface px-3 font-mono text-sm font-semibold text-ink shadow-ledge"
+              dir="ltr"
+            >
+              {step.script}
+            </kbd>
+            <p class="mt-3 text-sm text-pretty text-muted">{t[step.note]()}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-12 flex max-w-2xl gap-3 text-pretty">
+      <CheckIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-accent" weight="bold" />
+      {t['home:gate.generators']()}
+    </p>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+---
+import { getTextDirection } from '$paraglide/runtime.js';
+import SectionIntro from '~/features/home/components/SectionIntro.astro';
+import { LANGUAGE_SAMPLES } from '~/features/home/home.constants';
+import { LOCALE_NAMES } from '~/i18n/i18n.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<section aria-labelledby="languages" class="border-t border-line">
+  <div class="mx-auto max-w-page px-gutter py-section">
+    <SectionIntro
+      body={t['home:languages.body']()}
+      heading={t['home:languages.heading']()}
+      id="languages"
+    />
+    <ul class="mt-12 grid overflow-hidden rounded-xl border border-line bg-surface md:grid-cols-3">
+      {
+        LANGUAGE_SAMPLES.map((sample) => (
+          <li class="flex flex-col justify-between gap-10 p-6 not-first:border-line max-md:not-first:border-t sm:p-8 md:not-first:border-s">
+            <p
+              class="font-display text-3xl font-semibold tracking-tight text-balance"
+              dir={getTextDirection(sample.locale)}
+              lang={sample.locale}
+            >
+              {sample.sentence}
+            </p>
+            <p class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <span class="font-medium" lang={sample.locale}>
+                {LOCALE_NAMES[sample.locale]}
+              </span>
+              <code class="font-mono text-muted" dir="ltr">
+                dir="{getTextDirection(sample.locale)}"
+              </code>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
