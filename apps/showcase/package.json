@@ -13,6 +13,7 @@
     "clean": "rm -rf dist .astro src/.generated project.inlang/cache"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14",
     "astro-localized-routes": "^0.4.0"
   },

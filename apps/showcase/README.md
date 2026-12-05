@@ -16,7 +16,9 @@ pnpm --filter @stack88/showcase run clean  # dist, .astro, generated output, inl
 `run` is required for `clean` only: pnpm 12 has a built-in `clean` command that shadows the script
 under a filter.
 
-No env vars. There is no `.env.example` because nothing here reads the environment.
+No env vars. There is no `.env.example` because nothing here reads the environment. The deployed
+origin is a constant, `SITE_URL` in `src/lib/site.constants.ts`: set it before the first deploy (see
+[SEO](#seo)).
 
 ## Layout
 
@@ -31,15 +33,16 @@ src/
     i18n.utils.ts            isLocale, localeFromRoutePattern (for getStaticPaths)
     messages.utils.ts        getMessages(locale): the catalogue bound to one locale
     routes.constants.ts      LOCALIZED_ROUTES: the translated paths, read by astro.config.mjs
-    translations/{en,fr,ar}/ namespaced JSON catalogs (common, home, posts)
+    translations/{en,fr,ar}/ namespaced JSON catalogs (common, errors, home, posts)
   .generated/paraglide/      compiled messages -- gitignored, written by the Paraglide Vite plugin
   content.config.ts          the collection manifest
   content/posts/{en,fr,ar}/  sample markdown; locale is the first path segment
   features/posts/            posts.schema.ts, posts.data.ts, posts.types.ts, components/{PostCard,PostPage}.astro
-  lib/                       content.utils.ts, date.constants.ts, date.utils.ts
-  layouts/RootLayout.astro   html shell (lang, dir, head) around SiteHeader
-  components/                cross-feature pieces: SiteHeader, LocaleSwitcher, ArrowIcon
-  pages/                     index.astro and posts/[slug].astro, once each: the integration adds the locales
+  lib/                       content.utils.ts, date.*.ts, site.constants.ts (SITE_URL)
+  layouts/RootLayout.astro   html shell (lang, dir, Seo head) around SiteHeader
+  components/                cross-feature pieces: Seo, SiteHeader, LocaleSwitcher, ArrowIcon
+  pages/                     index, posts/[slug] and 404, once each (the integration adds the
+                             locales), and the robots.txt endpoint
   styles/global.css          tailwind entry
 ```
 
@@ -143,17 +146,70 @@ cannot be imported. Read routing from `virtual:astro-localized-routes` instead (
 - `getLocale(Astro)` -- the locale of the current page.
 - `getLocalizedPath('/posts/[slug]', locale, { slug })` -- a link to a page in one locale. Pass the
   page's route, as in `routes.constants.ts`, never a hand-built path.
-- `getAlternates(Astro)` -- the current page in every locale, for the switcher (and for `hreflang`
-  tags once `astro.config.mjs` gets a `site`). It is empty on error pages, which is why
-  `LocaleSwitcher` falls back to each locale's home page.
+- `getAlternates(Astro)` -- the current page in every locale, for the switcher and the `hreflang`
+  tags. It is empty on error pages, which is why `LocaleSwitcher` falls back to each locale's home
+  page.
 
 `getStaticPaths` runs once per localized route but gets no URL, so `getLocale` cannot run there.
 `localeFromRoutePattern(routePattern)` from `$/i18n/i18n.utils` reads the locale from the route's
 prefix instead, and `getPostPaths(locale)` builds that locale's posts only.
 
+Endpoints are not localized: the integration only reads `.astro` pages, so `robots.txt.ts` is
+served once, at the root.
+
+### The 404 page
+
+`pages/404.astro` is written once, and the integration builds a copy per locale. The copies are
+left out of the sitemap and carry `noindex`. In `astro dev`, the integration's middleware answers a
+missing `/fr/...` path with the French copy and a 404 status.
+
+In a build, the static host picks the error page, so the files have to be where hosts look:
+`dist/404.html`, `dist/fr/404.html` and `dist/ar/404.html`. Astro names only the root copy that
+way and builds the others to `<locale>/404/index.html`, so the `localized-404-files` integration in
+`astro.config.mjs` moves them after the build. [Deploying](#deploying) covers what each host does
+with them.
+
 Dev registers the routes when the server starts. Restart `astro dev` after adding or removing a
 page, or after editing `routes.constants.ts`, otherwise the new page answers only at its English
 path.
+
+## SEO
+
+`site` in `astro.config.mjs` is `SITE_URL` from `src/lib/site.constants.ts`, a placeholder
+(`https://example.com`) to replace with the deployed origin. Every absolute URL comes from it:
+search engines ignore relative `hreflang` and canonical hrefs, and the sitemap needs full URLs. It is
+a constant rather than an env var because a static site has one origin; when preview and production
+deploys need different ones, read it from the environment in `astro.config.mjs` instead.
+
+`components/Seo.astro`, rendered by `RootLayout` in `<head>`, writes the title and description, a
+canonical link, one `hreflang` link per locale from `getAlternates` plus `x-default` for English,
+and the Open Graph and Twitter tags. A page passes `noindex` to `RootLayout` (the 404 page does),
+which swaps the canonical and `hreflang` links for `<meta name="robots" content="noindex">`.
+
+`@astrojs/sitemap` writes `sitemap-index.xml`. The routes integration filters what it sees, so the
+sitemap lists every page in every locale and none of the 404 copies. `pages/robots.txt.ts` points
+crawlers at it.
+
+## Deploying
+
+`dist/` is a plain static site and any static host serves it. Hosts differ in one thing, the 404
+page:
+
+- **Cloudflare Pages** serves the `404.html` closest to the missing path, walking up to the root
+  one, so `/fr/missing` gets `fr/404.html` with no configuration. A subdomain whose DNS lives
+  elsewhere (Route 53, a registrar) only needs a CNAME to `<project>.pages.dev`.
+- **Cloudflare Workers static assets** does the same lookup with `not_found_handling: "404-page"`
+  under `assets` in the Wrangler config. Its custom domains need the zone on Cloudflare's DNS.
+- **Netlify** serves only the root `404.html` until `public/_redirects` maps the locales. A rule
+  never shadows a file that exists, so pages are unaffected:
+
+  ```text
+  /fr/*  /fr/404.html  404
+  /ar/*  /ar/404.html  404
+  ```
+
+- **GitHub Pages, S3 website hosting and CloudFront** serve one error page for the whole site, so
+  every miss gets the English one. Localized 404s there need an edge function.
 
 ## Design and right to left
 
@@ -197,7 +253,5 @@ Each of these is a documented seam, not an oversight.
   it `locale` as a prop and import individual generated message modules inside it.
 - **Dark mode.** The theme's `.dark` roles exist, but nothing sets the class: doing so before first
   paint needs an inline `<script>`, and the site ships none yet.
-- **SEO beyond `<title>` and `<meta name="description">`.** No canonical URLs, no Open Graph, no
-  JSON-LD, no sitemap, no `hreflang` links -- all of them need a `site` in `astro.config.mjs`, since
-  search engines ignore relative `hreflang` hrefs. `getAlternates` already returns what the tags
-  need, so they come back together with `site`.
+- **Social images and JSON-LD.** `Seo` emits no `og:image` and no structured data. An image needs
+  a file per page or a build-time generator; JSON-LD belongs in `Seo` next to the tags it repeats.
