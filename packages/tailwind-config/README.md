@@ -68,7 +68,7 @@ breakpoints, and the rest of its theme are untouched.
   darker than `accent`, since it draws the edge under primary buttons.
 - **A new named token** in `tokens.css` that `@stack88/ui` uses in class names (a shadow, a font, a
   spacing step) must also go into `twMergeConfig` in `packages/ui/src/styles/tv.utils.ts`.
-  Otherwise `tailwind-merge` misreads it — for example treating `shadow-ledge` as a shadow colour
+  Otherwise the class merger misreads it — for example treating `shadow-ledge` as a shadow colour
   and dropping it next to `shadow-accent-strong`.
 - **Fonts** come from `@fontsource-variable/*` packages imported in `fonts.css`. Vite and
   Astro bundle the `woff2` files, so they load from the app's own origin and fit the web app's

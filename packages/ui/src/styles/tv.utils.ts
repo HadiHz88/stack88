@@ -1,7 +1,6 @@
-import { extendTailwindMerge } from 'tailwind-merge';
-import { createTV, cx, type VariantProps } from 'tailwind-variants';
+import { createTV, createTwMerge, cx, type VariantProps } from 'tailwind-variants/config';
 
-// Without these, tailwind-merge reads `shadow-ledge` as a shadow colour and drops it next to
+// Without these, the merger reads `shadow-ledge` as a shadow colour and drops it next to
 // `shadow-accent-strong`; keep in sync with @stack88/tailwind-config/tokens.css.
 const twMergeConfig = {
   extend: {
@@ -16,7 +15,7 @@ const twMergeConfig = {
   },
 };
 
-const customTwMerge = extendTailwindMerge(twMergeConfig);
+const customTwMerge = createTwMerge(twMergeConfig);
 
 export const tv = createTV({ twMergeConfig });
 
