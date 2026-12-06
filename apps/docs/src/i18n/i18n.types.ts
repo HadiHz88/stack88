@@ -1,8 +1,8 @@
 import type * as catalog from '$paraglide/messages.js';
 
-import type { WEBSITE_LOCALES } from './i18n.constants';
+import type { SITE_LOCALES } from './i18n.constants';
 
-export type Locale = (typeof WEBSITE_LOCALES)[number];
+export type Locale = (typeof SITE_LOCALES)[number];
 
 type Catalog = typeof catalog;
 

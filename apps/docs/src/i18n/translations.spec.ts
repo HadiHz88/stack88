@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_WEBSITE_LOCALE, WEBSITE_LOCALES } from '~/i18n/i18n.constants';
+import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from '~/i18n/i18n.constants';
 
 const translationsRoot = new URL('translations/', import.meta.url);
 
@@ -39,23 +39,23 @@ function pluralCategories(locale: string): string[] {
 
 describe('src/i18n/translations', () => {
   it('ships the same namespaces and keys in every locale', () => {
-    const expected = namespaces(DEFAULT_WEBSITE_LOCALE);
+    const expected = namespaces(DEFAULT_SITE_LOCALE);
 
-    for (const locale of WEBSITE_LOCALES) {
+    for (const locale of SITE_LOCALES) {
       expect(namespaces(locale)).toEqual(expected);
 
       for (const file of expected) {
         expect({ locale, file, keys: baseKeys(readKeys(locale, file)) }).toEqual({
           locale,
           file,
-          keys: baseKeys(readKeys(DEFAULT_WEBSITE_LOCALE, file)),
+          keys: baseKeys(readKeys(DEFAULT_SITE_LOCALE, file)),
         });
       }
     }
   });
 
   it('gives every plural key the forms its locale uses', () => {
-    for (const locale of WEBSITE_LOCALES) {
+    for (const locale of SITE_LOCALES) {
       const expected = pluralCategories(locale);
 
       for (const file of namespaces(locale)) {

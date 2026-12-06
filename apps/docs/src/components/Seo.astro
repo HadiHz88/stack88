@@ -1,7 +1,7 @@
 ---
 import { getAlternates, getLocale } from 'virtual:astro-localized-routes';
 
-import { DEFAULT_WEBSITE_LOCALE } from '~/i18n/i18n.constants';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import { getMessages } from '~/i18n/messages.utils';
 
 type Props = {
@@ -20,9 +20,7 @@ const absolute = (path: string) => new URL(path, Astro.site).href;
 const canonical = absolute(
   alternates.find((alternate) => alternate.locale === locale)?.path ?? Astro.url.pathname,
 );
-const defaultAlternate = alternates.find(
-  (alternate) => alternate.locale === DEFAULT_WEBSITE_LOCALE,
-);
+const defaultAlternate = alternates.find((alternate) => alternate.locale === DEFAULT_SITE_LOCALE);
 ---
 
 <title>{title}</title>

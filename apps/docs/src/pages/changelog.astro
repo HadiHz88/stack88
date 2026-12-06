@@ -7,7 +7,7 @@ import { linkVariants } from '@stack88/ui';
 import PageHeader from '~/components/PageHeader.astro';
 import Prose from '~/components/Prose.astro';
 import { getChangelog } from '~/features/changelog/changelog.data';
-import { DEFAULT_WEBSITE_LOCALE } from '~/i18n/i18n.constants';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import { getMessages } from '~/i18n/messages.utils';
 import RootLayout from '~/layouts/RootLayout.astro';
 import { REPOSITORY_URL } from '~/lib/site.constants';
@@ -23,7 +23,7 @@ const rendered = changelog ? await render(changelog) : undefined;
   <PageHeader heading={t['changelog:heading']()}>
     <p class="mt-4 max-w-xl text-lg text-pretty text-muted">{t['changelog:intro']()}</p>
     {
-      locale !== DEFAULT_WEBSITE_LOCALE && (
+      locale !== DEFAULT_SITE_LOCALE && (
         <p class="mt-2 text-sm text-muted">{t['changelog:englishOnly']()}</p>
       )
     }

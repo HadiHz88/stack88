@@ -5,7 +5,7 @@ import { GithubLogoIcon } from '@stack88/ui/icons';
 
 import BrandMark from '~/components/BrandMark.astro';
 import LocaleSwitcher from '~/components/LocaleSwitcher.astro';
-import { DEFAULT_WEBSITE_LOCALE } from '~/i18n/i18n.constants';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
 import { DOCS_PATH, REPOSITORY_URL } from '~/lib/site.constants';
@@ -46,7 +46,7 @@ const navLink = [
             aria-current={Astro.url.pathname.startsWith(DOCS_PATH) ? 'page' : undefined}
             class:list={navLink}
             href={DOCS_PATH}
-            hreflang={locale === DEFAULT_WEBSITE_LOCALE ? undefined : DEFAULT_WEBSITE_LOCALE}
+            hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
           >
             {t['common:nav.docs']()}
           </a>

@@ -1,4 +1,4 @@
-# @stack88/website
+# @stack88/docs
 
 The template's own site, served at `https://stack88.hadihz.me`: the landing page, the docs, the
 changelog and the privacy policy, in `en` (unprefixed), `fr` and `ar` (right to left). The docs
@@ -8,18 +8,18 @@ read [its README](../showcase/README.md) for the i18n rules, translated routes a
 covers only what differs.
 
 One difference runs through every file: the path alias is `~/*`, not `$/*`. dependency-cruiser
-resolves all apps through one `tsconfig.depcruise.json`, and the website's files share their names
-with the showcase's, so one alias for both would resolve website imports into the showcase.
+resolves all apps through one `tsconfig.depcruise.json`, and this app's files share their names
+with the showcase's, so one alias for both would resolve its imports into the showcase.
 
 `create-stack88` deletes this workspace, and every root config line that names it, from the projects
 it creates (`tooling/create/src/transforms/template-only.transform.ts`).
 
 ```sh
-pnpm --filter @stack88/website dev        # http://localhost:4322
-pnpm --filter @stack88/website build      # -> dist/
-pnpm --filter @stack88/website typecheck  # astro check
-pnpm --filter @stack88/website test       # vitest
-pnpm --filter @stack88/website run clean  # dist, .astro, generated output, inlang cache
+pnpm --filter @stack88/docs dev        # http://localhost:4322
+pnpm --filter @stack88/docs build      # -> dist/
+pnpm --filter @stack88/docs typecheck  # astro check
+pnpm --filter @stack88/docs test       # vitest
+pnpm --filter @stack88/docs run clean  # dist, .astro, generated output, inlang cache
 ```
 
 ## Layout
@@ -95,8 +95,8 @@ The loader reads the file once per build or dev start. Restart `dev` to see an e
 Cloudflare Pages, with DNS left in Route 53:
 
 1. Create a Pages project from the GitHub repository with the production branch `master`, the build
-   command `pnpm exec turbo run build --filter=@stack88/website` and the output directory
-   `apps/website/dist`.
+   command `pnpm exec turbo run build --filter=@stack88/docs` and the output directory
+   `apps/docs/dist`.
 2. Add `stack88.hadihz.me` as a custom domain on the project, then create the record it asks for in
    the `hadihz.me` hosted zone: a `CNAME` from `stack88` to `<project>.pages.dev`.
 

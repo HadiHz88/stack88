@@ -1,7 +1,7 @@
 ---
 import { getAlternates, getLocalizedPath } from 'virtual:astro-localized-routes';
 
-import { LOCALE_NAMES, WEBSITE_LOCALES } from '~/i18n/i18n.constants';
+import { LOCALE_NAMES, SITE_LOCALES } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
 
@@ -22,7 +22,7 @@ const hrefOf = (alternate: Locale) =>
 <nav aria-label={t['common:language.label']()}>
   <ul class="flex items-center gap-1 rounded-lg bg-surface-subtle p-1">
     {
-      WEBSITE_LOCALES.map((alternate) => (
+      SITE_LOCALES.map((alternate) => (
         <li>
           <a
             aria-current={alternate === locale ? 'true' : undefined}

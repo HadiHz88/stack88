@@ -1,6 +1,6 @@
 export const TEMPLATE_ONLY_PATHS = [
   'tooling/create',
-  'apps/website',
+  'apps/docs',
   '.github/workflows/release.yml',
   '.github/workflows/dependabot-auto-merge.yml',
   'release-please-config.json',
@@ -14,20 +14,20 @@ export const TEMPLATE_ONLY_PATHS = [
   '.github/pull_request_template.md',
 ] as const;
 
-export const TEMPLATE_ONLY_KNIP_WORKSPACES = ['tooling/create', 'apps/website'] as const;
+export const TEMPLATE_ONLY_KNIP_WORKSPACES = ['tooling/create', 'apps/docs'] as const;
 
-export const WEBSITE_DEPCRUISE_ALIAS = '~/*';
+export const DOCS_DEPCRUISE_ALIAS = '~/*';
 
-export const WEBSITE_IMPORT_ORDER = '^~/(.*)$';
+export const DOCS_IMPORT_ORDER = '^~/(.*)$';
 
-export const WEBSITE_PRETTIER_OVERRIDE = 'apps/website/**';
+export const DOCS_PRETTIER_OVERRIDE = 'apps/docs/**';
 
-export const WEBSITE_LAUNCH_CONFIGURATION = 'website';
+export const DOCS_LAUNCH_CONFIGURATION = 'docs';
 
-export const WEBSITE_CI_SNIPPET = `
-      - name: Build website
+export const DOCS_CI_SNIPPET = `
+      - name: Build docs
         if: matrix.task == 'knip'
-        run: pnpm exec turbo run build --filter=@stack88/website
+        run: pnpm exec turbo run build --filter=@stack88/docs
 `;
 
 export const ROOT_README = 'README.md';

@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import localizedRoutes from 'astro-localized-routes';
 import { defineConfig } from 'astro/config';
 
-import { DEFAULT_WEBSITE_LOCALE, WEBSITE_LOCALES } from './src/i18n/i18n.constants';
+import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from './src/i18n/i18n.constants';
 import { ENGLISH_ONLY_ROUTE_PREFIX, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
 import { SHIKI_OPTIONS } from './src/lib/shiki.options';
 import { SITE_URL } from './src/lib/site.constants';
@@ -17,7 +17,7 @@ const localizedNotFoundFiles = {
   name: 'localized-404-files',
   hooks: {
     'astro:build:done': async ({ dir }) => {
-      const localized = WEBSITE_LOCALES.filter((locale) => locale !== DEFAULT_WEBSITE_LOCALE);
+      const localized = SITE_LOCALES.filter((locale) => locale !== DEFAULT_SITE_LOCALE);
       for (const locale of localized) {
         await rename(new URL(`${locale}/404/index.html`, dir), new URL(`${locale}/404.html`, dir));
         await rm(new URL(`${locale}/404/`, dir), { recursive: true });
@@ -30,11 +30,11 @@ export default defineConfig({
   site: SITE_URL,
   integrations: [
     localizedRoutes({
-      locales: WEBSITE_LOCALES,
-      defaultLocale: DEFAULT_WEBSITE_LOCALE,
+      locales: SITE_LOCALES,
+      defaultLocale: DEFAULT_SITE_LOCALE,
       routes: LOCALIZED_ROUTES,
       missingRouteBehavior: (route, locale) =>
-        route.startsWith(ENGLISH_ONLY_ROUTE_PREFIX) && locale !== DEFAULT_WEBSITE_LOCALE
+        route.startsWith(ENGLISH_ONLY_ROUTE_PREFIX) && locale !== DEFAULT_SITE_LOCALE
           ? 'ignore'
           : 'use_default',
     }),

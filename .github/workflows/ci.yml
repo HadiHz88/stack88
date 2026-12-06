@@ -51,9 +51,9 @@ jobs:
         if: matrix.task == 'knip'
         run: pnpm exec turbo run build --filter=@stack88/showcase
 
-      - name: Build website
+      - name: Build docs
         if: matrix.task == 'knip'
-        run: pnpm exec turbo run build --filter=@stack88/website
+        run: pnpm exec turbo run build --filter=@stack88/docs
 
       - name: ${{ matrix.task }}
         run: pnpm ${{ matrix.task }}

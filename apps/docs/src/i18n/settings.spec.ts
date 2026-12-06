@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import i18nextPlugin from '@inlang/plugin-i18next';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_WEBSITE_LOCALE, WEBSITE_LOCALES } from '~/i18n/i18n.constants';
+import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from '~/i18n/i18n.constants';
 
 const projectRoot = new URL('../../', import.meta.url);
 
@@ -13,8 +13,8 @@ const settings = JSON.parse(
 
 describe('project.inlang/settings.json', () => {
   it('stays aligned with src/i18n/i18n.constants.ts', () => {
-    expect(settings.baseLocale).toBe(DEFAULT_WEBSITE_LOCALE);
-    expect(settings.locales).toEqual([...WEBSITE_LOCALES]);
+    expect(settings.baseLocale).toBe(DEFAULT_SITE_LOCALE);
+    expect(settings.locales).toEqual([...SITE_LOCALES]);
   });
 
   it('points `modules` at the installed plugin entry', () => {
