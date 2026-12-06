@@ -1,0 +1,83 @@
+---
+import BrandIcon from '~/components/BrandIcon.astro';
+import { STACK_LOGOS } from '~/features/home/home.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<section aria-labelledby="stack-strip" class="border-t border-line">
+  <div class="mx-auto max-w-page px-gutter py-10">
+    <h2 class="text-sm font-medium text-muted" id="stack-strip">{t['home:stack.label']()}</h2>
+    <div class="strip mt-5 overflow-hidden" dir="ltr">
+      <div class="track flex w-max">
+        {
+          [false, true].map((copy) => (
+            <ul aria-hidden={copy ? 'true' : undefined} class="flex shrink-0 items-center">
+              {STACK_LOGOS.map((logo) => (
+                <li
+                  class="logo flex items-center gap-2 pe-9 text-sm font-medium text-muted"
+                  style={'color' in logo ? `--brand: ${logo.color}` : undefined}
+                >
+                  <BrandIcon class="size-5 shrink-0" name={logo.icon} />
+                  {logo.name}
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .strip {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  /* Two copies of the list, so sliding by half lands exactly where it started. */
+  .track {
+    animation: marquee 60s linear infinite;
+  }
+
+  .strip:hover .track,
+  .strip:focus-within .track {
+    animation-play-state: paused;
+  }
+
+  .logo {
+    transition: color 200ms var(--ease-press);
+  }
+
+  /* Brand hues next to the ink, so pale ones (Drizzle, Vitest) still read on a white page. */
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover {
+      color: color-mix(in oklab, var(--brand, var(--color-ink)) 80%, var(--color-ink));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+      width: auto;
+      flex-wrap: wrap;
+    }
+
+    .track > ul {
+      flex-wrap: wrap;
+      row-gap: 1rem;
+    }
+
+    .track > ul[aria-hidden] {
+      display: none;
+    }
+  }
+</style>

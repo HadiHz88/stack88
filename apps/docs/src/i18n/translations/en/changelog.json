@@ -9,5 +9,6 @@
   "empty": {
     "body": "No release has shipped yet. The first one will appear here; until then, the commit history shows what changed.",
     "link": "Browse the commits on GitHub"
-  }
+  },
+  "lanes": "Where each change landed"
 }

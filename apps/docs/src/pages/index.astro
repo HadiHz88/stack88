@@ -1,10 +1,12 @@
 ---
 import { getLocale } from 'virtual:astro-localized-routes';
 
+import RevealScript from '~/components/RevealScript.astro';
 import HomeHero from '~/features/home/components/HomeHero.astro';
 import LanguageSamples from '~/features/home/components/LanguageSamples.astro';
 import QualityGate from '~/features/home/components/QualityGate.astro';
 import SchemaFlow from '~/features/home/components/SchemaFlow.astro';
+import StackStrip from '~/features/home/components/StackStrip.astro';
 import StartProject from '~/features/home/components/StartProject.astro';
 import { getMessages } from '~/i18n/messages.utils';
 import RootLayout from '~/layouts/RootLayout.astro';
@@ -15,8 +17,10 @@ const t = getMessages(locale);
 
 <RootLayout description={t['home:seo.description']()} title={t['home:seo.title']()}>
   <HomeHero locale={locale} />
+  <StackStrip locale={locale} />
   <SchemaFlow locale={locale} />
   <QualityGate locale={locale} />
   <LanguageSamples locale={locale} />
   <StartProject locale={locale} />
+  <RevealScript />
 </RootLayout>

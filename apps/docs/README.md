@@ -32,15 +32,17 @@ src/
                              CHANGELOG.md)
   content/docs/              one markdown file per docs page, English only
   content/legal/{en,fr,ar}/  privacy.md
-  features/home/             home.constants.ts (the tree, flow, check steps, language samples)
-                             and the landing page sections in components/
+  features/home/             home.constants.ts (the tree, stack logos, flow, check steps, language
+                             samples) and the landing page sections in components/
   features/docs/             docs.schema.ts, docs.data.ts, docs.utils.ts (order, groups, paths),
                              components/ (DocsPage, DocsSidebar, DocsNav, DocsToc, DocsPager)
-  features/changelog/        the loader that reads ../../CHANGELOG.md
+  features/changelog/        the loader that reads ../../CHANGELOG.md, the parser and lanes in
+                             changelog.utils.ts / changelog.constants.ts, components/ChangelogGraph
   features/legal/            legal.schema.ts, legal.data.ts
   components/                Seo, SiteHeader, SiteFooter, LocaleSwitcher, BrandMark, PageHeader,
-                             Prose, ArrowIcon, CodeCopy
-  lib/                       shiki.options.ts (theme and code frames), site constants, dates
+                             Prose, ArrowIcon, CodeCopy, BrandIcon, RevealScript
+  lib/                       shiki.options.ts (theme and code frames), site constants, dates,
+                             the icon grid
   pages/                     index, docs/[...slug], changelog, privacy, 404 and robots.txt
 ```
 
@@ -51,9 +53,26 @@ The site ships no framework runtime. `@astrojs/react` is here only so the Phosph
 component takes a `client:*` directive, and `src/static-only.spec.ts` fails the run if one does. The
 integration still writes its client runtime to `dist/_astro/`, but no page references it.
 
-The one script is `CodeCopy.astro`, which docs pages load: it reveals the copy button on each code
-block and copies the block's text. The buttons are rendered `hidden`, so a page without the script
-never shows one that does nothing.
+Behaviour comes from a few small inline scripts, each optional: `CodeCopy.astro` reveals and wires
+the copy button on code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
+runs the rename demo, and `RevealScript.astro` starts the home and changelog sequences when they
+scroll in. Every control a script drives is rendered `hidden` or still, so a page without scripts
+reads as a plain page rather than one with dead buttons. The language switcher is pure CSS (radios
+and `:has()`).
+
+## Motion
+
+Motion follows Emil Kowalski's rules (https://github.com/emilkowalski/skills): it explains
+something or answers an action, it never decorates text people come to read, and it uses
+`transform`, `opacity`, `clip-path` and `--ease-enter` from `@stack88/tailwind-config`. The
+shared keyframes and the `[data-reveal]` hold live in `src/styles/global.css`. A sequence plays
+once; an interactive one uses transitions so a quick second click reverses it mid-way. Under
+`prefers-reduced-motion` the theme cuts durations and this app also drops the delays, so content
+shows at once.
+
+Brand logos are Simple Icons through Iconify (`@iconify-json/simple-icons`), drawn at build time
+by `BrandIcon.astro` from a slug, so no icon reaches the browser as a request. The set carries no
+colours: each brand's hex sits beside its slug in `home.constants.ts`, taken from Simple Icons.
 
 ## Docs
 
@@ -85,7 +104,14 @@ path if readers ask for them.
 release-please writes `CHANGELOG.md` at the repository root on every release, and the `changelog`
 collection reads it at build time: a release redeploys the site with its notes, with no API call.
 Until the first release the file does not exist and the page shows an empty state linking to the
-commit history. The notes stay in English on every locale (`lang="en"`, `dir="ltr"`); the page says
+commit history.
+
+The page draws the notes as a git graph rather than rendering the markdown: `parseChangelog` reads
+release-please's format (a `##` per release, a `###` per commit type, one bullet per change) and
+each change's scope picks a lane from `CHANGELOG_LANES`, with an unknown scope or none on `repo`.
+Within a release the lanes fork from the release line, carry their changes and merge back at the
+release's node. Hovering a lane fades the others. A new app or package scope belongs in the
+matching lane's `scopes`. The notes stay in English on every locale (`lang="en"`, `dir="ltr"`); the page says
 so in French and Arabic.
 
 The loader reads the file once per build or dev start. Restart `dev` to see an edited changelog.

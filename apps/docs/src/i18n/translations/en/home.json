@@ -24,6 +24,9 @@
     "table": "Data tables built on ui",
     "kit": "Generators whose code passes the checks"
   },
+  "stack": {
+    "label": "Built on tools you already know"
+  },
   "contracts": {
     "heading": "Write a schema once, use it everywhere",
     "body": "A Zod schema validates the API's request, documents it in OpenAPI, and types the client that web and mobile call. Change it, and every app that disagrees stops compiling.",
@@ -31,7 +34,10 @@
     "contract": "the endpoint that carries it",
     "api": "validates and documents it",
     "web": "calls it, fully typed",
-    "mobile": "calls it, fully typed"
+    "mobile": "calls it, fully typed",
+    "rename": "Rename title to name",
+    "undo": "Undo the rename",
+    "broken": "The rename broke the API, web and mobile builds."
   },
   "gate": {
     "heading": "One command decides when a change is ready",
@@ -49,7 +55,8 @@
   },
   "languages": {
     "heading": "Three languages, one of them right to left",
-    "body": "Web, mobile, the API's emails and this site read from translation catalogs that carry every plural form Arabic needs. Layouts use logical CSS, so Arabic mirrors without a second stylesheet."
+    "body": "Web, mobile, the API's emails and this site read from translation catalogs that carry every plural form Arabic needs. Layouts use logical CSS, so Arabic mirrors without a second stylesheet.",
+    "pick": "Pick a language"
   },
   "start": {
     "heading": "Start a project",

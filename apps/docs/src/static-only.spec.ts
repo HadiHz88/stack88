@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 
-// The site ships no JavaScript: React renders the @stack88/ui icons at build time only.
+// No framework runtime: React renders the @stack88/ui icons at build time only.
 describe('static output', () => {
   it('hydrates no component', async () => {
     const files = await readdir(new URL('./', import.meta.url), { recursive: true });

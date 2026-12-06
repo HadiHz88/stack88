@@ -16,22 +16,127 @@ const entries = headings.filter((heading) => TOC_DEPTHS.some((depth) => depth ==
 
 {
   entries.length > 0 && (
-    <nav aria-labelledby="docs-toc" class="sticky top-16 py-12">
+    <nav aria-labelledby="docs-toc" class="docs-toc sticky top-16 py-12">
       <p class="text-sm font-semibold text-ink" id="docs-toc">
         {t['docs:toc.label']()}
       </p>
-      <ul class="mt-3 space-y-2 text-sm">
-        {entries.map((heading) => (
-          <li class:list={[heading.depth === 3 && 'ps-3']}>
-            <a
-              class="block rounded-xs text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring"
-              href={`#${heading.slug}`}
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="relative mt-3">
+        <span aria-hidden="true" class="absolute inset-y-0 start-0 w-px bg-line" />
+        <span
+          aria-hidden="true"
+          class="toc-progress absolute inset-y-0 start-0 w-px bg-accent/35"
+        />
+        <span
+          aria-hidden="true"
+          class="toc-marker absolute start-0 top-0 w-0.5 rounded-full bg-accent"
+        />
+        <ul class="space-y-1 text-sm">
+          {entries.map((heading) => (
+            <li>
+              <a
+                class:list={[
+                  'toc-link block rounded-xs py-1 pe-1 text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring',
+                  heading.depth === 3 ? 'ps-7' : 'ps-4',
+                ]}
+                data-toc-link
+                href={`#${heading.slug}`}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   )
 }
+
+<style>
+  /*
+   * The script sets --toc-top and --toc-height to the current link's box: the marker slides there
+   * and the faint rail fills down to it, so the trail shows how far the reader has come.
+   */
+  .toc-marker {
+    height: var(--toc-height, 0);
+    opacity: var(--toc-visible, 0);
+    transform: translateY(var(--toc-top, 0));
+    transition:
+      transform 240ms var(--ease-enter),
+      height 240ms var(--ease-enter),
+      opacity 160ms var(--ease-press);
+  }
+
+  .toc-progress {
+    clip-path: inset(0 0 calc(100% - var(--toc-top, 0px) - var(--toc-height, 0px)) 0);
+    transition: clip-path 240ms var(--ease-enter);
+  }
+
+  .toc-link {
+    transition: color 150ms var(--ease-press);
+  }
+
+  .toc-link[aria-current='location'] {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  import { TOC_READING_LINE } from '~/features/docs/docs.constants';
+
+  // Marks the section being read: the last heading above the reading line, or the last one once
+  // the page cannot scroll further.
+  for (const toc of document.querySelectorAll<HTMLElement>('.docs-toc')) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const targets = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    );
+    const track = toc.querySelector<HTMLElement>('.relative');
+    let current: HTMLAnchorElement | undefined;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * TOC_READING_LINE;
+      const atBottom =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let index = -1;
+      targets.forEach((target, position) => {
+        if (target && target.getBoundingClientRect().top <= line) {
+          index = position;
+        }
+      });
+      if (atBottom) {
+        index = links.length - 1;
+      }
+
+      const next = links[index];
+      if (next === current || !track) {
+        return;
+      }
+      current?.removeAttribute('aria-current');
+      current = next;
+      if (!next) {
+        track.style.setProperty('--toc-visible', '0');
+        return;
+      }
+      next.setAttribute('aria-current', 'location');
+      track.style.setProperty('--toc-top', `${next.offsetTop}px`);
+      track.style.setProperty('--toc-height', `${next.offsetHeight}px`);
+      track.style.setProperty('--toc-visible', '1');
+    };
+
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    // The boxes move on resize even when the section does not change, so measure again.
+    window.addEventListener('resize', () => {
+      current?.removeAttribute('aria-current');
+      current = undefined;
+      schedule();
+    });
+    update();
+  }
+</script>

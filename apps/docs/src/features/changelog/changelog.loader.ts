@@ -10,7 +10,7 @@ function isMissingFile(error: unknown): boolean {
 // Not the glob loader: given a base outside the app, it watches the whole repository in dev.
 export const changelogLoader: Loader = {
   name: 'changelog',
-  load: async ({ config, store, renderMarkdown }) => {
+  load: async ({ config, store }) => {
     store.clear();
 
     const body = await readFile(new URL(CHANGELOG_PATH, config.root), 'utf8').catch(
@@ -26,6 +26,6 @@ export const changelogLoader: Loader = {
       return;
     }
 
-    store.set({ id: CHANGELOG_ENTRY_ID, data: {}, body, rendered: await renderMarkdown(body) });
+    store.set({ id: CHANGELOG_ENTRY_ID, data: {}, body });
   },
 };

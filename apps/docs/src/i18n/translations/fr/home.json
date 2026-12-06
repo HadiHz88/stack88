@@ -24,6 +24,9 @@
     "table": "Des tableaux de données construits sur ui",
     "kit": "Des générateurs dont le code passe les vérifications"
   },
+  "stack": {
+    "label": "Construit avec des outils que vous connaissez déjà"
+  },
   "contracts": {
     "heading": "Écrivez un schéma une fois, utilisez-le partout",
     "body": "Un schéma Zod valide la requête de l'API, la documente dans OpenAPI et type le client qu'appellent le web et le mobile. Modifiez-le, et chaque application en désaccord cesse de compiler.",
@@ -31,7 +34,10 @@
     "contract": "l'endpoint qui les transporte",
     "api": "le valide et le documente",
     "web": "l'appelle, entièrement typé",
-    "mobile": "l'appelle, entièrement typé"
+    "mobile": "l'appelle, entièrement typé",
+    "rename": "Renommer title en name",
+    "undo": "Annuler le renommage",
+    "broken": "Le renommage casse la compilation de l'API, du web et du mobile."
   },
   "gate": {
     "heading": "Une commande décide quand un changement est prêt",
@@ -49,7 +55,8 @@
   },
   "languages": {
     "heading": "Trois langues, dont une de droite à gauche",
-    "body": "Le web, le mobile, les e-mails de l'API et ce site lisent des catalogues de traductions qui portent toutes les formes du pluriel dont l'arabe a besoin. Les mises en page utilisent du CSS logique : l'arabe s'affiche en miroir sans seconde feuille de style."
+    "body": "Le web, le mobile, les e-mails de l'API et ce site lisent des catalogues de traductions qui portent toutes les formes du pluriel dont l'arabe a besoin. Les mises en page utilisent du CSS logique : l'arabe s'affiche en miroir sans seconde feuille de style.",
+    "pick": "Choisissez une langue"
   },
   "start": {
     "heading": "Démarrer un projet",

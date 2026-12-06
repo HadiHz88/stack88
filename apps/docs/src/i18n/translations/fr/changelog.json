@@ -9,5 +9,6 @@
   "empty": {
     "body": "Aucune version n'est encore parue. La première s'affichera ici ; en attendant, l'historique des commits montre ce qui a changé.",
     "link": "Parcourir les commits sur GitHub"
-  }
+  },
+  "lanes": "Où chaque changement a atterri"
 }
