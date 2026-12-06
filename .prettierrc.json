@@ -38,9 +38,9 @@
       }
     },
     {
-      "files": "apps/website/**",
+      "files": "apps/docs/**",
       "options": {
-        "tailwindStylesheet": "./apps/website/src/styles/global.css"
+        "tailwindStylesheet": "./apps/docs/src/styles/global.css"
       }
     },
     {

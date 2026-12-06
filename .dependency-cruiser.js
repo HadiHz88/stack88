@@ -333,7 +333,7 @@ module.exports = {
     moduleSystems: ['cjs', 'es6'],
     tsPreCompilationDeps: 'specify',
     // One tsconfig for the whole cruise: `$/*` covers web and showcase (disjoint paths), `~/*`
-    // the website, whose files share names with the showcase's, and `@/*` mobile, so paths never
+    // the docs app, whose files share names with the showcase's, and `@/*` mobile, so paths never
     // collide across apps.
     tsConfig: { fileName: 'tsconfig.depcruise.json' },
     enhancedResolveOptions: {

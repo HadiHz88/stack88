@@ -1,15 +1,15 @@
 import { CliError } from '../cli/cli.error.js';
 import { CI_WORKFLOW, LAUNCH_FILE } from './apps.constants.js';
 import {
+  DOCS_CI_SNIPPET,
+  DOCS_DEPCRUISE_ALIAS,
+  DOCS_IMPORT_ORDER,
+  DOCS_LAUNCH_CONFIGURATION,
+  DOCS_PRETTIER_OVERRIDE,
   ROOT_README,
   TEMPLATE_ONLY_KNIP_WORKSPACES,
   TEMPLATE_ONLY_PATHS,
   TEMPLATE_ONLY_README_BLOCK,
-  WEBSITE_CI_SNIPPET,
-  WEBSITE_DEPCRUISE_ALIAS,
-  WEBSITE_IMPORT_ORDER,
-  WEBSITE_LAUNCH_CONFIGURATION,
-  WEBSITE_PRETTIER_OVERRIDE,
 } from './template-only.constants.js';
 import {
   asObject,
@@ -29,22 +29,22 @@ function withoutTemplateOnlyBlock(readme: string): string {
   return readme.replace(TEMPLATE_ONLY_README_BLOCK, '');
 }
 
-async function removeWebsiteConfig(root: string): Promise<void> {
+async function removeDocsConfig(root: string): Promise<void> {
   await editJson(root, 'tsconfig.depcruise.json', (tsconfig) => {
     const options = asObject(
       tsconfig['compilerOptions'],
       'tsconfig.depcruise.json compilerOptions',
     );
     const paths = asObject(options['paths'], 'tsconfig.depcruise.json paths');
-    delete paths[WEBSITE_DEPCRUISE_ALIAS];
+    delete paths[DOCS_DEPCRUISE_ALIAS];
   });
 
   await editJson(root, '.prettierrc.json', (config) => {
-    pruneList(config, 'importOrder', [WEBSITE_IMPORT_ORDER]);
+    pruneList(config, 'importOrder', [DOCS_IMPORT_ORDER]);
     config['overrides'] = withoutEntries(
       config['overrides'],
       'files',
-      [WEBSITE_PRETTIER_OVERRIDE],
+      [DOCS_PRETTIER_OVERRIDE],
       'prettier overrides',
     );
   });
@@ -53,12 +53,12 @@ async function removeWebsiteConfig(root: string): Promise<void> {
     launch['configurations'] = withoutEntries(
       launch['configurations'],
       'name',
-      [WEBSITE_LAUNCH_CONFIGURATION],
+      [DOCS_LAUNCH_CONFIGURATION],
       LAUNCH_FILE,
     );
   });
 
-  await editText(root, CI_WORKFLOW, (text) => cut(text, WEBSITE_CI_SNIPPET, CI_WORKFLOW));
+  await editText(root, CI_WORKFLOW, (text) => cut(text, DOCS_CI_SNIPPET, CI_WORKFLOW));
 }
 
 export async function removeTemplateOnly(root: string): Promise<{ removed: string[] }> {
@@ -76,7 +76,7 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
   });
 
   await editText(root, ROOT_README, withoutTemplateOnlyBlock);
-  await removeWebsiteConfig(root);
+  await removeDocsConfig(root);
 
   return { removed: TEMPLATE_ONLY_PATHS.filter((_, index) => present[index]) };
 }

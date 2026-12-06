@@ -1,0 +1,48 @@
+---
+import { TerminalWindowIcon } from '@stack88/ui/icons';
+
+import { CREATE_COMMAND } from '~/features/home/home.constants';
+
+type Props = {
+  label: string;
+};
+
+const { label } = Astro.props;
+---
+
+<figure class="max-w-lg">
+  <figcaption class="text-sm font-medium text-muted">{label}</figcaption>
+  <div
+    class="mt-2 flex items-center gap-3 overflow-x-auto rounded-lg border border-line-strong bg-surface px-4 py-3 inset-shadow-well"
+    dir="ltr"
+  >
+    <TerminalWindowIcon aria-hidden="true" className="size-5 shrink-0 text-muted" />
+    <code
+      class="typed font-mono text-sm font-medium whitespace-nowrap select-all sm:text-base"
+      style={`--chars: ${CREATE_COMMAND.length}`}
+    >
+      {CREATE_COMMAND}
+    </code>
+  </div>
+</figure>
+
+<style>
+  /* One step per character: the mono font makes 1ch exactly one of them. */
+  .typed {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    width: calc(var(--chars) * 1ch + 0.25rem);
+    animation: type 1100ms steps(var(--chars)) 300ms both;
+  }
+
+  .typed::after {
+    content: '';
+    flex: none;
+    width: 0.125rem;
+    height: 1.1em;
+    margin-inline-start: 0.125rem;
+    background: var(--color-accent);
+    animation: caret 1s steps(1) 1400ms 4;
+  }
+</style>

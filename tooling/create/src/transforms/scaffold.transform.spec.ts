@@ -59,7 +59,7 @@ describe('scaffold', () => {
       '.claude/launch.json',
       '.github/workflows/ci.yml',
     ]) {
-      expect(await read(config)).not.toMatch(/apps\/website|"website"|Build website|~\//);
+      expect(await read(config)).not.toMatch(/apps\/docs|"docs"|Build docs|~\//);
     }
   });
 

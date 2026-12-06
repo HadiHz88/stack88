@@ -1,0 +1,18 @@
+<script>
+  // Starts each [data-reveal] sequence once, when its top clears the bottom fifth of the viewport.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-revealed', '');
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { rootMargin: '0px 0px -20% 0px' },
+  );
+
+  for (const element of document.querySelectorAll('[data-reveal]')) {
+    observer.observe(element);
+  }
+</script>

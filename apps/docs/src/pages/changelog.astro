@@ -1,0 +1,50 @@
+---
+import { getLocale } from 'virtual:astro-localized-routes';
+
+import { linkVariants } from '@stack88/ui';
+
+import PageHeader from '~/components/PageHeader.astro';
+import RevealScript from '~/components/RevealScript.astro';
+import { getChangelog } from '~/features/changelog/changelog.data';
+import { parseChangelog } from '~/features/changelog/changelog.utils';
+import ChangelogGraph from '~/features/changelog/components/ChangelogGraph.astro';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
+import { getMessages } from '~/i18n/messages.utils';
+import RootLayout from '~/layouts/RootLayout.astro';
+import { REPOSITORY_URL } from '~/lib/site.constants';
+
+const locale = getLocale(Astro);
+const t = getMessages(locale);
+
+const changelog = await getChangelog();
+const releases = parseChangelog(changelog?.body ?? '');
+---
+
+<RootLayout description={t['changelog:seo.description']()} title={t['changelog:seo.title']()}>
+  <PageHeader heading={t['changelog:heading']()}>
+    <p class="mt-4 max-w-xl text-lg text-pretty text-muted">{t['changelog:intro']()}</p>
+    {
+      locale !== DEFAULT_SITE_LOCALE && (
+        <p class="mt-2 text-sm text-muted">{t['changelog:englishOnly']()}</p>
+      )
+    }
+  </PageHeader>
+  <div class="mx-auto max-w-page px-gutter py-section">
+    {
+      releases.length > 0 ? (
+        <ChangelogGraph lanesLabel={t['changelog:lanes']()} releases={releases} />
+      ) : (
+        <div class="max-w-prose">
+          <p class="text-lg text-pretty">{t['changelog:empty.body']()}</p>
+          <a
+            class:list={[linkVariants({ size: 'md' }), 'mt-4 inline-block']}
+            href={`${REPOSITORY_URL}/commits/master`}
+          >
+            {t['changelog:empty.link']()}
+          </a>
+        </div>
+      )
+    }
+  </div>
+  <RevealScript />
+</RootLayout>

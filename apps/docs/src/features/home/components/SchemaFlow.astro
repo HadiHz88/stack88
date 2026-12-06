@@ -1,0 +1,187 @@
+---
+import { buttonVariants } from '@stack88/ui';
+import { CheckIcon, XIcon } from '@stack88/ui/icons';
+
+import ArrowIcon from '~/components/ArrowIcon.astro';
+import SectionIntro from '~/features/home/components/SectionIntro.astro';
+import {
+  SCHEMA_DEMO_FILE,
+  SCHEMA_FLOW_CONSUMERS,
+  SCHEMA_FLOW_SOURCES,
+} from '~/features/home/home.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+
+const node = 'rounded-lg border border-line bg-surface px-4 py-3 shadow-ledge-sm';
+const arrow =
+  'flow-arrow size-5 self-center justify-self-center text-muted max-lg:rotate-90 rtl:max-lg:-rotate-90';
+---
+
+<section aria-labelledby="schema-flow" class="schema-demo border-t border-line">
+  <div class="mx-auto grid max-w-page gap-12 px-gutter py-section lg:grid-cols-[1fr_1.75fr]">
+    <SectionIntro
+      body={t['home:contracts.body']()}
+      heading={t['home:contracts.heading']()}
+      id="schema-flow"
+    />
+    <div class="grid gap-6">
+      <figure class="code-frame">
+        <figcaption>
+          <span class="code-frame-file" dir="ltr">{SCHEMA_DEMO_FILE}</span>
+          <button
+            aria-pressed="false"
+            class={buttonVariants({ variant: 'secondary', size: 'sm' })}
+            data-schema-toggle
+            hidden
+            type="button"
+          >
+            <span class="when-intact">{t['home:contracts.rename']()}</span>
+            <span class="when-renamed">{t['home:contracts.undo']()}</span>
+          </button>
+        </figcaption>
+        <pre
+          dir="ltr"><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-accent-strong">1</span>{'),\n});'}</code></pre>
+      </figure>
+      <div
+        class="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,1.5fr)] lg:items-center lg:gap-4"
+      >
+        {
+          SCHEMA_FLOW_SOURCES.map((source, index) => (
+            <>
+              <div class={node}>
+                <code class="block font-mono text-sm font-semibold" dir="ltr">
+                  {source.path}
+                </code>
+                <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
+              </div>
+              <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
+            </>
+          ))
+        }
+        <ul class="grid gap-2.5">
+          {
+            SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
+              <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
+                <div class="flex items-center justify-between gap-3">
+                  <code class="font-mono text-sm font-semibold" dir="ltr">
+                    {consumer.path}
+                  </code>
+                  <span class="status grid size-5 place-items-center rounded-full">
+                    <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
+                    <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
+                  </span>
+                </div>
+                <div class="swap mt-1 text-sm">
+                  <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
+                  <p class="when-renamed font-mono text-xs leading-5 text-danger" dir="ltr">
+                    TS2339: 'title' does not exist
+                    <span class="block text-muted">{consumer.file}</span>
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <p aria-live="polite" class="sr-only" data-schema-status>
+        <span class="when-renamed">{t['home:contracts.broken']()}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /*
+   * Everything keys off the button's aria-pressed. Transitions rather than keyframes, so toggling
+   * fast reverses mid-way instead of restarting. --i staggers the break outward from the schema.
+   */
+  .schema-demo .when-renamed {
+    display: none;
+  }
+
+  .schema-demo:has([aria-pressed='true']) .when-renamed {
+    display: revert;
+  }
+
+  .schema-demo:has([aria-pressed='true']) .when-intact {
+    display: none;
+  }
+
+  /* Both states share one cell, so a node keeps its height whichever one shows. */
+  .schema-demo .swap {
+    display: grid;
+  }
+
+  .schema-demo .swap > * {
+    grid-area: 1 / 1;
+  }
+
+  .schema-demo .swap > .when-renamed,
+  .schema-demo:has([aria-pressed='true']) .swap > .when-intact {
+    display: block;
+    visibility: hidden;
+  }
+
+  .schema-demo:has([aria-pressed='true']) .swap > .when-renamed {
+    visibility: visible;
+  }
+
+  .field {
+    display: inline-block;
+    border-radius: var(--radius-xs);
+    transition: background-color 200ms var(--ease-press);
+  }
+
+  .schema-demo:has([aria-pressed='true']) .field {
+    background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+  }
+
+  .flow-arrow,
+  .consumer,
+  .status {
+    transition-property: color, border-color, background-color;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-press);
+    transition-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  .status {
+    color: var(--color-success);
+  }
+
+  .schema-demo:has([aria-pressed='true']) .flow-arrow {
+    color: var(--color-danger);
+  }
+
+  .schema-demo:has([aria-pressed='true']) .consumer {
+    border-color: color-mix(in oklab, var(--color-danger) 55%, var(--color-line));
+  }
+
+  .schema-demo:has([aria-pressed='true']) .status {
+    color: var(--color-danger);
+  }
+
+  .schema-demo:has([aria-pressed='true']) .consumer .swap > .when-renamed {
+    animation: rise 260ms var(--ease-enter) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+</style>
+
+<script>
+  // Without scripting the button stays hidden and the section reads as the plain diagram.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-schema-toggle]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const renamed = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(renamed));
+    });
+  }
+</script>
