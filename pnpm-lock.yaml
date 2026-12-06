@@ -845,13 +845,13 @@ importers:
     dependencies:
       ink:
         specifier: ^8.0.0
-        version: 8.0.0(@types/react@19.2.18)(react-devtools-core@6.1.5)(react@19.2.8)
+        version: 8.0.0(@types/react@19.3.3)(react-devtools-core@6.1.5)(react@19.3.1)
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
       react:
-        specifier: ^19.2.8
-        version: 19.2.8
+        specifier: ^19.3.1
+        version: 19.3.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -866,8 +866,8 @@ importers:
         specifier: ^24.0.0
         version: 24.13.3
       '@types/react':
-        specifier: ^19.2.18
-        version: 19.2.18
+        specifier: ^19.3.3
+        version: 19.3.3
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(happy-dom@21.0.4)(vite@8.4.0(@types/node@24.13.3)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -879,13 +879,13 @@ importers:
         version: 3.3.1
       ink:
         specifier: ^8.0.0
-        version: 8.0.0(@types/react@19.2.18)(react-devtools-core@6.1.5)(react@19.2.8)
+        version: 8.0.0(@types/react@19.3.3)(react-devtools-core@6.1.5)(react@19.3.1)
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
       react:
-        specifier: ^19.2.8
-        version: 19.2.8
+        specifier: ^19.3.1
+        version: 19.3.1
     devDependencies:
       '@stack88/oxlint-config':
         specifier: workspace:*
@@ -897,8 +897,8 @@ importers:
         specifier: ^24.0.0
         version: 24.13.3
       '@types/react':
-        specifier: ^19.2.18
-        version: 19.2.18
+        specifier: ^19.3.3
+        version: 19.3.3
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -7288,6 +7288,10 @@ packages:
     resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
     engines: {node: '>=0.10.0'}
 
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
+
   readdirp@5.1.1:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
@@ -13554,7 +13558,7 @@ snapshots:
 
   ini@4.1.1: {}
 
-  ink@8.0.0(@types/react@19.2.18)(react-devtools-core@6.1.5)(react@19.2.8):
+  ink@8.0.0(@types/react@19.3.3)(react-devtools-core@6.1.5)(react@19.3.1):
     dependencies:
       '@alcalzone/ansi-tokenize': 0.3.2
       ansi-escapes: 7.3.0
@@ -13570,8 +13574,8 @@ snapshots:
       is-in-ci: 2.0.0
       patch-console: 2.0.0
       quick-lru: 7.3.0
-      react: 19.2.8
-      react-reconciler: 0.34.0(react@19.2.8)
+      react: 19.3.1
+      react-reconciler: 0.34.0(react@19.3.1)
       signal-exit: 3.0.7
       stack-utils: 2.0.6
       string-width: 8.3.0
@@ -13581,7 +13585,7 @@ snapshots:
       wrap-ansi: 10.0.2
       yoga-layout: 3.2.1
     optionalDependencies:
-      '@types/react': 19.2.18
+      '@types/react': 19.3.3
       react-devtools-core: 6.1.5
 
   inspect-with-kind@1.0.5:
@@ -14707,14 +14711,16 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  react-reconciler@0.34.0(react@19.2.8):
+  react-reconciler@0.34.0(react@19.3.1):
     dependencies:
-      react: 19.2.8
+      react: 19.3.1
       scheduler: 0.28.0
 
   react-refresh@0.14.2: {}
 
   react@19.2.8: {}
+
+  react@19.3.1: {}
 
   readdirp@5.1.1: {}
 
