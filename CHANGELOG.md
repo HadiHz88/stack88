@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/HadiHz88/stack88/compare/v0.5.0...v0.6.0) (2026-12-06)
+
+
+### Features
+
+* **docs:** rename apps/website to apps/docs and add motion and the tutorial ([#46](https://github.com/HadiHz88/stack88/issues/46)) ([4c8c38b](https://github.com/HadiHz88/stack88/commit/4c8c38bfe3baa31b17129a6edcb5281fb7f29db8))
+
 ## [0.5.0](https://github.com/HadiHz88/stack88/compare/v0.4.0...v0.5.0) (2026-12-05)
 
 
