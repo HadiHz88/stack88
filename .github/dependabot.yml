@@ -22,6 +22,13 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: expo-*
         update-types: [version-update:semver-major]
+      # cache-manager 7 runs on keyv 5 and is handed the Redis store from @keyv/redis, so a keyv 6
+      # store would break its TTLs and wrap() refreshes without an error. Lift this once
+      # cache-manager depends on keyv 6.
+      - dependency-name: keyv
+        update-types: [version-update:semver-major]
+      - dependency-name: '@keyv/*'
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

@@ -9,7 +9,7 @@ import { apiDomainNextSteps } from '../generators/api-domain/api-domain.utils.js
 import { validateKebabName } from '../naming/naming.utils.js';
 import { NextSteps } from '../ui/components/NextSteps.js';
 import { PlanSummary } from '../ui/components/PlanSummary.js';
-import { askConfirm, askText, print } from '../ui/terminal.js';
+import { askConfirm, askText, print, releaseInput } from '../ui/terminal.js';
 import { resolveWorkspace } from '../workspace/workspace.utils.js';
 
 async function domainName(args: GenerateApiDomainArgs, prompting: boolean): Promise<string> {
@@ -39,14 +39,14 @@ export async function generateApiDomain(
 ): Promise<void> {
   const prompting = interactive && !args.yes;
   const workspace = await resolveWorkspace(process.cwd());
-  const input = await collectInput(args, prompting);
+  const input = await collectInput(args, prompting).finally(releaseInput);
   const plan = await planApiDomain(workspace, input);
 
   print(<PlanSummary plan={plan} dryRun={args.dryRun} />);
   if (args.dryRun) {
     return;
   }
-  if (prompting && !(await askConfirm('Write these files?', true))) {
+  if (prompting && !(await askConfirm('Write these files?', true).finally(releaseInput))) {
     print(<Text dimColor>Nothing written.</Text>);
     return;
   }

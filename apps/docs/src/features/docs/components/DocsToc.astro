@@ -14,42 +14,37 @@ const t = getMessages('en');
 const entries = headings.filter((heading) => TOC_DEPTHS.some((depth) => depth === heading.depth));
 ---
 
-{
-  entries.length > 0 && (
-    <nav aria-labelledby="docs-toc" class="docs-toc sticky top-16 py-12">
-      <p class="text-sm font-semibold text-ink" id="docs-toc">
-        {t['docs:toc.label']()}
-      </p>
-      <div class="relative mt-3">
-        <span aria-hidden="true" class="absolute inset-y-0 start-0 w-px bg-line" />
-        <span
-          aria-hidden="true"
-          class="toc-progress absolute inset-y-0 start-0 w-px bg-accent/35"
-        />
-        <span
-          aria-hidden="true"
-          class="toc-marker absolute start-0 top-0 w-0.5 rounded-full bg-accent"
-        />
-        <ul class="space-y-1 text-sm">
-          {entries.map((heading) => (
-            <li>
-              <a
-                class:list={[
-                  'toc-link block rounded-xs py-1 pe-1 text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring',
-                  heading.depth === 3 ? 'ps-7' : 'ps-4',
-                ]}
-                data-toc-link
-                href={`#${heading.slug}`}
-              >
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
-  )
-}
+{entries.length > 0 && (
+  <nav aria-labelledby="docs-toc" class="docs-toc sticky top-16 py-12">
+    <p class="text-sm font-semibold text-ink" id="docs-toc">
+      {t['docs:toc.label']()}
+    </p>
+    <div class="relative mt-3">
+      <span aria-hidden="true" class="absolute inset-y-0 start-0 w-px bg-line" />
+      <span aria-hidden="true" class="toc-progress absolute inset-y-0 start-0 w-px bg-accent/35" />
+      <span
+        aria-hidden="true"
+        class="toc-marker absolute start-0 top-0 w-0.5 rounded-full bg-accent"
+      />
+      <ul class="space-y-1 text-sm">
+        {entries.map((heading) => (
+          <li>
+            <a
+              class:list={[
+                'toc-link block rounded-xs py-1 pe-1 text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring',
+                heading.depth === 3 ? 'ps-7' : 'ps-4',
+              ]}
+              data-toc-link
+              href={`#${heading.slug}`}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
 
 <style>
   /*

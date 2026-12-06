@@ -31,15 +31,15 @@
   },
   "dependencies": {
     "giget": "^3.3.1",
-    "ink": "^7.1.1",
-    "prettier": "^3.10.1",
-    "react": "^19.2.8"
+    "ink": "^8.0.0",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1"
   },
   "devDependencies": {
     "@stack88/oxlint-config": "workspace:*",
     "@stack88/ts-config": "workspace:*",
     "@types/node": "^24.0.0",
-    "@types/react": "^19.2.18",
+    "@types/react": "^19.3.3",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
   }
