@@ -16,13 +16,10 @@ const posts = await getPosts(locale);
     <div
       aria-hidden="true"
       class="absolute inset-0 bg-[radial-gradient(var(--color-line-strong)_1px,transparent_1px)] mask-radial-from-10% mask-radial-to-70% mask-radial-at-right bg-size-[22px_22px] rtl:mask-radial-at-left"
-    >
-    </div>
+    ></div>
     <div class="relative mx-auto max-w-page px-gutter py-section">
       <div class="max-w-2xl">
-        <p
-          class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-muted shadow-ledge-sm"
-        >
+        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-muted shadow-ledge-sm">
           <span aria-hidden="true" class="size-1.5 rounded-full bg-accent"></span>
           {t['common:tagline']()}
         </p>
@@ -41,20 +38,18 @@ const posts = await getPosts(locale);
       </h2>
       <p class="text-sm text-muted">{t['home:posts.count']({ count: posts.length })}</p>
     </div>
-    {
-      posts.length === 0 ? (
-        <p class="mt-8 rounded-xl border border-dashed border-line-strong px-6 py-12 text-center text-muted">
-          {t['home:posts.empty']()}
-        </p>
-      ) : (
-        <ul class="mt-8 grid gap-5 sm:grid-cols-2">
-          {posts.map((post) => (
-            <li>
-              <PostCard locale={locale} post={post} />
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {posts.length === 0 ? (
+      <p class="mt-8 rounded-xl border border-dashed border-line-strong px-6 py-12 text-center text-muted">
+        {t['home:posts.empty']()}
+      </p>
+    ) : (
+      <ul class="mt-8 grid gap-5 sm:grid-cols-2">
+        {posts.map((post) => (
+          <li>
+            <PostCard locale={locale} post={post} />
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 </RootLayout>

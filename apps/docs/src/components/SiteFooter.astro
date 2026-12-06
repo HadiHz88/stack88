@@ -24,9 +24,7 @@ const links = [
 ---
 
 <footer class="border-t border-line bg-surface">
-  <div
-    class="mx-auto grid max-w-page gap-x-12 gap-y-8 px-gutter py-12 sm:grid-cols-[1fr_auto] sm:items-start"
-  >
+  <div class="mx-auto grid max-w-page gap-x-12 gap-y-8 px-gutter py-12 sm:grid-cols-[1fr_auto] sm:items-start">
     <div class="flex max-w-sm gap-3">
       <BrandMark />
       <div>
@@ -37,18 +35,16 @@ const links = [
     </div>
     <nav aria-label={t['common:footer.label']()}>
       <ul class="grid gap-2 text-sm sm:grid-cols-2 sm:gap-x-10">
-        {
-          links.map((link) => (
-            <li>
-              <a
-                class="rounded-xs font-medium text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring"
-                href={link.href}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
+        {links.map((link) => (
+          <li>
+            <a
+              class="rounded-xs font-medium text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring"
+              href={link.href}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
   </div>

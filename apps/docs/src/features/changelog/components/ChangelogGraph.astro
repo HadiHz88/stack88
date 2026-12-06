@@ -39,163 +39,157 @@ const focusRules = CHANGELOG_LANES.map(
 
 <div class="graph" dir="ltr" lang="en">
   <ul aria-label={lanesLabel} class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-    {
-      CHANGELOG_LANES.map((lane) => (
-        <li
-          class="inline-flex cursor-default items-center gap-2 font-mono text-muted"
-          data-lane={lane.id}
-        >
-          <span
-            aria-hidden="true"
-            class="size-2.5 rounded-full"
-            style={`background: ${lane.color}`}
-          />
-          {lane.id}
-        </li>
-      ))
-    }
+    {CHANGELOG_LANES.map((lane) => (
+      <li
+        class="inline-flex cursor-default items-center gap-2 font-mono text-muted"
+        data-lane={lane.id}
+      >
+        <span
+          aria-hidden="true"
+          class="size-2.5 rounded-full"
+          style={`background: ${lane.color}`}
+        />
+        {lane.id}
+      </li>
+    ))}
   </ul>
 
   <ol class="mt-8">
-    {
-      releases.map((release, releaseIndex) => {
-        const lanes = lanesOf(release);
-        const isFirst = releaseIndex === 0;
-        return (
-          <li class="release" data-reveal>
-            <div class="flex items-center gap-4" style={`height: ${GRAPH_HEADER_HEIGHT}px`}>
-              <svg
-                aria-hidden="true"
-                class="shrink-0 overflow-visible"
-                height={GRAPH_HEADER_HEIGHT}
-                width={width}
-              >
-                <line
-                  class="main-line"
-                  x1={GRAPH_INSET}
-                  x2={GRAPH_INSET}
-                  y1={isFirst ? nodeY : 0}
-                  y2={GRAPH_HEADER_HEIGHT}
-                />
-                {lanes.map((lane) => (
-                  <path
-                    class="curve"
-                    d={mergePath(laneX(lane), GRAPH_HEADER_HEIGHT, nodeY)}
-                    pathLength="1"
-                    stroke={laneColor(lane)}
-                  />
-                ))}
-                <circle class="node" cx={GRAPH_INSET} cy={nodeY} r="6" />
-              </svg>
-              <h2 class="flex flex-wrap items-baseline gap-x-3">
-                {release.url ? (
-                  <a
-                    class="font-display text-2xl font-bold tracking-tight hover:text-accent"
-                    href={release.url}
-                  >
-                    v{release.version}
-                  </a>
-                ) : (
-                  <span class="font-display text-2xl font-bold tracking-tight">
-                    v{release.version}
-                  </span>
-                )}
-                <time class="text-sm text-muted" datetime={release.date}>
-                  {formatLongDate(new Date(`${release.date}T12:00:00Z`), 'en')}
-                </time>
-              </h2>
-            </div>
-            <ul>
-              {release.changes.map((change, row) => (
-                <li class="change flex gap-4" data-lane={change.lane} style={`--row: ${row}`}>
-                  <span
-                    aria-hidden="true"
-                    class="relative shrink-0 self-stretch"
-                    style={`width: ${width}px`}
-                  >
-                    <span
-                      class="rail"
-                      style={`left: ${GRAPH_INSET - 1}px; background: var(--color-line-strong)`}
-                    />
-                    {lanes.map((lane) => (
-                      <span
-                        class="rail lane-rail"
-                        style={`left: ${laneX(lane) - 1}px; background: ${laneColor(lane)}`}
-                      />
-                    ))}
-                    <span
-                      class:list={['dot', change.type === 'breaking' && 'is-breaking']}
-                      style={`left: ${laneX(change.lane) - 5}px; --lane: ${laneColor(change.lane)}`}
-                    />
-                  </span>
-                  <p class="min-w-0 py-2 text-pretty">
-                    {change.scope && (
-                      <span
-                        class="me-1.5 font-mono text-sm font-semibold"
-                        style={`color: color-mix(in oklab, ${laneColor(change.lane)} 70%, var(--color-ink))`}
-                      >
-                        {change.scope}
-                      </span>
-                    )}
-                    {change.type !== 'feat' && (
-                      <span class="me-1.5 font-mono text-xs text-muted uppercase">
-                        {change.type}
-                      </span>
-                    )}
-                    {codeSegments(change.text).map((segment) =>
-                      segment.code ? (
-                        <code class="font-mono text-[0.9em]">{segment.value}</code>
-                      ) : (
-                        segment.value
-                      ),
-                    )}
-                    {change.pr && (
-                      <a
-                        class="ms-2 font-mono text-sm text-muted hover:text-accent"
-                        href={change.pr.url}
-                      >
-                        {change.pr.label}
-                      </a>
-                    )}
-                    {change.commit && (
-                      <a
-                        class="ms-2 font-mono text-sm text-muted hover:text-accent"
-                        href={change.commit.url}
-                      >
-                        {change.commit.label}
-                      </a>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ul>
+    {releases.map((release, releaseIndex) => {
+      const lanes = lanesOf(release);
+      const isFirst = releaseIndex === 0;
+      return (
+        <li class="release" data-reveal>
+          <div class="flex items-center gap-4" style={`height: ${GRAPH_HEADER_HEIGHT}px`}>
             <svg
               aria-hidden="true"
-              class="block overflow-visible"
-              height={GRAPH_FORK_HEIGHT}
-              style={`--rows: ${release.changes.length}`}
+              class="shrink-0 overflow-visible"
+              height={GRAPH_HEADER_HEIGHT}
               width={width}
             >
               <line
                 class="main-line"
                 x1={GRAPH_INSET}
                 x2={GRAPH_INSET}
-                y1="0"
-                y2={GRAPH_FORK_HEIGHT}
+                y1={isFirst ? nodeY : 0}
+                y2={GRAPH_HEADER_HEIGHT}
               />
               {lanes.map((lane) => (
                 <path
-                  class="curve fork"
-                  d={forkPath(laneX(lane), GRAPH_FORK_HEIGHT)}
+                  class="curve"
+                  d={mergePath(laneX(lane), GRAPH_HEADER_HEIGHT, nodeY)}
                   pathLength="1"
                   stroke={laneColor(lane)}
                 />
               ))}
+              <circle class="node" cx={GRAPH_INSET} cy={nodeY} r="6" />
             </svg>
-          </li>
-        );
-      })
-    }
+            <h2 class="flex flex-wrap items-baseline gap-x-3">
+              {release.url ? (
+                <a
+                  class="font-display text-2xl font-bold tracking-tight hover:text-accent"
+                  href={release.url}
+                >
+                  v{release.version}
+                </a>
+              ) : (
+                <span class="font-display text-2xl font-bold tracking-tight">
+                  v{release.version}
+                </span>
+              )}
+              <time class="text-sm text-muted" datetime={release.date}>
+                {formatLongDate(new Date(`${release.date}T12:00:00Z`), 'en')}
+              </time>
+            </h2>
+          </div>
+          <ul>
+            {release.changes.map((change, row) => (
+              <li class="change flex gap-4" data-lane={change.lane} style={`--row: ${row}`}>
+                <span
+                  aria-hidden="true"
+                  class="relative shrink-0 self-stretch"
+                  style={`width: ${width}px`}
+                >
+                  <span
+                    class="rail"
+                    style={`left: ${GRAPH_INSET - 1}px; background: var(--color-line-strong)`}
+                  />
+                  {lanes.map((lane) => (
+                    <span
+                      class="rail lane-rail"
+                      style={`left: ${laneX(lane) - 1}px; background: ${laneColor(lane)}`}
+                    />
+                  ))}
+                  <span
+                    class:list={['dot', change.type === 'breaking' && 'is-breaking']}
+                    style={`left: ${laneX(change.lane) - 5}px; --lane: ${laneColor(change.lane)}`}
+                  />
+                </span>
+                <p class="min-w-0 py-2 text-pretty">
+                  {change.scope && (
+                    <span
+                      class="me-1.5 font-mono text-sm font-semibold"
+                      style={`color: color-mix(in oklab, ${laneColor(change.lane)} 70%, var(--color-ink))`}
+                    >
+                      {change.scope}
+                    </span>
+                  )}
+                  {change.type !== 'feat' && (
+                    <span class="me-1.5 font-mono text-xs text-muted uppercase">{change.type}</span>
+                  )}
+                  {codeSegments(change.text).map((segment) =>
+                    segment.code ? (
+                      <code class="font-mono text-[0.9em]">{segment.value}</code>
+                    ) : (
+                      segment.value
+                    ),
+                  )}
+                  {change.pr && (
+                    <a
+                      class="ms-2 font-mono text-sm text-muted hover:text-accent"
+                      href={change.pr.url}
+                    >
+                      {change.pr.label}
+                    </a>
+                  )}
+                  {change.commit && (
+                    <a
+                      class="ms-2 font-mono text-sm text-muted hover:text-accent"
+                      href={change.commit.url}
+                    >
+                      {change.commit.label}
+                    </a>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <svg
+            aria-hidden="true"
+            class="block overflow-visible"
+            height={GRAPH_FORK_HEIGHT}
+            style={`--rows: ${release.changes.length}`}
+            width={width}
+          >
+            <line
+              class="main-line"
+              x1={GRAPH_INSET}
+              x2={GRAPH_INSET}
+              y1="0"
+              y2={GRAPH_FORK_HEIGHT}
+            />
+            {lanes.map((lane) => (
+              <path
+                class="curve fork"
+                d={forkPath(laneX(lane), GRAPH_FORK_HEIGHT)}
+                pathLength="1"
+                stroke={laneColor(lane)}
+              />
+            ))}
+          </svg>
+        </li>
+      );
+    })}
   </ol>
 </div>
 

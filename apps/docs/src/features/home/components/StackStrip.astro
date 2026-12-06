@@ -15,24 +15,24 @@ const t = getMessages(locale);
 
 <section aria-labelledby="stack-strip" class="border-t border-line">
   <div class="mx-auto max-w-page px-gutter py-10">
-    <h2 class="text-sm font-medium text-muted" id="stack-strip">{t['home:stack.label']()}</h2>
+    <h2 class="text-sm font-medium text-muted" id="stack-strip">
+      {t['home:stack.label']()}
+    </h2>
     <div class="strip mt-5 overflow-hidden" dir="ltr">
       <div class="track flex w-max">
-        {
-          [false, true].map((copy) => (
-            <ul aria-hidden={copy ? 'true' : undefined} class="flex shrink-0 items-center">
-              {STACK_LOGOS.map((logo) => (
-                <li
-                  class="logo flex items-center gap-2 pe-9 text-sm font-medium text-muted"
-                  style={'color' in logo ? `--brand: ${logo.color}` : undefined}
-                >
-                  <BrandIcon class="size-5 shrink-0" name={logo.icon} />
-                  {logo.name}
-                </li>
-              ))}
-            </ul>
-          ))
-        }
+        {[false, true].map((copy) => (
+          <ul aria-hidden={copy ? 'true' : undefined} class="flex shrink-0 items-center">
+            {STACK_LOGOS.map((logo) => (
+              <li
+                class="logo flex items-center gap-2 pe-9 text-sm font-medium text-muted"
+                style={'color' in logo ? `--brand: ${logo.color}` : undefined}
+              >
+                <BrandIcon class="size-5 shrink-0" name={logo.icon} />
+                {logo.name}
+              </li>
+            ))}
+          </ul>
+        ))}
       </div>
     </div>
   </div>
