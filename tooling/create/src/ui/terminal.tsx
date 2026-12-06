@@ -12,6 +12,35 @@ export function print(element: ReactElement, stream: NodeJS.WriteStream = proces
   stream.write(`${renderToString(element, { columns })}\n`);
 }
 
+function isMethod(value: unknown): value is (...args: unknown[]) => unknown {
+  return typeof value === 'function';
+}
+
+// Ink turns raw mode off whenever a prompt unmounts, so a key pressed before the next prompt
+// mounts reaches a cooked terminal: echoed, Enter read as a line feed, a lone letter held back
+// until a newline. Prompts share one raw-mode stretch instead, which releaseInput() ends.
+function holdInput(stdin: NodeJS.ReadStream): NodeJS.ReadStream {
+  if (stdin.isTTY && !stdin.isRaw) {
+    stdin.setRawMode(true);
+  }
+
+  return new Proxy(stdin, {
+    get(target, property) {
+      if (property === 'setRawMode') {
+        return () => target;
+      }
+      const value: unknown = Reflect.get(target, property, target);
+      return isMethod(value) ? value.bind(target) : value;
+    },
+  });
+}
+
+export function releaseInput(stdin: NodeJS.ReadStream = process.stdin): void {
+  if (stdin.isTTY && stdin.isRaw) {
+    stdin.setRawMode(false);
+  }
+}
+
 async function ask<T>(prompt: (answer: (value: T) => void) => ReactElement): Promise<T> {
   const result: { value?: T; answered: boolean } = { answered: false };
   const instance = render(
@@ -19,6 +48,7 @@ async function ask<T>(prompt: (answer: (value: T) => void) => ReactElement): Pro
       result.value = value;
       result.answered = true;
     }),
+    { stdin: holdInput(process.stdin) },
   );
   await instance.waitUntilExit();
 
