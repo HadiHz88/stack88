@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tailwind-variants": {
+      "type": "http",
+      "url": "https://www.tailwind-variants.org/api/mcp"
+    }
+  }
+}
