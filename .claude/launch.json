@@ -20,9 +20,9 @@
       "port": 4321
     },
     {
-      "name": "website",
+      "name": "docs",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@stack88/website", "dev"],
+      "runtimeArgs": ["--filter", "@stack88/docs", "dev"],
       "port": 4322
     }
   ]

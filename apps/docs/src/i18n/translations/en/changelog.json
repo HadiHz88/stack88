@@ -1,0 +1,14 @@
+{
+  "seo": {
+    "title": "Changelog | stack88",
+    "description": "Every release of the stack88 template, newest first."
+  },
+  "heading": "Changelog",
+  "intro": "Every release of the template, newest first.",
+  "englishOnly": "Release notes are written in English.",
+  "empty": {
+    "body": "No release has shipped yet. The first one will appear here; until then, the commit history shows what changed.",
+    "link": "Browse the commits on GitHub"
+  },
+  "lanes": "Where each change landed"
+}

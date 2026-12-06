@@ -34,7 +34,7 @@
     "apps/showcase": {
       "entry": ["src/**/*.spec.ts"]
     },
-    "apps/website": {
+    "apps/docs": {
       "entry": ["src/**/*.spec.ts"]
     },
     "infra": {

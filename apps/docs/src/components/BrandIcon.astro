@@ -1,0 +1,27 @@
+---
+import { icons } from '@iconify-json/simple-icons';
+
+import { ICON_GRID } from '~/lib/icon.constants';
+
+type Props = {
+  name: string;
+  class?: string;
+};
+
+const { name, class: className } = Astro.props;
+
+const icon = icons.icons[name];
+if (!icon) {
+  throw new Error(`[BrandIcon] Simple Icons has no "${name}".`);
+}
+const size = icons.width ?? ICON_GRID;
+---
+
+<svg
+  aria-hidden="true"
+  class={className}
+  fill="currentColor"
+  set:html={icon.body}
+  viewBox={`0 0 ${icon.width ?? size} ${icon.height ?? icons.height ?? size}`}
+  xmlns="http://www.w3.org/2000/svg"
+/>

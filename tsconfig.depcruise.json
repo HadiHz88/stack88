@@ -3,7 +3,7 @@
     "baseUrl": ".",
     "paths": {
       "$/*": ["apps/web/src/*", "apps/showcase/src/*"],
-      "~/*": ["apps/website/src/*"],
+      "~/*": ["apps/docs/src/*"],
       "@/*": ["apps/mobile/src/*"]
     }
   },
