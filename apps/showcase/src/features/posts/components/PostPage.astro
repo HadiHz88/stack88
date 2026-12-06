@@ -47,18 +47,16 @@ const published = formatLongDate(post.data.publishedAt, locale);
       >
         <Content />
       </div>
-      {
-        post.data.tags.length > 0 && (
-          <footer class="mt-12 flex flex-wrap items-center gap-3 border-t border-line pt-6">
-            <h2 class="text-sm text-muted">{t['posts:tagsLabel']()}</h2>
-            <ul class="flex flex-wrap gap-2">
-              {post.data.tags.map((tag) => (
-                <li class="rounded-xs bg-surface-subtle px-2 py-0.5 text-sm font-medium">{tag}</li>
-              ))}
-            </ul>
-          </footer>
-        )
-      }
+      {post.data.tags.length > 0 && (
+        <footer class="mt-12 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+          <h2 class="text-sm text-muted">{t['posts:tagsLabel']()}</h2>
+          <ul class="flex flex-wrap gap-2">
+            {post.data.tags.map((tag) => (
+              <li class="rounded-xs bg-surface-subtle px-2 py-0.5 text-sm font-medium">{tag}</li>
+            ))}
+          </ul>
+        </footer>
+      )}
     </div>
   </article>
 </RootLayout>

@@ -35,7 +35,9 @@ const arrow =
     <div class="grid gap-6">
       <figure class="code-frame">
         <figcaption>
-          <span class="code-frame-file" dir="ltr">{SCHEMA_DEMO_FILE}</span>
+          <span class="code-frame-file" dir="ltr">
+            {SCHEMA_DEMO_FILE}
+          </span>
           <button
             aria-pressed="false"
             class={buttonVariants({ variant: 'secondary', size: 'sm' })}
@@ -47,48 +49,41 @@ const arrow =
             <span class="when-renamed">{t['home:contracts.undo']()}</span>
           </button>
         </figcaption>
-        <pre
-          dir="ltr"><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-accent-strong">1</span>{'),\n});'}</code></pre>
+        <pre dir="ltr"><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-accent-strong">1</span>{'),\n});'}</code></pre>
       </figure>
-      <div
-        class="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,1.5fr)] lg:items-center lg:gap-4"
-      >
-        {
-          SCHEMA_FLOW_SOURCES.map((source, index) => (
-            <>
-              <div class={node}>
-                <code class="block font-mono text-sm font-semibold" dir="ltr">
-                  {source.path}
-                </code>
-                <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
-              </div>
-              <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
-            </>
-          ))
-        }
+      <div class="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,1.5fr)] lg:items-center lg:gap-4">
+        {SCHEMA_FLOW_SOURCES.map((source, index) => (
+          <>
+            <div class={node}>
+              <code class="block font-mono text-sm font-semibold" dir="ltr">
+                {source.path}
+              </code>
+              <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
+            </div>
+            <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
+          </>
+        ))}
         <ul class="grid gap-2.5">
-          {
-            SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
-              <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
-                <div class="flex items-center justify-between gap-3">
-                  <code class="font-mono text-sm font-semibold" dir="ltr">
-                    {consumer.path}
-                  </code>
-                  <span class="status grid size-5 place-items-center rounded-full">
-                    <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
-                    <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
-                  </span>
-                </div>
-                <div class="swap mt-1 text-sm">
-                  <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
-                  <p class="when-renamed font-mono text-xs leading-5 text-danger" dir="ltr">
-                    TS2339: 'title' does not exist
-                    <span class="block text-muted">{consumer.file}</span>
-                  </p>
-                </div>
-              </li>
-            ))
-          }
+          {SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
+            <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
+              <div class="flex items-center justify-between gap-3">
+                <code class="font-mono text-sm font-semibold" dir="ltr">
+                  {consumer.path}
+                </code>
+                <span class="status grid size-5 place-items-center rounded-full">
+                  <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
+                  <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
+                </span>
+              </div>
+              <div class="swap mt-1 text-sm">
+                <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
+                <p class="when-renamed font-mono text-xs leading-5 text-danger" dir="ltr">
+                  TS2339: 'title' does not exist
+                  <span class="block text-muted">{consumer.file}</span>
+                </p>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
       <p aria-live="polite" class="sr-only" data-schema-status>

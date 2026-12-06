@@ -21,30 +21,26 @@ const card = [
 ---
 
 <nav aria-label={t['docs:pager.label']()} class="grid gap-3 sm:grid-cols-2">
-  {
-    previous && (
-      <a class:list={card} href={docsPath(previous.id)} rel="prev">
-        <span class="inline-flex items-center gap-1.5 text-sm text-muted">
-          <ArrowIcon class="size-3.5" direction="back" />
-          {t['docs:pager.previous']()}
-        </span>
-        <span class="font-semibold group-hover:text-accent">{previous.title}</span>
-      </a>
-    )
-  }
-  {
-    next && (
-      <a
-        class:list={[card, 'sm:col-start-2 sm:items-end sm:text-end']}
-        href={docsPath(next.id)}
-        rel="next"
-      >
-        <span class="inline-flex items-center gap-1.5 text-sm text-muted">
-          {t['docs:pager.next']()}
-          <ArrowIcon class="size-3.5" direction="forward" />
-        </span>
-        <span class="font-semibold group-hover:text-accent">{next.title}</span>
-      </a>
-    )
-  }
+  {previous && (
+    <a class:list={card} href={docsPath(previous.id)} rel="prev">
+      <span class="inline-flex items-center gap-1.5 text-sm text-muted">
+        <ArrowIcon class="size-3.5" direction="back" />
+        {t['docs:pager.previous']()}
+      </span>
+      <span class="font-semibold group-hover:text-accent">{previous.title}</span>
+    </a>
+  )}
+  {next && (
+    <a
+      class:list={[card, 'sm:col-start-2 sm:items-end sm:text-end']}
+      href={docsPath(next.id)}
+      rel="next"
+    >
+      <span class="inline-flex items-center gap-1.5 text-sm text-muted">
+        {t['docs:pager.next']()}
+        <ArrowIcon class="size-3.5" direction="forward" />
+      </span>
+      <span class="font-semibold group-hover:text-accent">{next.title}</span>
+    </a>
+  )}
 </nav>

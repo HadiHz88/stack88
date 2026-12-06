@@ -17,9 +17,7 @@ const t = getMessages(locale);
 ---
 
 <section aria-labelledby="languages" class="border-t border-line">
-  <div
-    class="mx-auto grid max-w-page gap-12 px-gutter py-section lg:grid-cols-[1fr_1.2fr] lg:items-center"
-  >
+  <div class="mx-auto grid max-w-page gap-12 px-gutter py-section lg:grid-cols-[1fr_1.2fr] lg:items-center">
     <SectionIntro
       body={t['home:languages.body']()}
       heading={t['home:languages.heading']()}
@@ -31,64 +29,61 @@ const t = getMessages(locale);
         <div class="relative grid grid-cols-3 rounded-lg border border-line bg-surface-subtle p-1">
           <span
             aria-hidden="true"
-            class="pill absolute inset-y-1 start-1 rounded-md bg-surface shadow-ledge-sm"></span>
-          {
-            LANGUAGE_SAMPLES.map((sample) => (
-              <label
-                class="option relative z-10 flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium text-muted"
-                lang={sample.locale}
-              >
-                <input
-                  checked={sample.locale === locale}
-                  class="sr-only"
-                  name="language-sample"
-                  type="radio"
-                  value={sample.locale}
-                />
-                {LOCALE_NAMES[sample.locale]}
-              </label>
-            ))
-          }
+            class="pill absolute inset-y-1 start-1 rounded-md bg-surface shadow-ledge-sm"
+          ></span>
+          {LANGUAGE_SAMPLES.map((sample) => (
+            <label
+              class="option relative z-10 flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium text-muted"
+              lang={sample.locale}
+            >
+              <input
+                checked={sample.locale === locale}
+                class="sr-only"
+                name="language-sample"
+                type="radio"
+                value={sample.locale}
+              />
+              {LOCALE_NAMES[sample.locale]}
+            </label>
+          ))}
         </div>
       </fieldset>
       <div class="mt-5 grid">
-        {
-          LANGUAGE_SAMPLES.map((sample) => (
-            <article
-              class="card col-start-1 row-start-1 rounded-xl border border-line bg-surface p-6 shadow-raised sm:p-8"
-              data-locale={sample.locale}
-              dir={getTextDirection(sample.locale)}
-              lang={sample.locale}
-            >
-              <div class="flex items-start gap-4">
-                <BrandMark />
-                <div class="min-w-0 flex-1">
-                  <p class="font-display text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                    {sample.sentence}
-                  </p>
-                  <p class="mt-2 text-pretty text-muted">{sample.detail}</p>
-                </div>
+        {LANGUAGE_SAMPLES.map((sample) => (
+          <article
+            class="card col-start-1 row-start-1 rounded-xl border border-line bg-surface p-6 shadow-raised sm:p-8"
+            data-locale={sample.locale}
+            dir={getTextDirection(sample.locale)}
+            lang={sample.locale}
+          >
+            <div class="flex items-start gap-4">
+              <BrandMark />
+              <div class="min-w-0 flex-1">
+                <p class="font-display text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+                  {sample.sentence}
+                </p>
+                <p class="mt-2 text-pretty text-muted">{sample.detail}</p>
               </div>
-              <div class="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm">
-                <code class="font-mono text-muted" dir="ltr">
-                  dir="{getTextDirection(sample.locale)}"
-                </code>
-                <span class="inline-flex items-center gap-1.5 font-medium text-accent">
-                  {sample.action}
-                  <svg
-                    aria-hidden="true"
-                    class="card-arrow size-4"
-                    fill="currentColor"
-                    viewBox="0 0 256 256"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z" />
-                  </svg>
-                </span>
-              </div>
-            </article>
-          ))
-        }
+            </div>
+            <div class="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm">
+              <code class="font-mono text-muted" dir="ltr">
+                dir="{getTextDirection(sample.locale)}"
+              </code>
+              <span class="inline-flex items-center gap-1.5 font-medium text-accent">
+                {sample.action}
+                <svg
+                  aria-hidden="true"
+                  class="card-arrow size-4"
+                  fill="currentColor"
+                  viewBox="0 0 256 256"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z" />
+                </svg>
+              </span>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </div>
