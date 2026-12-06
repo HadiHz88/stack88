@@ -20,7 +20,7 @@ import { exists } from '../transforms/tree.utils.js';
 import { NextSteps } from '../ui/components/NextSteps.js';
 import { ProjectSummary } from '../ui/components/ProjectSummary.js';
 import { ScaffoldReport } from '../ui/components/ScaffoldReport.js';
-import { askConfirm, askText, print } from '../ui/terminal.js';
+import { askConfirm, askText, print, releaseInput } from '../ui/terminal.js';
 import { collectProject, collectSetup } from './answers.utils.js';
 
 async function resolveTarget(args: CreateArgs, prompting: boolean, cwd: string): Promise<string> {
@@ -77,9 +77,7 @@ async function confirmed(prompting: boolean): Promise<void> {
   }
 }
 
-export async function createProject(args: CreateArgs, interactive: boolean): Promise<void> {
-  const prompting = interactive && !args.yes;
-  const cwd = process.cwd();
+async function decide(args: CreateArgs, prompting: boolean, cwd: string) {
   const target = await resolveTarget(args, prompting, cwd);
   const project = await collectProject(args, prompting, target);
   const setup = await collectSetup(args, prompting, args.here && (await exists(target, '.git')));
@@ -87,11 +85,22 @@ export async function createProject(args: CreateArgs, interactive: boolean): Pro
   const source = args.template ?? defaultTemplate(version);
 
   print(<ProjectSummary target={target} project={project} setup={setup} template={source} />);
+  if (!args.dryRun) {
+    await confirmed(prompting);
+  }
+  return { target, project, setup, version, source };
+}
+
+export async function createProject(args: CreateArgs, interactive: boolean): Promise<void> {
+  const prompting = interactive && !args.yes;
+  const cwd = process.cwd();
+  const decision = await decide(args, prompting, cwd).finally(releaseInput);
+  const { target, project, setup, version, source } = decision;
+
   if (args.dryRun) {
     await dryRun(args.here ? cwd : source, cwd, project);
     return;
   }
-  await confirmed(prompting);
 
   await materialize(args, target, source, cwd);
   const report = await scaffold(target, project);
