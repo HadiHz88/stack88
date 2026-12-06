@@ -7,7 +7,11 @@ permissions: {}
 jobs:
   auto-merge:
     name: Auto-merge
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    # fetch-metadata fails once a pull request holds a commit Dependabot did not sign, so skip a run
+    # that someone else's push started instead of failing it.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
