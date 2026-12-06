@@ -32,7 +32,7 @@ jobs:
 
       # Caches the pnpm store, not node_modules: every job installs, but from a
       # warm store, which is mostly symlinking.
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
