@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/HadiHz88/stack88/compare/v0.6.1...v0.6.2) (2026-12-07)
+
+
+### Code Refactoring
+
+* **api:** own the session types and document the auth seam ([#58](https://github.com/HadiHz88/stack88/issues/58)) ([93e9f84](https://github.com/HadiHz88/stack88/commit/93e9f84280441e58ecbfb4b2d91801fdf7795fa5))
+
 ## [0.6.1](https://github.com/HadiHz88/stack88/compare/v0.6.0...v0.6.1) (2026-12-06)
 
 
