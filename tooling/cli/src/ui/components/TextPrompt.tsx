@@ -1,6 +1,8 @@
 import { Box, Text, useApp, useInput } from 'ink';
 import { useEffect, useState } from 'react';
 
+import { ACCENT_COLOR } from '../ui.constants.js';
+
 type TextPromptProps = {
   readonly label: string;
   readonly validate: (value: string) => string | undefined;
@@ -42,9 +44,9 @@ export function TextPrompt({ label, validate, onSubmit }: TextPromptProps) {
   return (
     <Box flexDirection="column">
       <Text>
-        <Text color="cyan">? </Text>
+        <Text color={ACCENT_COLOR}>? </Text>
         <Text bold>{label} </Text>
-        <Text color={submitted ? 'cyan' : undefined}>{value}</Text>
+        <Text color={submitted ? ACCENT_COLOR : undefined}>{value}</Text>
         {submitted ? null : <Text inverse> </Text>}
       </Text>
       {error === undefined ? null : <Text color="red">{error}</Text>}
