@@ -58,7 +58,7 @@
     "@nestjs/testing": "^12.6.3",
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.16.22",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "1.0.0-rc.6",
     "typescript": "~6.0.3",
