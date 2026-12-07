@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.1](https://github.com/HadiHz88/stack88/compare/v0.6.0...v0.6.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **create:** keep the terminal in raw mode between prompts ([#49](https://github.com/HadiHz88/stack88/issues/49)) ([aeddfa4](https://github.com/HadiHz88/stack88/commit/aeddfa48e488e61fafd14bd9a597aa0c333e4a86))
+* **tooling:** require react 19.3 for ink 8 ([#37](https://github.com/HadiHz88/stack88/issues/37)) ([aeddfa4](https://github.com/HadiHz88/stack88/commit/aeddfa48e488e61fafd14bd9a597aa0c333e4a86))
+
+## [0.6.0](https://github.com/HadiHz88/stack88/compare/v0.5.0...v0.6.0) (2026-12-06)
+
+
+### Features
+
+* **docs:** rename apps/website to apps/docs and add motion and the tutorial ([#46](https://github.com/HadiHz88/stack88/issues/46)) ([4c8c38b](https://github.com/HadiHz88/stack88/commit/4c8c38bfe3baa31b17129a6edcb5281fb7f29db8))
+
 ## [0.5.0](https://github.com/HadiHz88/stack88/compare/v0.4.0...v0.5.0) (2026-12-05)
 
 
