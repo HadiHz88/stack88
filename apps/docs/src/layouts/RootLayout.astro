@@ -7,6 +7,7 @@ import { getTextDirection } from '$paraglide/runtime.js';
 import Seo from '~/components/Seo.astro';
 import SiteFooter from '~/components/SiteFooter.astro';
 import SiteHeader from '~/components/SiteHeader.astro';
+import ThemeScript from '~/components/ThemeScript.astro';
 
 type Props = {
   title: string;
@@ -24,6 +25,7 @@ const locale = getLocale(Astro);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
     <Seo description={description} noindex={noindex} title={title} />
   </head>
   <body class="flex min-h-dvh flex-col">

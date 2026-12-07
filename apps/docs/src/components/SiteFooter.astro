@@ -1,10 +1,14 @@
 ---
 import { getLocalizedPath } from 'virtual:astro-localized-routes';
 
+import { buttonVariants } from '@stack88/ui';
+import { GithubLogoIcon } from '@stack88/ui/icons';
+
 import BrandMark from '~/components/BrandMark.astro';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { DOCS_PATH, REPOSITORY_URL } from '~/lib/site.constants';
+import { DOCS_PATH, GETTING_STARTED_PATH, REPOSITORY_URL } from '~/lib/site.constants';
 
 type Props = {
   locale: Locale;
@@ -13,39 +17,76 @@ type Props = {
 const { locale } = Astro.props;
 
 const t = getMessages(locale);
+const docsLang = locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE;
 
-const links = [
-  { href: DOCS_PATH, label: t['common:footer.docs']() },
-  { href: getLocalizedPath('/changelog', locale), label: t['common:footer.changelog']() },
-  { href: getLocalizedPath('/privacy', locale), label: t['common:footer.privacy']() },
-  { href: REPOSITORY_URL, label: t['common:footer.source']() },
-  { href: `${REPOSITORY_URL}/blob/master/LICENSE`, label: t['common:footer.license']() },
+const columns = [
+  {
+    heading: t['common:footer.explore'](),
+    links: [
+      { href: DOCS_PATH, label: t['common:footer.docs'](), hreflang: docsLang },
+      {
+        href: GETTING_STARTED_PATH,
+        label: t['common:footer.gettingStarted'](),
+        hreflang: docsLang,
+      },
+      { href: getLocalizedPath('/changelog', locale), label: t['common:footer.changelog']() },
+    ],
+  },
+  {
+    heading: t['common:footer.project'](),
+    links: [
+      { href: REPOSITORY_URL, label: t['common:footer.source']() },
+      { href: `${REPOSITORY_URL}/blob/master/LICENSE`, label: t['common:footer.license']() },
+      { href: getLocalizedPath('/privacy', locale), label: t['common:footer.privacy']() },
+    ],
+  },
 ];
 ---
 
 <footer class="border-t border-line bg-surface">
-  <div class="mx-auto grid max-w-page gap-x-12 gap-y-8 px-gutter py-12 sm:grid-cols-[1fr_auto] sm:items-start">
-    <div class="flex max-w-sm gap-3">
-      <BrandMark />
-      <div>
-        <p class="font-display font-bold tracking-tight">{t['common:brand']()}</p>
-        <p class="mt-1 text-sm text-pretty text-muted">{t['common:footer.tagline']()}</p>
-        <p class="mt-4 text-sm text-pretty text-muted">{t['common:footer.builtWith']()}</p>
+  <div class="mx-auto max-w-page px-gutter">
+    <div class="grid gap-x-12 gap-y-10 py-14 md:grid-cols-[minmax(0,1.6fr)_minmax(0,2fr)]">
+      <div class="max-w-sm">
+        <a
+          aria-label={t['common:homeLink']()}
+          class="inline-flex items-center gap-2.5 rounded-md outline-2 outline-offset-4 outline-transparent focus-visible:outline-ring"
+          href={getLocalizedPath('/', locale)}
+        >
+          <BrandMark />
+          <span class="font-display text-xl font-bold tracking-tight">{t['common:brand']()}</span>
+        </a>
+        <p class="mt-4 text-pretty">{t['common:footer.tagline']()}</p>
+        <a
+          class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-6']}
+          href={REPOSITORY_URL}
+        >
+          <GithubLogoIcon aria-hidden="true" className="size-4" />
+          {t['common:nav.github']()}
+        </a>
       </div>
-    </div>
-    <nav aria-label={t['common:footer.label']()}>
-      <ul class="grid gap-2 text-sm sm:grid-cols-2 sm:gap-x-10">
-        {links.map((link) => (
-          <li>
-            <a
-              class="rounded-xs font-medium text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring"
-              href={link.href}
-            >
-              {link.label}
-            </a>
-          </li>
+      <nav aria-label={t['common:footer.label']()} class="grid grid-cols-2 gap-8">
+        {columns.map((column) => (
+          <div>
+            <p class="text-sm font-semibold">{column.heading}</p>
+            <ul class="mt-4 grid gap-3 text-sm">
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    class="rounded-xs text-muted outline-2 outline-offset-2 outline-transparent transition-colors duration-150 ease-press hover:text-ink focus-visible:outline-ring"
+                    href={link.href}
+                    hreflang={link.hreflang}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
-    </nav>
+      </nav>
+    </div>
+    <p class="border-t border-line py-6 text-sm text-pretty text-muted">
+      {t['common:footer.builtWith']()}
+    </p>
   </div>
 </footer>

@@ -10,14 +10,20 @@
     "changelog": "سجل التغييرات",
     "github": "GitHub"
   },
+  "theme": {
+    "dark": "الوضع الداكن"
+  },
   "footer": {
     "label": "الموقع",
     "tagline": "قالب مفتوح المصدر لمستودع TypeScript أحادي.",
     "builtWith": "بُني هذا الموقع انطلاقًا من تطبيق Astro الموجود في القالب نفسه.",
+    "explore": "استكشف",
+    "project": "المشروع",
     "docs": "التوثيق",
-    "privacy": "الخصوصية",
+    "gettingStarted": "البدء",
     "changelog": "سجل التغييرات",
     "source": "الشيفرة المصدرية على GitHub",
-    "license": "رخصة MIT"
+    "license": "رخصة MIT",
+    "privacy": "الخصوصية"
   }
 }

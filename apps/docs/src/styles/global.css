@@ -2,6 +2,18 @@
 @import '@stack88/tailwind-config/theme.css';
 @import '@stack88/ui/styles.css';
 
+/*
+ * Strings and numbers in code (src/lib/shiki.options.ts). accent-strong is the right step in light
+ * but darker than the accent in dark, too dim on a dark surface, so dark gets a lighter step.
+ */
+:root {
+  --code-literal: var(--color-primary-800);
+}
+
+.dark {
+  --code-literal: var(--color-primary-300);
+}
+
 /* The markup comes from the code-frame transformer in src/lib/shiki.options.ts. */
 @layer components {
   .code-frame {
@@ -28,6 +40,121 @@
 
   .code-frame pre {
     @apply overflow-x-auto px-4 py-3.5 text-sm leading-relaxed;
+  }
+}
+
+/*
+ * Rendered markdown, through src/components/Prose.astro. Body text sits a step below the ink, so
+ * headings, bold and inline code stand out from it.
+ */
+@layer components {
+  .prose {
+    @apply leading-7;
+    color: color-mix(in oklab, var(--color-ink) 84%, var(--color-canvas));
+  }
+
+  .prose > * + * {
+    @apply mt-5;
+  }
+
+  .prose p {
+    @apply text-pretty;
+  }
+
+  .prose :is(h2, h3, strong, th) {
+    @apply text-ink;
+  }
+
+  .prose h2 {
+    @apply mt-14 scroll-mt-24 border-t border-line pt-10 font-display text-[1.75rem] leading-tight font-bold tracking-tight;
+  }
+
+  .prose > h2:first-child {
+    @apply mt-0 border-t-0 pt-0;
+  }
+
+  .prose h3 {
+    @apply mt-10 scroll-mt-24 font-display text-xl font-semibold tracking-tight;
+  }
+
+  .prose :is(h2, h3) + * {
+    @apply mt-4;
+  }
+
+  .prose strong {
+    @apply font-semibold;
+  }
+
+  .prose a {
+    @apply rounded-xs font-medium text-accent underline decoration-accent/35 decoration-[1.5px] underline-offset-4;
+    @apply outline-2 outline-offset-2 outline-transparent transition-[text-decoration-color] duration-150 ease-press;
+    @apply hover:decoration-accent focus-visible:outline-ring;
+  }
+
+  .prose :not(pre) > code {
+    @apply rounded-sm border border-line bg-surface-subtle px-1.5 py-px text-[0.85em] font-medium text-ink;
+  }
+
+  .prose a code {
+    @apply text-accent;
+  }
+
+  .prose code {
+    @apply font-mono;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .prose :is(ul, ol) {
+    @apply ps-6;
+  }
+
+  .prose ul {
+    @apply list-disc;
+  }
+
+  .prose ol {
+    @apply list-decimal;
+  }
+
+  .prose li {
+    @apply ps-1 marker:text-muted;
+  }
+
+  .prose ol > li {
+    @apply marker:font-semibold marker:tabular-nums;
+  }
+
+  .prose li + li,
+  .prose li > :is(ul, ol) {
+    @apply mt-2.5;
+  }
+
+  /* A block, so a wide table scrolls inside its frame instead of widening the page. */
+  .prose table {
+    @apply block w-fit max-w-full overflow-x-auto rounded-lg border border-line bg-surface text-sm leading-6 shadow-ledge-sm;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .prose th {
+    @apply border-b border-line bg-surface-subtle px-4 py-2.5 text-start font-semibold whitespace-nowrap;
+  }
+
+  .prose td {
+    @apply border-b border-line px-4 py-2.5 align-top;
+  }
+
+  .prose tr:last-child > td {
+    @apply border-b-0;
+  }
+
+  .prose td:first-child:has(> code:only-child) {
+    @apply whitespace-nowrap;
+  }
+
+  .prose > :is(table, .code-frame) + * {
+    @apply mt-7;
   }
 }
 
@@ -81,6 +208,13 @@
       animation-play-state: paused !important;
     }
   }
+}
+
+/* Set for one frame by src/components/ThemeToggle.astro while the theme swaps. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 /* base.css shortens durations; delays would still hold content back, so they go too. */

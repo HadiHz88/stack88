@@ -10,14 +10,20 @@
     "changelog": "Changelog",
     "github": "GitHub"
   },
+  "theme": {
+    "dark": "Dark theme"
+  },
   "footer": {
     "label": "Site",
     "tagline": "An open-source TypeScript monorepo template.",
     "builtWith": "This site is built from the template's own Astro app.",
+    "explore": "Explore",
+    "project": "Project",
     "docs": "Documentation",
-    "privacy": "Privacy",
+    "gettingStarted": "Getting started",
     "changelog": "Changelog",
     "source": "Source on GitHub",
-    "license": "MIT license"
+    "license": "MIT license",
+    "privacy": "Privacy"
   }
 }

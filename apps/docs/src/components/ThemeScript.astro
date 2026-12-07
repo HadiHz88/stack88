@@ -1,0 +1,20 @@
+---
+import { THEME_STORAGE_KEY } from '~/lib/theme.constants';
+
+// Inline and in the head, so the class is set before the first paint: a bundled module runs after
+// it and the page would flash light. A stored choice wins; without one the system setting decides,
+// and keeps deciding when it changes.
+---
+
+<script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    let stored = null;
+    try {
+      stored = window.localStorage.getItem(storageKey);
+    } catch {}
+    document.documentElement.classList.toggle('dark', stored ? stored === 'dark' : query.matches);
+  };
+  apply();
+  query.addEventListener('change', apply);
+</script>
