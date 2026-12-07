@@ -47,8 +47,9 @@ to overwrite a file that exists or to register a module twice. Migrations stay a
   `renderToString` so it stays in the scrollback.
 - `src/commands/` — one file per command, wiring prompts, the plan and the output together.
 
-Ink 7 is pinned because Ink 8 needs React 19.3 and the rest of the repo is on 19.2; move both
-together.
+Ink 8 needs React 19.3, so this package runs a newer React than the apps (19.2). Ink renders its
+own tree and never meets theirs, so the two can move independently; keep `ink` and `react` in step
+here and in `tooling/create`.
 
 ## Tests
 

@@ -1,6 +1,8 @@
 import { Text, useApp, useInput } from 'ink';
 import { useEffect, useState } from 'react';
 
+import { ACCENT_COLOR } from '../ui.constants.js';
+
 type ConfirmPromptProps = {
   readonly label: string;
   readonly defaultValue: boolean;
@@ -30,12 +32,12 @@ export function ConfirmPrompt({ label, defaultValue, onAnswer }: ConfirmPromptPr
 
   return (
     <Text>
-      <Text color="cyan">? </Text>
+      <Text color={ACCENT_COLOR}>? </Text>
       <Text bold>{label} </Text>
       {answer === undefined ? (
         <Text dimColor>{defaultValue ? '(Y/n)' : '(y/N)'}</Text>
       ) : (
-        <Text color="cyan">{answer ? 'Yes' : 'No'}</Text>
+        <Text color={ACCENT_COLOR}>{answer ? 'Yes' : 'No'}</Text>
       )}
     </Text>
   );

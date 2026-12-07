@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 
 import { CliError } from '../cli/cli.error.js';
 import { ConfirmPrompt } from './components/ConfirmPrompt.js';
+import { TaskLine } from './components/TaskLine.js';
 import { TextPrompt } from './components/TextPrompt.js';
 
 export function print(element: ReactElement, stream: NodeJS.WriteStream = process.stdout): void {
@@ -81,4 +82,22 @@ export async function askConfirm(label: string, defaultValue: boolean): Promise<
     throw new CliError('Cancelled.');
   }
   return answer.value;
+}
+
+export async function task<T>(label: string, work: () => Promise<T>): Promise<T> {
+  const started = performance.now();
+  const instance = render(<TaskLine label={label} state="running" />);
+  try {
+    const result = await work();
+    instance.rerender(
+      <TaskLine label={label} state="done" elapsedMs={performance.now() - started} />,
+    );
+    return result;
+  } catch (error: unknown) {
+    instance.rerender(<TaskLine label={label} state="failed" />);
+    throw error;
+  } finally {
+    instance.unmount();
+    await instance.waitUntilExit();
+  }
 }

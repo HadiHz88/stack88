@@ -36,7 +36,11 @@ temporary directory, prints the report and deletes it.
 5. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
 6. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
-   `pnpm install`, then `git init` and one commit when git knows who you are.
+   `pnpm install`, then `git init` and one commit when git knows who you are. The install runs
+   `--lockfile-only` first, so the lockfile drops the removed apps' packages, then installs from it
+   with `--reporter=ndjson` and draws a progress bar: linked packages against the lockfile's
+   `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not shown; its
+   error message is, when the install fails.
 
 ## Keeping it in step with the template
 
@@ -44,7 +48,7 @@ The transforms name exact files, keys and snippets, and fail with "The template 
 missing instead of silently skipping it. `scaffold.transform.spec.ts` runs them against this
 checkout, so a template change that breaks a transform fails `pnpm test` in the same commit.
 
-The prompt components are copies of the ones in `tooling/cli`: this package is published on its own
+The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own
 and cannot depend on a private workspace. A shared, published UI package is the upgrade path if they
 grow.
 

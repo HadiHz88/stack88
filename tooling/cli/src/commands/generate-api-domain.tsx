@@ -7,9 +7,10 @@ import { planApiDomain } from '../generators/api-domain/api-domain.generator.js'
 import type { ApiDomainInput } from '../generators/api-domain/api-domain.types.js';
 import { apiDomainNextSteps } from '../generators/api-domain/api-domain.utils.js';
 import { validateKebabName } from '../naming/naming.utils.js';
+import { Header } from '../ui/components/Header.js';
 import { NextSteps } from '../ui/components/NextSteps.js';
 import { PlanSummary } from '../ui/components/PlanSummary.js';
-import { askConfirm, askText, print, releaseInput } from '../ui/terminal.js';
+import { askConfirm, askText, print, releaseInput, task } from '../ui/terminal.js';
 import { resolveWorkspace } from '../workspace/workspace.utils.js';
 
 async function domainName(args: GenerateApiDomainArgs, prompting: boolean): Promise<string> {
@@ -38,9 +39,10 @@ export async function generateApiDomain(
   interactive: boolean,
 ): Promise<void> {
   const prompting = interactive && !args.yes;
+  print(<Header title="kit" detail="generate api-domain" />);
   const workspace = await resolveWorkspace(process.cwd());
   const input = await collectInput(args, prompting).finally(releaseInput);
-  const plan = await planApiDomain(workspace, input);
+  const plan = await task(`Planning ${input.name}`, () => planApiDomain(workspace, input));
 
   print(<PlanSummary plan={plan} dryRun={args.dryRun} />);
   if (args.dryRun) {
@@ -51,6 +53,6 @@ export async function generateApiDomain(
     return;
   }
 
-  await applyPlan(workspace.root, plan);
+  await task(`Writing ${String(plan.length)} files`, () => applyPlan(workspace.root, plan));
   print(<NextSteps steps={apiDomainNextSteps(workspace.scope, input.table)} />);
 }

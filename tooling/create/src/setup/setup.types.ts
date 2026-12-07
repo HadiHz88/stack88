@@ -5,3 +5,19 @@ export type SetupReport = {
   readonly installed: boolean;
   readonly git: GitOutcome | undefined;
 };
+
+export type InstallProgress = {
+  readonly expected: number | undefined;
+  readonly skipped: number;
+  readonly reused: number;
+  readonly downloaded: number;
+  readonly imported: number;
+  readonly error: string | undefined;
+};
+
+export type PnpmLogLine = {
+  readonly name?: unknown;
+  readonly status?: unknown;
+  readonly level?: unknown;
+  readonly message?: unknown;
+};
