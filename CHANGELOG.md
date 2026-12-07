@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/HadiHz88/stack88/compare/v0.6.2...v0.7.0) (2026-12-07)
+
+
+### Features
+
+* **create:** show a progress bar while installing dependencies ([#59](https://github.com/HadiHz88/stack88/issues/59)) ([4119f06](https://github.com/HadiHz88/stack88/commit/4119f06601c05c7de02531be62bd93d596c25181))
+
 ## [0.6.2](https://github.com/HadiHz88/stack88/compare/v0.6.1...v0.6.2) (2026-12-07)
 
 
