@@ -1,0 +1,56 @@
+---
+import { MoonIcon, SunIcon } from '@stack88/ui/icons';
+
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<button
+  aria-label={t['common:theme.dark']()}
+  aria-pressed="false"
+  class:list={[
+    'group grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-muted',
+    'transition-colors duration-150 ease-press hover:bg-surface-subtle hover:text-ink',
+    'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
+  ]}
+  data-theme-toggle
+  hidden
+  type="button"
+>
+  <SunIcon aria-hidden="true" className="size-5 group-aria-pressed:hidden" />
+  <MoonIcon aria-hidden="true" className="hidden size-5 group-aria-pressed:block" />
+</button>
+
+<script>
+  import { THEME_STORAGE_KEY } from '~/lib/theme.constants';
+
+  // ThemeScript sets the class; this only reflects it and lets the reader pin a choice.
+  const root = document.documentElement;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    const sync = () => button.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+    sync();
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const dark = !root.classList.contains('dark');
+      // Colour transitions would replay, some with stagger delays, so the swap happens at once.
+      root.classList.add('theme-switching');
+      root.classList.toggle('dark', dark);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => root.classList.remove('theme-switching')),
+      );
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
+      } catch {}
+      sync();
+    });
+    new MutationObserver(sync).observe(root, { attributeFilter: ['class'] });
+  }
+</script>

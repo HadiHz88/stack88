@@ -37,7 +37,10 @@ const hrefOf = (alternate: Locale) =>
           hreflang={alternate}
           lang={alternate}
         >
-          {LOCALE_NAMES[alternate]}
+          <span class="max-sm:sr-only">{LOCALE_NAMES[alternate]}</span>
+          <span aria-hidden="true" class="sm:hidden">
+            {alternate.toUpperCase()}
+          </span>
         </a>
       </li>
     ))}

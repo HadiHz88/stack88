@@ -10,14 +10,20 @@
     "changelog": "Notes de version",
     "github": "GitHub"
   },
+  "theme": {
+    "dark": "Thème sombre"
+  },
   "footer": {
     "label": "Site",
     "tagline": "Un modèle de monorepo TypeScript open source.",
     "builtWith": "Ce site est construit à partir de l'application Astro du modèle.",
+    "explore": "Explorer",
+    "project": "Projet",
     "docs": "Documentation",
-    "privacy": "Confidentialité",
+    "gettingStarted": "Prise en main",
     "changelog": "Notes de version",
     "source": "Code source sur GitHub",
-    "license": "Licence MIT"
+    "license": "Licence MIT",
+    "privacy": "Confidentialité"
   }
 }

@@ -25,7 +25,7 @@ const theme = {
     },
     {
       scope: ['string', 'constant.numeric', 'support.type.property-name.json'],
-      settings: { foreground: 'var(--accent-strong)' },
+      settings: { foreground: 'var(--code-literal)' },
     },
     {
       scope: ['entity.name.function', 'support.function', 'entity.name.type'],
