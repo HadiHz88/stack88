@@ -3,14 +3,39 @@
     "subject": "Welcome to {appName}",
     "greeting": "Hi {name},"
   },
-  "verifyEmail": {
-    "subject": "Verify your {appName} email",
-    "body": "Confirm your email address by opening the link below.",
-    "action": "Verify email"
-  },
   "resetPassword": {
     "subject": "Reset your {appName} password",
     "body": "Reset your password by opening the link below.",
     "action": "Reset password"
+  },
+  "magicLink": {
+    "subject": "Sign in to {appName}",
+    "body": "Open the link below to sign in to {appName}.",
+    "action": "Sign in",
+    "expiry": "The link works once and expires in {minutes} minutes. If you did not ask for it, you can ignore this email."
+  },
+  "oneTimeCode": {
+    "greeting": "Hello,",
+    "expiry": "This code expires in {minutes} minutes. If you did not ask for it, you can ignore this email.",
+    "signIn": {
+      "subject": "Your {appName} sign-in code",
+      "body": "Enter this code to sign in:"
+    },
+    "emailVerification": {
+      "subject": "Confirm your {appName} email",
+      "body": "Enter this code to confirm your email address:"
+    },
+    "forgetPassword": {
+      "subject": "Your {appName} password reset code",
+      "body": "Enter this code to choose a new password:"
+    },
+    "changeEmail": {
+      "subject": "Confirm your new {appName} email",
+      "body": "Enter this code to confirm your new email address:"
+    },
+    "twoFactor": {
+      "subject": "Your {appName} verification code",
+      "body": "Enter this code to finish signing in:"
+    }
   }
 }
