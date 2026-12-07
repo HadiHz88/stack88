@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { linkVariants } from '@stack88/ui';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
-import { SignInForm } from '$/features/auth/components/SignInForm';
+import { SignInMethods } from '$/features/auth/components/SignInMethods';
 import { i18n } from '$/lib/i18n/i18n';
 import { pageTitle } from '$/lib/router.utils';
 
@@ -30,7 +30,7 @@ function SignInPage() {
       subtitle={t('signIn.subtitle')}
       title={t('signIn.title')}
     >
-      <SignInForm redirect={redirect} />
+      <SignInMethods redirect={redirect} />
     </AuthCard>
   );
 }

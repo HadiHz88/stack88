@@ -19,7 +19,11 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-pa
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password';
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in';
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up';
+import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email';
 import { Route as DevUiRouteImport } from './routes/_dev/ui';
+import { Route as AuthSignInCodeRouteImport } from './routes/_auth/sign-in_.code';
+import { Route as AuthSignInLinkRouteImport } from './routes/_auth/sign-in_.link';
+import { Route as AuthSignInTwoFactorRouteImport } from './routes/_auth/sign-in_.two-factor';
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -68,10 +72,30 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
 } as any);
+const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
+  getParentRoute: () => AuthRoute,
+} as any);
 const DevUiRoute = DevUiRouteImport.update({
   id: '/ui',
   path: '/ui',
   getParentRoute: () => DevRoute,
+} as any);
+const AuthSignInCodeRoute = AuthSignInCodeRouteImport.update({
+  id: '/sign-in_/code',
+  path: '/sign-in/code',
+  getParentRoute: () => AuthRoute,
+} as any);
+const AuthSignInLinkRoute = AuthSignInLinkRouteImport.update({
+  id: '/sign-in_/link',
+  path: '/sign-in/link',
+  getParentRoute: () => AuthRoute,
+} as any);
+const AuthSignInTwoFactorRoute = AuthSignInTwoFactorRouteImport.update({
+  id: '/sign-in_/two-factor',
+  path: '/sign-in/two-factor',
+  getParentRoute: () => AuthRoute,
 } as any);
 
 export interface FileRoutesByFullPath {
@@ -82,7 +106,11 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute;
   '/sign-in': typeof AuthSignInRoute;
   '/sign-up': typeof AuthSignUpRoute;
+  '/verify-email': typeof AuthVerifyEmailRoute;
   '/ui': typeof DevUiRoute;
+  '/sign-in/code': typeof AuthSignInCodeRoute;
+  '/sign-in/link': typeof AuthSignInLinkRoute;
+  '/sign-in/two-factor': typeof AuthSignInTwoFactorRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute;
@@ -92,7 +120,11 @@ export interface FileRoutesByTo {
   '/reset-password': typeof AuthResetPasswordRoute;
   '/sign-in': typeof AuthSignInRoute;
   '/sign-up': typeof AuthSignUpRoute;
+  '/verify-email': typeof AuthVerifyEmailRoute;
   '/ui': typeof DevUiRoute;
+  '/sign-in/code': typeof AuthSignInCodeRoute;
+  '/sign-in/link': typeof AuthSignInLinkRoute;
+  '/sign-in/two-factor': typeof AuthSignInTwoFactorRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -105,8 +137,12 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute;
   '/_auth/sign-in': typeof AuthSignInRoute;
   '/_auth/sign-up': typeof AuthSignUpRoute;
+  '/_auth/verify-email': typeof AuthVerifyEmailRoute;
   '/_dev/ui': typeof DevUiRoute;
   '/_app/': typeof AppIndexRoute;
+  '/_auth/sign-in_/code': typeof AuthSignInCodeRoute;
+  '/_auth/sign-in_/link': typeof AuthSignInLinkRoute;
+  '/_auth/sign-in_/two-factor': typeof AuthSignInTwoFactorRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -118,7 +154,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
-    | '/ui';
+    | '/verify-email'
+    | '/ui'
+    | '/sign-in/code'
+    | '/sign-in/link'
+    | '/sign-in/two-factor';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -128,7 +168,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-up'
-    | '/ui';
+    | '/verify-email'
+    | '/ui'
+    | '/sign-in/code'
+    | '/sign-in/link'
+    | '/sign-in/two-factor';
   id:
     | '__root__'
     | '/_app'
@@ -140,8 +184,12 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/_auth/verify-email'
     | '/_dev/ui'
-    | '/_app/';
+    | '/_app/'
+    | '/_auth/sign-in_/code'
+    | '/_auth/sign-in_/link'
+    | '/_auth/sign-in_/two-factor';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -222,12 +270,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport;
       parentRoute: typeof AuthRoute;
     };
+    '/_auth/verify-email': {
+      id: '/_auth/verify-email';
+      path: '/verify-email';
+      fullPath: '/verify-email';
+      preLoaderRoute: typeof AuthVerifyEmailRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
     '/_dev/ui': {
       id: '/_dev/ui';
       path: '/ui';
       fullPath: '/ui';
       preLoaderRoute: typeof DevUiRouteImport;
       parentRoute: typeof DevRoute;
+    };
+    '/_auth/sign-in_/code': {
+      id: '/_auth/sign-in_/code';
+      path: '/sign-in/code';
+      fullPath: '/sign-in/code';
+      preLoaderRoute: typeof AuthSignInCodeRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    '/_auth/sign-in_/link': {
+      id: '/_auth/sign-in_/link';
+      path: '/sign-in/link';
+      fullPath: '/sign-in/link';
+      preLoaderRoute: typeof AuthSignInLinkRouteImport;
+      parentRoute: typeof AuthRoute;
+    };
+    '/_auth/sign-in_/two-factor': {
+      id: '/_auth/sign-in_/two-factor';
+      path: '/sign-in/two-factor';
+      fullPath: '/sign-in/two-factor';
+      preLoaderRoute: typeof AuthSignInTwoFactorRouteImport;
+      parentRoute: typeof AuthRoute;
     };
   }
 }
@@ -251,6 +327,10 @@ interface AuthRouteChildren {
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute;
   AuthSignInRoute: typeof AuthSignInRoute;
   AuthSignUpRoute: typeof AuthSignUpRoute;
+  AuthVerifyEmailRoute: typeof AuthVerifyEmailRoute;
+  AuthSignInCodeRoute: typeof AuthSignInCodeRoute;
+  AuthSignInLinkRoute: typeof AuthSignInLinkRoute;
+  AuthSignInTwoFactorRoute: typeof AuthSignInTwoFactorRoute;
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -258,6 +338,10 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignInRoute: AuthSignInRoute,
   AuthSignUpRoute: AuthSignUpRoute,
+  AuthVerifyEmailRoute: AuthVerifyEmailRoute,
+  AuthSignInCodeRoute: AuthSignInCodeRoute,
+  AuthSignInLinkRoute: AuthSignInLinkRoute,
+  AuthSignInTwoFactorRoute: AuthSignInTwoFactorRoute,
 };
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren);

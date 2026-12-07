@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
 import { AuthShell } from '$/features/auth/components/AuthShell';
 import { authRedirectSearchSchema } from '$/features/auth/model/auth.schema';
-import { sessionQueryOptions } from '$/features/auth/queries/auth.queries';
+import { authConfigQueryOptions, sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
 
 export const Route = createFileRoute('/_auth')({
@@ -20,6 +20,8 @@ export const Route = createFileRoute('/_auth')({
         replace: true,
       });
     }
+
+    return { authConfig: await context.queryClient.query(authConfigQueryOptions) };
   },
   component: AuthLayout,
 });

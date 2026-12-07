@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { linkVariants } from '@stack88/ui';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
-import { SignUpForm } from '$/features/auth/components/SignUpForm';
+import { SignUpMethods } from '$/features/auth/components/SignUpMethods';
+import { useAuthMethods } from '$/features/auth/hooks/useAuthMethods';
 import { i18n } from '$/lib/i18n/i18n';
 import { pageTitle } from '$/lib/router.utils';
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/_auth/sign-up')({
 function SignUpPage() {
   const { t } = useTranslation('auth');
   const { redirect } = Route.useSearch();
+  const { password } = useAuthMethods();
 
   return (
     <AuthCard
@@ -27,10 +29,10 @@ function SignUpPage() {
           </Link>
         </>
       }
-      subtitle={t('signUp.subtitle')}
+      subtitle={password ? t('signUp.subtitle') : t('signUp.passwordlessSubtitle')}
       title={t('signUp.title')}
     >
-      <SignUpForm redirect={redirect} />
+      <SignUpMethods redirect={redirect} />
     </AuthCard>
   );
 }

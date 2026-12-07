@@ -2,7 +2,7 @@
 
 React 19 + Vite 8 single-page application with React Compiler enabled. TanStack Router for routing,
 TanStack Query for server state, Zustand for client UI state, React Hook Form + Zod 4 for forms,
-better-auth for email/password sessions and admin management, `@stack88/ui` (Base UI +
+better-auth for sessions (password, emailed code, magic link, passkey, two-step verification) and admin management, `@stack88/ui` (Base UI +
 Tailwind v4 + Sonner toasts) for primitives, and shared light/dark theme tokens.
 
 ## Running it
@@ -55,11 +55,15 @@ src/
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
     _app/index.tsx      `/` — prefetches `meQueryOptions`, greets user, renders `ProfileCard`
-    _app/settings.tsx   `/settings` — profile update, password change, active sessions
+    _app/settings.tsx   `/settings` — profile, password, two-step verification, passkeys, sessions
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
-    _auth/sign-in.tsx             `/sign-in`
-    _auth/sign-up.tsx             `/sign-up`
+    _auth/sign-in.tsx             `/sign-in` — the first method on, then the others (`SignInMethods`)
+    _auth/sign-in_.code.tsx       `/sign-in/code` — sign in with a code sent by email
+    _auth/sign-in_.link.tsx       `/sign-in/link` — ask for a magic link; where a used one lands
+    _auth/sign-in_.two-factor.tsx `/sign-in/two-factor` — second step after a password sign-in
+    _auth/verify-email.tsx        `/verify-email?email=...` — confirm the address with a code
+    _auth/sign-up.tsx             `/sign-up` — password, or name and email when passwords are off
     _auth/forgot-password.tsx     `/forgot-password`
     _auth/reset-password.tsx      `/reset-password?token=...`
     _dev.tsx              Dev-only layout: `beforeLoad` throws `notFound()` outside `vite dev`
@@ -111,9 +115,23 @@ every dev and build run — commit it, never edit it.
    per-use-case MVVM split: each hook owns `react-hook-form` + `zodResolver`, TanStack Query
    queries/mutations, toast notifications, and derived state, keeping components thin with zero prop
    drilling.
-5. `QueryCache` in `lib/query-client.factory.ts` listens for `401` / `ERROR_CODES.UNAUTHORIZED`
+5. The API decides which methods exist (`AUTH_METHODS`, see its README). `_auth.tsx` and `_app.tsx`
+   load `GET /v1/auth/config` in `beforeLoad` and put it in the route context, `useAuthMethods`
+   reads it as flags (`authMethodFlags`), and pages for a method that is off redirect to `/sign-in`
+   (`requireAuthMethod`). `/sign-in` leads with a password, else a code, else a magic link, and
+   offers the rest below; settings show password, two-step verification and passkeys only when they
+   are on. Magic links are hidden in the desktop app, whose links open the system browser.
+6. Sign-in has several entries and one finish. A password sign-in that answers `twoFactorRedirect`
+   continues at `/sign-in/two-factor` (authenticator code, emailed code, or backup code), and one
+   refused with `EMAIL_NOT_VERIFIED` continues at `/verify-email`. Every path ends in
+   `useCompleteSignIn`, which clears the previous identity's cache, primes the session and follows
+   `redirect`; a magic link ends there too, by sending the browser back to `redirect` as a full URL
+   (`magicLinkCallbacks`). A signed-in password account with an unconfirmed email sees
+   `EmailVerificationBanner` in the `_app` shell unless `AUTH_EMAIL_VERIFICATION=off`. Passkeys are hidden in the desktop app (`canUsePasskeys`): WebAuthn refuses its
+   `tauri://` origin.
+7. `QueryCache` in `lib/query-client.factory.ts` listens for `401` / `ERROR_CODES.UNAUTHORIZED`
    responses, clears cached data, and navigates to `/sign-in` when a session expires mid-use.
-6. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
+8. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
    rendered by `<HeadContent />` in `__root.tsx`.
 
 ## Tables
