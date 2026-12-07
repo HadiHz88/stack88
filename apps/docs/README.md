@@ -39,10 +39,11 @@ src/
   features/changelog/        the loader that reads ../../CHANGELOG.md, the parser and lanes in
                              changelog.utils.ts / changelog.constants.ts, components/ChangelogGraph
   features/legal/            legal.schema.ts, legal.data.ts
-  components/                Seo, SiteHeader, SiteFooter, LocaleSwitcher, BrandMark, PageHeader,
-                             Prose, ArrowIcon, CodeCopy, BrandIcon, RevealScript
-  lib/                       shiki.options.ts (theme and code frames), site constants, dates,
-                             the icon grid
+  components/                Seo, SiteHeader, SiteFooter, LocaleSwitcher, ThemeScript, ThemeToggle,
+                             BrandMark, PageHeader, Prose, ArrowIcon, CodeCopy, BrandIcon,
+                             RevealScript
+  lib/                       shiki.options.ts (theme and code frames), site and theme constants,
+                             dates, the icon grid
   pages/                     index, docs/[...slug], changelog, privacy, 404 and robots.txt
 ```
 
@@ -53,12 +54,28 @@ The site ships no framework runtime. `@astrojs/react` is here only so the Phosph
 component takes a `client:*` directive, and `src/static-only.spec.ts` fails the run if one does. The
 integration still writes its client runtime to `dist/_astro/`, but no page references it.
 
-Behaviour comes from a few small inline scripts, each optional: `CodeCopy.astro` reveals and wires
-the copy button on code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
+Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
+`ThemeToggle.astro` set and switch the theme, `CodeCopy.astro` reveals and wires the copy button on
+code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
 runs the rename demo, and `RevealScript.astro` starts the home and changelog sequences when they
 scroll in. Every control a script drives is rendered `hidden` or still, so a page without scripts
 reads as a plain page rather than one with dead buttons. The language switcher is pure CSS (radios
 and `:has()`).
+
+## Theme
+
+Light and dark are the role mappings from `@stack88/tailwind-config`, switched by the `dark` class
+on `<html>`. `ThemeScript.astro` sets it inline in the head, before the first paint: a choice the
+reader made with the header's `ThemeToggle.astro` wins (stored under `THEME_STORAGE_KEY`), and
+without one the system setting decides and keeps deciding when it changes. Without scripting the
+page follows nothing and stays light. A light, dark and system menu like the web app's is the
+upgrade path; the toggle has no way back to following the system short of clearing the site's
+storage.
+
+Rendered markdown takes its styles from `.prose` in `src/styles/global.css`, beside the code
+frames. Body text sits a step below the ink so headings, bold and inline code stand out; every
+colour there is a role, so it follows the theme. Code strings and numbers use `--code-literal`,
+defined in the same file, because `accent-strong` is too dim on the dark surface.
 
 ## Motion
 

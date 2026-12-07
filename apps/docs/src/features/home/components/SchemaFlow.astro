@@ -26,13 +26,13 @@ const arrow =
 ---
 
 <section aria-labelledby="schema-flow" class="schema-demo border-t border-line">
-  <div class="mx-auto grid max-w-page gap-12 px-gutter py-section lg:grid-cols-[1fr_1.75fr]">
-    <SectionIntro
-      body={t['home:contracts.body']()}
-      heading={t['home:contracts.heading']()}
-      id="schema-flow"
-    />
-    <div class="grid gap-6">
+  <div class="mx-auto grid max-w-page gap-12 px-gutter py-section">
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-end lg:gap-16">
+      <SectionIntro
+        body={t['home:contracts.body']()}
+        heading={t['home:contracts.heading']()}
+        id="schema-flow"
+      />
       <figure class="code-frame">
         <figcaption>
           <span class="code-frame-file" dir="ltr">
@@ -49,47 +49,46 @@ const arrow =
             <span class="when-renamed">{t['home:contracts.undo']()}</span>
           </button>
         </figcaption>
-        <pre dir="ltr"><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-accent-strong">1</span>{'),\n});'}</code></pre>
+        <pre dir="ltr"><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-(--code-literal)">1</span>{'),\n});'}</code></pre>
       </figure>
-      <div class="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_auto_minmax(0,0.85fr)_auto_minmax(0,1.5fr)] lg:items-center lg:gap-4">
-        {SCHEMA_FLOW_SOURCES.map((source, index) => (
-          <>
-            <div class={node}>
-              <code class="block font-mono text-sm font-semibold" dir="ltr">
-                {source.path}
-              </code>
-              <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
-            </div>
-            <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
-          </>
-        ))}
-        <ul class="grid gap-2.5">
-          {SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
-            <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
-              <div class="flex items-center justify-between gap-3">
-                <code class="font-mono text-sm font-semibold" dir="ltr">
-                  {consumer.path}
-                </code>
-                <span class="status grid size-5 place-items-center rounded-full">
-                  <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
-                  <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
-                </span>
-              </div>
-              <div class="swap mt-1 text-sm">
-                <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
-                <p class="when-renamed font-mono text-xs leading-5 text-danger" dir="ltr">
-                  TS2339: 'title' does not exist
-                  <span class="block text-muted">{consumer.file}</span>
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p aria-live="polite" class="sr-only" data-schema-status>
-        <span class="when-renamed">{t['home:contracts.broken']()}</span>
-      </p>
     </div>
+    <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.4fr)] lg:items-center lg:gap-5">
+      {SCHEMA_FLOW_SOURCES.map((source, index) => (
+        <>
+          <div class={node}>
+            <code class="block font-mono text-sm font-semibold" dir="ltr">
+              {source.path}
+            </code>
+            <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
+          </div>
+          <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
+        </>
+      ))}
+      <ul class="grid gap-2.5">
+        {SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
+          <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
+            <div class="flex items-center justify-between gap-3">
+              <code class="font-mono text-sm font-semibold" dir="ltr">
+                {consumer.path}
+              </code>
+              <span class="status grid size-5 place-items-center rounded-full">
+                <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
+                <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
+              </span>
+            </div>
+            <div class="swap mt-1 text-sm">
+              <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
+              <p class="when-renamed font-mono text-xs leading-5 text-danger" dir="ltr">
+                <span class="text-muted">{consumer.file}</span> TS2339: 'title' does not exist
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p aria-live="polite" class="sr-only" data-schema-status>
+      <span class="when-renamed">{t['home:contracts.broken']()}</span>
+    </p>
   </div>
 </section>
 

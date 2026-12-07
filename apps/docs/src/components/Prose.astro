@@ -6,21 +6,6 @@ type Props = HTMLAttributes<'div'>;
 const { class: className, ...attributes } = Astro.props;
 ---
 
-<div
-  class:list={[
-    'text-ink [&_p]:text-pretty [&>*+*]:mt-5',
-    '[&_h2]:mt-12 [&_h2]:scroll-mt-24 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-tight',
-    '[&_h3]:mt-9 [&_h3]:scroll-mt-24 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:tracking-tight',
-    '[&_li]:marker:text-muted [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6',
-    '[&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:decoration-accent/40 [&_a]:underline-offset-4',
-    '[&_:not(pre)>code]:rounded-xs [&_:not(pre)>code]:bg-surface-subtle [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[0.85em]',
-    '[&_code]:font-mono [&_code]:[direction:ltr] [&_code]:[unicode-bidi:isolate]',
-    '[&_table]:block [&_table]:overflow-x-auto [&_table]:text-sm',
-    '[&_th]:border-b [&_th]:border-line-strong [&_th]:py-2 [&_th]:pe-6 [&_th]:text-start [&_th]:font-semibold',
-    '[&_td]:border-b [&_td]:border-line [&_td]:py-2 [&_td]:pe-6 [&_td]:align-top',
-    className,
-  ]}
-  {...attributes}
->
+<div class:list={['prose', className]} {...attributes}>
   <slot />
 </div>

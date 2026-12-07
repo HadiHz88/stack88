@@ -3,9 +3,10 @@ import { linkVariants } from '@stack88/ui';
 
 import ArrowIcon from '~/components/ArrowIcon.astro';
 import CommandWell from '~/features/home/components/CommandWell.astro';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { REPOSITORY_URL } from '~/lib/site.constants';
+import { GETTING_STARTED_PATH } from '~/lib/site.constants';
 
 type Props = {
   locale: Locale;
@@ -31,7 +32,8 @@ const t = getMessages(locale);
       <CommandWell label={t['home:hero.command']()} />
       <a
         class:list={[linkVariants({ size: 'md' }), 'mt-6 inline-flex items-center gap-1.5']}
-        href={`${REPOSITORY_URL}#readme`}
+        href={GETTING_STARTED_PATH}
+        hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
       >
         {t['home:start.readme']()}
         <ArrowIcon class="size-4" direction="forward" />

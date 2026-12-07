@@ -8,3 +8,5 @@ export const REPOSITORY_URL = 'https://github.com/HadiHz88/stack88';
 export const DOCS_PATH = '/docs/';
 
 export const DOCS_SOURCE_URL = `${REPOSITORY_URL}/blob/dev/apps/docs/`;
+
+export const GETTING_STARTED_PATH = `${DOCS_PATH}getting-started/`;
