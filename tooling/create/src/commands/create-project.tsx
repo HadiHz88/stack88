@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { join, relative } from 'node:path';
 import { Text } from 'ink';
 
 import { CliError } from '../cli/cli.error.js';
@@ -24,27 +24,8 @@ import { Header } from '../ui/components/Header.js';
 import { NextSteps } from '../ui/components/NextSteps.js';
 import { ProjectSummary } from '../ui/components/ProjectSummary.js';
 import { ScaffoldReport } from '../ui/components/ScaffoldReport.js';
-import { askConfirm, askText, print, releaseInput, task, trackInstall } from '../ui/terminal.js';
-import { collectProject, collectSetup } from './answers.utils.js';
-
-async function resolveTarget(args: CreateArgs, prompting: boolean, cwd: string): Promise<string> {
-  if (args.here) {
-    return cwd;
-  }
-  if (args.directory !== undefined) {
-    return resolve(cwd, args.directory);
-  }
-  if (!prompting) {
-    throw new CliError('Pass a directory, or --here to use the current one.');
-  }
-
-  const directory = await askText(
-    'Where should the project go?',
-    (value) => (value.trim() ? undefined : 'Enter a directory.'),
-    'my-app',
-  );
-  return resolve(cwd, directory);
-}
+import { askConfirm, print, releaseInput, task, trackInstall } from '../ui/terminal.js';
+import { collectProject, collectSetup, collectTarget } from './answers.utils.js';
 
 async function assertUntouchedTemplate(root: string): Promise<void> {
   const manifest = await readFile(join(root, 'package.json'), 'utf8').catch(() => '');
@@ -100,7 +81,7 @@ async function confirmed(prompting: boolean): Promise<void> {
 }
 
 async function decide(args: CreateArgs, prompting: boolean, cwd: string, version: string) {
-  const target = await resolveTarget(args, prompting, cwd);
+  const target = await collectTarget(args, prompting, cwd);
   const project = await collectProject(args, prompting, target);
   const setup = await collectSetup(args, prompting, args.here && (await exists(target, '.git')));
   const source = args.template ?? defaultTemplate(version);

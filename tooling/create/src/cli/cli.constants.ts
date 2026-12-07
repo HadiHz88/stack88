@@ -1,7 +1,8 @@
 export const USAGE = `Usage: create-stack88 [directory] [options]
 
 Starts a project from the stack88 template. Anything not passed as a flag is asked for;
-with -y (or without a terminal) the defaults below are used instead.
+with -y (or without a terminal) the defaults below are used instead. Without a directory it
+asks for the project name and creates ./<name>.
 
 Options:
   --name <name>          Project name, kebab-case (default: the directory name)
