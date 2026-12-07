@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SessionUser } from '../../core/auth/auth.types.js';
 import { UsersService } from './users.service.js';
 
-const sessionUser = {
+const sessionUser: SessionUser = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
   email: 'ada@example.com',
   name: 'Ada Lovelace',
@@ -12,7 +12,7 @@ const sessionUser = {
   role: 'user',
   createdAt: new Date('2026-08-25T10:00:00.000Z'),
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
-} as unknown as SessionUser;
+};
 
 describe('UsersService', () => {
   it('serializes better-auth dates to ISO strings', () => {

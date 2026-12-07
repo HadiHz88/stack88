@@ -187,6 +187,28 @@ from the `errors` namespace of `@stack88/i18n`.
   apps map those codes to their own copy (`AUTH_ERROR_KEYS`). Translating them here would mean
   rewriting better-auth's responses in `lib/better-auth`, which cannot reach `core/i18n`.
 
+## Auth
+
+better-auth runs behind `core/auth`. Domains import `@AllowAnonymous()` and `@Session()` from
+`core/auth/auth.decorators.ts` and the `AuthSession` / `SessionUser` types from
+`core/auth/auth.types.ts`, never the vendor packages (oxlint blocks it under `api/`). Those types
+are written by hand: `auth.types.spec.ts` fails typecheck when better-auth's session stops fitting
+them, so a field a domain needs is added there first.
+
+- **Body parsing:** `main.ts` creates the app with `bodyParser: false` because
+  `@thallesp/nestjs-better-auth` installs JSON parsing itself, skipping `/api/auth/*` and signed
+  uploads (`isJsonRequest`). Drop that module and drop the flag with it, or no route parses a body.
+- **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `role`, `banned`,
+  `banReason` and `banExpires` on `users` and `impersonatedBy` on `sessions` (the `admin()`
+  plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
+- **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
+  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables (also the key behind
+  local signed storage URLs), `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
+  above, the `auth:generate` script, and the auth cases in `app.smoke.spec.ts`. A replacement keeps
+  the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
+  The web and mobile apps call better-auth's client directly (web's `features/auth/`, mobile's
+  `lib/auth-client.ts` and `features/auth/`); rewriting those is the larger part of the job.
+
 ## Official NestJS modules
 
 | Capability    | Module                  | Local default (zero credentials)            | Production provider                     |
