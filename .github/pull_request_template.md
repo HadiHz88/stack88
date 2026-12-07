@@ -1,6 +1,6 @@
 <!--
 Title: a conventional commit, like `fix(api): reject an expired reset token`. The squash merge makes
-it the commit on `dev`, and `feat` and `fix` titles become the release notes.
+it the commit on `dev`, and `feat`, `fix`, `perf` and `refactor` titles become the release notes.
 -->
 
 ## What and why
