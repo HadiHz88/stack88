@@ -70,8 +70,8 @@ code and runs the gate on it.
 
 Open it against `dev` and title it like a commit subject: `feat(api): add the drizzle client
 module`. `pr-title.yml` fails a title that is not a conventional commit. The squash merge turns the
-title into the commit on `dev`, and release-please builds the release notes from the `feat` and
-`fix` ones, so write those for someone deciding whether to upgrade. Mark a breaking change with `!`
+title into the commit on `dev`, and release-please builds the release notes from the `feat`, `fix`,
+`perf` and `refactor` ones, so write those for someone deciding whether to upgrade. Mark a breaking change with `!`
 after the type: `feat(api)!: …`.
 
 Describe what changed and why, and link the issue it closes. If the change was discussed in an

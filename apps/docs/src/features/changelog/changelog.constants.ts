@@ -7,6 +7,7 @@ export const CHANGELOG_SECTION_TYPES = {
   Features: 'feat',
   'Bug Fixes': 'fix',
   Performance: 'perf',
+  'Code Refactoring': 'refactor',
   Reverts: 'revert',
   '⚠ BREAKING CHANGES': 'breaking',
 } as const satisfies Record<string, string>;

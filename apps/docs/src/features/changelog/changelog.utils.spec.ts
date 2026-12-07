@@ -21,6 +21,11 @@ const CHANGELOG = `# Changelog
 
 * keep tooling output out of depcruise ([52fc80e](https://github.com/acme/app/commit/52fc80e))
 
+
+### Code Refactoring
+
+* **api:** own the session types
+
 ## 0.1.0 (2026-12-08)
 
 
@@ -66,6 +71,7 @@ describe('parseChangelog', () => {
         text: 'keep tooling output out of depcruise',
         commit: { label: '52fc80e', url: 'https://github.com/acme/app/commit/52fc80e' },
       },
+      { type: 'refactor', scope: 'api', lane: 'api', text: 'own the session types' },
     ]);
   });
 
