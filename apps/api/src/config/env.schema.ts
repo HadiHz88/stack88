@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { DEFAULT_EMAIL_VERIFICATION, EMAIL_VERIFICATION_MODES } from '@stack88/schemas';
+
+import { authMethodsSchema } from './auth-env.schema.js';
+
 const optional = z
   .string()
   .optional()
@@ -26,7 +30,7 @@ const originEntrySchema = z.string().transform((entry, ctx) => {
   if (/^https?:\/\//.test(entry)) {
     const parsed = URL.parse(entry);
     if (!parsed) {
-      ctx.addIssue({ code: 'custom', error: `Invalid origin URL: "${entry}"` });
+      ctx.addIssue({ code: 'custom', message: `Invalid origin URL: "${entry}"` });
       return z.NEVER;
     }
     return parsed.origin;
@@ -39,7 +43,7 @@ const originEntrySchema = z.string().transform((entry, ctx) => {
 
   ctx.addIssue({
     code: 'custom',
-    error: `Origin "${entry}" must be an http(s) URL or a custom URL scheme`,
+    message: `Origin "${entry}" must be an http(s) URL or a custom URL scheme`,
   });
   return z.NEVER;
 });
@@ -76,6 +80,11 @@ export const envSchema = z
     TRUSTED_ORIGINS: trustedOriginsSchema,
     TRUSTED_PROXIES: trustedProxiesSchema,
     API_DOCS: optionalBoolean,
+    AUTH_METHODS: optional.pipe(authMethodsSchema),
+    AUTH_EMAIL_VERIFICATION: optional.pipe(
+      z.enum(EMAIL_VERIFICATION_MODES).default(DEFAULT_EMAIL_VERIFICATION),
+    ),
+    AUTH_PASSKEY_RP_ID: optional,
     OBSERVE_APP_KEY: optional,
     OBSERVE_APP_SECRET: optional,
     EMAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
@@ -104,7 +113,7 @@ export const envSchema = z
         if (value[name] === undefined) {
           ctx.addIssue({
             code: 'custom',
-            error: `${name} is required when ${because}`,
+            message: `${name} is required when ${because}`,
             path: [name],
           });
         }
@@ -128,16 +137,3 @@ export const envSchema = z
   });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;
-
-export function parseEnv(source: Record<string, unknown>): Env {
-  const result = envSchema.safeParse(source);
-
-  if (!result.success) {
-    throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
-  }
-
-  Object.freeze(result.data.TRUSTED_ORIGINS);
-  Object.freeze(result.data.TRUSTED_PROXIES);
-
-  return Object.freeze(result.data);
-}

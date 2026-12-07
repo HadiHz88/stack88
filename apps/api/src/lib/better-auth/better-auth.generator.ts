@@ -1,3 +1,5 @@
+import { AUTH_METHODS } from '@stack88/schemas';
+
 import type { DrizzleDb } from '../../database/database.types.js';
 import { createAuth } from './better-auth.factory.js';
 
@@ -9,4 +11,7 @@ export const auth = createAuth({
   secret: 'better-auth-cli-placeholder-secret-not-used-at-runtime',
   baseURL: 'http://localhost:3000',
   trustedOrigins: [],
+  methods: AUTH_METHODS,
+  emailVerification: 'optional',
+  passkey: { rpID: 'localhost', origins: [] },
 });
