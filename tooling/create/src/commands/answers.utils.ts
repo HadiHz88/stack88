@@ -1,5 +1,6 @@
-import { basename } from 'node:path';
+import { basename, resolve } from 'node:path';
 
+import { CliError } from '../cli/cli.error.js';
 import type { CreateArgs } from '../cli/cli.types.js';
 import { APP_DESCRIPTIONS, APP_NAMES } from '../project/project.constants.js';
 import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
@@ -19,19 +20,41 @@ async function answer<T>(
   return prompting ? ask() : fallback;
 }
 
+export async function collectTarget(
+  args: CreateArgs,
+  prompting: boolean,
+  cwd: string,
+): Promise<string> {
+  if (args.here) {
+    return cwd;
+  }
+
+  const directory = await answer(
+    args.directory ?? args.name,
+    prompting,
+    () => askText('Project name:', validateName, 'my-app'),
+    undefined,
+  );
+  if (directory === undefined) {
+    throw new CliError('Pass a directory or --name, or --here to use the current one.');
+  }
+
+  return resolve(cwd, directory);
+}
+
 export async function collectProject(
   args: CreateArgs,
   prompting: boolean,
   target: string,
 ): Promise<ProjectOptions> {
-  const suggested = basename(target);
+  const fromDirectory = basename(target);
   const name = checked(
     'name',
     await answer(
-      args.name,
+      args.name ?? (validateName(fromDirectory) === undefined ? fromDirectory : undefined),
       prompting,
-      () => askText('Project name:', validateName, suggested),
-      suggested,
+      () => askText('Project name:', validateName),
+      fromDirectory,
     ),
     validateName,
   );
