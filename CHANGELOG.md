@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/HadiHz88/stack88/compare/v0.7.0...v0.8.0) (2026-12-07)
+
+
+### Features
+
+* **docs:** add a dark theme and restyle the footer, schema flow and prose ([#60](https://github.com/HadiHz88/stack88/issues/60)) ([7794424](https://github.com/HadiHz88/stack88/commit/77944243e526f089ae5cb9851d294f53cee1cc81))
+
 ## [0.7.0](https://github.com/HadiHz88/stack88/compare/v0.6.2...v0.7.0) (2026-12-07)
 
 
