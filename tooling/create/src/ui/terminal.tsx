@@ -2,9 +2,14 @@ import { render, renderToString } from 'ink';
 import type { ReactElement } from 'react';
 
 import { CliError } from '../cli/cli.error.js';
+import { EMPTY_INSTALL_PROGRESS } from '../setup/setup.constants.js';
+import type { InstallProgress } from '../setup/setup.types.js';
 import { ConfirmPrompt } from './components/ConfirmPrompt.js';
+import { InstallStatus } from './components/InstallStatus.js';
 import { MultiSelectPrompt } from './components/MultiSelectPrompt.js';
+import { TaskLine } from './components/TaskLine.js';
 import { TextPrompt } from './components/TextPrompt.js';
+import type { TaskState } from './ui.types.js';
 
 export function print(element: ReactElement, stream: NodeJS.WriteStream = process.stdout): void {
   const columns = stream.columns > 0 ? stream.columns : undefined;
@@ -81,4 +86,47 @@ export function askMany<T extends string>(
   return ask<T[]>((answer) => (
     <MultiSelectPrompt label={label} choices={choices} onSubmit={answer} />
   ));
+}
+
+async function showWhile<T>(
+  view: (state: TaskState, elapsedMs?: number) => ReactElement,
+  work: (refresh: () => void) => Promise<T>,
+): Promise<T> {
+  const started = performance.now();
+  const instance = render(view('running'));
+  try {
+    const result = await work(() => {
+      instance.rerender(view('running'));
+    });
+    instance.rerender(view('done', performance.now() - started));
+    return result;
+  } catch (error: unknown) {
+    instance.rerender(view('failed'));
+    throw error;
+  } finally {
+    instance.unmount();
+    await instance.waitUntilExit();
+  }
+}
+
+export function task<T>(label: string, work: () => Promise<T>): Promise<T> {
+  return showWhile(
+    (state, elapsedMs) => <TaskLine label={label} state={state} elapsedMs={elapsedMs} />,
+    work,
+  );
+}
+
+export function trackInstall(
+  install: (onProgress: (progress: InstallProgress) => void) => Promise<InstallProgress>,
+): Promise<InstallProgress> {
+  let latest = EMPTY_INSTALL_PROGRESS;
+
+  return showWhile(
+    (state, elapsedMs) => <InstallStatus progress={latest} state={state} elapsedMs={elapsedMs} />,
+    (refresh) =>
+      install((progress) => {
+        latest = progress;
+        refresh();
+      }),
+  );
 }

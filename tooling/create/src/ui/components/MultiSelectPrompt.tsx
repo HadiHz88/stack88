@@ -1,6 +1,8 @@
 import { Box, Text, useApp, useInput } from 'ink';
 import { useEffect, useState } from 'react';
 
+import { ACCENT_COLOR } from '../ui.constants.js';
+
 type Choice<T extends string> = {
   readonly value: T;
   readonly hint: string;
@@ -51,15 +53,15 @@ export function MultiSelectPrompt<T extends string>({
   return (
     <Box flexDirection="column">
       <Text>
-        <Text color="cyan">? </Text>
+        <Text color={ACCENT_COLOR}>? </Text>
         <Text bold>{label} </Text>
-        {submitted ? <Text color="cyan">{selected.join(', ')}</Text> : null}
+        {submitted ? <Text color={ACCENT_COLOR}>{selected.join(', ')}</Text> : null}
       </Text>
       {submitted
         ? null
         : choices.map((choice, index) => (
             <Text key={choice.value}>
-              <Text color="cyan">{index === cursor ? '❯ ' : '  '}</Text>
+              <Text color={ACCENT_COLOR}>{index === cursor ? '❯ ' : '  '}</Text>
               <Text color={selected.includes(choice.value) ? 'green' : undefined}>
                 {selected.includes(choice.value) ? '◉ ' : '◯ '}
                 {choice.value}
