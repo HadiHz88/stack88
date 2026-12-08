@@ -24,7 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@iconify-json/simple-icons": "^1.2.105",
-    "@inlang/paraglide-js": "3.2.2",
+    "@inlang/paraglide-js": "3.5.0",
     "@inlang/plugin-i18next": "6.5.6",
     "@stack88/oxlint-config": "workspace:*",
     "@stack88/tailwind-config": "workspace:*",

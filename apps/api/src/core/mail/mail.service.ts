@@ -1,16 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
-import { html, Mailer } from '@nestjs/mail';
+import { Mailer } from '@nestjs/mail';
+import { createElement, type ReactElement } from 'react';
+import { render, toPlainText } from 'react-email';
 
-import { DEFAULT_LOCALE, localeDirection, matchLocale } from '@stack88/i18n';
+import { DEFAULT_LOCALE, matchLocale, type Locale } from '@stack88/i18n';
 
 import { parseAcceptLanguage } from '../i18n/accept-language.utils.js';
 import { ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
 import type {
   MagicLinkMailInput,
+  MailLayoutText,
   OneTimeCodeMailInput,
   ResetPasswordMailInput,
 } from './mail.types.js';
+import CodeEmail from './templates/code.email.js';
+import LinkEmail from './templates/link.email.js';
 
 @Injectable()
 export class MailService {
@@ -21,93 +26,113 @@ export class MailService {
 
   async sendResetPassword(input: ResetPasswordMailInput): Promise<void> {
     const locale = this.resolveLocale(input.locale);
-    const appName = this.i18n.t('common.appName', { locale });
-    const subject = this.i18n.t('emails.resetPassword.subject', { locale, args: { appName } });
-    const greeting = this.i18n.t('emails.welcome.greeting', { locale, args: { name: input.name } });
-    const body = this.i18n.t('emails.resetPassword.body', { locale });
-    const action = this.i18n.t('emails.resetPassword.action', { locale });
-    const language = matchLocale(locale) ?? DEFAULT_LOCALE;
+    const layout = this.layout(locale);
+    const greeting = input.name.trim()
+      ? this.i18n.t('emails.resetPassword.greeting', { locale, args: { name: input.name } })
+      : this.i18n.t('emails.layout.greeting', { locale });
 
-    await this.mailer.send({
-      to: input.to,
-      subject,
-      html: html`<div dir="${localeDirection(language)}" lang="${language}">
-        <p>${greeting}</p>
-        <p>${body}</p>
-        <p><a href="${input.url}">${action}</a></p>
-      </div>`,
-      text: `${greeting}\n\n${body}\n\n${action}: ${input.url}`,
-    });
+    await this.send(
+      input.to,
+      locale,
+      this.i18n.t('emails.resetPassword.subject', { locale, args: { appName: layout.appName } }),
+      createElement(LinkEmail, {
+        locale,
+        url: input.url,
+        layout,
+        text: {
+          greeting,
+          body: this.i18n.t('emails.resetPassword.body', { locale }),
+          action: this.i18n.t('emails.resetPassword.action', { locale }),
+          linkFallback: this.i18n.t('emails.layout.linkFallback', { locale }),
+          notice: this.i18n.t('emails.resetPassword.notice', { locale }),
+        },
+      }),
+    );
   }
 
   async sendOneTimeCode(input: OneTimeCodeMailInput): Promise<void> {
     const template = ONE_TIME_CODE_TEMPLATES[input.purpose];
     const locale = this.resolveLocale(input.locale);
-    const appName = this.i18n.t('common.appName', { locale });
-    const subject = this.i18n.t(`emails.oneTimeCode.${template}.subject`, {
-      locale,
-      args: { appName },
-    });
-    const greeting = this.i18n.t('emails.oneTimeCode.greeting', { locale });
-    const body = this.i18n.t(`emails.oneTimeCode.${template}.body`, { locale });
-    const expiry = this.i18n.t('emails.oneTimeCode.expiry', {
-      locale,
-      args: { minutes: input.expiresInMinutes },
-    });
-    const language = matchLocale(locale) ?? DEFAULT_LOCALE;
+    const layout = this.layout(locale);
 
-    await this.mailer.send({
-      to: input.to,
-      subject,
-      html: html`<div dir="${localeDirection(language)}" lang="${language}">
-        <p>${greeting}</p>
-        <p>${body}</p>
-        <p
-          dir="ltr"
-          style="font-family: ui-monospace, Menlo, monospace; font-size: 28px; font-weight: 600; letter-spacing: 6px;"
-        >
-          ${input.code}
-        </p>
-        <p>${expiry}</p>
-      </div>`,
-      text: `${greeting}\n\n${body}\n\n${input.code}\n\n${expiry}`,
-    });
+    await this.send(
+      input.to,
+      locale,
+      this.i18n.t(`emails.oneTimeCode.${template}.subject`, {
+        locale,
+        args: { appName: layout.appName },
+      }),
+      createElement(CodeEmail, {
+        locale,
+        code: input.code,
+        layout,
+        text: {
+          greeting: this.i18n.t('emails.layout.greeting', { locale }),
+          body: this.i18n.t(`emails.oneTimeCode.${template}.body`, { locale }),
+          expiry: this.i18n.t('emails.oneTimeCode.expiry', {
+            locale,
+            args: { minutes: input.expiresInMinutes },
+          }),
+        },
+      }),
+    );
   }
 
   async sendMagicLink(input: MagicLinkMailInput): Promise<void> {
     const locale = this.resolveLocale(input.locale);
-    const appName = this.i18n.t('common.appName', { locale });
-    const subject = this.i18n.t('emails.magicLink.subject', { locale, args: { appName } });
-    const greeting = this.i18n.t('emails.oneTimeCode.greeting', { locale });
-    const body = this.i18n.t('emails.magicLink.body', { locale, args: { appName } });
-    const action = this.i18n.t('emails.magicLink.action', { locale });
-    const expiry = this.i18n.t('emails.magicLink.expiry', {
-      locale,
-      args: { minutes: input.expiresInMinutes },
-    });
-    const language = matchLocale(locale) ?? DEFAULT_LOCALE;
+    const layout = this.layout(locale);
+    const args = { appName: layout.appName };
 
-    await this.mailer.send({
-      to: input.to,
-      subject,
-      html: html`<div dir="${localeDirection(language)}" lang="${language}">
-        <p>${greeting}</p>
-        <p>${body}</p>
-        <p><a href="${input.url}">${action}</a></p>
-        <p>${expiry}</p>
-      </div>`,
-      text: `${greeting}\n\n${body}\n\n${action}: ${input.url}\n\n${expiry}`,
-    });
+    await this.send(
+      input.to,
+      locale,
+      this.i18n.t('emails.magicLink.subject', { locale, args }),
+      createElement(LinkEmail, {
+        locale,
+        url: input.url,
+        layout,
+        text: {
+          greeting: this.i18n.t('emails.layout.greeting', { locale }),
+          body: this.i18n.t('emails.magicLink.body', { locale, args }),
+          action: this.i18n.t('emails.magicLink.action', { locale }),
+          linkFallback: this.i18n.t('emails.layout.linkFallback', { locale }),
+          notice: this.i18n.t('emails.magicLink.expiry', {
+            locale,
+            args: { minutes: input.expiresInMinutes },
+          }),
+        },
+      }),
+    );
   }
 
-  private resolveLocale(acceptLanguage?: string): string | undefined {
+  private layout(locale: Locale): MailLayoutText {
+    const appName = this.i18n.t('common.appName', { locale });
+
+    return {
+      appName,
+      footer: this.i18n.t('emails.layout.footer', { locale, args: { appName } }),
+    };
+  }
+
+  private async send(
+    to: string,
+    locale: Locale,
+    subject: string,
+    email: ReactElement,
+  ): Promise<void> {
+    const html = await render(email);
+
+    await this.mailer.send({ to, locale, subject, html, text: toPlainText(html) });
+  }
+
+  private resolveLocale(acceptLanguage?: string): Locale {
     for (const tag of parseAcceptLanguage(acceptLanguage)) {
-      const matched = this.i18n.matchLocale(tag);
-      if (matched) {
-        return matched;
+      const locale = matchLocale(tag);
+      if (locale) {
+        return locale;
       }
     }
 
-    return undefined;
+    return DEFAULT_LOCALE;
   }
 }
