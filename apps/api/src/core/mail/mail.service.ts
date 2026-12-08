@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { I18nService } from '@nestjs/i18n';
+import { AcceptLanguageLocaleResolver, I18nService } from '@nestjs/i18n';
 import { Mailer } from '@nestjs/mail';
 import { createElement, type ReactElement } from 'react';
 import { render, toPlainText } from 'react-email';
 
 import { DEFAULT_LOCALE, matchLocale, type Locale } from '@stack88/i18n';
 
-import { parseAcceptLanguage } from '../i18n/accept-language.utils.js';
 import { ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
 import type {
   MagicLinkMailInput,
@@ -19,6 +18,8 @@ import LinkEmail from './templates/link.email.js';
 
 @Injectable()
 export class MailService {
+  private readonly acceptLanguage = new AcceptLanguageLocaleResolver();
+
   constructor(
     private readonly mailer: Mailer,
     private readonly i18n: I18nService,
@@ -126,7 +127,11 @@ export class MailService {
   }
 
   private resolveLocale(acceptLanguage?: string): Locale {
-    for (const tag of parseAcceptLanguage(acceptLanguage)) {
+    const tags =
+      this.acceptLanguage.resolve({ headers: { 'accept-language': acceptLanguage }, query: {} }) ??
+      [];
+
+    for (const tag of tags) {
       const locale = matchLocale(tag);
       if (locale) {
         return locale;
