@@ -1,13 +1,11 @@
 import { createHmac } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { Body, Controller, Post } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import type { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
-import { StorageDisk } from '@nestjs/storage';
+import { InMemoryDisk, StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
@@ -27,7 +25,13 @@ import {
 import { AllowAnonymous } from './core/auth/auth.decorators.js';
 import { relations } from './database/relations.js';
 
-const storageDir = mkdtempSync(join(tmpdir(), 'stack88-storage-'));
+// The bucket stands in for S3: presigned URLs point at it and tests write what a browser would PUT.
+const disk = new InMemoryDisk({
+  signedUrls: {
+    baseUrl: 'http://localhost:9000/stack88',
+    keys: ['test-bucket-signing-key-000000000'],
+  },
+});
 
 // Set env before importing AppModule because config/env.ts parses at import time.
 process.env['NODE_ENV'] = 'test';
@@ -35,8 +39,11 @@ process.env['DATABASE_URL'] = 'postgresql://postgres:postgres@localhost:5432/sta
 process.env['BETTER_AUTH_SECRET'] = 'test-secret-with-at-least-32-characters-0000';
 process.env['BETTER_AUTH_URL'] = 'http://localhost:3000';
 process.env['TRUSTED_ORIGINS'] = 'http://localhost:5174,tauri://localhost,stack88://';
-process.env['STORAGE_PROVIDER'] = 'local';
-process.env['STORAGE_LOCAL_DIR'] = storageDir;
+process.env['S3_BUCKET'] = 'stack88';
+process.env['S3_REGION'] = 'us-east-1';
+process.env['S3_ACCESS_KEY_ID'] = 'test';
+process.env['S3_SECRET_ACCESS_KEY'] = 'test';
+process.env['S3_ENDPOINT'] = 'http://localhost:9000';
 process.env['EMAIL_PROVIDER'] = 'log';
 process.env['CACHE_PROVIDER'] = 'memory';
 
@@ -108,6 +115,8 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     })
       .overrideProvider(getDrizzleToken())
       .useValue(db)
+      .overrideProvider(StorageDisk)
+      .useValue(disk)
       .compile();
 
     adapter = createHttpAdapter();
@@ -122,7 +131,6 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
   afterAll(async () => {
     await app.close();
     await pglite.close();
-    rmSync(storageDir, { recursive: true, force: true });
   });
 
   it('serves /health/live and /health with security headers and x-request-id', async () => {
@@ -195,35 +203,6 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
       statusCode: 403,
       errorCode: ERROR_CODES.FORBIDDEN,
     });
-  });
-
-  it('supports signed text and JSON uploads and signed downloads through @nestjs/storage LocalDisk', async () => {
-    const disk = app.get(StorageDisk);
-    const content = JSON.stringify({ hello: 'stack88 storage' });
-
-    const upload = await disk.signedUpload('smoke/payload.json', {
-      expiresIn: '5m',
-      contentType: 'application/json',
-      contentLength: Buffer.byteLength(content),
-    });
-
-    const uploadUrl = new URL(upload.url);
-    const put = await adapter.inject({
-      method: 'PUT',
-      url: `${uploadUrl.pathname}${uploadUrl.search}`,
-      headers: upload.headers,
-      payload: content,
-    });
-    expect(put.statusCode).toBe(200);
-    expect(put.headers.etag).toBeTruthy();
-
-    const downloadUrl = new URL(await disk.signedUrl('smoke/payload.json', { expiresIn: '5m' }));
-    const get = await adapter.inject({
-      method: 'GET',
-      url: `${downloadUrl.pathname}${downloadUrl.search}`,
-    });
-    expect(get.statusCode).toBe(200);
-    expect(get.body).toBe(content);
   });
 
   it('sends localized Better Auth emails matching Accept-Language via MailService', async () => {
@@ -376,14 +355,9 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
       const response = await requestUpload({ contentType: 'image/png', contentLength: png.length });
       expect(response.statusCode).toBe(200);
       const upload = userImageUploadSchema.parse(response.json());
-      const target = new URL(upload.url);
-      const put = await adapter.inject({
-        method: 'PUT',
-        url: `${target.pathname}${target.search}`,
-        headers: { ...upload.headers, origin: 'http://localhost:5174' },
-        payload: png,
-      });
-      expect(put.statusCode).toBe(200);
+      expect(upload.url).toMatch(/^http:\/\/localhost:9000\/stack88\?/);
+      expect(upload.headers).toMatchObject({ 'content-type': 'image/png' });
+      await disk.put(upload.key, png, { contentType: upload.headers['content-type'] });
       return upload.key;
     }
 
