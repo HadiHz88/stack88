@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.9.0](https://github.com/HadiHz88/stack88/compare/v0.8.0...v0.9.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* require Node 26 ([#74](https://github.com/HadiHz88/stack88/issues/74))
+
+### chore
+
+* require Node 26 ([#74](https://github.com/HadiHz88/stack88/issues/74)) ([94d0363](https://github.com/HadiHz88/stack88/commit/94d03637bcc88d325f1c54006d9698ac16cbcb08))
+
+
+### Features
+
+* **auth:** add email codes, passkeys, two-factor, magic links and configurable sign-in methods ([#73](https://github.com/HadiHz88/stack88/issues/73)) ([e75cead](https://github.com/HadiHz88/stack88/commit/e75cead33048a96dda254d5127c97812f3300a25))
+
+
+### Bug Fixes
+
+* **create:** ask for the project name once ([#72](https://github.com/HadiHz88/stack88/issues/72)) ([f492a38](https://github.com/HadiHz88/stack88/commit/f492a38b8ed7ee3a12673a5bbcd1ccc8bdbee428))
+
 ## [0.8.0](https://github.com/HadiHz88/stack88/compare/v0.7.0...v0.8.0) (2026-12-07)
 
 
