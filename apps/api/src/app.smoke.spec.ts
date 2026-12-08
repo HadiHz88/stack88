@@ -449,6 +449,22 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
       const replaced = await adapter.inject({ method: 'GET', url: firstUrl.pathname });
       expect(replaced.statusCode).toBe(404);
     });
+
+    it('removes the image and its file', async () => {
+      const set = await confirm(await uploadPng());
+      const imageUrl = new URL(userSchema.parse(set.json()).image ?? '');
+
+      const removed = await adapter.inject({
+        method: 'DELETE',
+        url: '/v1/users/me/image',
+        headers: { origin: 'http://localhost:5174', cookie },
+      });
+      expect(removed.statusCode).toBe(200);
+      expect(userSchema.parse(removed.json()).image).toBeNull();
+
+      const served = await adapter.inject({ method: 'GET', url: imageUrl.pathname });
+      expect(served.statusCode).toBe(404);
+    });
   });
 
   describe('localized error envelopes', () => {

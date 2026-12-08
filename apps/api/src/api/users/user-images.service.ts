@@ -100,6 +100,17 @@ export class UserImagesService {
     return updated;
   }
 
+  async remove(user: SessionUser): Promise<SessionUser> {
+    const key = storedUserImageKey(this.config.baseURL, user.id, user.image);
+    const updated = await this.authUsers.setImage(user.id, null);
+
+    if (key !== null) {
+      await this.deleteQuietly(key);
+    }
+
+    return updated;
+  }
+
   serve(
     { userId, fileName }: UserImageParams,
     req: unknown,
@@ -125,8 +136,8 @@ export class UserImagesService {
     }
   }
 
-  // The new image is already saved: a leftover file costs storage, failing the request would not
-  // undo the change.
+  // The user is already saved: a leftover file costs storage, failing the request would not undo
+  // the change.
   private async deleteQuietly(key: string): Promise<void> {
     try {
       await this.disk.delete(key);

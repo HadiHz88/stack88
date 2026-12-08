@@ -111,4 +111,24 @@ describe('UserImagesService', () => {
     expect(disk.keys()).toEqual([]);
     expect(setImage).not.toHaveBeenCalled();
   });
+
+  it('clears the image and deletes the file it pointed to', async () => {
+    await disk.put(KEY, Buffer.from('png'), { contentType: 'image/png' });
+    const image = `${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`;
+
+    const updated = await service.remove({ ...user, image });
+
+    expect(setImage).toHaveBeenCalledWith(USER_ID, null);
+    expect(updated.image).toBeNull();
+    expect(disk.keys()).toEqual([]);
+  });
+
+  it('clears an image it did not issue without touching storage', async () => {
+    await disk.put(KEY, Buffer.from('png'), { contentType: 'image/png' });
+
+    await service.remove({ ...user, image: 'https://lh3.example.com/a/photo.jpg' });
+
+    expect(setImage).toHaveBeenCalledWith(USER_ID, null);
+    expect(disk.keys()).toEqual([KEY]);
+  });
 });

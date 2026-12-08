@@ -25,4 +25,9 @@ export const usersContract = {
     body: userImageUpdateSchema,
     response: userSchema,
   }),
+  removeImage: defineEndpoint({
+    method: 'DELETE',
+    path: '/v1/users/me/image',
+    response: userSchema,
+  }),
 } as const;

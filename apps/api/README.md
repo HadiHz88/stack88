@@ -259,6 +259,8 @@ The client never names a storage key or sends a file through a JSON route:
    there, sets `image` to `<BETTER_AUTH_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
    previous file when it was one of ours (an OAuth provider's URL is left alone).
 
+`DELETE /v1/users/me/image` clears `image` and deletes the file the same way.
+
 `GET /v1/users/:userId/image/:fileName` streams the file with `serveFile`. It is public like any
 avatar: the random file name is the secret, an `<img>` cannot send the desktop app's bearer token,
 and serving through the API keeps one origin in the web app's `img-src` whatever the disk. Each

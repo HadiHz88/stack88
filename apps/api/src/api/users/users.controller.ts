@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -83,6 +84,16 @@ export class UsersController {
     @Body({ schema: usersContract.updateImage.body }) body: UserImageUpdate,
   ): Promise<User> {
     return this.usersService.toResponse(await this.userImages.update(session.user, body.key));
+  }
+
+  @Delete('me/image')
+  @ApiOperation({ summary: 'Remove the profile image' })
+  @ApiOkResponse({
+    description: 'The user without an image.',
+    standardSchema: usersContract.removeImage.response,
+  })
+  async removeImage(@Session() session: AuthSession): Promise<User> {
+    return this.usersService.toResponse(await this.userImages.remove(session.user));
   }
 
   // Public like any avatar: the random file name is the secret, and an <img> cannot send the
