@@ -10,3 +10,19 @@ export const ONE_TIME_CODE_TEMPLATES = {
   'change-email': 'changeEmail',
   'two-factor': 'twoFactor',
 } as const satisfies Record<OneTimeCodePurpose, OneTimeCodeTemplateKey>;
+
+// The light role tokens of @stack88/tailwind-config in hex: mail clients read neither oklch nor
+// CSS variables.
+export const MAIL_COLORS = {
+  canvas: '#fafafa',
+  surface: '#ffffff',
+  ink: '#0a0a0a',
+  muted: '#525252',
+  line: '#e5e5e5',
+  accent: '#7933e0',
+  accentInk: '#ffffff',
+} as const;
+
+export const MAIL_FONT_FAMILY =
+  "'Instrument Sans', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+export const MAIL_MONO_FONT_FAMILY = "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
