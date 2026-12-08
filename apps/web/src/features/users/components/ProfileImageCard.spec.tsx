@@ -39,18 +39,24 @@ const upload: UserImageUpload = {
 const createImageUploadMock = vi.fn<(body: UserImageUploadRequest) => Promise<UserImageUpload>>();
 const uploadToSignedUrlMock = vi.fn<(upload: UserImageUpload, file: Blob) => Promise<void>>();
 const updateImageMock = vi.fn<(key: string) => Promise<User>>();
+const removeImageMock = vi.fn<() => Promise<User>>();
+const imageUrl = 'http://localhost:3000/v1/users/u/image/x.png';
+
+let seededUser = user;
 
 vi.mock('$/features/users/api/users.api', () => ({
-  getMe: () => Promise.resolve(user),
+  getMe: () => Promise.resolve(seededUser),
   createImageUpload: (body: UserImageUploadRequest) => createImageUploadMock(body),
   uploadToSignedUrl: (target: UserImageUpload, file: Blob) => uploadToSignedUrlMock(target, file),
   updateImage: (key: string) => updateImageMock(key),
+  removeImage: () => removeImageMock(),
 }));
 
 function renderCard(seed: User = user) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  seededUser = seed;
   queryClient.setQueryData(USERS_QUERY_KEYS.ME, seed);
 
   render(
@@ -71,9 +77,15 @@ function imageFile(type: string, size: number): File {
 beforeEach(() => {
   createImageUploadMock.mockReset().mockResolvedValue(upload);
   uploadToSignedUrlMock.mockReset().mockResolvedValue();
-  updateImageMock
-    .mockReset()
-    .mockResolvedValue({ ...user, image: 'http://localhost:3000/v1/users/u/image/x.png' });
+  // The API's answer becomes what the refetch after it returns.
+  updateImageMock.mockReset().mockImplementation(() => {
+    seededUser = { ...user, image: imageUrl };
+    return Promise.resolve(seededUser);
+  });
+  removeImageMock.mockReset().mockImplementation(() => {
+    seededUser = { ...user, image: null };
+    return Promise.resolve(seededUser);
+  });
   vi.spyOn(toast, 'success').mockReturnValue('toast');
 });
 
@@ -86,10 +98,39 @@ describe('ProfileImageCard', () => {
     expect(picker).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp,image/gif');
   });
 
-  it('offers to change the photo once there is one', () => {
-    renderCard({ ...user, image: 'http://localhost:3000/v1/users/u/image/x.png' });
+  it('offers to change or remove the photo once there is one', () => {
+    renderCard({ ...user, image: imageUrl });
 
     expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+  });
+
+  it('has nothing to remove without a photo', () => {
+    renderCard();
+
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+  });
+
+  it('removes the photo and confirms with a toast', async () => {
+    renderCard({ ...user, image: imageUrl });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile photo removed.'));
+    expect(removeImageMock).toHaveBeenCalledOnce();
+    expect(await screen.findByRole('button', { name: 'Upload photo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();
+  });
+
+  it('says so when the photo could not be removed', async () => {
+    renderCard({ ...user, image: imageUrl });
+    removeImageMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    expect(
+      await screen.findByText('The photo could not be removed. Try again.'),
+    ).toBeInTheDocument();
   });
 
   it('requests a signed upload, sends the file, then confirms the key', async () => {

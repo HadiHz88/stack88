@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Avatar, Button, Callout, Card, Text } from '@stack88/ui';
-import { CameraIcon } from '@stack88/ui/icons';
+import { CameraIcon, TrashIcon } from '@stack88/ui/icons';
 
 import { useProfileImage } from '$/features/users/hooks/useProfileImage';
 import { USER_IMAGE_ACCEPT } from '$/features/users/model/users.constants';
@@ -31,10 +31,30 @@ export function ProfileImageCard() {
           tabIndex={-1}
           type="file"
         />
-        <Button loading={vm.isPending} onClick={vm.openPicker} size="sm" variant="outline">
-          <CameraIcon aria-hidden="true" className="size-4" />
-          {vm.actionLabel}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {vm.canRemove ? (
+            <Button
+              disabled={vm.isBusy}
+              loading={vm.isRemoving}
+              onClick={vm.remove}
+              size="sm"
+              variant="ghost"
+            >
+              <TrashIcon aria-hidden="true" className="size-4" />
+              {vm.removeLabel}
+            </Button>
+          ) : null}
+          <Button
+            disabled={vm.isBusy}
+            loading={vm.isUploading}
+            onClick={vm.openPicker}
+            size="sm"
+            variant="outline"
+          >
+            <CameraIcon aria-hidden="true" className="size-4" />
+            {vm.uploadLabel}
+          </Button>
+        </div>
       </div>
       {vm.errorMessage === null ? null : <Callout variant="danger">{vm.errorMessage}</Callout>}
     </Card>

@@ -235,7 +235,8 @@ on `errorCode`. better-auth errors are the exception: they arrive in English, so
 **Uploads** never pass through a JSON route. `useProfileImage` (`features/users`) checks the type
 and size against `@stack88/schemas`, asks the API to sign an upload, `PUT`s the file to the signed
 URL with the headers it returned (`uploadToSignedUrl`, plain `fetch`: the URL may be a bucket),
-then confirms the key and invalidates every query so the session picks up the new image. The API
+then confirms the key and invalidates every query so the session picks up the new image. Removing
+it is one `DELETE` (`useProfileImageRemove`), refreshed the same way (`useApplyMe`). The API
 serves images from its own origin, which `vite.config.ts` adds to `img-src` beside `connect-src`;
 with S3 the upload goes to the bucket, whose origin `connect-src` then needs too.
 

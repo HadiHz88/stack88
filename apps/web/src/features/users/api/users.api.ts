@@ -15,6 +15,10 @@ export function updateImage(key: string): Promise<User> {
   return callEndpoint(usersContract.updateImage, { body: { key } });
 }
 
+export function removeImage(): Promise<User> {
+  return callEndpoint(usersContract.removeImage);
+}
+
 // Straight to the signed URL, which may be a bucket: no API base URL, cookies or JSON.
 export async function uploadToSignedUrl(upload: UserImageUpload, file: Blob): Promise<void> {
   const response = await fetch(upload.url, {
