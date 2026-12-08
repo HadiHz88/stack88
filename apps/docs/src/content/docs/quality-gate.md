@@ -47,6 +47,20 @@ process against PGlite, an in-memory Postgres, runs the real migrations, and exe
 probes, versioning, storage, mail and the OpenAPI document without opening a socket. CI runners need
 nothing beyond `pnpm install`.
 
+## Tests against the real services
+
+Some things only real services can answer: whether the migrations apply to Postgres, whether
+sessions land in Redis, whether the bucket accepts a presigned upload and refuses one whose headers
+break the signature, and whether its CORS rules let the web app in. `pnpm test:integration` boots
+the API against the Postgres, Redis and RustFS that `pnpm services:up` starts and checks exactly
+that. It stays out of `pnpm check` and runs as its own CI job.
+
+```sh
+pnpm services:up
+pnpm test:integration
+pnpm services:down
+```
+
 ## The generator gate
 
 `pnpm test:gate` is the eighth CI job. It generates code with `kit` into a copy of the repository

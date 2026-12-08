@@ -12,6 +12,7 @@
     "services:logs": "docker compose logs -f",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
     "test:gate": "turbo run test:gate",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean",

@@ -128,6 +128,7 @@ Run these from the repo root.
 | `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)                 |
 | `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                                     |
 | `pnpm test`                         | Vitest 5, unit tests only — no database, no network                                |
+| `pnpm test:integration`             | the API against the services `pnpm services:up` starts (Postgres, Redis, RustFS)   |
 | `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                  |
 | `pnpm knip`                         | unused files, exports and dependencies                                             |
 | `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                   |
@@ -187,7 +188,10 @@ installs from the cached pnpm store; the `depcruise` job builds `packages/*` fir
 resolve workspace packages through `dist/`. The runners have no database and no network access
 beyond install, which is why all test suites are unit-only. An eighth job, `test:gate`, generates
 code with `kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check`
-because it takes about a minute.
+because it takes about a minute. A ninth, `test:integration`, runs `pnpm services:up`, applies the
+migrations with `db:migrate` and runs `pnpm test:integration`, the second test tier: `apps/api`
+against real Postgres, Redis and RustFS, for what PGlite and an in-memory disk cannot check, such as
+presigned upload signatures and the bucket's CORS rules.
 
 `.github/workflows/pr-title.yml` checks that a pull request title is a conventional commit, since
 the squash merge turns it into the commit on the target branch. `.github/dependabot.yml` opens
@@ -203,7 +207,8 @@ left out: the Expo SDK pins them, so they move with an SDK upgrade (`npx expo in
 - **`infra/` declares no resources and has no stacks.** It typechecks as a Pulumi program.
 - **`packages/utils` is an empty boundary**, waiting for the first framework-independent helper two
   apps genuinely share.
-- **No external database required in CI.** Tests run under Vitest 5; `apps/api` includes a fast
-  in-process PGlite + `NodeAdapter.inject()` smoke suite with zero Docker or network dependencies.
+- **No external database required by `pnpm check`.** Tests run under Vitest 5; `apps/api` includes
+  a fast in-process PGlite + `NodeAdapter.inject()` smoke suite with zero Docker or network
+  dependencies. Only `pnpm test:integration` needs the containers.
 - **Nest Observe reports nothing without credentials.** `apps/api` registers the SDK only when
   `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` are both set.
