@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
 import { Mailer } from '@nestjs/mail';
@@ -122,7 +123,16 @@ export class MailService {
   ): Promise<void> {
     const html = await render(email);
 
-    await this.mailer.send({ to, locale, subject, html, text: toPlainText(html) });
+    // One key per mail: the mailer retries a failed send, and Resend refuses a key it already
+    // delivered, so a request that timed out after Resend accepted it is not sent twice.
+    await this.mailer.send({
+      to,
+      locale,
+      subject,
+      html,
+      text: toPlainText(html),
+      idempotencyKey: randomUUID(),
+    });
   }
 
   private resolveLocale(acceptLanguage?: string): Locale {

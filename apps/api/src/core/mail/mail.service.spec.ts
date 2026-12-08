@@ -52,6 +52,18 @@ describe('MailService', () => {
     expect(message.text).toContain(url);
   });
 
+  it('keys every mail, so a retried send is delivered once', async () => {
+    const { mail, sent } = await setup();
+    const input = { to: 'ada@example.com', url, expiresInMinutes: 5 };
+
+    await mail.sendMagicLink(input);
+    const first = sent().idempotencyKey;
+    await mail.sendMagicLink(input);
+
+    expect(first).toEqual(expect.any(String));
+    expect(sent().idempotencyKey).not.toBe(first);
+  });
+
   it('greets without a name when there is none', async () => {
     const { mail, sent } = await setup();
 
