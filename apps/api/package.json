@@ -8,7 +8,7 @@
     "dev": "nest start --watch",
     "start": "TZ=UTC NODE_ENV=production node --env-file-if-exists=.env.production.local dist/main.js",
     "lint": "pnpm exec oxlint --type-aware .",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit --project e2e",
     "test:integration": "vitest run --project integration",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist tsconfig.tsbuildinfo",

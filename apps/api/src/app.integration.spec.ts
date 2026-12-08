@@ -1,98 +1,62 @@
 import { readdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import type { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { StorageDisk } from '@nestjs/storage';
-import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { userImageUploadSchema, userSchema, type UserImageUpload } from '@stack88/schemas';
 
 import { AUTH_CACHE_PREFIX } from './core/auth/auth.constants.js';
-import type { CacheKvService } from './core/cache/cache-kv.service.js';
+import { CacheKvService } from './core/cache/cache-kv.service.js';
+import { createTestApp } from './test/test-app.factory.js';
+import type { TestApp } from './test/test-app.types.js';
+import { sessionToken, signUp } from './test/test-auth.utils.js';
+import {
+  MIGRATIONS_FOLDER,
+  PNG_HEX,
+  UNTRUSTED_ORIGIN,
+  WEB_JSON_HEADERS,
+  WEB_ORIGIN,
+} from './test/test.constants.js';
 
-// The services `pnpm services:up` starts, with the credentials compose.yaml gives them. The suite
-// migrates a database of its own, so it never touches the development data in `stack88_db`.
-const POSTGRES_URL = 'postgresql://postgres:postgres@localhost:5432';
-const DATABASE = 'stack88_integration';
-const DATABASE_URL = `${POSTGRES_URL}/${DATABASE}`;
+// vitest.config.ts points DATABASE_URL at a database of the suite's own, which it recreates on
+// every run so the development data in `stack88_db` is never touched.
+const DATABASE_URL = process.env['DATABASE_URL'] ?? '';
+const DATABASE = new URL(DATABASE_URL).pathname.slice(1);
+const SERVER_URL = Object.assign(new URL(DATABASE_URL), { pathname: '/postgres' }).href;
 const DROP_DATABASE = `DROP DATABASE IF EXISTS ${DATABASE} WITH (FORCE)`;
-const WEB_ORIGIN = 'http://localhost:5174';
 
-// Set env before importing AppModule because config/env.ts parses at import time.
-process.env['NODE_ENV'] = 'test';
-process.env['DATABASE_URL'] = DATABASE_URL;
-process.env['BETTER_AUTH_SECRET'] = 'integration-secret-with-at-least-32-characters';
-process.env['BETTER_AUTH_URL'] = 'http://localhost:3000';
-process.env['TRUSTED_ORIGINS'] = WEB_ORIGIN;
-process.env['S3_BUCKET'] = 'stack88';
-process.env['S3_REGION'] = 'us-east-1';
-process.env['S3_ACCESS_KEY_ID'] = 'stack88-dev';
-process.env['S3_SECRET_ACCESS_KEY'] = 'stack88-dev-secret-key';
-process.env['S3_ENDPOINT'] = 'http://localhost:9000';
-process.env['EMAIL_PROVIDER'] = 'log';
-process.env['CACHE_PROVIDER'] = 'redis';
-process.env['REDIS_URL'] = 'redis://localhost:6379';
-
-const MIGRATIONS_FOLDER = resolve(import.meta.dirname, '../drizzle');
+const png = Buffer.from(PNG_HEX, 'hex');
 
 async function onServer(...statements: string[]): Promise<void> {
-  const admin = new Pool({ connectionString: `${POSTGRES_URL}/postgres` });
+  const server = new Pool({ connectionString: SERVER_URL });
   try {
     for (const statement of statements) {
-      await admin.query(statement);
+      await server.query(statement);
     }
   } finally {
-    await admin.end();
+    await server.end();
   }
 }
 
-function sessionCookie(setCookie: string | string[] | undefined): string {
-  const list = Array.isArray(setCookie) ? setCookie : [setCookie ?? ''];
-  return list.map((cookie) => cookie.split(';')[0]).join('; ');
-}
-
-// The cookie carries `<token>.<signature>`; better-auth caches the session under the bare token.
-function sessionToken(cookie: string): string {
-  const value = /better-auth\.session_token=([^;]+)/.exec(cookie)?.[1] ?? '';
-  return decodeURIComponent(value).split('.')[0] ?? '';
-}
-
-describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)', () => {
+describe('API against Postgres, Redis and RustFS (integration)', () => {
   let pool: Pool;
-  let app: NestNodeApplication;
-  let adapter: NodeAdapter;
-  let kv: CacheKvService;
+  let api: TestApp;
 
   beforeAll(async () => {
     await onServer(DROP_DATABASE, `CREATE DATABASE ${DATABASE}`);
     pool = new Pool({ connectionString: DATABASE_URL });
-    await migrate(drizzle({ client: pool }), { migrationsFolder: MIGRATIONS_FOLDER });
-
-    const [{ AppModule }, { configureApp, createHttpAdapter }, { CacheKvService }] =
-      await Promise.all([
-        import('./app.module.js'),
-        import('./app.setup.js'),
-        import('./core/cache/cache-kv.service.js'),
-      ]);
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-
-    adapter = createHttpAdapter();
-    app = moduleRef.createNestApplication<NestNodeApplication>(adapter, {
-      bodyParser: false,
-      logger: false,
-    });
-    await configureApp(app);
-    await app.init();
-    kv = app.get(CacheKvService);
+    return async () => {
+      await pool.end();
+      await onServer(DROP_DATABASE);
+    };
   });
 
-  afterAll(async () => {
-    await app.close();
-    await pool.end();
-    await onServer(DROP_DATABASE);
+  beforeAll(async () => {
+    await migrate(drizzle({ client: pool }), { migrationsFolder: MIGRATIONS_FOLDER });
+    api = await createTestApp();
+    return api.close;
   });
 
   it('applies every migration to Postgres, and a second run applies none', async () => {
@@ -118,7 +82,7 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
   });
 
   it('reports Postgres and Redis up', async () => {
-    const health = await adapter.inject({ method: 'GET', url: '/health' });
+    const health = await api.adapter.inject({ method: 'GET', url: '/health' });
 
     expect(health.statusCode).toBe(200);
     expect(health.json()).toMatchObject({
@@ -131,38 +95,34 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
   });
 
   it('signs up and caches the session in Redis', async () => {
-    const signUp = await adapter.inject({
-      method: 'POST',
-      url: '/api/auth/sign-up/email',
-      headers: { 'content-type': 'application/json', origin: WEB_ORIGIN },
-      payload: JSON.stringify({
-        name: 'Ada Lovelace',
-        email: 'ada@example.com',
-        password: 'super-secure-password',
-      }),
+    const cookie = await signUp(api.adapter, {
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      password: 'super-secure-password',
     });
-    expect(signUp.statusCode).toBe(200);
-    const cookie = sessionCookie(signUp.headers['set-cookie']);
 
+    const kv = api.app.get(CacheKvService);
     expect(kv.isRedisEnabled).toBe(true);
     const cached = await kv.get(`${AUTH_CACHE_PREFIX}${sessionToken(cookie)}`);
     expect(JSON.parse(cached ?? 'null')).toMatchObject({ user: { email: 'ada@example.com' } });
 
-    const me = await adapter.inject({ method: 'GET', url: '/v1/users/me', headers: { cookie } });
+    const me = await api.adapter.inject({
+      method: 'GET',
+      url: '/v1/users/me',
+      headers: { cookie },
+    });
     expect(me.statusCode).toBe(200);
     expect(userSchema.parse(me.json()).email).toBe('ada@example.com');
   });
 
   describe('profile images in RustFS', () => {
-    const web = { 'content-type': 'application/json', origin: WEB_ORIGIN };
-    const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
     let cookie = '';
 
     async function signUpload(): Promise<UserImageUpload> {
-      const response = await adapter.inject({
+      const response = await api.adapter.inject({
         method: 'POST',
         url: '/v1/users/me/image/upload',
-        headers: { ...web, cookie },
+        headers: { ...WEB_JSON_HEADERS, cookie },
         payload: JSON.stringify({ contentType: 'image/png', contentLength: png.length }),
       });
       expect(response.statusCode).toBe(200);
@@ -177,10 +137,10 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
       const stored = await put(upload);
       expect(stored.status).toBe(200);
 
-      const confirmed = await adapter.inject({
+      const confirmed = await api.adapter.inject({
         method: 'PUT',
         url: '/v1/users/me/image',
-        headers: { ...web, cookie },
+        headers: { ...WEB_JSON_HEADERS, cookie },
         payload: JSON.stringify({ key: upload.key }),
       });
       expect(confirmed.statusCode).toBe(200);
@@ -188,17 +148,11 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
     }
 
     beforeAll(async () => {
-      const signUp = await adapter.inject({
-        method: 'POST',
-        url: '/api/auth/sign-up/email',
-        headers: web,
-        payload: JSON.stringify({
-          name: 'Hedy Lamarr',
-          email: 'hedy@example.com',
-          password: 'frequency-hopping-password',
-        }),
+      cookie = await signUp(api.adapter, {
+        name: 'Hedy Lamarr',
+        email: 'hedy@example.com',
+        password: 'frequency-hopping-password',
       });
-      cookie = sessionCookie(signUp.headers['set-cookie']);
     });
 
     it('lets the web origin preflight an upload to the bucket, and refuses another origin', async () => {
@@ -218,7 +172,7 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
       expect(allowed.headers.get('access-control-allow-origin')).toBe(WEB_ORIGIN);
       expect(allowed.headers.get('access-control-allow-methods')).toContain('PUT');
 
-      const refused = await preflight('https://untrusted.example');
+      const refused = await preflight(UNTRUSTED_ORIGIN);
       expect(refused.headers.get('access-control-allow-origin')).toBeNull();
     });
 
@@ -228,14 +182,14 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
       const tampered = await put(upload, { ...upload.headers, 'content-type': 'image/jpeg' });
 
       expect(tampered.status).toBe(403);
-      expect(await app.get(StorageDisk).exists(upload.key)).toBe(false);
+      expect(await api.app.get(StorageDisk).exists(upload.key)).toBe(false);
     });
 
     it('uploads, sets, serves, replaces and removes the image', async () => {
-      const disk = app.get(StorageDisk);
+      const disk = api.app.get(StorageDisk);
 
       const first = await setImage();
-      const served = await adapter.inject({ method: 'GET', url: first.url.pathname });
+      const served = await api.adapter.inject({ method: 'GET', url: first.url.pathname });
       expect(served.statusCode).toBe(200);
       expect(served.headers['content-type']).toBe('image/png');
       expect(served.rawPayload.equals(png)).toBe(true);
@@ -244,10 +198,10 @@ describe('API integration suite (Postgres, Redis and RustFS from compose.yaml)',
       expect(second.key).not.toBe(first.key);
       expect(await disk.exists(first.key)).toBe(false);
       expect(await disk.exists(second.key)).toBe(true);
-      const replaced = await adapter.inject({ method: 'GET', url: first.url.pathname });
+      const replaced = await api.adapter.inject({ method: 'GET', url: first.url.pathname });
       expect(replaced.statusCode).toBe(404);
 
-      const removed = await adapter.inject({
+      const removed = await api.adapter.inject({
         method: 'DELETE',
         url: '/v1/users/me/image',
         headers: { origin: WEB_ORIGIN, cookie },

@@ -147,17 +147,24 @@ Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at t
 (`docker/storage-cors.json`); `pnpm services:down` stops them. Storage is S3 in every environment.
 Nothing else in the repo needs Docker, apart from the integration tier below.
 
-Tests come in two tiers. `pnpm test`, and so `pnpm check`, is **Docker-free and network-free**:
-Vitest 5 across all workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin
-tests), including an in-process PGlite + `NodeAdapter.inject()` smoke suite in `apps/api`
-(`src/app.smoke.spec.ts`) that runs real Drizzle migrations and exercises auth, health probes,
-versioning, storage signed URLs, mail/i18n, and OpenAPI docs without opening sockets or starting
-containers. `pnpm test:integration` runs `apps/api`'s `*.integration.spec.ts` (the `integration`
-Vitest project) against the services `pnpm services:up` starts, for what the smoke suite stands in
-for: Postgres migrations, sessions cached in Redis, presigned uploads to RustFS and its bucket CORS
-rules. It has its own CI job; run it after touching storage, the cache, auth or migrations. Most
-behaviour belongs in the smoke suite; add an integration case only for what PGlite or the in-memory
-disk cannot check. Never leave a dev server running after verifying something by hand, and bring
+`pnpm test`, and so `pnpm check`, is **Docker-free and network-free**: Vitest 5 across all
+workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin tests). `apps/api`
+splits its tests the way NestJS does, as three Vitest projects:
+
+- **`unit`** — `*.spec.ts` beside the provider, built with `Test.createTestingModule` and its
+  dependencies replaced through `{ provide, useValue }`, never `new` and casts.
+- **`e2e`** — `*.e2e.spec.ts` beside the domain or core module they cover, each booting the whole
+  `AppModule` with `createInMemoryTestApp()` (`src/test/`): PGlite with every real migration, the
+  memory cache and `InMemoryDisk`, requests through `NodeAdapter.inject()`, no socket or container.
+  Each file signs up the users it needs; no test relies on one an earlier test ran.
+- **`integration`** — `*.integration.spec.ts`, run by `pnpm test:integration` (its own CI job, not
+  `pnpm check`) against the services `pnpm services:up` starts, for what the fakes stand in for:
+  Postgres migrations, sessions cached in Redis, presigned uploads to RustFS and its bucket CORS
+  rules. Run it after touching storage, the cache, auth or migrations; add a case here only for what
+  PGlite or the in-memory disk cannot check.
+
+The test environment lives in `apps/api/vitest.config.ts` (`test.env`, overridden per project), so
+specs never write `process.env`, and `config/env.ts` skips `.env` under `NODE_ENV=test`. Never leave a dev server running after verifying something by hand, and bring
 Docker containers back down with `pnpm services:down`.
 
 ## Style

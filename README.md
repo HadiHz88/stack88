@@ -127,7 +127,7 @@ Run these from the repo root.
 | `pnpm build`                        | builds in dependency order, packages before apps                                   |
 | `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)                 |
 | `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                                     |
-| `pnpm test`                         | Vitest 5, unit tests only — no database, no network                                |
+| `pnpm test`                         | Vitest 5, unit and in-process e2e tests — no database, no network                  |
 | `pnpm test:integration`             | the API against the services `pnpm services:up` starts (Postgres, Redis, RustFS)   |
 | `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                  |
 | `pnpm knip`                         | unused files, exports and dependencies                                             |
@@ -186,10 +186,10 @@ The working apps and packages document their own conventions:
 push to `dev` or `master` and every pull request, on the Node version pinned in `.nvmrc`. Each job
 installs from the cached pnpm store; the `depcruise` job builds `packages/*` first because consumers
 resolve workspace packages through `dist/`. The runners have no database and no network access
-beyond install, which is why all test suites are unit-only. An eighth job, `test:gate`, generates
+beyond install, which is why `pnpm test` uses in-memory stand-ins for them. An eighth job, `test:gate`, generates
 code with `kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check`
 because it takes about a minute. A ninth, `test:integration`, runs `pnpm services:up`, applies the
-migrations with `db:migrate` and runs `pnpm test:integration`, the second test tier: `apps/api`
+migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:integration`, the second test tier: `apps/api`
 against real Postgres, Redis and RustFS, for what PGlite and an in-memory disk cannot check, such as
 presigned upload signatures and the bucket's CORS rules.
 
@@ -207,8 +207,8 @@ left out: the Expo SDK pins them, so they move with an SDK upgrade (`npx expo in
 - **`infra/` declares no resources and has no stacks.** It typechecks as a Pulumi program.
 - **`packages/utils` is an empty boundary**, waiting for the first framework-independent helper two
   apps genuinely share.
-- **No external database required by `pnpm check`.** Tests run under Vitest 5; `apps/api` includes
-  a fast in-process PGlite + `NodeAdapter.inject()` smoke suite with zero Docker or network
+- **No external database required by `pnpm check`.** Tests run under Vitest 5; the `apps/api` e2e
+  tests boot the app in process on PGlite through `NodeAdapter.inject()`, with zero Docker or network
   dependencies. Only `pnpm test:integration` needs the containers.
 - **Nest Observe reports nothing without credentials.** `apps/api` registers the SDK only when
   `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` are both set.

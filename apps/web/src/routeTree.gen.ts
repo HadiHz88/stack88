@@ -10,20 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root';
 import { Route as AppRouteImport } from './routes/_app';
-import { Route as AppAdminRouteImport } from './routes/_app/admin';
-import { Route as AppIndexRouteImport } from './routes/_app/index';
-import { Route as AppSettingsRouteImport } from './routes/_app/settings';
 import { Route as AuthRouteImport } from './routes/_auth';
+import { Route as DevRouteImport } from './routes/_dev';
+import { Route as AppIndexRouteImport } from './routes/_app/index';
+import { Route as AppAdminRouteImport } from './routes/_app/admin';
+import { Route as AppSettingsRouteImport } from './routes/_app/settings';
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password';
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password';
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in';
+import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up';
+import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email';
+import { Route as DevUiRouteImport } from './routes/_dev/ui';
 import { Route as AuthSignInCodeRouteImport } from './routes/_auth/sign-in_.code';
 import { Route as AuthSignInLinkRouteImport } from './routes/_auth/sign-in_.link';
 import { Route as AuthSignInTwoFactorRouteImport } from './routes/_auth/sign-in_.two-factor';
-import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up';
-import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email';
-import { Route as DevRouteImport } from './routes/_dev';
-import { Route as DevUiRouteImport } from './routes/_dev/ui';
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
