@@ -31,5 +31,48 @@ services:
       timeout: 3s
       retries: 10
 
+  # S3-compatible object storage, so development signs, uploads and serves files through the same
+  # S3 API as production (AWS S3, R2, Tigris, …). The keys are for this container only.
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: stack88-dev
+      RUSTFS_SECRET_KEY: stack88-dev-secret-key
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', 'http://localhost:9000/health']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Creates the bucket and applies docker/storage-cors.json, the same rules a production bucket
+  # needs for browser uploads. Safe to rerun: it exits once both are in place.
+  # `pnpm services:up` runs it with `docker compose run`: `up --wait` would not wait for it to finish.
+  rustfs-setup:
+    image: amazon/aws-cli:2.43.4
+    profiles: [setup]
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: stack88-dev
+      AWS_SECRET_ACCESS_KEY: stack88-dev-secret-key
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://rustfs:9000
+    volumes:
+      - ./docker/storage-cors.json:/storage-cors.json:ro
+    entrypoint: ['sh', '-c']
+    command:
+      - >-
+        (aws s3api head-bucket --bucket stack88 || aws s3api create-bucket --bucket stack88) &&
+        aws s3api put-bucket-cors --bucket stack88 --cors-configuration file:///storage-cors.json
+
 volumes:
   postgres-data:
+  rustfs-data:

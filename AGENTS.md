@@ -142,8 +142,10 @@ passes; run it after touching `tooling/cli` or a convention a template follows.
 Start a new API domain with `pnpm kit generate api-domain <plural-name> [--table]` rather than by
 hand; it writes the schemas, contract, Nest module and specs and registers them.
 
-Postgres and Redis come from `compose.yaml` at the root: `pnpm services:up` starts both and waits
-until they answer, `pnpm services:down` stops them. Nothing else in the repo needs Docker.
+Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at the root:
+`pnpm services:up` starts them, waits until they answer and creates the bucket with its CORS rules
+(`docker/storage-cors.json`); `pnpm services:down` stops them. Storage is S3 in every environment.
+Nothing else in the repo needs Docker.
 
 Tests are **Docker-free and network-free**: Vitest 5 across all workspaces (and Node's built-in test
 runner for `packages/oxlint-config` plugin tests), including an in-process PGlite +

@@ -60,7 +60,7 @@
   },
   "start": {
     "heading": "Démarrer un projet",
-    "body": "Il vous faut Node 26 et pnpm 12. Docker fait tourner Postgres et Redis dès que vous gardez l'API.",
+    "body": "Il vous faut Node 26 et pnpm 12. Docker fait tourner Postgres, Redis et RustFS dès que vous gardez l'API.",
     "readme": "Lire le guide d'installation"
   }
 }

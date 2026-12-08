@@ -9,8 +9,8 @@ order: 2
 
 - **Node 26.** The version is pinned in `.nvmrc` and enforced by `engines`.
 - **pnpm 12.** Corepack or a global install both work.
-- **Docker**, if you keep the API. It runs Postgres and Redis; nothing else needs it, and the tests
-  need neither.
+- **Docker**, if you keep the API. It runs Postgres, Redis and RustFS, an S3-compatible store;
+  nothing else needs it, and the tests need none of them.
 - **Rust**, only to build the desktop app from `apps/web`.
 
 ## Create a project
@@ -48,7 +48,8 @@ pnpm services:up
 pnpm --filter @my-app/api db:migrate
 ```
 
-`services:up` returns once Postgres and Redis answer. Then start every app:
+`services:up` returns once Postgres, Redis and RustFS answer and the bucket exists. Then start every
+app:
 
 ```sh
 pnpm dev
@@ -67,8 +68,8 @@ to a schema reaches the apps at once. To run one app and the packages it uses:
 pnpm exec turbo run dev --filter='@my-app/web...'
 ```
 
-`pnpm services:down` stops Postgres and Redis and keeps the data. `pnpm services:reset` drops the
-database as well, the quickest way back to a clean migration run.
+`pnpm services:down` stops the services and keeps the data. `pnpm services:reset` drops the
+database and the bucket as well, the quickest way back to a clean migration run.
 
 ## Next steps
 

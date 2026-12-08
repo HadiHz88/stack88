@@ -60,7 +60,7 @@
   },
   "start": {
     "heading": "ابدأ مشروعًا",
-    "body": "تحتاج إلى Node 26 وpnpm 12. ويشغّل Docker قاعدتَي Postgres وRedis متى احتفظت بالواجهة البرمجية.",
+    "body": "تحتاج إلى Node 26 وpnpm 12. ويشغّل Docker كلًّا من Postgres وRedis وRustFS متى احتفظت بالواجهة البرمجية.",
     "readme": "اقرأ دليل الإعداد"
   }
 }
