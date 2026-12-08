@@ -42,10 +42,12 @@ during setup provides it.
 
 ## Tests without services
 
-Every test suite runs without Docker or a network. The API's smoke suite boots the real app in
-process against PGlite, an in-memory Postgres, runs the real migrations, and exercises auth, health
-probes, versioning, storage, mail and the OpenAPI document without opening a socket. CI runners need
-nothing beyond `pnpm install`.
+Everything `pnpm test` runs works without Docker or a network. The API has two kinds of test, the
+ones NestJS describes. Unit tests build one provider through `Test.createTestingModule` with its
+dependencies replaced. End-to-end tests, `*.e2e.spec.ts` beside the domain they cover, boot the real
+app in process against PGlite, an in-memory Postgres, run the real migrations, and exercise auth,
+health probes, versioning, storage, mail and the OpenAPI document without opening a socket. CI
+runners need nothing beyond `pnpm install`.
 
 ## Tests against the real services
 

@@ -43,8 +43,9 @@ src/
   api/                     one folder per HTTP domain
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
     users/                 GET /v1/users/me and the profile image (see Profile images)
-  app.smoke.spec.ts        Docker-free PGlite + NodeAdapter.inject() integration smoke suite
-  app.integration.spec.ts  the same app against the compose.yaml services (pnpm test:integration)
+  test/                    createTestApp / createInMemoryTestApp, shared test constants and sign-up helper
+  app.e2e.spec.ts          cross-cutting HTTP behaviour (security headers, request id, CSRF)
+  app.integration.spec.ts  the app against the compose.yaml services (pnpm test:integration)
 drizzle/                   generated SQL migrations
 Dockerfile                 multi-stage production image (turbo prune + pnpm deploy)
 ```
@@ -72,7 +73,7 @@ pnpm --filter @stack88/api dev
 | `db:studio`        | opens Drizzle Studio against `DATABASE_URL`                                               |
 | `auth:generate`    | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
 | `email:preview`    | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
-| `test`             | the unit tests and the PGlite smoke suite, with no container and no network               |
+| `test`             | the `unit` and `e2e` projects, with no container and no network                           |
 | `test:integration` | `*.integration.spec.ts` against Postgres, Redis and RustFS from `pnpm services:up`        |
 
 ## Environment
@@ -137,7 +138,7 @@ pnpm --filter @stack88/api dev
   `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
   rules `pnpm services:up` creates from `docker/storage-cors.json`; in production it is AWS S3 or
   any S3-compatible store, given the same rules. The browser talks to the bucket directly, never
-  through this API. The smoke suite swaps in `@nestjs/storage`'s `InMemoryDisk`, so it needs no
+  through this API. The e2e tests swap in `@nestjs/storage`'s `InMemoryDisk`, so they need no
   container; the integration suite uses RustFS itself (see Testing).
 - **Drizzle schema conventions:** One file per domain/aggregate under `src/database/schema/`
   (`users.ts` separate from `auth.ts`), using `uuidPrimaryKey()` and `timestamps()` (`timestamptz`)
@@ -243,7 +244,7 @@ them, so a field a domain needs is added there first.
   plugin), and `twoFactorEnabled` on `users` (the `twoFactor()` plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
   `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
-  above, the `auth:generate` script, and the auth cases in `app.smoke.spec.ts`. A replacement keeps
+  above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
   The web and mobile apps call better-auth's client directly (web's `features/auth/`, mobile's
   `lib/auth-client.ts` and `features/auth/`); rewriting those is the larger part of the job.
@@ -320,11 +321,19 @@ a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extr
 
 ## Testing
 
-Two Vitest projects in `vitest.config.ts`:
+Three Vitest projects in `vitest.config.ts`, the first two being what NestJS calls unit and
+end-to-end tests. All specs sit beside the code they cover, rather than in the `test/` folder a
+fresh `nest new` project gets, as everywhere else in this repo. `test.env` in the same file sets the
+environment for every project, so specs never write `process.env`.
 
-- **`unit`** (`pnpm test`, part of `pnpm check`): every `*.spec.ts`, including `app.smoke.spec.ts`,
-  which boots `AppModule` on PGlite with an in-memory cache and `InMemoryDisk`. No Docker, no
-  network, so it runs anywhere in seconds; this is where most API behaviour is tested.
+- **`unit`** (`pnpm test`): every other `*.spec.ts`. A provider is built with
+  `Test.createTestingModule({ providers: [Service, { provide: Dependency, useValue: fake }] })`.
+- **`e2e`** (`pnpm test`): `*.e2e.spec.ts`, beside the domain or core module they cover. Each file
+  boots the whole `AppModule` with `createInMemoryTestApp()` from `src/test/`: PGlite with every
+  migration, the memory cache and `InMemoryDisk`, requests through `NodeAdapter.inject()`. No
+  Docker, no network, a few seconds per file; this is where most API behaviour is tested. A file
+  signs up its own users with `signUp()`, and returns `api.close` from `beforeAll` so a failed
+  start reports its own error rather than one from the teardown.
 - **`integration`** (`pnpm test:integration`): `*.integration.spec.ts`, which boots `AppModule`
   against the Postgres, Redis (`CACHE_PROVIDER=redis`) and RustFS that `pnpm services:up` starts.
   It migrates a database of its own, `stack88_integration`, and drops it afterwards, so it leaves

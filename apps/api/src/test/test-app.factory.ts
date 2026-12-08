@@ -1,0 +1,71 @@
+import { PGlite } from '@electric-sql/pglite';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import type { NestNodeApplication } from '@nestjs/platform-node';
+import { InMemoryDisk, StorageDisk } from '@nestjs/storage';
+import { Test } from '@nestjs/testing';
+import { drizzle } from 'drizzle-orm/pglite';
+import { migrate } from 'drizzle-orm/pglite/migrator';
+
+import { AppModule } from '../app.module.js';
+import { configureApp, createHttpAdapter } from '../app.setup.js';
+import { relations } from '../database/relations.js';
+import type { TestApp, TestAppOptions } from './test-app.types.js';
+import {
+  IN_MEMORY_BUCKET_URL,
+  IN_MEMORY_SIGNING_KEY,
+  MIGRATIONS_FOLDER,
+} from './test.constants.js';
+
+export async function createTestApp({
+  controllers = [],
+  override = (builder) => builder,
+}: TestAppOptions = {}): Promise<TestApp> {
+  const moduleRef = await override(
+    Test.createTestingModule({ imports: [AppModule], controllers }),
+  ).compile();
+
+  const adapter = createHttpAdapter();
+  const app = moduleRef.createNestApplication<NestNodeApplication>(adapter, {
+    // As in main.ts: @thallesp/nestjs-better-auth re-enables JSON parsing outside `/api/auth/*`.
+    bodyParser: false,
+    logger: false,
+  });
+  await configureApp(app);
+  await app.init();
+
+  return { app, adapter, close: () => app.close() };
+}
+
+// The whole app with no service running: PGlite for Postgres, the memory cache, and a bucket in
+// memory whose presigned URLs point where RustFS would answer.
+export async function createInMemoryTestApp({
+  controllers,
+  override = (builder) => builder,
+}: TestAppOptions = {}): Promise<TestApp> {
+  const pglite = new PGlite();
+  const db = drizzle({ client: pglite, relations });
+  await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  const disk = new InMemoryDisk({
+    signedUrls: { baseUrl: IN_MEMORY_BUCKET_URL, keys: [IN_MEMORY_SIGNING_KEY] },
+  });
+
+  const testApp = await createTestApp({
+    controllers,
+    override: (builder) =>
+      override(
+        builder
+          .overrideProvider(getDrizzleToken())
+          .useValue(db)
+          .overrideProvider(StorageDisk)
+          .useValue(disk),
+      ),
+  });
+
+  return {
+    ...testApp,
+    close: async () => {
+      await testApp.close();
+      await pglite.close();
+    },
+  };
+}

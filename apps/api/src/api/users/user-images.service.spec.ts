@@ -1,18 +1,14 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { InMemoryDisk } from '@nestjs/storage';
+import { InMemoryDisk, StorageDisk } from '@nestjs/storage';
+import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
 
-import type { BetterAuthConfig } from '../../config/configs/better-auth.config.js';
-import type { AuthUsersService } from '../../core/auth/auth-users.service.js';
+import { betterAuthConfig } from '../../config/configs/better-auth.config.js';
+import { AuthUsersService } from '../../core/auth/auth-users.service.js';
 import type { SessionUser } from '../../core/auth/auth.types.js';
 import { UserImagesService } from './user-images.service.js';
-
-// The real slice parses process.env on import, and tests run without a .env.
-vi.mock('../../config/configs/better-auth.config.js', () => ({
-  betterAuthConfig: { KEY: 'CONFIGURATION(betterAuth)' },
-}));
 
 const BASE_URL = 'http://localhost:3000';
 const BUCKET_URL = 'http://localhost:9000/stack88';
@@ -37,18 +33,22 @@ describe('UserImagesService', () => {
   let setImage: ReturnType<typeof vi.fn<AuthUsersService['setImage']>>;
   let service: UserImagesService;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     disk = new InMemoryDisk({
       signedUrls: { baseUrl: BUCKET_URL, keys: ['k'.repeat(32)] },
     });
     setImage = vi.fn<AuthUsersService['setImage']>((_id, image) =>
       Promise.resolve({ ...user, image }),
     );
-    service = new UserImagesService(
-      disk,
-      { setImage } as unknown as AuthUsersService,
-      { baseURL: BASE_URL } as BetterAuthConfig,
-    );
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UserImagesService,
+        { provide: StorageDisk, useValue: disk },
+        { provide: AuthUsersService, useValue: { setImage } },
+        { provide: betterAuthConfig.KEY, useValue: { baseURL: BASE_URL } },
+      ],
+    }).compile();
+    service = moduleRef.get(UserImagesService);
   });
 
   it('signs an upload under a key it picks in the user’s folder', async () => {

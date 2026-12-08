@@ -57,9 +57,10 @@ pnpm --filter @stack88/web typecheck
 ```
 
 Two things that catch people out. `pnpm build` needs `VITE_API_URL`, so copy `apps/web/.env.example`
-before running the gate. And tests are **Docker-free and network-free** — Vitest (including the
-in-process PGlite + `NodeAdapter.inject()` API smoke suite), because CI starts no external services.
-Do not add fixtures that need a live database or running server.
+before running the gate. And `pnpm test` is **Docker-free and network-free** — Vitest, including the
+API's in-process PGlite + `NodeAdapter.inject()` e2e tests. Only `*.integration.spec.ts`, run by
+`pnpm test:integration`, may need the `compose.yaml` services; keep everything else free of a live
+database or running server.
 
 If you changed `packages/schemas`, `packages/contracts`, or `packages/i18n`, rebuild them —
 consumers resolve their `dist/`, and `pnpm dev` at the root watches them for you. If you touched
