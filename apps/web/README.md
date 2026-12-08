@@ -55,7 +55,7 @@ src/
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
     _app/index.tsx      `/` — prefetches `meQueryOptions`, greets user, renders `ProfileCard`
-    _app/settings.tsx   `/settings` — profile, password, two-step verification, passkeys, sessions
+    _app/settings.tsx   `/settings` — profile photo and name, password, two-step verification, passkeys, sessions
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
     _auth/sign-in.tsx             `/sign-in` — the first method on, then the others (`SignInMethods`)
@@ -231,6 +231,13 @@ contract.
 API errors arrive as `ApiError` with a `message` already in the active locale: show it, and branch
 on `errorCode`. better-auth errors are the exception: they arrive in English, so
 `authErrorMessage` maps their codes to `auth` copy (`AUTH_ERROR_KEYS`).
+
+**Uploads** never pass through a JSON route. `useProfileImage` (`features/users`) checks the type
+and size against `@stack88/schemas`, asks the API to sign an upload, `PUT`s the file to the signed
+URL with the headers it returned (`uploadToSignedUrl`, plain `fetch`: the URL may be a bucket),
+then confirms the key and invalidates every query so the session picks up the new image. The API
+serves images from its own origin, which `vite.config.ts` adds to `img-src` beside `connect-src`;
+with S3 the upload goes to the bucket, whose origin `connect-src` then needs too.
 
 Type the session user from better-auth's client inference (`AuthSession` in
 `features/auth/api/auth-client.ts`), not from `@stack88/schemas`.

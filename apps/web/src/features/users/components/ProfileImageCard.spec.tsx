@@ -1,0 +1,139 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { I18nextProvider } from 'react-i18next';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ApiError } from '@stack88/contracts/client';
+import {
+  USER_IMAGE_MAX_BYTES,
+  type User,
+  type UserImageUpload,
+  type UserImageUploadRequest,
+} from '@stack88/schemas';
+import { toast } from '@stack88/ui';
+
+import { USERS_QUERY_KEYS } from '$/features/users/model/users.constants';
+import { i18n } from '$/lib/i18n/i18n';
+
+import { ProfileImageCard } from './ProfileImageCard';
+
+const user: User = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  email: 'ada@example.com',
+  name: 'Ada Lovelace',
+  image: null,
+  role: 'user',
+  createdAt: '2026-08-25T10:00:00.000Z',
+  updatedAt: '2026-08-25T10:00:00.000Z',
+};
+
+const upload: UserImageUpload = {
+  key: `avatars/${user.id}/0b8e8a0e-4f3a-4c1e-9a52-3f0d2b7c9e11.png`,
+  url: 'http://localhost:3000/storage?key=avatars',
+  method: 'PUT',
+  headers: { 'content-type': 'image/png' },
+  expiresAt: '2026-12-08T10:15:00.000Z',
+};
+
+const createImageUploadMock = vi.fn<(body: UserImageUploadRequest) => Promise<UserImageUpload>>();
+const uploadToSignedUrlMock = vi.fn<(upload: UserImageUpload, file: Blob) => Promise<void>>();
+const updateImageMock = vi.fn<(key: string) => Promise<User>>();
+
+vi.mock('$/features/users/api/users.api', () => ({
+  getMe: () => Promise.resolve(user),
+  createImageUpload: (body: UserImageUploadRequest) => createImageUploadMock(body),
+  uploadToSignedUrl: (target: UserImageUpload, file: Blob) => uploadToSignedUrlMock(target, file),
+  updateImage: (key: string) => updateImageMock(key),
+}));
+
+function renderCard(seed: User = user) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  queryClient.setQueryData(USERS_QUERY_KEYS.ME, seed);
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <I18nextProvider i18n={i18n}>
+        <ProfileImageCard />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  );
+
+  return { picker: screen.getByLabelText<HTMLInputElement>('Profile photo') };
+}
+
+function imageFile(type: string, size: number): File {
+  return new File([new Uint8Array(size)], 'photo', { type });
+}
+
+beforeEach(() => {
+  createImageUploadMock.mockReset().mockResolvedValue(upload);
+  uploadToSignedUrlMock.mockReset().mockResolvedValue();
+  updateImageMock
+    .mockReset()
+    .mockResolvedValue({ ...user, image: 'http://localhost:3000/v1/users/u/image/x.png' });
+  vi.spyOn(toast, 'success').mockReturnValue('toast');
+});
+
+describe('ProfileImageCard', () => {
+  it('offers to upload a photo and only accepts raster images', () => {
+    const { picker } = renderCard();
+
+    expect(screen.getByRole('button', { name: 'Upload photo' })).toBeInTheDocument();
+    expect(screen.getByText('PNG, JPEG, WebP or GIF, up to 2 MB.')).toBeInTheDocument();
+    expect(picker).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp,image/gif');
+  });
+
+  it('offers to change the photo once there is one', () => {
+    renderCard({ ...user, image: 'http://localhost:3000/v1/users/u/image/x.png' });
+
+    expect(screen.getByRole('button', { name: 'Change photo' })).toBeInTheDocument();
+  });
+
+  it('requests a signed upload, sends the file, then confirms the key', async () => {
+    const { picker } = renderCard();
+    const file = imageFile('image/png', 1024);
+
+    await userEvent.upload(picker, file);
+
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile photo updated.'));
+    expect(createImageUploadMock).toHaveBeenCalledWith({
+      contentType: 'image/png',
+      contentLength: 1024,
+    });
+    expect(uploadToSignedUrlMock).toHaveBeenCalledWith(upload, file);
+    expect(updateImageMock).toHaveBeenCalledWith(upload.key);
+  });
+
+  it('refuses a file of the wrong type or size before sending anything', async () => {
+    const person = userEvent.setup({ applyAccept: false });
+    const { picker } = renderCard();
+
+    await person.upload(picker, imageFile('image/svg+xml', 1024));
+    expect(await screen.findByText('Choose a PNG, JPEG, WebP or GIF image.')).toBeInTheDocument();
+
+    await person.upload(picker, imageFile('image/png', USER_IMAGE_MAX_BYTES + 1));
+    expect(await screen.findByText('Choose an image of 2 MB or less.')).toBeInTheDocument();
+
+    expect(createImageUploadMock).not.toHaveBeenCalled();
+  });
+
+  it('shows the API’s message, and a generic one when the upload itself fails', async () => {
+    const { picker } = renderCard();
+    createImageUploadMock.mockRejectedValueOnce(
+      new ApiError({ status: 400, error: 'Bad Request', message: 'The request is invalid.' }),
+    );
+
+    await userEvent.upload(picker, imageFile('image/png', 1024));
+    expect(await screen.findByText('The request is invalid.')).toBeInTheDocument();
+
+    uploadToSignedUrlMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await userEvent.upload(picker, imageFile('image/png', 1024));
+    expect(
+      await screen.findByText('The photo could not be uploaded. Try again.'),
+    ).toBeInTheDocument();
+    expect(updateImageMock).not.toHaveBeenCalled();
+  });
+});
