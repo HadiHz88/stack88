@@ -40,6 +40,7 @@ export const CI_SNIPPETS = {
     # The API against the Postgres, Redis and RustFS that \`pnpm services:up\` runs: what PGlite and
     # the in-memory disk of the \`test\` job cannot check, such as presigned uploads and bucket CORS.
     name: test:integration
+    if: *not-a-repeat
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

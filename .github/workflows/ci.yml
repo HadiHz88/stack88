@@ -19,6 +19,12 @@ jobs:
     # own status and one failure does not hide the others. `test:gate` is the
     # slower generator check that stays out of `pnpm check`.
     name: ${{ matrix.task }}
+    # A pull request from dev or master would repeat the push run on the same commit, which already
+    # reports these checks there. Pull requests from forks always run, whatever their branch is named.
+    if: &not-a-repeat >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      !contains(fromJSON('["dev", "master"]'), github.head_ref)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -65,6 +71,7 @@ jobs:
     # The API against the Postgres, Redis and RustFS that `pnpm services:up` runs: what PGlite and
     # the in-memory disk of the `test` job cannot check, such as presigned uploads and bucket CORS.
     name: test:integration
+    if: *not-a-repeat
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
