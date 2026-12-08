@@ -272,7 +272,7 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
     // `send` is overloaded; the service only uses the options form.
     const [message] = (sendSpy.mock.lastCall ?? []) as [MailSendOptions?];
     expect(message?.subject).toBe('أعد تعيين كلمة مرور stack88');
-    expect(String(message?.html)).toContain('<div dir="rtl" lang="ar">');
+    expect(String(message?.html)).toContain('<html dir="rtl" lang="ar">');
 
     sendSpy.mockRestore();
   });

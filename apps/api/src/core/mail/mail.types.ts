@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react';
+
+import type { Locale } from '@stack88/i18n';
+
 export type ResetPasswordMailInput = {
   to: string;
   name: string;
@@ -24,4 +28,40 @@ export type MagicLinkMailInput = {
   url: string;
   expiresInMinutes: number;
   locale?: string;
+};
+
+export type MailLayoutText = {
+  appName: string;
+  footer: string;
+};
+
+export type MailLayoutProps = {
+  locale: Locale;
+  preview: string;
+  text: MailLayoutText;
+  children: ReactNode;
+};
+
+export type LinkEmailProps = {
+  locale: Locale;
+  url: string;
+  layout: MailLayoutText;
+  text: {
+    greeting: string;
+    body: string;
+    action: string;
+    linkFallback: string;
+    notice: string;
+  };
+};
+
+export type CodeEmailProps = {
+  locale: Locale;
+  code: string;
+  layout: MailLayoutText;
+  text: {
+    greeting: string;
+    body: string;
+    expiry: string;
+  };
 };

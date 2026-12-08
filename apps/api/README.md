@@ -23,7 +23,7 @@ src/
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
-    mail/                  AppMailModule (@nestjs/mail) + MailService (localized auth emails)
+    mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
     pipes/                 global I18nStandardSchemaValidationPipe with localized issues
     storage/               AppStorageModule (@nestjs/storage: LocalDisk signed URLs / S3Disk)
   lib/                     third-party SDK integration wrappers
@@ -70,6 +70,7 @@ pnpm --filter @stack88/api dev
 | `db:migrate:prod` | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
 | `db:studio`       | opens Drizzle Studio against `DATABASE_URL`                                               |
 | `auth:generate`   | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
+| `email:preview`   | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
 
 ## Environment
 
@@ -232,7 +233,7 @@ them, so a field a domain needs is added there first.
 
   `parseEnv` (`config/env.utils.ts`) refuses, at startup, a list nobody can sign up with, `two-factor` without
   `password`, a passkey domain no web origin sits under, and `EMAIL_PROVIDER=log` in production when
-  signing in depends on email. `MailService` writes every email from `emails.*`.
+  signing in depends on email. `MailService` writes every email from `emails.*` (see Emails).
 
 - **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `role`, `banned`,
   `banReason` and `banExpires` on `users` and `impersonatedBy` on `sessions` (the `admin()`
@@ -256,6 +257,25 @@ them, so a field a domain needs is added there first.
 | i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@stack88/i18n`   | same, `missingKey: 'fallback'`          |
 | Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
 | Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |
+
+## Emails
+
+`MailService` renders each email with [React Email](https://react.email) and hands the HTML and its
+plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, with
+`EMAIL_PROVIDER=resend`, `ResendTransport`.
+
+- **Language:** each email is written in the best match of the request's `Accept-Language`. The web
+  and mobile auth clients send the language the person picked, so an email follows the app, not
+  the browser. Arabic emails are laid out right to left.
+- **Templates** (`core/mail/templates/*.email.tsx`) take every string already translated, so the
+  copy stays in `@stack88/i18n`'s `emails.json` and a template never calls `I18nService`. They
+  default-export the component and set `PreviewProps` from the English catalog because
+  `email:preview` requires both. `mail-layout.tsx` is the shared frame; colours are the light role
+  tokens in hex (`MAIL_COLORS`), since mail clients read neither oklch nor CSS variables.
+- **A new email:** add its copy to `emails.json` in every locale, a template (or reuse `link` or
+  `code`), and a `MailService` method that translates and renders it.
+- **JSX:** `.swcrc` switches SWC to the automatic JSX runtime; Nest's defaults compile `.tsx` to
+  `React.createElement` without importing React.
 
 ## API documentation
 
