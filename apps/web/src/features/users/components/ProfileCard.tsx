@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@stack88/contracts/client';
-import { Badge, Callout, Card, Spinner, Text } from '@stack88/ui';
+import { Avatar, Badge, Callout, Card, Spinner, Text } from '@stack88/ui';
 
 import { useMe } from '$/features/users/hooks/useMe';
 import { useLocale } from '$/shared/hooks/useLocale';
@@ -40,7 +40,8 @@ export function ProfileCard() {
 
   return (
     <Card title={title}>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
+        <Avatar name={user.name} size="lg" src={user.image} />
         <Text render={<p />} variant="heading" weight="medium">
           {user.name}
         </Text>

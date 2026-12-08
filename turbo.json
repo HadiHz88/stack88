@@ -11,7 +11,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["VITE_API_URL", "EXPO_PUBLIC_API_URL"],
+      "env": ["VITE_API_URL", "VITE_STORAGE_URL", "EXPO_PUBLIC_API_URL"],
       "outputs": [
         "dist/**",
         ".astro/**",
@@ -29,6 +29,10 @@
     },
     "test": {
       "dependsOn": ["^build"]
+    },
+    "test:integration": {
+      "dependsOn": ["^build"],
+      "cache": false
     },
     "test:gate": {
       "dependsOn": ["^build"],

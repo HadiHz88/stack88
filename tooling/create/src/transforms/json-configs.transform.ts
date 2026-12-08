@@ -1,7 +1,8 @@
 import { APP_DIRECTORIES } from '../project/project.constants.js';
 import type { AppName } from '../project/project.types.js';
 import {
-  API_SERVICE_SCRIPTS,
+  API_ROOT_SCRIPTS,
+  API_TURBO_TASK,
   DEPCRUISE_ALIASES,
   DEPCRUISE_SCRIPT_INFRA,
   LAUNCH_CONFIGURATIONS,
@@ -11,7 +12,10 @@ import {
 } from './apps.constants.js';
 import { asObject, editJson, pruneList, withoutEntries } from './tree.utils.js';
 
-function keepOnly(dropped: readonly AppName[], table: Partial<Record<AppName, string>>): string[] {
+function keepOnly(
+  dropped: readonly AppName[],
+  table: Partial<Record<AppName, string | readonly string[]>>,
+): string[] {
   return dropped.flatMap((app) => table[app] ?? []);
 }
 
@@ -55,8 +59,11 @@ export async function editPrettierrc(root: string, dropped: readonly AppName[]):
 export async function editTurbo(root: string, dropped: readonly AppName[]): Promise<void> {
   const variables = keepOnly(dropped, TURBO_BUILD_ENV);
   await editJson(root, 'turbo.json', (turbo) => {
-    const build = asObject(asObject(turbo['tasks'], 'turbo.json tasks')['build'], 'turbo build');
-    pruneList(build, 'env', variables);
+    const tasks = asObject(turbo['tasks'], 'turbo.json tasks');
+    pruneList(asObject(tasks['build'], 'turbo build'), 'env', variables);
+    if (dropped.includes('api')) {
+      delete tasks[API_TURBO_TASK];
+    }
   });
 }
 
@@ -76,7 +83,7 @@ export async function editRootPackage(root: string, dropped: readonly AppName[])
   await editJson(root, 'package.json', (manifest) => {
     const scripts = asObject(manifest['scripts'], 'package.json scripts');
     if (dropped.includes('api')) {
-      for (const script of API_SERVICE_SCRIPTS) {
+      for (const script of API_ROOT_SCRIPTS) {
         delete scripts[script];
       }
     }

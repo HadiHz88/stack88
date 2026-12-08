@@ -10,7 +10,7 @@ export const PRETTIER_OVERRIDES = {
 } as const;
 
 export const TURBO_BUILD_ENV = {
-  web: 'VITE_API_URL',
+  web: ['VITE_API_URL', 'VITE_STORAGE_URL'],
   mobile: 'EXPO_PUBLIC_API_URL',
 } as const;
 
@@ -20,18 +20,57 @@ export const LAUNCH_CONFIGURATIONS = {
   showcase: 'showcase',
 } as const;
 
-export const API_SERVICE_SCRIPTS = [
+export const API_ROOT_SCRIPTS = [
+  'test:integration',
   'services:up',
   'services:down',
   'services:reset',
   'services:logs',
 ] as const;
 
-export const API_ONLY_PATHS = ['compose.yaml'] as const;
+export const API_TURBO_TASK = 'test:integration';
+
+export const API_ONLY_PATHS = ['compose.yaml', 'docker'] as const;
 
 export const CI_WORKFLOW = '.github/workflows/ci.yml';
 
 export const CI_SNIPPETS = {
+  api: `
+  integration:
+    # The API against the Postgres, Redis and RustFS that \`pnpm services:up\` runs: what PGlite and
+    # the in-memory disk of the \`test\` job cannot check, such as presigned uploads and bucket CORS.
+    name: test:integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Start services
+        run: pnpm services:up
+
+      # The suite migrates a database of its own; this runs the production migrator that deploys
+      # use, \`dist/database/migrate.js\`, which no test imports.
+      - name: Migrate with the production migrator
+        run: |
+          pnpm exec turbo run build --filter=@stack88/api
+          pnpm --filter @stack88/api db:migrate:prod
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/stack88_db
+
+      - name: test:integration
+        run: pnpm test:integration
+
+      - name: Stop services
+        if: always()
+        run: pnpm services:down
+`,
   web: `        env:
           # Placeholder for the web build: the bundle is only compiled here, never served.
           VITE_API_URL: http://localhost:3000

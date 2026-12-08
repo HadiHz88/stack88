@@ -2,7 +2,10 @@ import { existsSync } from 'node:fs';
 
 import { parseEnv } from './env.utils.js';
 
-if (process.env['NODE_ENV'] !== 'production' && existsSync('.env')) {
+const nodeEnv = process.env['NODE_ENV'];
+
+// Tests take their environment from vitest.config.ts alone, whatever a local .env holds.
+if (nodeEnv !== 'production' && nodeEnv !== 'test' && existsSync('.env')) {
   process.loadEnvFile();
 }
 

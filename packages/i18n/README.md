@@ -28,7 +28,7 @@ need: `_one` and `_other` in English and French, all six (`_zero`, `_one`, `_two
 key against `Intl.PluralRules` for its locale, so a missing Arabic form fails it.
 
 `localeDirection(locale)` returns `'rtl'` for Arabic and `'ltr'` otherwise; the web app writes it to
-`<html dir>` and the API to the wrapper of every email. In Arabic copy, write a numeric range with a
+`<html dir>`, and the API to that of every email. In Arabic copy, write a numeric range with a
 hyphen (`{from}-{to}`): an en dash is direction-neutral and reverses the numbers in a right-to-left
 line.
 

@@ -79,8 +79,9 @@ helpers, and classes into one file — extract them into sibling role-suffixed f
   bootstraps — those use `*.setup.ts`).
 - **`*.config.ts`** — pure NestJS `registerAs` config slices exporting `export type FooConfig =
 ConfigType<typeof fooConfig>`.
-- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui` or React Native
-  `StyleSheet.create(...)` definitions in `apps/mobile`, referencing theme tokens.
+- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui`, React Native
+  `StyleSheet.create(...)` definitions in `apps/mobile`, or React Email inline style objects in
+  `apps/api`, referencing theme tokens.
 - **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
   `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
   `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per file), `PascalCase.tsx` / `PascalCase.astro`
@@ -95,8 +96,8 @@ ConfigType<typeof fooConfig>`.
 - No barrel `index.ts` files inside apps (`oxc/no-barrel-file`), except package public entrypoints
   (`packages/*/src/index.ts`, `packages/contracts/src/client.ts`, the generated
   `packages/ui/src/icons.ts`) and `apps/api/src/database/schema/index.ts`.
-- Named exports everywhere (`import/no-default-export`), except framework-mandated config files and
-  Expo's `App.tsx`.
+- Named exports everywhere (`import/no-default-export`), except framework-mandated config files,
+  Expo's `App.tsx` and React Email templates (`apps/api/src/core/mail/templates/*.email.tsx`).
 
 ## Boundaries (enforced by `pnpm depcruise` and `pnpm lint`)
 
@@ -141,15 +142,30 @@ passes; run it after touching `tooling/cli` or a convention a template follows.
 Start a new API domain with `pnpm kit generate api-domain <plural-name> [--table]` rather than by
 hand; it writes the schemas, contract, Nest module and specs and registers them.
 
-Postgres and Redis come from `compose.yaml` at the root: `pnpm services:up` starts both and waits
-until they answer, `pnpm services:down` stops them. Nothing else in the repo needs Docker.
+Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at the root:
+`pnpm services:up` starts them, waits until they answer and creates the bucket with its CORS rules
+(`docker/storage-cors.json`); `pnpm services:down` stops them. Storage is S3 in every environment.
+Nothing else in the repo needs Docker, apart from the integration tier below.
 
-Tests are **Docker-free and network-free**: Vitest 5 across all workspaces (and Node's built-in test
-runner for `packages/oxlint-config` plugin tests), including an in-process PGlite +
-`NodeAdapter.inject()` smoke suite in `apps/api` (`src/app.smoke.spec.ts`) that runs real Drizzle
-migrations and exercises auth, health probes, versioning, storage signed URLs, mail/i18n, and
-OpenAPI docs without opening sockets or starting containers. Never leave a dev server running after
-verifying something by hand, and bring Docker containers back down with `pnpm services:down`.
+`pnpm test`, and so `pnpm check`, is **Docker-free and network-free**: Vitest 5 across all
+workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin tests). `apps/api`
+splits its tests the way NestJS does, as three Vitest projects:
+
+- **`unit`** — `*.spec.ts` beside the provider, built with `Test.createTestingModule` and its
+  dependencies replaced through `{ provide, useValue }`, never `new` and casts.
+- **`e2e`** — `*.e2e.spec.ts` beside the domain or core module they cover, each booting the whole
+  `AppModule` with `createInMemoryTestApp()` (`src/test/`): PGlite with every real migration, the
+  memory cache and `InMemoryDisk`, requests through `NodeAdapter.inject()`, no socket or container.
+  Each file signs up the users it needs; no test relies on one an earlier test ran.
+- **`integration`** — `*.integration.spec.ts`, run by `pnpm test:integration` (its own CI job, not
+  `pnpm check`) against the services `pnpm services:up` starts, for what the fakes stand in for:
+  Postgres migrations, sessions cached in Redis, presigned uploads to RustFS and its bucket CORS
+  rules. Run it after touching storage, the cache, auth or migrations; add a case here only for what
+  PGlite or the in-memory disk cannot check.
+
+The test environment lives in `apps/api/vitest.config.ts` (`test.env`, overridden per project), so
+specs never write `process.env`, and `config/env.ts` skips `.env` under `NODE_ENV=test`. Never leave a dev server running after verifying something by hand, and bring
+Docker containers back down with `pnpm services:down`.
 
 ## Style
 

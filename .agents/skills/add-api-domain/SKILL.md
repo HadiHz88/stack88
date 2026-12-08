@@ -1,6 +1,6 @@
 ---
 name: add-api-domain
-description: Scaffold a new NestJS domain in apps/api with shared Zod 4 schemas, REST contracts, Swagger metadata, Drizzle access, unit tests, and PGlite smoke coverage. Use when adding an API endpoint, controller, service, or backend domain in this monorepo.
+description: Scaffold a new NestJS domain in apps/api with shared Zod 4 schemas, REST contracts, Swagger metadata, Drizzle access, unit tests, and PGlite e2e coverage. Use when adding an API endpoint, controller, service, or backend domain in this monorepo.
 ---
 
 # Add an API Domain
@@ -13,7 +13,7 @@ Follow this sequence so the new domain passes `oxlint`, `depcruise`, `knip`, and
 (schemas with a spec, a `GET /v1/<name>` list contract, module/controller/service with a spec, and with
 `--table` a Drizzle table plus row mapping) and updates both package indexes, `app.module.ts`, and the
 table index. Add `--dry-run` to see the files first. Then extend the generated files by hand (more
-fields, endpoints, smoke tests) following the rest of this guide, and run
+fields, endpoints, e2e tests) following the rest of this guide, and run
 `pnpm --filter @stack88/api db:generate` if you added a table.
 
 ## 1. Shared schemas (`packages/schemas`)
@@ -76,8 +76,8 @@ create(
 
 ## 4. Tests
 
-- Unit test `<domain>.service.spec.ts` colocated beside the service.
-- End-to-end smoke test in `apps/api/src/app.smoke.spec.ts` using `adapter.inject({ method, url, headers, payload })` against the in-process PGlite DB (no Docker, no listening sockets).
+- Unit test `<domain>.service.spec.ts` colocated beside the service, built with `Test.createTestingModule` (dependencies through `{ provide, useValue }`, e.g. `getDrizzleToken()` for the database).
+- End-to-end test `<domain>.e2e.spec.ts` beside it: `createInMemoryTestApp()` from `apps/api/src/test/` in `beforeAll` (return `api.close`), `signUp()` for the users it needs, then `api.adapter.inject({ method, url, headers, payload })` against the in-process PGlite DB (no Docker, no listening sockets).
 
 ## 5. Boundaries to respect
 

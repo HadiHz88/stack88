@@ -4,7 +4,7 @@ import { cut, editText } from './tree.utils.js';
 
 export async function editCiWorkflow(root: string, dropped: readonly AppName[]): Promise<boolean> {
   const snippets = dropped.flatMap((app) =>
-    app === 'web' || app === 'showcase' ? [CI_SNIPPETS[app]] : [],
+    app === 'api' || app === 'web' || app === 'showcase' ? [CI_SNIPPETS[app]] : [],
   );
   if (snippets.length === 0) {
     return false;

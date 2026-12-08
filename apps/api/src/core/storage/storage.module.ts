@@ -3,7 +3,6 @@ import { ConfigModule } from '@nestjs/config';
 import { StorageModule as NestStorageModule } from '@nestjs/storage';
 
 import { storageConfig, type StorageConfig } from '../../config/configs/storage.config.js';
-import { StorageSignedController } from './storage.controller.js';
 import { createStorageModuleOptions } from './storage.options.js';
 
 @Global()
@@ -15,7 +14,6 @@ import { createStorageModuleOptions } from './storage.options.js';
       useFactory: (config: StorageConfig) => createStorageModuleOptions(config),
     }),
   ],
-  controllers: [StorageSignedController],
   exports: [NestStorageModule],
 })
 export class AppStorageModule {}

@@ -5,7 +5,7 @@ import {
   NotFoundException,
   type ArgumentsHost,
 } from '@nestjs/common';
-import { I18nContext, I18nModule, I18nService } from '@nestjs/i18n';
+import { I18nContext, I18nModule } from '@nestjs/i18n';
 import { Test } from '@nestjs/testing';
 import { ThrottlerException } from '@nestjs/throttler';
 import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
@@ -31,7 +31,6 @@ function createHost() {
 }
 
 describe('HttpExceptionFilter', () => {
-  let i18n: I18nService;
   let context: I18nContext;
   let filter: HttpExceptionFilter;
   let warn: MockInstance;
@@ -45,15 +44,15 @@ describe('HttpExceptionFilter', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [I18nModule.forRootAsync({ useFactory: () => createI18nOptions(false) })],
+      providers: [HttpExceptionFilter],
     }).compile();
     await moduleRef.init();
 
-    i18n = moduleRef.get(I18nService);
     context = moduleRef.get(I18nContext);
+    filter = moduleRef.get(HttpExceptionFilter);
   });
 
   beforeEach(() => {
-    filter = new HttpExceptionFilter(i18n);
     vi.spyOn(filter['logger'], 'error').mockImplementation(() => undefined);
     warn = vi.spyOn(filter['logger'], 'warn').mockImplementation(() => undefined);
   });

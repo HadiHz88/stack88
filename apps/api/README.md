@@ -23,9 +23,9 @@ src/
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
-    mail/                  AppMailModule (@nestjs/mail) + MailService (localized auth emails)
+    mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
     pipes/                 global I18nStandardSchemaValidationPipe with localized issues
-    storage/               AppStorageModule (@nestjs/storage: LocalDisk signed URLs / S3Disk)
+    storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod)
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (password, email codes, magic links, 2FA, passkeys, admin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
@@ -42,8 +42,10 @@ src/
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
-    users/                 GET /v1/users/me
-  app.smoke.spec.ts        Docker-free PGlite + NodeAdapter.inject() integration smoke suite
+    users/                 GET /v1/users/me and the profile image (see Profile images)
+  test/                    createTestApp / createInMemoryTestApp, shared test constants and sign-up helper
+  app.e2e.spec.ts          cross-cutting HTTP behaviour (security headers, request id, CSRF)
+  app.integration.spec.ts  the app against the compose.yaml services (pnpm test:integration)
 drizzle/                   generated SQL migrations
 Dockerfile                 multi-stage production image (turbo prune + pnpm deploy)
 ```
@@ -55,21 +57,24 @@ capabilities from `core/` or `@nestjs/*`, never vendor wrappers), and `core/` ma
 
 ```sh
 cp .env.example .env         # then set BETTER_AUTH_SECRET
-pnpm services:up             # from the repo root: Postgres and Redis in Docker
+pnpm services:up             # from the repo root: Postgres, Redis and RustFS in Docker
 pnpm --filter @stack88/api db:migrate
 pnpm --filter @stack88/api dev
 ```
 
-| Script            | What it does                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| `dev`             | `nest start --watch` (SWC)                                                                |
-| `build`           | `nest build` (SWC + TypeScript type check)                                                |
-| `start`           | `TZ=UTC NODE_ENV=production node --env-file-if-exists=.env.production.local dist/main.js` |
-| `db:generate`     | diffs `src/database/schema` and writes a migration into `drizzle/`                        |
-| `db:migrate`      | applies pending migrations with `drizzle-kit`                                             |
-| `db:migrate:prod` | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
-| `db:studio`       | opens Drizzle Studio against `DATABASE_URL`                                               |
-| `auth:generate`   | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
+| Script             | What it does                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| `dev`              | `nest start --watch` (SWC)                                                                |
+| `build`            | `nest build` (SWC + TypeScript type check)                                                |
+| `start`            | `TZ=UTC NODE_ENV=production node --env-file-if-exists=.env.production.local dist/main.js` |
+| `db:generate`      | diffs `src/database/schema` and writes a migration into `drizzle/`                        |
+| `db:migrate`       | applies pending migrations with `drizzle-kit`                                             |
+| `db:migrate:prod`  | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
+| `db:studio`        | opens Drizzle Studio against `DATABASE_URL`                                               |
+| `auth:generate`    | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
+| `email:preview`    | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
+| `test`             | the `unit` and `e2e` projects, with no container and no network                           |
+| `test:integration` | `*.integration.spec.ts` against Postgres, Redis and RustFS from `pnpm services:up`        |
 
 ## Environment
 
@@ -96,13 +101,11 @@ pnpm --filter @stack88/api dev
 | `EMAIL_PROVIDER`          | `log` \| `resend`, defaults to `log`                                         |
 | `EMAIL_FROM`              | required when `EMAIL_PROVIDER=resend`                                        |
 | `RESEND_API_KEY`          | required when `EMAIL_PROVIDER=resend`                                        |
-| `STORAGE_PROVIDER`        | `local` \| `s3`, defaults to `local`                                         |
-| `STORAGE_LOCAL_DIR`       | local disk root for `@nestjs/storage`, defaults to `.storage`                |
-| `S3_BUCKET`               | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_REGION`               | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_ACCESS_KEY_ID`        | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_SECRET_ACCESS_KEY`    | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_ENDPOINT`             | optional S3-compatible endpoint (R2, MinIO, Tigris, Backblaze B2)            |
+| `S3_BUCKET`               | required; `.env.example` points at RustFS                                    |
+| `S3_REGION`               | required; `.env.example` points at RustFS                                    |
+| `S3_ACCESS_KEY_ID`        | required; `.env.example` points at RustFS                                    |
+| `S3_SECRET_ACCESS_KEY`    | required; `.env.example` points at RustFS                                    |
+| `S3_ENDPOINT`             | S3-compatible endpoint (RustFS locally, R2, MinIO, Tigris); blank for AWS    |
 | `CACHE_PROVIDER`          | `memory` \| `redis`, defaults to `memory`                                    |
 | `REDIS_URL`               | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
 
@@ -113,7 +116,7 @@ pnpm --filter @stack88/api dev
   `express` remains a direct dependency only because `@thallesp/nestjs-better-auth` requires it for
   its body parser middleware.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
-  (`VersioningType.URI`), while `/health`, `/health/live`, `/storage`, `/api/auth/*`, and `/docs`
+  (`VersioningType.URI`), while `/health`, `/health/live`, `/api/auth/*`, and `/docs`
   stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated)
   and NestJS 12.6's built-in `useSecurityHeaders()` (`x-content-type-options: nosniff`,
   `referrer-policy: no-referrer`, `x-frame-options: DENY`, `strict-transport-security` in
@@ -131,10 +134,12 @@ pnpm --filter @stack88/api dev
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
   `@nestjs/i18n`, resolving the request's `Accept-Language` header). Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
-- **Local signed storage URLs:** When `STORAGE_PROVIDER=local`, `LocalDisk` signs URLs with an
-  HMAC key derived from `BETTER_AUTH_SECRET`, and `StorageSignedController` serves `GET`/`PUT`
-  `/storage` via `serveSignedUrl` and `receiveSignedUpload` — matching `S3Disk` presigned URLs
-  without needing S3 locally.
+- **Object storage is S3 everywhere:** `S3Disk` presigns uploads and downloads against
+  `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
+  rules `pnpm services:up` creates from `docker/storage-cors.json`; in production it is AWS S3 or
+  any S3-compatible store, given the same rules. The browser talks to the bucket directly, never
+  through this API. The e2e tests swap in `@nestjs/storage`'s `InMemoryDisk`, so they need no
+  container; the integration suite uses RustFS itself (see Testing).
 - **Drizzle schema conventions:** One file per domain/aggregate under `src/database/schema/`
   (`users.ts` separate from `auth.ts`), using `uuidPrimaryKey()` and `timestamps()` (`timestamptz`)
   from `schema/columns.ts`, `snake_case` SQL columns and index names (`<table>_<col>_idx`), and
@@ -232,18 +237,49 @@ them, so a field a domain needs is added there first.
 
   `parseEnv` (`config/env.utils.ts`) refuses, at startup, a list nobody can sign up with, `two-factor` without
   `password`, a passkey domain no web origin sits under, and `EMAIL_PROVIDER=log` in production when
-  signing in depends on email. `MailService` writes every email from `emails.*`.
+  signing in depends on email. `MailService` writes every email from `emails.*` (see Emails).
 
 - **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `role`, `banned`,
   `banReason` and `banExpires` on `users` and `impersonatedBy` on `sessions` (the `admin()`
   plugin), and `twoFactorEnabled` on `users` (the `twoFactor()` plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
-  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables (also the key behind
-  local signed storage URLs), `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
-  above, the `auth:generate` script, and the auth cases in `app.smoke.spec.ts`. A replacement keeps
+  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
+  above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
   The web and mobile apps call better-auth's client directly (web's `features/auth/`, mobile's
   `lib/auth-client.ts` and `features/auth/`); rewriting those is the larger part of the job.
+
+## Profile images
+
+The client never names a storage key or sends a file through a JSON route:
+
+1. `POST /v1/users/me/image/upload` takes `{ contentType, contentLength }` (PNG, JPEG, WebP or GIF,
+   at most `USER_IMAGE_MAX_BYTES`, both in `@stack88/schemas`) and answers a signed upload for a
+   key the API picks, `avatars/<userId>/<uuid>.<ext>`. The URL pins the type and exact length.
+2. The client `PUT`s the file straight to the bucket with the returned headers.
+3. `PUT /v1/users/me/image` with `{ key }` checks the key is in the caller's folder and the file is
+   there, sets `image` to `<BETTER_AUTH_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
+   previous file when it was one of ours (an OAuth provider's URL is left alone).
+
+`DELETE /v1/users/me/image` clears `image` and deletes the file the same way.
+
+`GET /v1/users/:userId/image/:fileName` streams the file with `serveFile`. It is public like any
+avatar: the random file name is the secret, an `<img>` cannot send the desktop app's bearer token,
+and serving through the API keeps one origin in the web app's `img-src` whatever the disk. Each
+upload has a new name, so responses are `immutable`. The write goes through better-auth
+(`AuthUsersService` in `core/auth`) rather than Drizzle so sessions cached in Redis see the new
+image.
+
+- **CORS and CSP:** the browser uploads straight to the bucket, so a production bucket needs the
+  rules in `docker/storage-cors.json` with its own web origins
+  (`aws s3api put-bucket-cors --bucket <name> --cors-configuration file://docker/storage-cors.json`),
+  and the web build needs the bucket's origin in `VITE_STORAGE_URL`.
+- **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind. A bucket
+  lifecycle rule on `avatars/`, or a sweep comparing the folder with `users.image`, is the
+  upgrade path if that matters.
+- **Larger files:** a single signed `PUT` suits images. Video or other large media would use
+  `S3Disk.createMultipartUpload()` (`@nestjs/storage` 1.0): sign each part, then complete the
+  upload, so a dropped connection retries one part rather than the whole file.
 
 ## Official NestJS modules
 
@@ -252,10 +288,29 @@ them, so a field a domain needs is added there first.
 | Database      | `@nestjs/drizzle`       | Postgres via `DATABASE_URL`                 | Postgres (`@InjectDrizzle()`)           |
 | Cache         | `@nestjs/cache-manager` | in-memory Keyv (`CACHE_MANAGER`)            | `@keyv/redis` (`createKeyvNonBlocking`) |
 | Mail          | `@nestjs/mail`          | `LogMailTransport` (`Mailer`)               | `ResendTransport`                       |
-| Storage       | `@nestjs/storage`       | `LocalDisk` under `STORAGE_LOCAL_DIR`       | `S3Disk` (AWS / R2 / MinIO / B2)        |
+| Storage       | `@nestjs/storage`       | `S3Disk` on the RustFS container            | `S3Disk` (AWS / R2 / Tigris / B2)       |
 | i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@stack88/i18n`   | same, `missingKey: 'fallback'`          |
 | Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
 | Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |
+
+## Emails
+
+`MailService` renders each email with [React Email](https://react.email) and hands the HTML and its
+plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, with
+`EMAIL_PROVIDER=resend`, `ResendTransport`.
+
+- **Language:** each email is written in the best match of the request's `Accept-Language`. The web
+  and mobile auth clients send the language the person picked, so an email follows the app, not
+  the browser. Arabic emails are laid out right to left.
+- **Templates** (`core/mail/templates/*.email.tsx`) take every string already translated, so the
+  copy stays in `@stack88/i18n`'s `emails.json` and a template never calls `I18nService`. They
+  default-export the component and set `PreviewProps` from the English catalog because
+  `email:preview` requires both. `mail-layout.tsx` is the shared frame; colours are the light role
+  tokens in hex (`MAIL_COLORS`), since mail clients read neither oklch nor CSS variables.
+- **A new email:** add its copy to `emails.json` in every locale, a template (or reuse `link` or
+  `code`), and a `MailService` method that translates and renders it.
+- **JSX:** `.swcrc` switches SWC to the automatic JSX runtime; Nest's defaults compile `.tsx` to
+  `React.createElement` without importing React.
 
 ## API documentation
 
@@ -263,6 +318,34 @@ them, so a field a domain needs is added there first.
 controllers use, merges better-auth's OpenAPI fragment, exposes the JSON at `/docs-json`, and serves
 a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at
 `/docs`. Disabled in production unless `API_DOCS=true`.
+
+## Testing
+
+Three Vitest projects in `vitest.config.ts`, the first two being what NestJS calls unit and
+end-to-end tests. All specs sit beside the code they cover, rather than in the `test/` folder a
+fresh `nest new` project gets, as everywhere else in this repo. `test.env` in the same file sets the
+environment for every project, so specs never write `process.env`.
+
+- **`unit`** (`pnpm test`): every other `*.spec.ts`. A provider is built with
+  `Test.createTestingModule({ providers: [Service, { provide: Dependency, useValue: fake }] })`.
+- **`e2e`** (`pnpm test`): `*.e2e.spec.ts`, beside the domain or core module they cover. Each file
+  boots the whole `AppModule` with `createInMemoryTestApp()` from `src/test/`: PGlite with every
+  migration, the memory cache and `InMemoryDisk`, requests through `NodeAdapter.inject()`. No
+  Docker, no network, a few seconds per file; this is where most API behaviour is tested. A file
+  signs up its own users with `signUp()`, and returns `api.close` from `beforeAll` so a failed
+  start reports its own error rather than one from the teardown.
+- **`integration`** (`pnpm test:integration`): `*.integration.spec.ts`, which boots `AppModule`
+  against the Postgres, Redis (`CACHE_PROVIDER=redis`) and RustFS that `pnpm services:up` starts.
+  It migrates a database of its own, `stack88_integration`, and drops it afterwards, so it leaves
+  `stack88_db` alone. It covers what the fakes cannot: Postgres migrations, the session cached in
+  Redis, presigned uploads that RustFS checks against their signature, replacing and removing the
+  stored file, and the bucket's CORS rules from `docker/storage-cors.json`. It has its own CI job.
+
+```sh
+pnpm services:up
+pnpm test:integration
+pnpm services:down
+```
 
 ## Docker
 

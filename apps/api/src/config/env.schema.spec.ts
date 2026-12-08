@@ -9,9 +9,6 @@ const valid = {
   BETTER_AUTH_SECRET: 'a'.repeat(32),
   BETTER_AUTH_URL: 'http://localhost:3000',
   TRUSTED_ORIGINS: 'http://localhost:5174',
-};
-
-const s3 = {
   S3_BUCKET: 'stack88',
   S3_REGION: 'eu-west-3',
   S3_ACCESS_KEY_ID: 'key-id',
@@ -103,8 +100,6 @@ describe('provider selection', () => {
     const env = parseEnv(valid);
 
     expect(env.EMAIL_PROVIDER).toBe('log');
-    expect(env.STORAGE_PROVIDER).toBe('local');
-    expect(env.STORAGE_LOCAL_DIR).toBe('.storage');
     expect(env.CACHE_PROVIDER).toBe('memory');
   });
 
@@ -130,18 +125,23 @@ describe('provider selection', () => {
     ).not.toThrow();
   });
 
-  it('requires the S3 credentials once that provider is chosen', () => {
-    expect(() => parseEnv({ ...valid, STORAGE_PROVIDER: 's3' })).toThrow(/S3_BUCKET/);
-
-    expect(() => parseEnv({ ...valid, STORAGE_PROVIDER: 's3', ...s3 })).not.toThrow();
-  });
-
-  it('leaves the S3 endpoint optional, so AWS needs no value for it', () => {
-    expect(parseEnv({ ...valid, STORAGE_PROVIDER: 's3', ...s3 }).S3_ENDPOINT).toBeUndefined();
-  });
-
   it('ignores credentials belonging to a provider that is not selected', () => {
-    expect(() => parseEnv({ ...valid, S3_BUCKET: 'leftover' })).not.toThrow();
+    expect(() => parseEnv({ ...valid, REDIS_URL: 'redis://localhost:6379' })).not.toThrow();
+  });
+});
+
+describe('object storage', () => {
+  it('requires every S3 credential, since every environment runs on S3', () => {
+    for (const name of ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) {
+      expect(() => parseEnv({ ...valid, [name]: ' ' })).toThrow(new RegExp(name));
+    }
+  });
+
+  it('leaves the endpoint optional, so AWS needs no value for it', () => {
+    expect(parseEnv(valid).S3_ENDPOINT).toBeUndefined();
+    expect(parseEnv({ ...valid, S3_ENDPOINT: 'http://localhost:9000' }).S3_ENDPOINT).toBe(
+      'http://localhost:9000',
+    );
   });
 });
 

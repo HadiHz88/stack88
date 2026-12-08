@@ -9,83 +9,93 @@ The schema test and the service test from earlier pages cover the pieces. This p
 seams between them: the real HTTP stack over a real database, the web form, and the mobile copy.
 Then it runs the gate that decides when the feature is ready to commit.
 
-Every test in the repository runs without Docker or a network. Tests sit beside the file they test,
-named `*.spec.ts` or `*.spec.tsx`.
+Every test that `pnpm test` runs works without Docker or a network. Tests sit beside the file they
+test, named `*.spec.ts` or `*.spec.tsx`.
 
 ## The API, end to end
 
-`apps/api/src/app.smoke.spec.ts` boots the whole `AppModule` once, against an in-memory PGlite
-database with every migration applied, and sends requests through `NodeAdapter.inject()`. No port
-opens and no container starts, yet each request passes through the real guards, pipes, filters and
-SQL.
+An API e2e test, in NestJS's sense, boots the whole `AppModule` and talks to it over HTTP. Here it is
+named `*.e2e.spec.ts` and sits in the folder of the domain it covers. `createInMemoryTestApp()` from
+`apps/api/src/test/` builds the app against an in-memory PGlite database with every migration
+applied, and requests go through `NodeAdapter.inject()`. No port opens and no container starts, yet
+each request passes through the real guards, pipes, filters and SQL.
 
-Add one test that walks through the feature as a client would. Put it after the test of
-`/v1/users/me`, which signs up `ada@example.com`; this one signs up a second user:
+Add a file that walks through the feature as a client would:
 
-```ts title="apps/api/src/app.smoke.spec.ts"
-it('creates, lists and deletes the session user notes', async () => {
-  const anonymous = await adapter.inject({ method: 'GET', url: '/v1/notes' });
-  expect(anonymous.statusCode).toBe(401);
+```ts title="apps/api/src/api/notes/notes.e2e.spec.ts"
+import { beforeAll, describe, expect, it } from 'vitest';
 
-  const signUp = await adapter.inject({
-    method: 'POST',
-    url: '/api/auth/sign-up/email',
-    headers: { 'content-type': 'application/json', origin: 'http://localhost:5174' },
-    payload: JSON.stringify({
+import { ERROR_CODES, noteListSchema, noteSchema } from '@stack88/schemas';
+
+import { createInMemoryTestApp } from '../../test/test-app.factory.js';
+import type { TestApp } from '../../test/test-app.types.js';
+import { signUp } from '../../test/test-auth.utils.js';
+import { WEB_JSON_HEADERS } from '../../test/test.constants.js';
+
+describe('Notes (e2e)', () => {
+  let api: TestApp;
+
+  beforeAll(async () => {
+    api = await createInMemoryTestApp();
+    return api.close;
+  });
+
+  it('creates, lists and deletes the session user notes', async () => {
+    const anonymous = await api.adapter.inject({ method: 'GET', url: '/v1/notes' });
+    expect(anonymous.statusCode).toBe(401);
+
+    const cookie = await signUp(api.adapter, {
       name: 'Grace Hopper',
       email: 'grace@example.com',
       password: 'super-secure-password',
-    }),
+    });
+    const headers = { ...WEB_JSON_HEADERS, cookie };
+
+    const invalid = await api.adapter.inject({
+      method: 'POST',
+      url: '/v1/notes',
+      headers,
+      payload: JSON.stringify({ title: '   ', body: '' }),
+    });
+    expect(invalid.statusCode).toBe(400);
+    expect(invalid.json()).toMatchObject({ errorCode: ERROR_CODES.VALIDATION_FAILED });
+
+    const created = await api.adapter.inject({
+      method: 'POST',
+      url: '/v1/notes',
+      headers,
+      payload: JSON.stringify({ title: 'Groceries', body: 'Eggs, flour, milk.' }),
+    });
+    expect(created.statusCode).toBe(201);
+    const note = noteSchema.parse(created.json());
+
+    const list = await api.adapter.inject({ method: 'GET', url: '/v1/notes', headers: { cookie } });
+    expect(noteListSchema.parse(list.json())).toEqual([note]);
+
+    const removed = await api.adapter.inject({
+      method: 'DELETE',
+      url: `/v1/notes/${note.id}`,
+      headers,
+    });
+    expect(removed.statusCode).toBe(200);
+
+    const again = await api.adapter.inject({
+      method: 'DELETE',
+      url: `/v1/notes/${note.id}`,
+      headers,
+    });
+    expect(again.statusCode).toBe(404);
+
+    const malformed = await api.adapter.inject({ method: 'DELETE', url: '/v1/notes/abc', headers });
+    expect(malformed.statusCode).toBe(400);
+    expect(malformed.json()).toMatchObject({ errorCode: ERROR_CODES.VALIDATION_FAILED });
   });
-  const cookie = extractCookies(signUp.headers['set-cookie']);
-  const headers = { cookie, 'content-type': 'application/json', origin: 'http://localhost:5174' };
-
-  const invalid = await adapter.inject({
-    method: 'POST',
-    url: '/v1/notes',
-    headers,
-    payload: JSON.stringify({ title: '   ', body: '' }),
-  });
-  expect(invalid.statusCode).toBe(400);
-  expect(invalid.json()).toMatchObject({ errorCode: ERROR_CODES.VALIDATION_FAILED });
-
-  const created = await adapter.inject({
-    method: 'POST',
-    url: '/v1/notes',
-    headers,
-    payload: JSON.stringify({ title: 'Groceries', body: 'Eggs, flour, milk.' }),
-  });
-  expect(created.statusCode).toBe(201);
-  const note = noteSchema.parse(created.json());
-
-  const list = await adapter.inject({ method: 'GET', url: '/v1/notes', headers: { cookie } });
-  expect(noteListSchema.parse(list.json())).toEqual([note]);
-
-  const removed = await adapter.inject({
-    method: 'DELETE',
-    url: `/v1/notes/${note.id}`,
-    headers,
-  });
-  expect(removed.statusCode).toBe(200);
-
-  const again = await adapter.inject({
-    method: 'DELETE',
-    url: `/v1/notes/${note.id}`,
-    headers,
-  });
-  expect(again.statusCode).toBe(404);
-
-  const malformed = await adapter.inject({ method: 'DELETE', url: '/v1/notes/abc', headers });
-  expect(malformed.statusCode).toBe(400);
-  expect(malformed.json()).toMatchObject({ errorCode: ERROR_CODES.VALIDATION_FAILED });
 });
 ```
 
-Add the two schemas to the file's existing import from `@stack88/schemas`:
-
-```ts title="apps/api/src/app.smoke.spec.ts"
-import { ERROR_CODES, noteListSchema, noteSchema, userSchema } from '@stack88/schemas';
-```
+Each e2e file gets its own app and database, so a test signs up the users it needs rather than
+relying on one an earlier test created. Returning `api.close` from `beforeAll` shuts the app and the
+database down after the file, and only if they started.
 
 ### What it proves
 
@@ -93,14 +103,15 @@ import { ERROR_CODES, noteListSchema, noteSchema, userSchema } from '@stack88/sc
 - **Validation.** A title of spaces fails `createNoteSchema` in the global pipe and comes back as
   `VALIDATION_FAILED`, before the service runs.
 - **The migration.** The insert and the select run real SQL against the table the migration
-  created. A migration that does not apply fails the whole suite.
+  created. A migration that does not apply fails every e2e file.
 - **The contract.** Each response parses with the shared schema, exactly as a client would parse
   it.
 - **Ownership and ids.** Deleting a note twice answers `404` the second time, and a malformed id
   is rejected as a validation error rather than reaching the database.
 
 Write requests carry an `origin` header, as a browser's would. The API refuses writes from
-untrusted origins, and `http://localhost:5174` is one the suite trusts.
+untrusted origins, and `http://localhost:5174`, the origin in `WEB_JSON_HEADERS`, is one the tests
+trust.
 
 ```sh
 pnpm --filter @stack88/api test

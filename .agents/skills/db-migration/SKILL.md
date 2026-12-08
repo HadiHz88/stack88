@@ -1,6 +1,6 @@
 ---
 name: db-migration
-description: Add or modify Drizzle PostgreSQL tables, relations, and SQL migrations in apps/api, including Better Auth schema regeneration and PGlite smoke verification. Use when changing database tables, columns, indexes, or migrations.
+description: Add or modify Drizzle PostgreSQL tables, relations, and SQL migrations in apps/api, including Better Auth schema regeneration and PGlite e2e verification. Use when changing database tables, columns, indexes, or migrations.
 ---
 
 # Database Schema & Migration Workflow
@@ -52,7 +52,7 @@ Inspect the generated SQL in `apps/api/drizzle/` to verify constraints, defaults
 
 ## 3. Verify against PGlite (Docker-free)
 
-`apps/api/src/app.smoke.spec.ts` runs all real migrations from `apps/api/drizzle/` against PGlite on every test run:
+Every `apps/api` e2e test (`*.e2e.spec.ts`, through `createInMemoryTestApp()`) applies all real migrations from `apps/api/drizzle/` to a fresh PGlite:
 
 ```bash
 pnpm --filter @stack88/api test

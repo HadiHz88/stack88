@@ -11,6 +11,8 @@ import { UpdateProfileForm } from '$/features/auth/components/UpdateProfileForm'
 import { useAuthMethods } from '$/features/auth/hooks/useAuthMethods';
 import { useSession } from '$/features/auth/hooks/useSession';
 import { passkeysQueryOptions, sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
+import { ProfileImageCard } from '$/features/users/components/ProfileImageCard';
+import { meQueryOptions } from '$/features/users/queries/users.queries';
 import { i18n } from '$/lib/i18n/i18n';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
@@ -20,6 +22,7 @@ export const Route = createFileRoute('/_app/settings')({
   head: () => pageTitle(i18n.t('settings')),
   loader: ({ context }) =>
     Promise.all([
+      prefetchQueryQuietly(context.queryClient, meQueryOptions),
       prefetchQueryQuietly(context.queryClient, sessionsQueryOptions),
       context.authConfig.methods.includes('passkey')
         ? prefetchQueryQuietly(context.queryClient, passkeysQueryOptions)
@@ -49,7 +52,10 @@ function SettingsPage() {
           description={t('account.profile.description')}
           title={t('account.profile.title')}
         >
-          <UpdateProfileForm />
+          <div className="space-y-4">
+            <ProfileImageCard />
+            <UpdateProfileForm />
+          </div>
         </SettingsSection>
         {methods.password ? (
           <SettingsSection

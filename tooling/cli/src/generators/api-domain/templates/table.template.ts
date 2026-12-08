@@ -60,9 +60,10 @@ export class ${domain.pascal}Service {
 }
 
 export function tableServiceSpecTemplate({ domain }: ApiDomainNames): string {
-  return `import { describe, expect, it } from 'vitest';
+  return `import { getDrizzleToken } from '@nestjs/drizzle';
+import { Test } from '@nestjs/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { DrizzleDb } from '../../database/database.types.js';
 import { ${domain.pascal}Service } from './${domain.kebab}.service.js';
 
 const row = {
@@ -72,11 +73,25 @@ const row = {
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 };
 
-const db = { select: () => ({ from: () => Promise.resolve([row]) }) } as unknown as DrizzleDb;
-
 describe('${domain.pascal}Service', () => {
+  let service: ${domain.pascal}Service;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        ${domain.pascal}Service,
+        {
+          provide: getDrizzleToken(),
+          useValue: { select: () => ({ from: () => Promise.resolve([row]) }) },
+        },
+      ],
+    }).compile();
+
+    service = moduleRef.get(${domain.pascal}Service);
+  });
+
   it('returns rows in the shape of the shared schema', async () => {
-    await expect(new ${domain.pascal}Service(db).list()).resolves.toEqual([
+    await expect(service.list()).resolves.toEqual([
       {
         id: row.id,
         name: 'Example',
