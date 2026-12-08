@@ -29,16 +29,18 @@ at the root.
 
 ## Environment
 
-| Variable       | Example                 | Purpose                                           |
-| -------------- | ----------------------- | ------------------------------------------------- |
-| `VITE_API_URL` | `http://localhost:3000` | API origin; better-auth is mounted at `/api/auth` |
+| Variable           | Example                 | Purpose                                           |
+| ------------------ | ----------------------- | ------------------------------------------------- |
+| `VITE_API_URL`     | `http://localhost:3000` | API origin; better-auth is mounted at `/api/auth` |
+| `VITE_STORAGE_URL` | `http://localhost:9000` | Bucket origin uploads go to; build-time CSP only  |
 
 `src/lib/env.ts` validates `import.meta.env` with Zod at import time, so a missing or malformed
 variable fails at boot instead of surfacing later as an opaque CORS or fetch error, and it normalizes
 `VITE_API_URL` to a bare origin. Read env through `env`, never through `import.meta.env`.
 
 `vite.config.ts` runs the same check at build time through `loadEnv`, and injects a production-only
-Content-Security-Policy `<meta>` tag allowing `VITE_API_URL`'s origin in `connect-src`.
+Content-Security-Policy `<meta>` tag allowing `VITE_API_URL`'s origin in `connect-src` and
+`img-src`, and `VITE_STORAGE_URL`'s in `connect-src` for uploads straight to the bucket.
 `src/lib/zod.setup.ts` sets `z.config({ jitless: true })` before any schema is built so Zod 4 never
 triggers an `unsafe-eval` violation under the strict CSP.
 
@@ -238,7 +240,7 @@ URL with the headers it returned (`uploadToSignedUrl`, plain `fetch`: the URL ma
 then confirms the key and invalidates every query so the session picks up the new image. Removing
 it is one `DELETE` (`useProfileImageRemove`), refreshed the same way (`useApplyMe`). The API
 serves images from its own origin, which `vite.config.ts` adds to `img-src` beside `connect-src`;
-with S3 the upload goes to the bucket, whose origin `connect-src` then needs too.
+the upload goes to the bucket, whose origin comes from `VITE_STORAGE_URL`.
 
 Type the session user from better-auth's client inference (`AuthSession` in
 `features/auth/api/auth-client.ts`), not from `@stack88/schemas`.
@@ -291,5 +293,6 @@ with `pnpm --filter @stack88/web exec tauri icon src-tauri/app-icon.svg`, then d
 Build from the repository root:
 
 ```sh
-docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.example.com -t stack88-web .
+docker build -f apps/web/Dockerfile --build-arg VITE_API_URL=https://api.example.com \
+  --build-arg VITE_STORAGE_URL=https://media.example.com -t stack88-web .
 ```

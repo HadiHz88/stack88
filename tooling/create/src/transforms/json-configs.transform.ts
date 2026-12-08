@@ -11,7 +11,10 @@ import {
 } from './apps.constants.js';
 import { asObject, editJson, pruneList, withoutEntries } from './tree.utils.js';
 
-function keepOnly(dropped: readonly AppName[], table: Partial<Record<AppName, string>>): string[] {
+function keepOnly(
+  dropped: readonly AppName[],
+  table: Partial<Record<AppName, string | readonly string[]>>,
+): string[] {
   return dropped.flatMap((app) => table[app] ?? []);
 }
 
