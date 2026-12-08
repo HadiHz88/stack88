@@ -12,6 +12,12 @@
       }
     },
     {
+      "files": ["src/core/mail/templates/*.email.tsx"],
+      "rules": {
+        "import/no-default-export": "off"
+      }
+    },
+    {
       "files": ["src/database/migrate.ts"],
       "rules": {
         "no-console": "off"
