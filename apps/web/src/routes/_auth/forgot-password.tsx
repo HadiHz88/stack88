@@ -6,10 +6,12 @@ import { ArrowLeftIcon } from '@stack88/ui/icons';
 
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { ForgotPasswordForm } from '$/features/auth/components/ForgotPasswordForm';
+import { requireAuthMethod } from '$/features/auth/utils/auth-route.utils';
 import { i18n } from '$/lib/i18n/i18n';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_auth/forgot-password')({
+  beforeLoad: ({ context }) => requireAuthMethod(context.authConfig, 'password'),
   head: () => pageTitle(i18n.t('forgotPassword.title', { ns: 'auth' })),
   component: ForgotPasswordPage,
 });

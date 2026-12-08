@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -52,6 +53,31 @@ function extractCookies(setCookie: string | string[] | undefined): string {
   }
   const list = Array.isArray(setCookie) ? setCookie : [setCookie];
   return list.map((cookie) => cookie.split(';')[0]).join('; ');
+}
+
+const SESSION_COOKIE = /better-auth\.session_token=[^;]/;
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+// RFC 6238 with the authenticator-app defaults better-auth uses (SHA-1, 30 s, 6 digits).
+function totpFromUri(uri: string): string {
+  const secret = new URL(uri).searchParams.get('secret') ?? '';
+  const bits = secret
+    .replace(/=+$/, '')
+    .split('')
+    .map((char) => BASE32_ALPHABET.indexOf(char).toString(2).padStart(5, '0'))
+    .join('');
+  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const digest = createHmac('sha1', key).update(counter).digest();
+  const offset = (digest.at(-1) ?? 0) & 0xf;
+  const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
+  return code.toString().padStart(6, '0');
+}
+
+function lastMailedCode(sendSpy: { mock: { lastCall?: unknown[] | undefined } }): string {
+  const [message] = (sendSpy.mock.lastCall ?? []) as [MailSendOptions?];
+  return /\b(\d{6})\b/.exec(String(message?.text))?.[1] ?? '';
 }
 
 describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
@@ -428,6 +454,152 @@ describe('API smoke suite (PGlite + NodeAdapter.inject)', () => {
           ],
         },
       });
+    });
+  });
+
+  describe('auth flows', () => {
+    const web = { 'content-type': 'application/json', origin: 'http://localhost:5174' };
+    const email = 'grace@example.com';
+    const password = 'another-secure-password';
+    let cookie = '';
+
+    const post = (url: string, payload: unknown, headers: Record<string, string> = {}) =>
+      adapter.inject({
+        method: 'POST',
+        url,
+        headers: { ...web, ...headers },
+        payload: JSON.stringify(payload),
+      });
+
+    it('publishes the sign-in methods it offers and turns the others off', async () => {
+      const config = await adapter.inject({ method: 'GET', url: '/v1/auth/config' });
+      expect(config.statusCode).toBe(200);
+      expect(config.json()).toEqual({
+        methods: ['password', 'email-code', 'passkey', 'two-factor'],
+        emailVerification: 'optional',
+      });
+
+      const magicLink = await post('/api/auth/sign-in/magic-link', { email });
+      expect(magicLink.statusCode).toBe(404);
+    });
+
+    it('mails a code on sign-up and verifies the email with it', async () => {
+      const sendSpy = vi.spyOn(app.get(Mailer), 'send');
+
+      const signUp = await post('/api/auth/sign-up/email', {
+        name: 'Grace Hopper',
+        email,
+        password,
+      });
+      expect(signUp.statusCode).toBe(200);
+      expect(signUp.json<{ user: { emailVerified: boolean } }>().user.emailVerified).toBe(false);
+      expect(sendSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ to: email, subject: 'Confirm your stack88 email' }),
+      );
+
+      const verified = await post('/api/auth/email-otp/verify-email', {
+        email,
+        otp: lastMailedCode(sendSpy),
+      });
+      expect(verified.statusCode).toBe(200);
+      expect(verified.json<{ user: { emailVerified: boolean } }>().user.emailVerified).toBe(true);
+
+      sendSpy.mockRestore();
+    });
+
+    it('signs in with a mailed one-time code, and mails nothing to an unknown address', async () => {
+      const sendSpy = vi.spyOn(app.get(Mailer), 'send');
+
+      const unknown = await post('/api/auth/email-otp/send-verification-otp', {
+        email: 'nobody@example.com',
+        type: 'sign-in',
+      });
+      expect(unknown.statusCode).toBe(200);
+      expect(sendSpy).not.toHaveBeenCalled();
+
+      const sent = await post('/api/auth/email-otp/send-verification-otp', {
+        email,
+        type: 'sign-in',
+      });
+      expect(sent.statusCode).toBe(200);
+
+      const wrong = await post('/api/auth/sign-in/email-otp', { email, otp: '000000' });
+      expect(wrong.statusCode).toBe(400);
+
+      const signIn = await post('/api/auth/sign-in/email-otp', {
+        email,
+        otp: lastMailedCode(sendSpy),
+      });
+      expect(signIn.statusCode).toBe(200);
+      cookie = extractCookies(signIn.headers['set-cookie']);
+      expect(cookie).toContain('better-auth.session_token=');
+
+      sendSpy.mockRestore();
+    });
+
+    it('offers passkey registration bound to the web origin', async () => {
+      const options = await adapter.inject({
+        method: 'GET',
+        url: '/api/auth/passkey/generate-register-options',
+        headers: { ...web, cookie },
+      });
+
+      expect(options.statusCode).toBe(200);
+      expect(options.json<{ rp: { id: string; name: string } }>().rp).toEqual({
+        id: 'localhost',
+        name: 'stack88',
+      });
+    });
+
+    it('enables an authenticator app, then asks for it on the next password sign-in', async () => {
+      const enable = await post('/api/auth/two-factor/enable', { password }, { cookie });
+      expect(enable.statusCode).toBe(200);
+      const { totpURI, backupCodes } = enable.json<{ totpURI: string; backupCodes: string[] }>();
+      expect(backupCodes.length).toBeGreaterThan(0);
+
+      const activate = await post(
+        '/api/auth/two-factor/verify-totp',
+        { code: totpFromUri(totpURI) },
+        { cookie },
+      );
+      expect(activate.statusCode).toBe(200);
+
+      const signIn = await post('/api/auth/sign-in/email', { email, password });
+      expect(signIn.statusCode).toBe(200);
+      expect(signIn.json()).toEqual({ twoFactorRedirect: true, twoFactorMethods: ['totp', 'otp'] });
+      const challenge = extractCookies(signIn.headers['set-cookie']);
+      expect(challenge).not.toMatch(SESSION_COOKIE);
+
+      const backup = await post(
+        '/api/auth/two-factor/verify-backup-code',
+        { code: backupCodes[0] },
+        { cookie: challenge },
+      );
+      expect(backup.statusCode).toBe(200);
+      expect(extractCookies(backup.headers['set-cookie'])).toMatch(SESSION_COOKIE);
+    });
+
+    it('accepts a mailed code as the second factor', async () => {
+      const sendSpy = vi.spyOn(app.get(Mailer), 'send');
+
+      const signIn = await post('/api/auth/sign-in/email', { email, password });
+      const challenge = extractCookies(signIn.headers['set-cookie']);
+
+      const sent = await post('/api/auth/two-factor/send-otp', {}, { cookie: challenge });
+      expect(sent.statusCode).toBe(200);
+      expect(sendSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ to: email, subject: 'Your stack88 verification code' }),
+      );
+
+      const verified = await post(
+        '/api/auth/two-factor/verify-otp',
+        { code: lastMailedCode(sendSpy) },
+        { cookie: challenge },
+      );
+      expect(verified.statusCode).toBe(200);
+      expect(extractCookies(verified.headers['set-cookie'])).toMatch(SESSION_COOKIE);
+
+      sendSpy.mockRestore();
     });
   });
 });

@@ -5,7 +5,8 @@ matches its own version, removes the apps you do not want, renames the workspace
 writes `.env` files, installs and commits. It never ships inside the projects it creates.
 
 ```sh
-pnpm create stack88 acme-app                         # asks for everything it was not told
+pnpm create stack88                                  # asks for the name, creates ./<name>
+pnpm create stack88 acme-app                         # names it after the directory, asks the rest
 pnpm create stack88 acme-app --apps api,web -y --install --git --env
 pnpm create stack88 --here                           # in a copy made with "Use this template"
 ```
@@ -61,10 +62,11 @@ did not change.
 [release-please](https://github.com/googleapis/release-please) does the bookkeeping from the commit
 subjects. On every push to `master`, `.github/workflows/release.yml` keeps a `chore: release x.y.z`
 pull request open with the next version (in the root and this `package.json`) and the
-`CHANGELOG.md` entry; `feat` bumps the minor version and `fix` the patch while the version is below
-1.0. Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads,
-creates the GitHub Release with the same notes, and publishes this package through npm trusted
-publishing with provenance, with no npm token in the repository.
+`CHANGELOG.md` entry; `feat` bumps the minor version and `fix`, `perf` and `refactor` the patch
+while the version is below 1.0; any other type (`chore`, `ci`, `docs`, …) opens no release.
+Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads, creates
+the GitHub Release with the same notes, and publishes this package through npm trusted publishing
+with provenance, with no npm token in the repository.
 
 Squash merges make the pull request title the commit release-please reads, which is why
 `pr-title.yml` checks it. Pull requests opened with the workflow's token do not start other

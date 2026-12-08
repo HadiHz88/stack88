@@ -10,8 +10,8 @@ import { i18n } from '$/lib/i18n/i18n';
 import { SignInForm } from './SignInForm';
 
 const signInEmailMock =
-  vi.fn<(input: SignInInput) => Promise<{ error: AuthErrorPayload | null }>>();
-const navigateMock = vi.fn<() => Promise<void>>();
+  vi.fn<(input: SignInInput) => Promise<{ data?: unknown; error: AuthErrorPayload | null }>>();
+const navigateMock = vi.fn<(options: unknown) => Promise<void>>();
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => (
@@ -92,5 +92,45 @@ describe('SignInForm', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect.');
+  });
+
+  async function submitValidCredentials() {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret-pass');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+  }
+
+  it('moves on to the second step when the account has two-step verification', async () => {
+    signInEmailMock.mockResolvedValue({
+      data: { twoFactorRedirect: true, twoFactorMethods: ['totp', 'otp'] },
+      error: null,
+    });
+
+    await submitValidCredentials();
+
+    await vi.waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/sign-in/two-factor',
+        search: { redirect: undefined },
+      }),
+    );
+  });
+
+  it('sends an unconfirmed account to the email confirmation page', async () => {
+    signInEmailMock.mockResolvedValue({
+      error: { code: 'EMAIL_NOT_VERIFIED', message: 'Email not verified', status: 403 },
+    });
+
+    await submitValidCredentials();
+
+    await vi.waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/verify-email',
+        search: { email: 'ada@example.com', redirect: undefined },
+      }),
+    );
   });
 });

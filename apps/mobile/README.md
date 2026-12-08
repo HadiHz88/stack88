@@ -57,3 +57,8 @@ src/
   switching to Arabic needs that restart wired in (`expo-updates`' `reloadAsync`).
 - **`expo-router` / styling library** — add once screens grow beyond the auth + profile baseline;
   keep product logic under `src/features/<domain>/`.
+- **Sign-in beyond email and password** — the API also offers emailed codes, magic links, passkeys
+  and two-step verification (`AUTH_METHODS`), but this app signs in with a password only. An
+  account that needs a second step or an unconfirmed email gets a message pointing to the web app.
+  Codes and two-step verification come next, through `emailOTPClient` and `twoFactorClient`; read
+  `GET /v1/auth/config` first, as the web app does, before relying on any of them.

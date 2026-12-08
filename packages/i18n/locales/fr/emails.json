@@ -3,14 +3,39 @@
     "subject": "Bienvenue sur {appName}",
     "greeting": "Bonjour {name},"
   },
-  "verifyEmail": {
-    "subject": "Vérifiez votre adresse e-mail {appName}",
-    "body": "Confirmez votre adresse e-mail en ouvrant le lien ci-dessous.",
-    "action": "Vérifier l'adresse e-mail"
-  },
   "resetPassword": {
     "subject": "Réinitialisez votre mot de passe {appName}",
     "body": "Réinitialisez votre mot de passe en ouvrant le lien ci-dessous.",
     "action": "Réinitialiser le mot de passe"
+  },
+  "magicLink": {
+    "subject": "Connexion à {appName}",
+    "body": "Ouvrez le lien ci-dessous pour vous connecter à {appName}.",
+    "action": "Se connecter",
+    "expiry": "Le lien ne sert qu'une fois et expire dans {minutes} minutes. Si vous ne l'avez pas demandé, ignorez cet e-mail."
+  },
+  "oneTimeCode": {
+    "greeting": "Bonjour,",
+    "expiry": "Ce code expire dans {minutes} minutes. Si vous ne l'avez pas demandé, ignorez cet e-mail.",
+    "signIn": {
+      "subject": "Votre code de connexion {appName}",
+      "body": "Saisissez ce code pour vous connecter :"
+    },
+    "emailVerification": {
+      "subject": "Confirmez votre adresse e-mail {appName}",
+      "body": "Saisissez ce code pour confirmer votre adresse e-mail :"
+    },
+    "forgetPassword": {
+      "subject": "Votre code de réinitialisation {appName}",
+      "body": "Saisissez ce code pour choisir un nouveau mot de passe :"
+    },
+    "changeEmail": {
+      "subject": "Confirmez votre nouvelle adresse e-mail {appName}",
+      "body": "Saisissez ce code pour confirmer votre nouvelle adresse e-mail :"
+    },
+    "twoFactor": {
+      "subject": "Votre code de vérification {appName}",
+      "body": "Saisissez ce code pour terminer la connexion :"
+    }
   }
 }

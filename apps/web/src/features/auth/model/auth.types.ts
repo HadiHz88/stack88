@@ -30,6 +30,49 @@ export type SignUpInput = {
   password: string;
 };
 
+export type PasswordlessSignUpInput = Omit<SignUpInput, 'password'>;
+
+export type SignInPrimaryMethod = 'password' | 'email-code' | 'magic-link';
+
+export type AuthMethodFlags = {
+  password: boolean;
+  emailCode: boolean;
+  magicLink: boolean;
+  passkey: boolean;
+  twoFactor: boolean;
+  confirmsEmail: boolean;
+  primary: SignInPrimaryMethod | null;
+};
+
+export type MagicLinkCallbacks = {
+  callbackURL: string;
+  newUserCallbackURL: string;
+  errorCallbackURL: string;
+};
+
+export type TwoFactorMethod = 'totp' | 'otp' | 'backup';
+
+export type TwoFactorInput = {
+  code: string;
+  trustDevice: boolean;
+};
+
+export type TwoFactorSetup = {
+  totpURI: string;
+  backupCodes: string[];
+};
+
+export type UserPasskey = {
+  id: string;
+  name?: string | null;
+  createdAt: Date;
+};
+
+export type QrCodeMatrix = {
+  path: string;
+  size: number;
+};
+
 export type ResetPasswordInput = {
   token: string;
   newPassword: string;
