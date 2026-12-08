@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { submitAuthCredentials } from '@/features/auth/api/auth.api';
+import { signInWithPassword, signUpWithPassword } from '@/features/auth/api/auth.api';
 import type { AuthMode } from '@/features/auth/model/auth.types';
 
 export function useAuthForm() {
@@ -18,9 +18,12 @@ export function useAuthForm() {
     setIsSubmitting(true);
 
     try {
-      const result = await submitAuthCredentials(mode, { name, email, password });
-      if (result.validationKey) {
-        setErrorMessage(t(result.validationKey));
+      const result =
+        mode === 'sign-in'
+          ? await signInWithPassword({ email, password })
+          : await signUpWithPassword({ name, email, password });
+      if (result.messageKey) {
+        setErrorMessage(t(result.messageKey));
       } else if (result.message !== undefined) {
         setErrorMessage(result.message || t('errors.unexpected', { ns: 'common' }));
       }

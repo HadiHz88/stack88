@@ -7,10 +7,12 @@ import { AuthCard } from '$/features/auth/components/AuthCard';
 import { AuthHeading } from '$/features/auth/components/AuthHeading';
 import { ResetPasswordForm } from '$/features/auth/components/ResetPasswordForm';
 import { resetPasswordSearchSchema } from '$/features/auth/model/auth.schema';
+import { requireAuthMethod } from '$/features/auth/utils/auth-route.utils';
 import { i18n } from '$/lib/i18n/i18n';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_auth/reset-password')({
+  beforeLoad: ({ context }) => requireAuthMethod(context.authConfig, 'password'),
   head: () => pageTitle(i18n.t('resetPassword.title', { ns: 'auth' })),
   component: ResetPasswordPage,
   validateSearch: resetPasswordSearchSchema,

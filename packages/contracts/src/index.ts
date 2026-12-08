@@ -1,3 +1,4 @@
+export { authContract } from './auth.contract.js';
 export { defineEndpoint } from './endpoint.factory.js';
 export type {
   EndpointBody,

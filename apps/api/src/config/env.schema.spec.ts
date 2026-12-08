@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { envSchema, parseEnv } from './env.schema.js';
+import { envSchema } from './env.schema.js';
+import { parseEnv } from './env.utils.js';
 
 const valid = {
   DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/stack88_db',
@@ -141,6 +142,62 @@ describe('provider selection', () => {
 
   it('ignores credentials belonging to a provider that is not selected', () => {
     expect(() => parseEnv({ ...valid, S3_BUCKET: 'leftover' })).not.toThrow();
+  });
+});
+
+describe('sign-in methods', () => {
+  it('defaults to password, email codes, passkeys and two-factor, with optional verification', () => {
+    const env = parseEnv(valid);
+
+    expect(env.AUTH_METHODS).toEqual(['password', 'email-code', 'passkey', 'two-factor']);
+    expect(env.AUTH_EMAIL_VERIFICATION).toBe('optional');
+  });
+
+  it('parses a comma-separated list and drops repeats', () => {
+    expect(parseEnv({ ...valid, AUTH_METHODS: ' magic-link, email-code,magic-link ' })).toEqual(
+      expect.objectContaining({ AUTH_METHODS: ['magic-link', 'email-code'] }),
+    );
+  });
+
+  it('rejects a method it does not know', () => {
+    expect(() => parseEnv({ ...valid, AUTH_METHODS: 'password,sms' })).toThrow(/AUTH_METHODS/);
+  });
+
+  it('needs a method people can sign up with', () => {
+    expect(() => parseEnv({ ...valid, AUTH_METHODS: 'passkey' })).toThrow(/sign up with/);
+  });
+
+  it('refuses two-factor without password, the only sign-in it guards', () => {
+    expect(() => parseEnv({ ...valid, AUTH_METHODS: 'email-code,two-factor' })).toThrow(
+      /needs password/,
+    );
+  });
+
+  it('refuses a passkey domain that none of the web origins sit under', () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        TRUSTED_ORIGINS: 'https://app.example.com',
+        AUTH_PASSKEY_RP_ID: 'example.org',
+      }),
+    ).toThrow(/AUTH_PASSKEY_RP_ID/);
+    expect(
+      parseEnv({
+        ...valid,
+        TRUSTED_ORIGINS: 'https://app.example.com',
+        AUTH_PASSKEY_RP_ID: 'example.com',
+      }).AUTH_PASSKEY_RP_ID,
+    ).toBe('example.com');
+  });
+
+  it('refuses the log mailer in production when signing in depends on email', () => {
+    const production = { ...valid, NODE_ENV: 'production' };
+
+    expect(() => parseEnv({ ...production, AUTH_METHODS: 'magic-link' })).toThrow(/EMAIL_PROVIDER/);
+    expect(() => parseEnv({ ...production, AUTH_EMAIL_VERIFICATION: 'required' })).toThrow(
+      /EMAIL_PROVIDER/,
+    );
+    expect(parseEnv(production).EMAIL_PROVIDER).toBe('log');
   });
 });
 

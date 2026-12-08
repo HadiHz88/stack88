@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 
-import { parseEnv } from './env.schema.js';
+import { parseEnv } from './env.utils.js';
 
 if (process.env['NODE_ENV'] !== 'production' && existsSync('.env')) {
   process.loadEnvFile();

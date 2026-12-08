@@ -1,12 +1,13 @@
 import type { Locale } from '@stack88/i18n';
 
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import {
   AUTH_ERROR_KEYS,
   AUTH_FETCH_ERROR_TEXT,
   AUTH_HTTP_SERVER_ERROR_MIN,
   AUTH_HTTP_TOO_MANY_REQUESTS,
 } from '$/features/auth/model/auth.constants';
-import type { AuthMessageKey } from '$/features/auth/model/auth.types';
+import type { AuthErrorPayload, AuthMessageKey } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
 
 function readErrorProperty(error: unknown, key: string): unknown {
@@ -19,6 +20,22 @@ function readErrorProperty(error: unknown, key: string): unknown {
 
 function isKnownCode(code: unknown): code is keyof typeof AUTH_ERROR_KEYS {
   return typeof code === 'string' && Object.hasOwn(AUTH_ERROR_KEYS, code);
+}
+
+export function throwIfAuthError(error: AuthErrorPayload | null | undefined): void {
+  if (error) {
+    throw new AuthRequestError(error);
+  }
+}
+
+export function authErrorCode(error: unknown): string | undefined {
+  const code = readErrorProperty(error, 'code');
+
+  return typeof code === 'string' ? code : undefined;
+}
+
+export function requiresTwoFactor(data: unknown): boolean {
+  return readErrorProperty(data, 'twoFactorRedirect') === true;
 }
 
 export function authErrorKey(error: unknown): AuthMessageKey | undefined {

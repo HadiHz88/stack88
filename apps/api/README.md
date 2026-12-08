@@ -14,6 +14,7 @@ src/
   app.module.ts            root module graph
   config/
     env.schema.ts          Zod 4 schema over the whole environment, side-effect free
+    env.utils.ts           parseEnv: that schema plus the auth rules that compare variables (auth-env.*)
     env.ts                 parses process.env once at import time
     configs/*.config.ts    narrow injectable registerAs slices
   core/                    framework concerns and Nest module bindings; no domain knowledge
@@ -22,11 +23,11 @@ src/
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
-    mail/                  AppMailModule (@nestjs/mail) + MailComposer (localized auth emails)
+    mail/                  AppMailModule (@nestjs/mail) + MailService (localized auth emails)
     pipes/                 global I18nStandardSchemaValidationPipe with localized issues
     storage/               AppStorageModule (@nestjs/storage: LocalDisk signed URLs / S3Disk)
   lib/                     third-party SDK integration wrappers
-    better-auth/           createAuth factory (email/password + admin plugin) and CLI generator
+    better-auth/           createAuth factory (password, email codes, magic links, 2FA, passkeys, admin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
     swagger/               @nestjs/swagger OpenAPI document + Scalar reference at /docs
   database/
@@ -37,7 +38,7 @@ src/
     schema/
       columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
       users.ts             users domain table (including Better Auth admin role/ban columns)
-      auth.ts              Better Auth plumbing tables (sessions, accounts, verifications)
+      auth.ts              Better Auth plumbing tables (sessions, accounts, verifications, two_factors, passkeys)
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
@@ -77,30 +78,33 @@ pnpm --filter @stack88/api dev
 `env.schema.spec.ts` fails if a variable is added to the schema without being documented in
 `.env.example`.
 
-| Variable               | Notes                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `NODE_ENV`             | `development` \| `test` \| `production`, defaults to `development`           |
-| `PORT`                 | defaults to `3000`                                                           |
-| `DATABASE_URL`         | Postgres connection string                                                   |
-| `BETTER_AUTH_SECRET`   | at least 32 characters (`openssl rand -base64 32`)                           |
-| `BETTER_AUTH_URL`      | public origin of this API                                                    |
-| `TRUSTED_ORIGINS`      | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
-| `TRUSTED_PROXIES`      | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
-| `API_DOCS`             | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
-| `OBSERVE_APP_KEY`      | optional; must be paired with `OBSERVE_APP_SECRET`                           |
-| `OBSERVE_APP_SECRET`   | optional; must be paired with `OBSERVE_APP_KEY`                              |
-| `EMAIL_PROVIDER`       | `log` \| `resend`, defaults to `log`                                         |
-| `EMAIL_FROM`           | required when `EMAIL_PROVIDER=resend`                                        |
-| `RESEND_API_KEY`       | required when `EMAIL_PROVIDER=resend`                                        |
-| `STORAGE_PROVIDER`     | `local` \| `s3`, defaults to `local`                                         |
-| `STORAGE_LOCAL_DIR`    | local disk root for `@nestjs/storage`, defaults to `.storage`                |
-| `S3_BUCKET`            | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_REGION`            | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_ACCESS_KEY_ID`     | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_SECRET_ACCESS_KEY` | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_ENDPOINT`          | optional S3-compatible endpoint (R2, MinIO, Tigris, Backblaze B2)            |
-| `CACHE_PROVIDER`       | `memory` \| `redis`, defaults to `memory`                                    |
-| `REDIS_URL`            | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
+| Variable                  | Notes                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `NODE_ENV`                | `development` \| `test` \| `production`, defaults to `development`           |
+| `PORT`                    | defaults to `3000`                                                           |
+| `DATABASE_URL`            | Postgres connection string                                                   |
+| `BETTER_AUTH_SECRET`      | at least 32 characters (`openssl rand -base64 32`)                           |
+| `BETTER_AUTH_URL`         | public origin of this API                                                    |
+| `TRUSTED_ORIGINS`         | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
+| `TRUSTED_PROXIES`         | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
+| `API_DOCS`                | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
+| `AUTH_METHODS`            | optional comma list of sign-in methods, see below                            |
+| `AUTH_EMAIL_VERIFICATION` | optional `off` \| `optional` \| `required`, defaults to `optional`           |
+| `AUTH_PASSKEY_RP_ID`      | optional passkey domain; defaults to the host of the first http(s) origin    |
+| `OBSERVE_APP_KEY`         | optional; must be paired with `OBSERVE_APP_SECRET`                           |
+| `OBSERVE_APP_SECRET`      | optional; must be paired with `OBSERVE_APP_KEY`                              |
+| `EMAIL_PROVIDER`          | `log` \| `resend`, defaults to `log`                                         |
+| `EMAIL_FROM`              | required when `EMAIL_PROVIDER=resend`                                        |
+| `RESEND_API_KEY`          | required when `EMAIL_PROVIDER=resend`                                        |
+| `STORAGE_PROVIDER`        | `local` \| `s3`, defaults to `local`                                         |
+| `STORAGE_LOCAL_DIR`       | local disk root for `@nestjs/storage`, defaults to `.storage`                |
+| `S3_BUCKET`               | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_REGION`               | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_ACCESS_KEY_ID`        | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_SECRET_ACCESS_KEY`    | required when `STORAGE_PROVIDER=s3`                                          |
+| `S3_ENDPOINT`             | optional S3-compatible endpoint (R2, MinIO, Tigris, Backblaze B2)            |
+| `CACHE_PROVIDER`          | `memory` \| `redis`, defaults to `memory`                                    |
+| `REDIS_URL`               | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
 
 ## Request pipeline & NestJS 12 features
 
@@ -124,7 +128,7 @@ pnpm --filter @stack88/api dev
   session lookup. Better Auth enables email/password, the `admin()` plugin (`role`, `banned`), and `bearer()` for the
   Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
   `Authorization: Bearer`), and
-  wires `sendResetPassword` / `sendVerificationEmail` through `MailComposer` (`@nestjs/mail` +
+  wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
   `@nestjs/i18n`, resolving the request's `Accept-Language` header). Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
 - **Local signed storage URLs:** When `STORAGE_PROVIDER=local`, `LocalDisk` signs URLs with an
@@ -198,9 +202,41 @@ them, so a field a domain needs is added there first.
 - **Body parsing:** `main.ts` creates the app with `bodyParser: false` because
   `@thallesp/nestjs-better-auth` installs JSON parsing itself, skipping `/api/auth/*` and signed
   uploads (`isJsonRequest`). Drop that module and drop the flag with it, or no route parses a body.
+- **Sign-in methods:** `AUTH_METHODS` picks them from `password`, `email-code`, `magic-link`,
+  `passkey` and `two-factor`. Left blank it means `password,email-code,passkey,two-factor`:
+  - **`password`** (`emailAndPassword`), with reset by emailed link; a reset signs out every device.
+  - **`email-code`** (`emailOTP`): a 6-digit code by email instead of a password. Codes last
+    `AUTH_OTP_EXPIRES_IN_MINUTES`, are stored hashed, and allow five attempts.
+  - **`magic-link`** (`magicLink`): a link by email that signs in once. Off by default because the
+    desktop and mobile apps cannot use it: the link opens the browser, which gets the session.
+  - **`passkey`** (`@better-auth/passkey`) for the http(s) origins of `TRUSTED_ORIGINS` under
+    `AUTH_PASSKEY_RP_ID`.
+  - **`two-factor`** (`twoFactor`): an authenticator app, a code by email or a backup code after the
+    password. It guards password sign-in only, so it needs `password`; codes, links and passkeys
+    already prove the inbox or the device.
+
+  With `password` on, code and link sign-ins never create accounts (`disableSignUp`): sign-up asks
+  for a password. Without it they do, keeping the name the sign-up form sends, so `email-code` or
+  `magic-link` alone is a complete passwordless setup. Every plugin stays mounted whatever the
+  list, so the schema never changes; a method left out loses its routes (`disabledPaths`, from
+  `AUTH_METHOD_PATHS`) and answers 404. Turning `two-factor` off stops new enrolments only: accounts
+  that have it keep being asked. `GET /v1/auth/config` (`api/auth-config/`) tells clients the list
+  and the verification mode, so the web app draws the matching pages.
+
+  `AUTH_EMAIL_VERIFICATION` decides what happens to the address of a password account. `optional`
+  mails a code on sign-up and lets the person in; the web app shows a banner until it is confirmed.
+  `required` returns no session at sign-up and refuses password sign-in with `EMAIL_NOT_VERIFIED`
+  and a fresh code until it is. `off` sends nothing. Codes and links confirm the address by
+  themselves. Codes replace verification links because a link would open the browser instead of
+  the desktop or mobile app.
+
+  `parseEnv` (`config/env.utils.ts`) refuses, at startup, a list nobody can sign up with, `two-factor` without
+  `password`, a passkey domain no web origin sits under, and `EMAIL_PROVIDER=log` in production when
+  signing in depends on email. `MailService` writes every email from `emails.*`.
+
 - **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `role`, `banned`,
   `banReason` and `banExpires` on `users` and `impersonatedBy` on `sessions` (the `admin()`
-  plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
+  plugin), and `twoFactorEnabled` on `users` (the `twoFactor()` plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
   `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables (also the key behind
   local signed storage URLs), `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables

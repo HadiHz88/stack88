@@ -1,7 +1,11 @@
-import type { AuthMessageKey } from './auth.types';
+import type { AuthMessageKey, SignInPrimaryMethod } from './auth.types';
 
 export const AUTH_PASSWORD_MIN_LENGTH = 8;
 export const AUTH_NAME_MIN_LENGTH = 2;
+export const AUTH_CODE_LENGTH = 6;
+export const AUTH_CODE_PATTERN = /^\d{6}$/;
+export const AUTH_PASSKEY_NAME_MAX_LENGTH = 64;
+export const AUTH_QR_QUIET_ZONE = 4;
 export const AUTH_HTTP_SERVER_ERROR_MIN = 500;
 export const AUTH_HTTP_TOO_MANY_REQUESTS = 429;
 export const AUTH_FETCH_ERROR_TEXT = 'Fetch Error';
@@ -14,6 +18,15 @@ export const ADMIN_USERS_EMAIL_MARKER = '@';
 // Any base works: a target is rejected unless it resolves back to it.
 export const AUTH_SAME_ORIGIN_BASE = 'http://redirect.invalid';
 
+export const SIGN_IN_PRIMARY_METHODS = [
+  'password',
+  'email-code',
+  'magic-link',
+] as const satisfies readonly SignInPrimaryMethod[];
+
+// Where a magic link that has expired or was already used lands, with `?error=`.
+export const MAGIC_LINK_ERROR_PATH = '/sign-in/link';
+
 export const AUTH_HOME_REDIRECT = {
   pathname: '/',
   search: {},
@@ -23,6 +36,8 @@ export const AUTH_QUERY_KEYS = {
   SESSION: ['auth', 'session'] as const,
   SESSIONS: ['auth', 'sessions'] as const,
   ADMIN_USERS: ['auth', 'admin', 'users'] as const,
+  PASSKEYS: ['auth', 'passkeys'] as const,
+  CONFIG: ['auth', 'config'] as const,
 } as const;
 
 export const ADMIN_CONFIRMATION_COPY = {
@@ -53,6 +68,8 @@ export const AUTH_VALIDATION_KEYS = [
   'validation.passwordRequired',
   'validation.passwordMin',
   'validation.nameMin',
+  'validation.code',
+  'validation.codeRequired',
   'validation.invalid',
 ] as const satisfies readonly AuthMessageKey[];
 
@@ -66,6 +83,20 @@ export const AUTH_ERROR_KEYS = {
   PASSWORD_TOO_LONG: 'errors.passwordTooLong',
   INVALID_TOKEN: 'errors.invalidToken',
   BANNED_USER: 'errors.banned',
+  EMAIL_NOT_VERIFIED: 'errors.emailNotVerified',
+  INVALID_OTP: 'errors.invalidCode',
+  INVALID_CODE: 'errors.invalidCode',
+  INVALID_BACKUP_CODE: 'errors.invalidCode',
+  OTP_EXPIRED: 'errors.codeExpired',
+  OTP_HAS_EXPIRED: 'errors.codeExpired',
+  TOO_MANY_ATTEMPTS: 'errors.tooManyAttempts',
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: 'errors.tooManyAttempts',
+  ACCOUNT_TEMPORARILY_LOCKED: 'errors.accountLocked',
+  INVALID_TWO_FACTOR_COOKIE: 'errors.twoFactorExpired',
+  AUTHENTICATION_FAILED: 'errors.passkeyFailed',
+  PASSKEY_NOT_FOUND: 'errors.passkeyFailed',
+  FAILED_TO_VERIFY_REGISTRATION: 'errors.passkeyFailed',
+  PREVIOUSLY_REGISTERED: 'errors.passkeyExists',
 } as const satisfies Record<string, AuthMessageKey>;
 
 export const SIGN_UP_ERROR_FIELDS = {
@@ -79,6 +110,21 @@ export const SIGN_UP_ERROR_FIELDS = {
 export const RESET_PASSWORD_ERROR_FIELDS = {
   PASSWORD_TOO_SHORT: 'newPassword',
   PASSWORD_TOO_LONG: 'newPassword',
+} as const;
+
+// The browser reports these when the person dismisses its passkey prompt: nothing went wrong.
+export const PASSKEY_CANCELLED_CODES = ['AUTH_CANCELLED', 'REGISTRATION_CANCELLED'] as const;
+
+export const CODE_ERROR_FIELDS = {
+  INVALID_OTP: 'code',
+  INVALID_CODE: 'code',
+  INVALID_BACKUP_CODE: 'code',
+  OTP_EXPIRED: 'code',
+  OTP_HAS_EXPIRED: 'code',
+} as const;
+
+export const PASSWORD_CONFIRM_ERROR_FIELDS = {
+  INVALID_PASSWORD: 'password',
 } as const;
 
 export const CHANGE_PASSWORD_ERROR_FIELDS = {
