@@ -42,7 +42,7 @@ src/
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
-    users/                 GET /v1/users/me
+    users/                 GET /v1/users/me and the profile image (see Profile images)
   app.smoke.spec.ts        Docker-free PGlite + NodeAdapter.inject() integration smoke suite
 drizzle/                   generated SQL migrations
 Dockerfile                 multi-stage production image (turbo prune + pnpm deploy)
@@ -245,6 +245,36 @@ them, so a field a domain needs is added there first.
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
   The web and mobile apps call better-auth's client directly (web's `features/auth/`, mobile's
   `lib/auth-client.ts` and `features/auth/`); rewriting those is the larger part of the job.
+
+## Profile images
+
+The client never names a storage key or sends a file through a JSON route:
+
+1. `POST /v1/users/me/image/upload` takes `{ contentType, contentLength }` (PNG, JPEG, WebP or GIF,
+   at most `USER_IMAGE_MAX_BYTES`, both in `@stack88/schemas`) and answers a signed upload for a
+   key the API picks, `avatars/<userId>/<uuid>.<ext>`. The URL pins the type and exact length.
+2. The client `PUT`s the file to that URL with the returned headers: `/storage` on `LocalDisk`,
+   the bucket itself on `S3Disk`.
+3. `PUT /v1/users/me/image` with `{ key }` checks the key is in the caller's folder and the file is
+   there, sets `image` to `<BETTER_AUTH_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
+   previous file when it was one of ours (an OAuth provider's URL is left alone).
+
+`GET /v1/users/:userId/image/:fileName` streams the file with `serveFile`. It is public like any
+avatar: the random file name is the secret, an `<img>` cannot send the desktop app's bearer token,
+and serving through the API keeps one origin in the web app's `img-src` whatever the disk. Each
+upload has a new name, so responses are `immutable`. The write goes through better-auth
+(`AuthUsersService` in `core/auth`) rather than Drizzle so sessions cached in Redis see the new
+image.
+
+- **S3:** the browser uploads straight to the bucket, so give the bucket a CORS rule allowing `PUT`
+  with `Content-Type` from the web origins, and add the bucket origin to `connect-src` in the web
+  app's CSP (`apps/web/vite.config.ts`).
+- **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind. A bucket
+  lifecycle rule on `avatars/`, or a sweep comparing the folder with `users.image`, is the
+  upgrade path if that matters.
+- **Larger files:** a single signed `PUT` suits images. Video or other large media would use
+  `S3Disk.createMultipartUpload()` (`@nestjs/storage` 1.0): sign each part, then complete the
+  upload, so a dropped connection retries one part rather than the whole file.
 
 ## Official NestJS modules
 
