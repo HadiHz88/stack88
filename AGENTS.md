@@ -145,14 +145,20 @@ hand; it writes the schemas, contract, Nest module and specs and registers them.
 Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at the root:
 `pnpm services:up` starts them, waits until they answer and creates the bucket with its CORS rules
 (`docker/storage-cors.json`); `pnpm services:down` stops them. Storage is S3 in every environment.
-Nothing else in the repo needs Docker.
+Nothing else in the repo needs Docker, apart from the integration tier below.
 
-Tests are **Docker-free and network-free**: Vitest 5 across all workspaces (and Node's built-in test
-runner for `packages/oxlint-config` plugin tests), including an in-process PGlite +
-`NodeAdapter.inject()` smoke suite in `apps/api` (`src/app.smoke.spec.ts`) that runs real Drizzle
-migrations and exercises auth, health probes, versioning, storage signed URLs, mail/i18n, and
-OpenAPI docs without opening sockets or starting containers. Never leave a dev server running after
-verifying something by hand, and bring Docker containers back down with `pnpm services:down`.
+Tests come in two tiers. `pnpm test`, and so `pnpm check`, is **Docker-free and network-free**:
+Vitest 5 across all workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin
+tests), including an in-process PGlite + `NodeAdapter.inject()` smoke suite in `apps/api`
+(`src/app.smoke.spec.ts`) that runs real Drizzle migrations and exercises auth, health probes,
+versioning, storage signed URLs, mail/i18n, and OpenAPI docs without opening sockets or starting
+containers. `pnpm test:integration` runs `apps/api`'s `*.integration.spec.ts` (the `integration`
+Vitest project) against the services `pnpm services:up` starts, for what the smoke suite stands in
+for: Postgres migrations, sessions cached in Redis, presigned uploads to RustFS and its bucket CORS
+rules. It has its own CI job; run it after touching storage, the cache, auth or migrations. Most
+behaviour belongs in the smoke suite; add an integration case only for what PGlite or the in-memory
+disk cannot check. Never leave a dev server running after verifying something by hand, and bring
+Docker containers back down with `pnpm services:down`.
 
 ## Style
 

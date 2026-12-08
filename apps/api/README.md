@@ -44,6 +44,7 @@ src/
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
     users/                 GET /v1/users/me and the profile image (see Profile images)
   app.smoke.spec.ts        Docker-free PGlite + NodeAdapter.inject() integration smoke suite
+  app.integration.spec.ts  the same app against the compose.yaml services (pnpm test:integration)
 drizzle/                   generated SQL migrations
 Dockerfile                 multi-stage production image (turbo prune + pnpm deploy)
 ```
@@ -60,17 +61,19 @@ pnpm --filter @stack88/api db:migrate
 pnpm --filter @stack88/api dev
 ```
 
-| Script            | What it does                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| `dev`             | `nest start --watch` (SWC)                                                                |
-| `build`           | `nest build` (SWC + TypeScript type check)                                                |
-| `start`           | `TZ=UTC NODE_ENV=production node --env-file-if-exists=.env.production.local dist/main.js` |
-| `db:generate`     | diffs `src/database/schema` and writes a migration into `drizzle/`                        |
-| `db:migrate`      | applies pending migrations with `drizzle-kit`                                             |
-| `db:migrate:prod` | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
-| `db:studio`       | opens Drizzle Studio against `DATABASE_URL`                                               |
-| `auth:generate`   | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
-| `email:preview`   | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
+| Script             | What it does                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| `dev`              | `nest start --watch` (SWC)                                                                |
+| `build`            | `nest build` (SWC + TypeScript type check)                                                |
+| `start`            | `TZ=UTC NODE_ENV=production node --env-file-if-exists=.env.production.local dist/main.js` |
+| `db:generate`      | diffs `src/database/schema` and writes a migration into `drizzle/`                        |
+| `db:migrate`       | applies pending migrations with `drizzle-kit`                                             |
+| `db:migrate:prod`  | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
+| `db:studio`        | opens Drizzle Studio against `DATABASE_URL`                                               |
+| `auth:generate`    | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
+| `email:preview`    | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
+| `test`             | the unit tests and the PGlite smoke suite, with no container and no network               |
+| `test:integration` | `*.integration.spec.ts` against Postgres, Redis and RustFS from `pnpm services:up`        |
 
 ## Environment
 
@@ -134,7 +137,8 @@ pnpm --filter @stack88/api dev
   `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
   rules `pnpm services:up` creates from `docker/storage-cors.json`; in production it is AWS S3 or
   any S3-compatible store, given the same rules. The browser talks to the bucket directly, never
-  through this API. Tests swap in `@nestjs/storage`'s `InMemoryDisk`, so they need no container.
+  through this API. The smoke suite swaps in `@nestjs/storage`'s `InMemoryDisk`, so it needs no
+  container; the integration suite uses RustFS itself (see Testing).
 - **Drizzle schema conventions:** One file per domain/aggregate under `src/database/schema/`
   (`users.ts` separate from `auth.ts`), using `uuidPrimaryKey()` and `timestamps()` (`timestamptz`)
   from `schema/columns.ts`, `snake_case` SQL columns and index names (`<table>_<col>_idx`), and
@@ -313,6 +317,26 @@ plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTra
 controllers use, merges better-auth's OpenAPI fragment, exposes the JSON at `/docs-json`, and serves
 a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at
 `/docs`. Disabled in production unless `API_DOCS=true`.
+
+## Testing
+
+Two Vitest projects in `vitest.config.ts`:
+
+- **`unit`** (`pnpm test`, part of `pnpm check`): every `*.spec.ts`, including `app.smoke.spec.ts`,
+  which boots `AppModule` on PGlite with an in-memory cache and `InMemoryDisk`. No Docker, no
+  network, so it runs anywhere in seconds; this is where most API behaviour is tested.
+- **`integration`** (`pnpm test:integration`): `*.integration.spec.ts`, which boots `AppModule`
+  against the Postgres, Redis (`CACHE_PROVIDER=redis`) and RustFS that `pnpm services:up` starts.
+  It migrates a database of its own, `stack88_integration`, and drops it afterwards, so it leaves
+  `stack88_db` alone. It covers what the fakes cannot: Postgres migrations, the session cached in
+  Redis, presigned uploads that RustFS checks against their signature, replacing and removing the
+  stored file, and the bucket's CORS rules from `docker/storage-cors.json`. It has its own CI job.
+
+```sh
+pnpm services:up
+pnpm test:integration
+pnpm services:down
+```
 
 ## Docker
 

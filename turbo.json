@@ -30,6 +30,10 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "test:integration": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "test:gate": {
       "dependsOn": ["^build"],
       "cache": false
