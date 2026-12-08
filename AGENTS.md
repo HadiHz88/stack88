@@ -79,8 +79,9 @@ helpers, and classes into one file — extract them into sibling role-suffixed f
   bootstraps — those use `*.setup.ts`).
 - **`*.config.ts`** — pure NestJS `registerAs` config slices exporting `export type FooConfig =
 ConfigType<typeof fooConfig>`.
-- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui` or React Native
-  `StyleSheet.create(...)` definitions in `apps/mobile`, referencing theme tokens.
+- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui`, React Native
+  `StyleSheet.create(...)` definitions in `apps/mobile`, or React Email inline style objects in
+  `apps/api`, referencing theme tokens.
 - **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
   `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
   `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per file), `PascalCase.tsx` / `PascalCase.astro`
@@ -95,8 +96,8 @@ ConfigType<typeof fooConfig>`.
 - No barrel `index.ts` files inside apps (`oxc/no-barrel-file`), except package public entrypoints
   (`packages/*/src/index.ts`, `packages/contracts/src/client.ts`, the generated
   `packages/ui/src/icons.ts`) and `apps/api/src/database/schema/index.ts`.
-- Named exports everywhere (`import/no-default-export`), except framework-mandated config files and
-  Expo's `App.tsx`.
+- Named exports everywhere (`import/no-default-export`), except framework-mandated config files,
+  Expo's `App.tsx` and React Email templates (`apps/api/src/core/mail/templates/*.email.tsx`).
 
 ## Boundaries (enforced by `pnpm depcruise` and `pnpm lint`)
 
