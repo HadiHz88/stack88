@@ -58,9 +58,10 @@ is the working guide for contributors and coding agents.
 
 - **Node 26** — pinned in `.nvmrc`, enforced by `engines` (`>=26.0.0 <27.0.0`).
 - **pnpm 12** — the version in `packageManager`; Corepack or a global install both work.
-- **Docker**, for the backing services `apps/api` needs — Postgres and Redis. `compose.yaml` at the
-  root defines both; `pnpm services:up` starts them and waits until they answer. Nothing else in the
-  repo needs Docker, and the test suite needs neither service.
+- **Docker**, for the backing services `apps/api` needs — Postgres, Redis and RustFS (S3-compatible
+  storage). `compose.yaml` at the root defines them; `pnpm services:up` starts them, waits until they
+  answer and creates the bucket. Nothing else in the repo needs Docker, and the test suite needs none
+  of the services.
 - **Rust (`rustup`)** only for the Tauri desktop build of `apps/web`; nothing else needs it.
 - **PostgreSQL 16+ and Redis 7+** only if you would rather run them yourself. Homebrew or any local
   server is fine — the API talks to `localhost:5432` and `localhost:6379` either way.
@@ -82,7 +83,7 @@ is the working guide for contributors and coding agents.
 2. Start Postgres/Redis, migrate, and boot:
 
    ```sh
-   pnpm services:up                         # Postgres and Redis, ready when it returns
+   pnpm services:up                         # Postgres, Redis and RustFS, ready when it returns
    pnpm --filter @my-app/api db:migrate
    pnpm dev
    ```
@@ -116,24 +117,24 @@ and clean up any cross-repo references for the app you dropped:
 
 Run these from the repo root.
 
-| Command                             | What it does                                                                      |
-| ----------------------------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`                          | every app in watch mode, and the `schemas`, `contracts`, `i18n`, `ui` and `table` |
-| `pnpm services:up`                  | Postgres and Redis in Docker, returning once both are healthy                     |
-| `pnpm services:down`                | stops them, keeping the database volume                                           |
-| `pnpm services:reset`               | stops them and drops the database volume                                          |
-| `pnpm services:logs`                | follows both containers' logs                                                     |
-| `pnpm build`                        | builds in dependency order, packages before apps                                  |
-| `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)                |
-| `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                                    |
-| `pnpm test`                         | Vitest 5, unit tests only — no database, no network                               |
-| `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                 |
-| `pnpm knip`                         | unused files, exports and dependencies                                            |
-| `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                  |
-| `pnpm kit`                          | code generators, e.g. `pnpm kit generate api-domain blog-posts`                   |
-| `pnpm test:gate`                    | generates into a temp copy of the repo and runs the gate on the result            |
-| `pnpm clean`                        | removes build output                                                              |
-| `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise`         |
+| Command                             | What it does                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`                          | every app in watch mode, and the `schemas`, `contracts`, `i18n`, `ui` and `table`  |
+| `pnpm services:up`                  | Postgres, Redis and RustFS in Docker, returning once healthy and the bucket exists |
+| `pnpm services:down`                | stops them, keeping the database volume                                            |
+| `pnpm services:reset`               | stops them and drops the database volume                                           |
+| `pnpm services:logs`                | follows both containers' logs                                                      |
+| `pnpm build`                        | builds in dependency order, packages before apps                                   |
+| `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)                 |
+| `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                                     |
+| `pnpm test`                         | Vitest 5, unit tests only — no database, no network                                |
+| `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                  |
+| `pnpm knip`                         | unused files, exports and dependencies                                             |
+| `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                   |
+| `pnpm kit`                          | code generators, e.g. `pnpm kit generate api-domain blog-posts`                    |
+| `pnpm test:gate`                    | generates into a temp copy of the repo and runs the gate on the result             |
+| `pnpm clean`                        | removes build output                                                               |
+| `pnpm check`                        | `format:check`, `lint`, `build`, `typecheck`, `test`, `knip`, `depcruise`          |
 
 `pnpm check` is the gate: it is what CI runs, and it must pass before anything is committed.
 

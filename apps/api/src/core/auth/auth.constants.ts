@@ -1,9 +1,6 @@
-import { STORAGE_SIGNED_PATH } from '../../config/configs/storage.constants.js';
-
 export const JSON_BODY_LIMIT = '1mb';
 export const AUTH_CACHE_PREFIX = 'better-auth:';
 export const JSON_CONTENT_TYPE_PATTERN = /^application\/(?:[\w.+-]+\+)?json(?:\s*;|$)/i;
-export const SIGNED_UPLOAD_PREFIX = `/${STORAGE_SIGNED_PATH}`;
 
 export const AUTH_OPENAPI_TAG = 'Auth';
 

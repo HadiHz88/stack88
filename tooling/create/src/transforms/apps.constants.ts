@@ -10,7 +10,7 @@ export const PRETTIER_OVERRIDES = {
 } as const;
 
 export const TURBO_BUILD_ENV = {
-  web: 'VITE_API_URL',
+  web: ['VITE_API_URL', 'VITE_STORAGE_URL'],
   mobile: 'EXPO_PUBLIC_API_URL',
 } as const;
 
@@ -27,7 +27,7 @@ export const API_SERVICE_SCRIPTS = [
   'services:logs',
 ] as const;
 
-export const API_ONLY_PATHS = ['compose.yaml'] as const;
+export const API_ONLY_PATHS = ['compose.yaml', 'docker'] as const;
 
 export const CI_WORKFLOW = '.github/workflows/ci.yml';
 

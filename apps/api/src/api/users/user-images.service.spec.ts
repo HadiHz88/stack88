@@ -15,6 +15,7 @@ vi.mock('../../config/configs/better-auth.config.js', () => ({
 }));
 
 const BASE_URL = 'http://localhost:3000';
+const BUCKET_URL = 'http://localhost:9000/stack88';
 const USER_ID = '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13';
 const FILE_NAME = '0b8e8a0e-4f3a-4c1e-9a52-3f0d2b7c9e11.png';
 const KEY = `avatars/${USER_ID}/${FILE_NAME}`;
@@ -38,7 +39,7 @@ describe('UserImagesService', () => {
 
   beforeEach(() => {
     disk = new InMemoryDisk({
-      signedUrls: { baseUrl: `${BASE_URL}/storage`, keys: ['k'.repeat(32)] },
+      signedUrls: { baseUrl: BUCKET_URL, keys: ['k'.repeat(32)] },
     });
     setImage = vi.fn<AuthUsersService['setImage']>((_id, image) =>
       Promise.resolve({ ...user, image }),
@@ -59,7 +60,7 @@ describe('UserImagesService', () => {
     expect(upload.key).toMatch(new RegExp(`^avatars/${USER_ID}/[0-9a-f-]{36}\\.webp$`));
     expect(upload.method).toBe('PUT');
     expect(upload.headers).toMatchObject({ 'content-type': 'image/webp' });
-    expect(new URL(upload.url).origin).toBe(BASE_URL);
+    expect(upload.url.startsWith(BUCKET_URL)).toBe(true);
     expect(Date.parse(upload.expiresAt)).toBeGreaterThan(Date.now());
   });
 

@@ -24,14 +24,21 @@ function validateWebEnv(mode: string): Plugin {
   };
 }
 
+// ` <origin>` for a CSP source list, or nothing when the value is not a URL.
+function originOf(value: string | undefined): string {
+  const parsed = z.url().safeParse(value);
+  return parsed.success ? ` ${new URL(parsed.data).origin}` : '';
+}
+
 function contentSecurityPolicy(mode: string): Plugin {
   return {
     name: 'stack88-content-security-policy',
     apply: 'build',
     transformIndexHtml() {
-      const { VITE_API_URL } = loadEnv(mode, process.cwd(), 'VITE_');
-      const parsedApiUrl = z.url().safeParse(VITE_API_URL);
-      const apiOrigin = parsedApiUrl.success ? ` ${new URL(parsedApiUrl.data).origin}` : '';
+      const { VITE_API_URL, VITE_STORAGE_URL } = loadEnv(mode, process.cwd(), 'VITE_');
+      const apiOrigin = originOf(VITE_API_URL);
+      // Uploads go from the browser straight to the bucket, not through the API.
+      const storageOrigin = originOf(VITE_STORAGE_URL);
 
       const policy = [
         "default-src 'self'",
@@ -40,7 +47,7 @@ function contentSecurityPolicy(mode: string): Plugin {
         "style-src-elem 'self' 'unsafe-inline'",
         "font-src 'self'",
         `img-src 'self' data:${apiOrigin}`,
-        `connect-src 'self'${apiOrigin}`,
+        `connect-src 'self'${apiOrigin}${storageOrigin}`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

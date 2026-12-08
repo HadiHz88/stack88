@@ -60,7 +60,7 @@
   },
   "start": {
     "heading": "Start a project",
-    "body": "You need Node 26 and pnpm 12. Docker runs Postgres and Redis once you keep the API.",
+    "body": "You need Node 26 and pnpm 12. Docker runs Postgres, Redis and RustFS once you keep the API.",
     "readme": "Read the setup guide"
   }
 }

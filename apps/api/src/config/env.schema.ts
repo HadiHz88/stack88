@@ -9,6 +9,8 @@ const optional = z
   .optional()
   .transform((value) => (value !== undefined && value.trim() !== '' ? value.trim() : undefined));
 
+const required = z.string().trim().min(1);
+
 const optionalBoolean = optional.pipe(
   z
     .enum(['true', 'false'])
@@ -90,12 +92,10 @@ export const envSchema = z
     EMAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
     EMAIL_FROM: optionalEmail,
     RESEND_API_KEY: optional,
-    STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
-    STORAGE_LOCAL_DIR: z.string().min(1).default('.storage'),
-    S3_BUCKET: optional,
-    S3_REGION: optional,
-    S3_ACCESS_KEY_ID: optional,
-    S3_SECRET_ACCESS_KEY: optional,
+    S3_BUCKET: required,
+    S3_REGION: required,
+    S3_ACCESS_KEY_ID: required,
+    S3_SECRET_ACCESS_KEY: required,
     S3_ENDPOINT: optionalUrl,
     CACHE_PROVIDER: z.enum(['memory', 'redis']).default('memory'),
     REDIS_URL: optionalRedisUrl,
@@ -122,13 +122,6 @@ export const envSchema = z
 
     if (value.EMAIL_PROVIDER === 'resend') {
       requireAll(['EMAIL_FROM', 'RESEND_API_KEY'], 'EMAIL_PROVIDER is "resend"');
-    }
-
-    if (value.STORAGE_PROVIDER === 's3') {
-      requireAll(
-        ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'],
-        'STORAGE_PROVIDER is "s3"',
-      );
     }
 
     if (value.CACHE_PROVIDER === 'redis') {

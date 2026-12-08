@@ -25,7 +25,7 @@ src/
     interceptors/          RequestLoggingInterceptor (structured log params)
     mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
     pipes/                 global I18nStandardSchemaValidationPipe with localized issues
-    storage/               AppStorageModule (@nestjs/storage: LocalDisk signed URLs / S3Disk)
+    storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod)
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (password, email codes, magic links, 2FA, passkeys, admin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
@@ -55,7 +55,7 @@ capabilities from `core/` or `@nestjs/*`, never vendor wrappers), and `core/` ma
 
 ```sh
 cp .env.example .env         # then set BETTER_AUTH_SECRET
-pnpm services:up             # from the repo root: Postgres and Redis in Docker
+pnpm services:up             # from the repo root: Postgres, Redis and RustFS in Docker
 pnpm --filter @stack88/api db:migrate
 pnpm --filter @stack88/api dev
 ```
@@ -97,13 +97,11 @@ pnpm --filter @stack88/api dev
 | `EMAIL_PROVIDER`          | `log` \| `resend`, defaults to `log`                                         |
 | `EMAIL_FROM`              | required when `EMAIL_PROVIDER=resend`                                        |
 | `RESEND_API_KEY`          | required when `EMAIL_PROVIDER=resend`                                        |
-| `STORAGE_PROVIDER`        | `local` \| `s3`, defaults to `local`                                         |
-| `STORAGE_LOCAL_DIR`       | local disk root for `@nestjs/storage`, defaults to `.storage`                |
-| `S3_BUCKET`               | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_REGION`               | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_ACCESS_KEY_ID`        | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_SECRET_ACCESS_KEY`    | required when `STORAGE_PROVIDER=s3`                                          |
-| `S3_ENDPOINT`             | optional S3-compatible endpoint (R2, MinIO, Tigris, Backblaze B2)            |
+| `S3_BUCKET`               | required; `.env.example` points at RustFS                                    |
+| `S3_REGION`               | required; `.env.example` points at RustFS                                    |
+| `S3_ACCESS_KEY_ID`        | required; `.env.example` points at RustFS                                    |
+| `S3_SECRET_ACCESS_KEY`    | required; `.env.example` points at RustFS                                    |
+| `S3_ENDPOINT`             | S3-compatible endpoint (RustFS locally, R2, MinIO, Tigris); blank for AWS    |
 | `CACHE_PROVIDER`          | `memory` \| `redis`, defaults to `memory`                                    |
 | `REDIS_URL`               | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
 
@@ -114,7 +112,7 @@ pnpm --filter @stack88/api dev
   `express` remains a direct dependency only because `@thallesp/nestjs-better-auth` requires it for
   its body parser middleware.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
-  (`VersioningType.URI`), while `/health`, `/health/live`, `/storage`, `/api/auth/*`, and `/docs`
+  (`VersioningType.URI`), while `/health`, `/health/live`, `/api/auth/*`, and `/docs`
   stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated)
   and NestJS 12.6's built-in `useSecurityHeaders()` (`x-content-type-options: nosniff`,
   `referrer-policy: no-referrer`, `x-frame-options: DENY`, `strict-transport-security` in
@@ -132,10 +130,11 @@ pnpm --filter @stack88/api dev
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
   `@nestjs/i18n`, resolving the request's `Accept-Language` header). Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
-- **Local signed storage URLs:** When `STORAGE_PROVIDER=local`, `LocalDisk` signs URLs with an
-  HMAC key derived from `BETTER_AUTH_SECRET`, and `StorageSignedController` serves `GET`/`PUT`
-  `/storage` via `serveSignedUrl` and `receiveSignedUpload` — matching `S3Disk` presigned URLs
-  without needing S3 locally.
+- **Object storage is S3 everywhere:** `S3Disk` presigns uploads and downloads against
+  `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
+  rules `pnpm services:up` creates from `docker/storage-cors.json`; in production it is AWS S3 or
+  any S3-compatible store, given the same rules. The browser talks to the bucket directly, never
+  through this API. Tests swap in `@nestjs/storage`'s `InMemoryDisk`, so they need no container.
 - **Drizzle schema conventions:** One file per domain/aggregate under `src/database/schema/`
   (`users.ts` separate from `auth.ts`), using `uuidPrimaryKey()` and `timestamps()` (`timestamptz`)
   from `schema/columns.ts`, `snake_case` SQL columns and index names (`<table>_<col>_idx`), and
@@ -239,8 +238,7 @@ them, so a field a domain needs is added there first.
   `banReason` and `banExpires` on `users` and `impersonatedBy` on `sessions` (the `admin()`
   plugin), and `twoFactorEnabled` on `users` (the `twoFactor()` plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
-  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables (also the key behind
-  local signed storage URLs), `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
+  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and the auth cases in `app.smoke.spec.ts`. A replacement keeps
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
   The web and mobile apps call better-auth's client directly (web's `features/auth/`, mobile's
@@ -253,8 +251,7 @@ The client never names a storage key or sends a file through a JSON route:
 1. `POST /v1/users/me/image/upload` takes `{ contentType, contentLength }` (PNG, JPEG, WebP or GIF,
    at most `USER_IMAGE_MAX_BYTES`, both in `@stack88/schemas`) and answers a signed upload for a
    key the API picks, `avatars/<userId>/<uuid>.<ext>`. The URL pins the type and exact length.
-2. The client `PUT`s the file to that URL with the returned headers: `/storage` on `LocalDisk`,
-   the bucket itself on `S3Disk`.
+2. The client `PUT`s the file straight to the bucket with the returned headers.
 3. `PUT /v1/users/me/image` with `{ key }` checks the key is in the caller's folder and the file is
    there, sets `image` to `<BETTER_AUTH_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
    previous file when it was one of ours (an OAuth provider's URL is left alone).
@@ -268,9 +265,10 @@ upload has a new name, so responses are `immutable`. The write goes through bett
 (`AuthUsersService` in `core/auth`) rather than Drizzle so sessions cached in Redis see the new
 image.
 
-- **S3:** the browser uploads straight to the bucket, so give the bucket a CORS rule allowing `PUT`
-  with `Content-Type` from the web origins, and add the bucket origin to `connect-src` in the web
-  app's CSP (`apps/web/vite.config.ts`).
+- **CORS and CSP:** the browser uploads straight to the bucket, so a production bucket needs the
+  rules in `docker/storage-cors.json` with its own web origins
+  (`aws s3api put-bucket-cors --bucket <name> --cors-configuration file://docker/storage-cors.json`),
+  and the web build needs the bucket's origin in `VITE_STORAGE_URL`.
 - **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind. A bucket
   lifecycle rule on `avatars/`, or a sweep comparing the folder with `users.image`, is the
   upgrade path if that matters.
@@ -285,7 +283,7 @@ image.
 | Database      | `@nestjs/drizzle`       | Postgres via `DATABASE_URL`                 | Postgres (`@InjectDrizzle()`)           |
 | Cache         | `@nestjs/cache-manager` | in-memory Keyv (`CACHE_MANAGER`)            | `@keyv/redis` (`createKeyvNonBlocking`) |
 | Mail          | `@nestjs/mail`          | `LogMailTransport` (`Mailer`)               | `ResendTransport`                       |
-| Storage       | `@nestjs/storage`       | `LocalDisk` under `STORAGE_LOCAL_DIR`       | `S3Disk` (AWS / R2 / MinIO / B2)        |
+| Storage       | `@nestjs/storage`       | `S3Disk` on the RustFS container            | `S3Disk` (AWS / R2 / Tigris / B2)       |
 | i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@stack88/i18n`   | same, `missingKey: 'fallback'`          |
 | Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
 | Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |

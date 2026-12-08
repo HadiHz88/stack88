@@ -10,6 +10,8 @@ RUN npx --yes "turbo@$(node -p 'require("./package.json").devDependencies.turbo.
 FROM base AS build
 ARG VITE_API_URL
 ENV VITE_API_URL=${VITE_API_URL}
+ARG VITE_STORAGE_URL
+ENV VITE_STORAGE_URL=${VITE_STORAGE_URL}
 WORKDIR /repo
 COPY --from=prune /repo/out/json/ .
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
