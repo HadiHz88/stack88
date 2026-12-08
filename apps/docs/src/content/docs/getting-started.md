@@ -7,7 +7,7 @@ order: 2
 
 ## Requirements
 
-- **Node 24.** The version is pinned in `.nvmrc` and enforced by `engines`.
+- **Node 26.** The version is pinned in `.nvmrc` and enforced by `engines`.
 - **pnpm 12.** Corepack or a global install both work.
 - **Docker**, if you keep the API. It runs Postgres and Redis; nothing else needs it, and the tests
   need neither.
