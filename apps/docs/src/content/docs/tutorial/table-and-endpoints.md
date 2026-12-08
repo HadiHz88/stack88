@@ -184,9 +184,10 @@ The generated test fakes `select().from()`. The service now chains `.where().ord
 
 ```ts title="apps/api/src/api/notes/notes.service.spec.ts"
 import { NotFoundException } from '@nestjs/common';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import { Test } from '@nestjs/testing';
 import { describe, expect, it } from 'vitest';
 
-import type { DrizzleDb } from '../../database/database.types.js';
 import { NotesService } from './notes.service.js';
 
 const userId = '0b8e2f4a-6c1d-4e3b-9a7f-1d2c3b4a5e6f';
@@ -200,18 +201,24 @@ const row = {
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 };
 
-function fakeDb(rows: (typeof row)[]): DrizzleDb {
+async function createService(rows: (typeof row)[]): Promise<NotesService> {
   const returning = () => Promise.resolve(rows);
-
-  return {
+  const db = {
     select: () => ({ from: () => ({ where: () => ({ orderBy: () => Promise.resolve(rows) }) }) }),
     delete: () => ({ where: () => ({ returning }) }),
-  } as unknown as DrizzleDb;
+  };
+  const moduleRef = await Test.createTestingModule({
+    providers: [NotesService, { provide: getDrizzleToken(), useValue: db }],
+  }).compile();
+
+  return moduleRef.get(NotesService);
 }
 
 describe('NotesService', () => {
   it('returns rows in the shape of the shared schema', async () => {
-    await expect(new NotesService(fakeDb([row])).list(userId)).resolves.toEqual([
+    const service = await createService([row]);
+
+    await expect(service.list(userId)).resolves.toEqual([
       {
         id: row.id,
         title: 'Groceries',
@@ -223,15 +230,15 @@ describe('NotesService', () => {
   });
 
   it('throws NotFoundException when no note of the user matches', async () => {
-    await expect(new NotesService(fakeDb([])).remove(userId, row.id)).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    const service = await createService([]);
+
+    await expect(service.remove(userId, row.id)).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 ```
 
 The expected response has no `userId`: the test pins down that the mapper keeps it private. The
-real queries run against PGlite in the smoke suite, on the
+real queries run against PGlite in an e2e test, on the
 [last page](/docs/tutorial/tests-and-the-gate/).
 
 ## The controller

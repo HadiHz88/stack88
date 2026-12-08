@@ -43,13 +43,24 @@ import { BlogPostsService } from './blog-posts.service.js';
 })
 export class BlogPostsModule {}
 ",
-  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { describe, expect, it } from 'vitest';
+  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { Test } from '@nestjs/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { BlogPostsService } from './blog-posts.service.js';
 
 describe('BlogPostsService', () => {
+  let service: BlogPostsService;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [BlogPostsService],
+    }).compile();
+
+    service = moduleRef.get(BlogPostsService);
+  });
+
   it('starts with no blog posts', () => {
-    expect(new BlogPostsService().list()).toEqual([]);
+    expect(service.list()).toEqual([]);
   });
 });
 ",
@@ -175,9 +186,10 @@ import { BlogPostsService } from './blog-posts.service.js';
 })
 export class BlogPostsModule {}
 ",
-  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { describe, expect, it } from 'vitest';
+  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { getDrizzleToken } from '@nestjs/drizzle';
+import { Test } from '@nestjs/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { DrizzleDb } from '../../database/database.types.js';
 import { BlogPostsService } from './blog-posts.service.js';
 
 const row = {
@@ -187,11 +199,25 @@ const row = {
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 };
 
-const db = { select: () => ({ from: () => Promise.resolve([row]) }) } as unknown as DrizzleDb;
-
 describe('BlogPostsService', () => {
+  let service: BlogPostsService;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        BlogPostsService,
+        {
+          provide: getDrizzleToken(),
+          useValue: { select: () => ({ from: () => Promise.resolve([row]) }) },
+        },
+      ],
+    }).compile();
+
+    service = moduleRef.get(BlogPostsService);
+  });
+
   it('returns rows in the shape of the shared schema', async () => {
-    await expect(new BlogPostsService(db).list()).resolves.toEqual([
+    await expect(service.list()).resolves.toEqual([
       {
         id: row.id,
         name: 'Example',

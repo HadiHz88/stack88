@@ -57,13 +57,24 @@ export class ${domain.pascal}Service {
 }
 
 export function domainServiceSpecTemplate({ domain }: ApiDomainNames): string {
-  return `import { describe, expect, it } from 'vitest';
+  return `import { Test } from '@nestjs/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ${domain.pascal}Service } from './${domain.kebab}.service.js';
 
 describe('${domain.pascal}Service', () => {
+  let service: ${domain.pascal}Service;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [${domain.pascal}Service],
+    }).compile();
+
+    service = moduleRef.get(${domain.pascal}Service);
+  });
+
   it('starts with no ${domain.words}', () => {
-    expect(new ${domain.pascal}Service().list()).toEqual([]);
+    expect(service.list()).toEqual([]);
   });
 });
 `;
