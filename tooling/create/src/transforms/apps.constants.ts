@@ -55,8 +55,12 @@ export const CI_SNIPPETS = {
       - name: Start services
         run: pnpm services:up
 
-      - name: Migrate
-        run: pnpm --filter @stack88/api db:migrate
+      # The suite migrates a database of its own; this runs the production migrator that deploys
+      # use, \`dist/database/migrate.js\`, which no test imports.
+      - name: Migrate with the production migrator
+        run: |
+          pnpm exec turbo run build --filter=@stack88/api
+          pnpm --filter @stack88/api db:migrate:prod
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/stack88_db
 
