@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.10.0](https://github.com/HadiHz88/stack88/compare/v0.9.0...v0.10.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* run storage on S3 everywhere, with RustFS locally ([#84](https://github.com/HadiHz88/stack88/issues/84))
+
+### Features
+
+* **api:** render auth emails with react email ([#82](https://github.com/HadiHz88/stack88/issues/82)) ([8a9a46f](https://github.com/HadiHz88/stack88/commit/8a9a46fc7b1a576639f8c07aad1e0ac0cbf8cafd))
+* run storage on S3 everywhere, with RustFS locally ([#84](https://github.com/HadiHz88/stack88/issues/84)) ([38676d2](https://github.com/HadiHz88/stack88/commit/38676d28dbb526d72840238dc88be53ff691275d))
+* **web:** let users change their profile image ([#83](https://github.com/HadiHz88/stack88/issues/83)) ([271d52e](https://github.com/HadiHz88/stack88/commit/271d52ec847224b058a8502a73ef0300b94f3fb3))
+
+
+### Bug Fixes
+
+* **api:** send each auth email once when the mailer retries ([eed8feb](https://github.com/HadiHz88/stack88/commit/eed8feb198ac60fb3c83e9942df7e5204536bfd3))
+
 ## [0.9.0](https://github.com/HadiHz88/stack88/compare/v0.8.0...v0.9.0) (2026-12-08)
 
 
