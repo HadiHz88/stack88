@@ -1,0 +1,134 @@
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { InMemoryDisk } from '@nestjs/storage';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
+
+import type { BetterAuthConfig } from '../../config/configs/better-auth.config.js';
+import type { AuthUsersService } from '../../core/auth/auth-users.service.js';
+import type { SessionUser } from '../../core/auth/auth.types.js';
+import { UserImagesService } from './user-images.service.js';
+
+// The real slice parses process.env on import, and tests run without a .env.
+vi.mock('../../config/configs/better-auth.config.js', () => ({
+  betterAuthConfig: { KEY: 'CONFIGURATION(betterAuth)' },
+}));
+
+const BASE_URL = 'http://localhost:3000';
+const USER_ID = '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13';
+const FILE_NAME = '0b8e8a0e-4f3a-4c1e-9a52-3f0d2b7c9e11.png';
+const KEY = `avatars/${USER_ID}/${FILE_NAME}`;
+const PREVIOUS_KEY = `avatars/${USER_ID}/9d1c2b3a-4e5f-4a6b-8c7d-0e1f2a3b4c5d.jpg`;
+
+const user: SessionUser = {
+  id: USER_ID,
+  email: 'ada@example.com',
+  name: 'Ada Lovelace',
+  emailVerified: true,
+  image: null,
+  role: 'user',
+  createdAt: new Date('2026-08-25T10:00:00.000Z'),
+  updatedAt: new Date('2026-08-25T10:00:00.000Z'),
+};
+
+describe('UserImagesService', () => {
+  let disk: InMemoryDisk;
+  let setImage: ReturnType<typeof vi.fn<AuthUsersService['setImage']>>;
+  let service: UserImagesService;
+
+  beforeEach(() => {
+    disk = new InMemoryDisk({
+      signedUrls: { baseUrl: `${BASE_URL}/storage`, keys: ['k'.repeat(32)] },
+    });
+    setImage = vi.fn<AuthUsersService['setImage']>((_id, image) =>
+      Promise.resolve({ ...user, image }),
+    );
+    service = new UserImagesService(
+      disk,
+      { setImage } as unknown as AuthUsersService,
+      { baseURL: BASE_URL } as BetterAuthConfig,
+    );
+  });
+
+  it('signs an upload under a key it picks in the user’s folder', async () => {
+    const upload = await service.createUpload(USER_ID, {
+      contentType: 'image/webp',
+      contentLength: 2048,
+    });
+
+    expect(upload.key).toMatch(new RegExp(`^avatars/${USER_ID}/[0-9a-f-]{36}\\.webp$`));
+    expect(upload.method).toBe('PUT');
+    expect(upload.headers).toMatchObject({ 'content-type': 'image/webp' });
+    expect(new URL(upload.url).origin).toBe(BASE_URL);
+    expect(Date.parse(upload.expiresAt)).toBeGreaterThan(Date.now());
+  });
+
+  it('sets the image to a stable API URL and deletes the one it replaces', async () => {
+    await disk.put(KEY, Buffer.from('png'), { contentType: 'image/png' });
+    await disk.put(PREVIOUS_KEY, Buffer.from('jpg'), { contentType: 'image/jpeg' });
+    const previousUrl = `${BASE_URL}/v1/users/${USER_ID}/image/${PREVIOUS_KEY.split('/').at(-1)}`;
+
+    const updated = await service.update({ ...user, image: previousUrl }, KEY);
+
+    expect(setImage).toHaveBeenCalledWith(
+      USER_ID,
+      `${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`,
+    );
+    expect(updated.image).toBe(`${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`);
+    expect(disk.keys()).toEqual([KEY]);
+  });
+
+  it('leaves an image it did not issue alone', async () => {
+    await disk.put(KEY, Buffer.from('png'), { contentType: 'image/png' });
+
+    await service.update({ ...user, image: 'https://lh3.example.com/a/photo.jpg' }, KEY);
+
+    expect(disk.keys()).toEqual([KEY]);
+  });
+
+  it('refuses a key outside the user’s folder', async () => {
+    const otherKey = `avatars/1e2d3c4b-5a69-4788-97a6-b5c4d3e2f100/${FILE_NAME}`;
+    await disk.put(otherKey, Buffer.from('png'), { contentType: 'image/png' });
+
+    await expect(service.update(user, otherKey)).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.update(user, `${KEY}/../x.png`)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(setImage).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 when nothing was uploaded under the key', async () => {
+    await expect(service.update(user, KEY)).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('deletes and refuses a stored file that is not an image or too large', async () => {
+    await disk.put(KEY, Buffer.from('<svg/>'), { contentType: 'image/svg+xml' });
+    await expect(service.update(user, KEY)).rejects.toBeInstanceOf(BadRequestException);
+
+    await disk.put(KEY, Buffer.alloc(USER_IMAGE_MAX_BYTES + 1), { contentType: 'image/png' });
+    await expect(service.update(user, KEY)).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(disk.keys()).toEqual([]);
+    expect(setImage).not.toHaveBeenCalled();
+  });
+
+  it('clears the image and deletes the file it pointed to', async () => {
+    await disk.put(KEY, Buffer.from('png'), { contentType: 'image/png' });
+    const image = `${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`;
+
+    const updated = await service.remove({ ...user, image });
+
+    expect(setImage).toHaveBeenCalledWith(USER_ID, null);
+    expect(updated.image).toBeNull();
+    expect(disk.keys()).toEqual([]);
+  });
+
+  it('clears an image it did not issue without touching storage', async () => {
+    await disk.put(KEY, Buffer.from('png'), { contentType: 'image/png' });
+
+    await service.remove({ ...user, image: 'https://lh3.example.com/a/photo.jpg' });
+
+    expect(setImage).toHaveBeenCalledWith(USER_ID, null);
+    expect(disk.keys()).toEqual([KEY]);
+  });
+});

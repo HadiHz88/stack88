@@ -14,7 +14,7 @@ export function AdminUserIdentity({ user, isCurrentUser }: Props) {
 
   return (
     <div className="flex items-center gap-3">
-      <Avatar name={user.name} />
+      <Avatar name={user.name} src={user.image} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Text className="truncate" variant="label">

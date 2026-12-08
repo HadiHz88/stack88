@@ -31,7 +31,7 @@ function contentSecurityPolicy(mode: string): Plugin {
     transformIndexHtml() {
       const { VITE_API_URL } = loadEnv(mode, process.cwd(), 'VITE_');
       const parsedApiUrl = z.url().safeParse(VITE_API_URL);
-      const connectOrigin = parsedApiUrl.success ? ` ${new URL(parsedApiUrl.data).origin}` : '';
+      const apiOrigin = parsedApiUrl.success ? ` ${new URL(parsedApiUrl.data).origin}` : '';
 
       const policy = [
         "default-src 'self'",
@@ -39,8 +39,8 @@ function contentSecurityPolicy(mode: string): Plugin {
         "style-src 'self'",
         "style-src-elem 'self' 'unsafe-inline'",
         "font-src 'self'",
-        "img-src 'self' data:",
-        `connect-src 'self'${connectOrigin}`,
+        `img-src 'self' data:${apiOrigin}`,
+        `connect-src 'self'${apiOrigin}`,
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

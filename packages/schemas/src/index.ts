@@ -13,6 +13,23 @@ export type { AuthConfig, AuthMethod, EmailVerificationMode } from './auth-confi
 export { ERROR_CODES } from './error.constants.js';
 export { apiErrorSchema } from './error.schema.js';
 export type { ApiErrorBody, ErrorCode, ValidationError } from './error.types.js';
+export {
+  USER_IMAGE_CONTENT_TYPES,
+  USER_IMAGE_KEY_MAX_LENGTH,
+  USER_IMAGE_MAX_BYTES,
+} from './user-image.constants.js';
+export {
+  userImageContentTypeSchema,
+  userImageUpdateSchema,
+  userImageUploadRequestSchema,
+  userImageUploadSchema,
+} from './user-image.schema.js';
+export type {
+  UserImageContentType,
+  UserImageUpdate,
+  UserImageUpload,
+  UserImageUploadRequest,
+} from './user-image.types.js';
 export { USER_NAME_MAX_LENGTH, USER_NAME_MIN_LENGTH } from './user.constants.js';
 export { userSchema } from './user.schema.js';
 export type { User } from './user.types.js';

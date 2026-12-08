@@ -13,6 +13,7 @@ import { CacheKvService } from '../cache/cache-kv.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { isJsonRequest } from './auth-body-parser.utils.js';
 import { createAuthSecondaryStorage } from './auth-secondary-storage.factory.js';
+import { AuthUsersService } from './auth-users.service.js';
 import { JSON_BODY_LIMIT } from './auth.constants.js';
 
 @Module({
@@ -47,6 +48,7 @@ import { JSON_BODY_LIMIT } from './auth.constants.js';
       }),
     }),
   ],
-  exports: [AuthModule],
+  providers: [AuthUsersService],
+  exports: [AuthModule, AuthUsersService],
 })
 export class AppAuthModule {}

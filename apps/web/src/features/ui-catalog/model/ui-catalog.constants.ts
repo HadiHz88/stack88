@@ -91,7 +91,7 @@ export const SEGMENT_OPTIONS = ['day', 'week', 'month'] as const;
 
 export const ICON_WEIGHTS = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const;
 
-export const AVATAR_SIZES = ['sm', 'md', 'lg'] as const;
+export const AVATAR_SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 
 export const AVATAR_NAMES = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing'] as const;
 
