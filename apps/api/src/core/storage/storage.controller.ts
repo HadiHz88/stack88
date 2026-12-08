@@ -1,7 +1,6 @@
 import {
   Controller,
   Get,
-  NotFoundException,
   Put,
   Req,
   Res,
@@ -10,7 +9,6 @@ import {
 } from '@nestjs/common';
 import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 import {
-  LocalDisk,
   receiveSignedUpload,
   serveSignedUrl,
   StorageDisk,
@@ -35,10 +33,6 @@ export class StorageSignedController {
     @Req() req: NodeRequest,
     @Res({ passthrough: true }) res: NodeResponse,
   ): Promise<StreamableFile | undefined> {
-    if (!(this.disk instanceof LocalDisk)) {
-      throw new NotFoundException();
-    }
-
     return serveSignedUrl(this.disk, { req, res });
   }
 
@@ -47,10 +41,6 @@ export class StorageSignedController {
     @Req() req: NodeRequest,
     @Res({ passthrough: true }) res: NodeResponse,
   ): Promise<StorageWriteResult> {
-    if (!(this.disk instanceof LocalDisk)) {
-      throw new NotFoundException();
-    }
-
     return receiveSignedUpload(this.disk, { req, res, maxSize: MAX_SIGNED_UPLOAD_BYTES });
   }
 }
