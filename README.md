@@ -191,7 +191,9 @@ code with `kit` into a temp copy of the repo and runs the gate on it; it stays o
 because it takes about a minute. A ninth, `test:integration`, runs `pnpm services:up`, applies the
 migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:integration`, the second test tier: `apps/api`
 against real Postgres, Redis and RustFS, for what PGlite and an in-memory disk cannot check, such as
-presigned upload signatures and the bucket's CORS rules.
+presigned upload signatures and the bucket's CORS rules. A pull request whose head is `dev` or `master` (a
+promotion or a back-merge) skips these jobs: the push run on the same commit already reports them,
+and GitHub counts the skipped ones as passed.
 
 `.github/workflows/pr-title.yml` checks that a pull request title is a conventional commit, since
 the squash merge turns it into the commit on the target branch. `.github/dependabot.yml` opens
