@@ -36,7 +36,20 @@
     "title": "Your profile",
     "memberSince": "Member since {date}",
     "role": "Role: {role}",
-    "loadError": "Your profile could not be loaded."
+    "loadError": "Your profile could not be loaded.",
+    "image": {
+      "title": "Profile photo",
+      "hint": "PNG, JPEG, WebP or GIF, up to {size} MB.",
+      "upload": "Upload photo",
+      "replace": "Change photo",
+      "uploading": "Uploading…",
+      "saved": "Profile photo updated.",
+      "errors": {
+        "type": "Choose a PNG, JPEG, WebP or GIF image.",
+        "size": "Choose an image of {size} MB or less.",
+        "upload": "The photo could not be uploaded. Try again."
+      }
+    }
   },
   "table": {
     "search": "Search…",

@@ -36,7 +36,20 @@
     "title": "Votre profil",
     "memberSince": "Membre depuis le {date}",
     "role": "Rôle : {role}",
-    "loadError": "Impossible de charger votre profil."
+    "loadError": "Impossible de charger votre profil.",
+    "image": {
+      "title": "Photo de profil",
+      "hint": "PNG, JPEG, WebP ou GIF, {size} Mo maximum.",
+      "upload": "Ajouter une photo",
+      "replace": "Changer de photo",
+      "uploading": "Envoi…",
+      "saved": "Photo de profil mise à jour.",
+      "errors": {
+        "type": "Choisissez une image PNG, JPEG, WebP ou GIF.",
+        "size": "Choisissez une image de {size} Mo maximum.",
+        "upload": "La photo n'a pas pu être envoyée. Réessayez."
+      }
+    }
   },
   "table": {
     "search": "Rechercher…",
