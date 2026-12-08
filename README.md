@@ -56,7 +56,7 @@ is the working guide for contributors and coding agents.
 
 ## Prerequisites
 
-- **Node 24** — pinned in `.nvmrc`, enforced by `engines` (`>=24.0.0 <25.0.0`).
+- **Node 26** — pinned in `.nvmrc`, enforced by `engines` (`>=26.0.0 <27.0.0`).
 - **pnpm 12** — the version in `packageManager`; Corepack or a global install both work.
 - **Docker**, for the backing services `apps/api` needs — Postgres and Redis. `compose.yaml` at the
   root defines both; `pnpm services:up` starts them and waits until they answer. Nothing else in the
