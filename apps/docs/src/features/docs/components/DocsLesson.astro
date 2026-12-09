@@ -1,0 +1,272 @@
+---
+import { buttonVariants } from '@stack88/ui';
+import {
+  ArrowCounterClockwiseIcon,
+  InfoIcon,
+  LightbulbIcon,
+  PauseIcon,
+  PlayIcon,
+  WarningIcon,
+} from '@stack88/ui/icons';
+
+import ArrowIcon from '~/components/ArrowIcon.astro';
+import Prose from '~/components/Prose.astro';
+import {
+  lessonCameras,
+  lessonViewBox,
+  renderLessonFrame,
+  stepCamera,
+} from '~/features/docs/lesson-scene.utils';
+import { inlineCode } from '~/features/docs/lesson-text.utils';
+import type { Lesson } from '~/features/docs/lesson.types';
+import { getMessages } from '~/i18n/messages.utils';
+import { formatViewBox, isoDefs, isoGrid } from '~/lib/iso/iso-scene.utils';
+
+type Props = {
+  lesson: Lesson;
+};
+
+const { lesson } = Astro.props;
+
+const t = getMessages('en');
+const firstCamera = stepCamera(lessonCameras(lesson), 0);
+const firstFrame = renderLessonFrame(lesson, { step: 0, elapsed: 0, still: true });
+// Escaped so no lesson text can close the script element that carries it.
+const spec = JSON.stringify(lesson).replaceAll('<', String.raw`<`);
+
+const calloutIcons = { tip: LightbulbIcon, note: InfoIcon, warn: WarningIcon };
+const control = [
+  'group grid size-8 cursor-pointer place-items-center rounded-md border border-line bg-surface text-muted shadow-ledge-sm',
+  'transition-colors duration-150 ease-press hover:text-ink',
+  'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
+];
+---
+
+<section aria-labelledby="lesson-title" class="lesson mt-10" data-lesson>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 class="font-display text-xl font-semibold tracking-tight" id="lesson-title">
+      {lesson.title}
+    </h2>
+    <p class="text-sm text-muted">{t['docs:lesson.label']()}</p>
+  </div>
+
+  <figure class="iso-stage relative mt-4 overflow-hidden rounded-lg border border-line shadow-ledge-sm">
+    <div class="overflow-x-auto">
+      <svg
+        aria-label={lesson.caption}
+        class="block w-full min-w-120"
+        data-lesson-stage
+        role="img"
+        viewBox={formatViewBox(firstCamera)}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs set:html={isoDefs()} />
+        <g set:html={isoGrid(lessonViewBox(lesson))} />
+        <g data-lesson-scene set:html={firstFrame} />
+      </svg>
+    </div>
+    <div class="absolute end-2.5 top-2.5 flex gap-1.5" data-lesson-controls hidden>
+      <button
+        aria-label={t['docs:lesson.pause']()}
+        aria-pressed="false"
+        class:list={control}
+        data-lesson-pause
+        type="button"
+      >
+        <PauseIcon aria-hidden="true" className="size-4 group-aria-pressed:hidden" weight="fill" />
+        <PlayIcon
+          aria-hidden="true"
+          className="hidden size-4 group-aria-pressed:block"
+          weight="fill"
+        />
+      </button>
+      <button
+        aria-label={t['docs:lesson.replay']()}
+        class:list={control}
+        data-lesson-replay
+        type="button"
+      >
+        <ArrowCounterClockwiseIcon aria-hidden="true" className="size-4" weight="bold" />
+      </button>
+    </div>
+  </figure>
+
+  <div
+    aria-label={t['docs:lesson.steps']()}
+    class="relative mt-3 flex gap-1.5 overflow-x-auto p-0.5 pb-1.5"
+    data-lesson-tabs
+    hidden
+    role="group"
+  >
+    {lesson.steps.map((step, index) => (
+      <button class="lesson-tab group" data-lesson-tab type="button">
+        <span class="lesson-tab-number">{index + 1}</span>
+        {step.short}
+      </button>
+    ))}
+  </div>
+
+  <ol aria-live="polite" class="lesson-steps mt-5 max-w-prose">
+    {lesson.steps.map((step) => {
+      const CalloutIcon = step.callout && calloutIcons[step.callout.kind];
+      return (
+        <li data-lesson-step>
+          <h3 class="font-display text-lg font-semibold tracking-tight text-ink">{step.title}</h3>
+          <Prose class="mt-2.5">
+            {step.body.map((paragraph) => (
+              <p set:html={inlineCode(paragraph)} />
+            ))}
+          </Prose>
+          {step.callout && CalloutIcon && (
+            <Prose class="mt-4 flex gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 shadow-ledge-sm">
+              <CalloutIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+              <p>
+                <span class="sr-only">{t[`docs:lesson.callout.${step.callout.kind}`]()}: </span>
+                <Fragment set:html={inlineCode(step.callout.text)} />
+              </p>
+            </Prose>
+          )}
+          {step.changes.length > 0 && (
+            <div class="mt-4">
+              <p class="text-xs font-semibold tracking-wide text-muted uppercase">
+                {t['docs:lesson.changes']()}
+              </p>
+              <ul class="mt-2 space-y-1.5 text-sm">
+                {step.changes.map(([sign, text]) => (
+                  <li class="flex gap-2.5">
+                    <span class="lesson-change" data-sign={sign}>
+                      {sign}
+                    </span>
+                    <Prose class="leading-6">
+                      <span set:html={inlineCode(text)} />
+                    </Prose>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+
+  <div class="mt-6 flex max-w-prose items-center justify-between gap-3" data-lesson-nav hidden>
+    <button
+      class:list={[buttonVariants({ variant: 'outline', size: 'md' }), 'gap-2']}
+      data-lesson-back
+      type="button"
+    >
+      <ArrowIcon class="size-4" direction="back" />
+      {t['docs:lesson.back']()}
+    </button>
+    <button class:list={[buttonVariants({ size: 'md' }), 'gap-2']} data-lesson-next type="button">
+      <span>
+        {t['docs:lesson.next']()}
+        <span class="lesson-next-label" data-lesson-next-label />
+      </span>
+      <ArrowIcon class="size-4" direction="forward" />
+    </button>
+  </div>
+
+  <script data-lesson-spec is:inline set:html={spec} type="application/json" />
+</section>
+
+<style is:global>
+  /*
+   * Without scripting every step shows, as a numbered list under the first frame. The script marks
+   * the section enhanced, reveals the controls and leaves one step on screen at a time.
+   */
+  .lesson-steps > li + li {
+    margin-top: 2rem;
+  }
+
+  .lesson[data-enhanced] .lesson-steps > li:not([data-current]) {
+    display: none;
+  }
+
+  .lesson-tab {
+    display: inline-flex;
+    height: 2rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    padding-inline: 0.375rem 0.75rem;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition:
+      color 150ms var(--ease-press),
+      border-color 150ms var(--ease-press);
+  }
+
+  .lesson-tab:hover,
+  .lesson-tab[aria-current] {
+    color: var(--color-ink);
+  }
+
+  .lesson-tab:focus-visible {
+    outline-color: var(--color-ring);
+  }
+
+  .lesson-tab[aria-current] {
+    border-color: var(--color-accent);
+  }
+
+  .lesson-tab-number {
+    display: grid;
+    width: 1.25rem;
+    height: 1.25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-surface-subtle);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition:
+      color 150ms var(--ease-press),
+      background-color 150ms var(--ease-press);
+  }
+
+  .lesson-tab[aria-current] .lesson-tab-number {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .lesson-next-label:not(:empty)::before {
+    content: ': ';
+  }
+
+  .lesson-change {
+    display: grid;
+    width: 1.25rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .lesson-change[data-sign='+'] {
+    color: var(--color-success);
+  }
+
+  .lesson-change[data-sign='-'] {
+    color: var(--color-danger);
+  }
+</style>
+
+<script>
+  import { createLessonStage } from '~/features/docs/lesson-stage.factory';
+
+  for (const lesson of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
+    createLessonStage(lesson);
+  }
+</script>

@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 
 import { changelogLoader } from '~/features/changelog/changelog.loader';
 import { docsSchema } from '~/features/docs/docs.schema';
+import { lessonSchema } from '~/features/docs/lesson.schema';
 import { legalSchema } from '~/features/legal/legal.schema';
 
 const legal = defineCollection({
@@ -15,6 +16,11 @@ const docs = defineCollection({
   schema: docsSchema,
 });
 
+const lessons = defineCollection({
+  loader: glob({ base: './src/content/lessons', pattern: '*.yaml' }),
+  schema: lessonSchema,
+});
+
 const changelog = defineCollection({ loader: changelogLoader });
 
-export const collections = { legal, docs, changelog };
+export const collections = { legal, docs, lessons, changelog };
