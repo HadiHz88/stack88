@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@stack88/tailwind-config/theme.css';
 @import '@stack88/ui/styles.css';
+@import './iso.css';
 
 /*
  * Strings and numbers in code (src/lib/shiki.options.ts). accent-strong is the right step in light
