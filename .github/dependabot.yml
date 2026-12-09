@@ -32,6 +32,11 @@ updates:
       # The Node types follow the runtime pinned in .nvmrc; a major lands with a Node upgrade.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
+      # TypeScript 7 drops the JavaScript compiler API that @astrojs/check, the Nest CLI, Pulumi,
+      # dependency-cruiser and tooling/cli load, so those workspaces stay on 6 while the rest run 7.
+      # Lift this once each of them supports 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
