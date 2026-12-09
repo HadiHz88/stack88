@@ -6,11 +6,13 @@ import { PencilSimpleIcon } from '@stack88/ui/icons';
 
 import CodeCopy from '~/components/CodeCopy.astro';
 import Prose from '~/components/Prose.astro';
+import DocsLesson from '~/features/docs/components/DocsLesson.astro';
 import DocsPager from '~/features/docs/components/DocsPager.astro';
 import DocsSidebar from '~/features/docs/components/DocsSidebar.astro';
 import DocsToc from '~/features/docs/components/DocsToc.astro';
 import type { DocsPage } from '~/features/docs/docs.data';
 import { neighbours } from '~/features/docs/docs.utils';
+import { getLesson } from '~/features/docs/lesson.data';
 import { getMessages } from '~/i18n/messages.utils';
 import { DOCS_SOURCE_URL } from '~/lib/site.constants';
 
@@ -24,6 +26,7 @@ const { page, pages } = Astro.props;
 const t = getMessages('en');
 const { Content, headings } = await render(page.entry);
 const { previous, next } = neighbours(pages, page.id);
+const lesson = page.lesson && (await getLesson(page.lesson));
 ---
 
 <div class="mx-auto max-w-page px-gutter lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[12rem_minmax(0,1fr)_11rem]">
@@ -36,6 +39,7 @@ const { previous, next } = neighbours(pages, page.id);
       </h1>
       <p class="mt-4 text-lg text-pretty text-muted">{page.description}</p>
     </header>
+    {lesson && <DocsLesson lesson={lesson} />}
     <Prose class="mt-10 max-w-prose">
       <Content />
     </Prose>

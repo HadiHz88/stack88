@@ -1,0 +1,92 @@
+/*
+ * Colours for the isometric scenes in src/lib/iso. Every SVG colour reads one of these, so a theme
+ * change is pure CSS. A palette kind has four steps: t1 and t2 shade the top face, s1 and s2 the
+ * sides from lit to shaded. The pastels are the same in both themes: dark ink stays readable on
+ * them and they stand out from a dark floor. Only the floor, slabs, ink and cables change.
+ */
+:root {
+  --iso-surface: var(--color-surface);
+  --iso-ink: var(--color-ink);
+  --iso-muted: var(--color-muted);
+  --iso-edge: var(--color-neutral-950);
+  --iso-grid: oklch(0 0 0 / 0.08);
+  --iso-outline: oklch(0.21 0.03 295);
+  --iso-on-pastel: oklch(0.21 0.03 295);
+  --iso-shadow: oklch(0.32 0.03 280);
+  --iso-shade: oklch(0.15 0.02 60);
+  --iso-rim: oklch(1 0 0 / 0.75);
+  --iso-tube: oklch(1 0 0 / 0.5);
+
+  --iso-idle: var(--color-neutral-400);
+  --iso-signal: oklch(0.8 0.16 75);
+  --iso-return: oklch(0.68 0.15 240);
+  --iso-ok: oklch(0.68 0.17 150);
+  --iso-bad: oklch(0.63 0.22 25);
+  --iso-accent: var(--color-accent);
+
+  --iso-slab-t1: var(--color-white);
+  --iso-slab-t2: var(--color-neutral-100);
+  --iso-slab-s1: var(--color-neutral-300);
+  --iso-slab-s2: var(--color-neutral-400);
+  --iso-slab-ink: var(--color-ink);
+
+  --iso-violet-t1: oklch(0.95 0.035 298);
+  --iso-violet-t2: oklch(0.9 0.065 298);
+  --iso-violet-s1: oklch(0.82 0.11 298);
+  --iso-violet-s2: oklch(0.72 0.15 297);
+
+  --iso-teal-t1: oklch(0.95 0.045 185);
+  --iso-teal-t2: oklch(0.9 0.07 185);
+  --iso-teal-s1: oklch(0.83 0.09 185);
+  --iso-teal-s2: oklch(0.73 0.1 185);
+
+  --iso-amber-t1: oklch(0.96 0.05 88);
+  --iso-amber-t2: oklch(0.92 0.09 84);
+  --iso-amber-s1: oklch(0.86 0.12 78);
+  --iso-amber-s2: oklch(0.78 0.14 70);
+
+  --iso-sky-t1: oklch(0.95 0.03 240);
+  --iso-sky-t2: oklch(0.9 0.055 240);
+  --iso-sky-s1: oklch(0.83 0.08 240);
+  --iso-sky-s2: oklch(0.74 0.11 240);
+
+  --iso-rose-t1: oklch(0.95 0.035 12);
+  --iso-rose-t2: oklch(0.9 0.065 12);
+  --iso-rose-s1: oklch(0.83 0.1 12);
+  --iso-rose-s2: oklch(0.74 0.14 14);
+}
+
+.dark {
+  --iso-edge: var(--color-neutral-600);
+  --iso-grid: oklch(1 0 0 / 0.06);
+  --iso-outline: oklch(0.09 0.01 295);
+  --iso-shadow: oklch(0 0 0);
+  --iso-shade: oklch(0 0 0);
+  --iso-rim: oklch(1 0 0 / 0.5);
+  --iso-tube: oklch(1 0 0 / 0.35);
+
+  --iso-idle: var(--color-neutral-500);
+  --iso-signal: oklch(0.84 0.15 80);
+  --iso-return: oklch(0.76 0.13 240);
+  --iso-ok: oklch(0.76 0.17 150);
+  --iso-bad: oklch(0.7 0.19 25);
+
+  --iso-slab-t1: var(--color-neutral-700);
+  --iso-slab-t2: var(--color-neutral-800);
+  --iso-slab-s1: var(--color-neutral-800);
+  --iso-slab-s2: var(--color-neutral-900);
+}
+
+@layer components {
+  .iso-stage {
+    background: var(--color-surface-subtle);
+  }
+
+  .dark .iso-stage {
+    background: var(--color-surface);
+  }
+
+  .iso-stage text {
+    font-family: var(--font-mono);
+  }
+}

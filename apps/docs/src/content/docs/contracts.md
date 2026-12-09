@@ -3,6 +3,7 @@ title: 'Shared contracts'
 description: 'One Zod schema validates the API, documents it, and types every client that calls it.'
 section: 'Guides'
 order: 1
+lesson: contracts
 ---
 
 An endpoint is described once, in `packages/`, and every app reads that description. Change the

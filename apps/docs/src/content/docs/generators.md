@@ -3,6 +3,7 @@ title: 'Code generators'
 description: 'kit writes new API domains the way the repository expects, and its output passes every check.'
 section: 'Guides'
 order: 2
+lesson: generators
 ---
 
 `kit` is a command-line tool that ships inside every project. Its generators write code that

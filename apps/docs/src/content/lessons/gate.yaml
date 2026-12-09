@@ -1,0 +1,246 @@
+title: Seven steps, one verdict
+caption: >-
+  An isometric conveyor. A change leaves a disc on the left and passes seven low stations in turn:
+  format, lint, build, typecheck, test, knip and depcruise, ending at a disc marked ready. Later
+  steps stop it at a station that fails, and the last one shows CI running every station at once.
+
+entities:
+  - { id: change, shape: puck, at: [0, 0], radius: 0.85, height: 0.45, kind: slab, label: change }
+  - { id: format, shape: box, at: [3.6, 0], size: [1.7, 1.7, 0.6], kind: sky, label: format }
+  - { id: lint, shape: box, at: [7.2, 0], size: [1.7, 1.7, 0.6], kind: sky, label: lint }
+  - { id: build, shape: box, at: [10.8, 0], size: [1.7, 1.7, 0.6], kind: amber, label: build }
+  - {
+      id: typecheck,
+      shape: box,
+      at: [14.4, 0],
+      size: [1.7, 1.7, 0.6],
+      kind: amber,
+      label: typecheck,
+    }
+  - { id: test, shape: box, at: [14.4, 3.6], size: [1.7, 1.7, 0.6], kind: amber, label: test }
+  - { id: knip, shape: box, at: [14.4, 7.2], size: [1.7, 1.7, 0.6], kind: violet, label: knip }
+  - {
+      id: depcruise,
+      shape: box,
+      at: [14.4, 10.8],
+      size: [1.7, 1.7, 0.6],
+      kind: violet,
+      label: depcruise,
+    }
+  - {
+      id: ready,
+      shape: puck,
+      at: [14.4, 14.4],
+      radius: 0.95,
+      height: 0.5,
+      kind: teal,
+      label: ready,
+    }
+  - { id: ci, shape: box, at: [8.2, 6.4], size: [2.2, 2.2, 1], kind: slab, label: CI }
+  - { id: gate, shape: box, at: [4.4, 9.2], size: [1.7, 1.7, 0.6], kind: teal, label: test:gate }
+
+links:
+  - { id: to-format, from: change, to: format }
+  - { id: to-lint, from: format, to: lint }
+  - { id: to-build, from: lint, to: build }
+  - { id: to-typecheck, from: build, to: typecheck }
+  - { id: to-test, from: typecheck, to: test }
+  - { id: to-knip, from: test, to: knip }
+  - { id: to-depcruise, from: knip, to: depcruise }
+  - { id: to-ready, from: depcruise, to: ready }
+  - { id: ci-format, from: ci, to: format }
+  - { id: ci-lint, from: ci, to: lint }
+  - { id: ci-build, from: ci, to: build }
+  - { id: ci-typecheck, from: ci, to: typecheck }
+  - { id: ci-test, from: ci, to: test }
+  - { id: ci-knip, from: ci, to: knip }
+  - { id: ci-depcruise, from: ci, to: depcruise }
+  - { id: ci-gate, from: ci, to: gate }
+
+steps:
+  - short: One command
+    title: One command decides when a change is ready
+    body:
+      - >-
+        `pnpm check` sends the change through seven steps, one after the other, across every
+        workspace. A station lights up as it passes, and the change is ready only when the last
+        one does.
+      - Nothing is committed before then. The same seven run again in CI.
+    cycle: 7200
+    show: [change, format, lint, build, typecheck, test, knip, depcruise, ready]
+    links:
+      - { id: to-format }
+      - { id: to-lint }
+      - { id: to-build }
+      - { id: to-typecheck }
+      - { id: to-test }
+      - { id: to-knip }
+      - { id: to-depcruise }
+      - { id: to-ready }
+    flows:
+      - { link: to-format, during: [0, 0.11] }
+      - { link: to-lint, during: [0.11, 0.22] }
+      - { link: to-build, during: [0.22, 0.33] }
+      - { link: to-typecheck, during: [0.33, 0.44] }
+      - { link: to-test, during: [0.44, 0.55] }
+      - { link: to-knip, during: [0.55, 0.66] }
+      - { link: to-depcruise, during: [0.66, 0.77] }
+      - { link: to-ready, during: [0.77, 0.88] }
+    marks:
+      - { on: change, pill: pnpm check }
+      - { on: format, glow: true, tone: ok, during: [0.09, 0.22] }
+      - { on: lint, glow: true, tone: ok, during: [0.2, 0.33] }
+      - { on: build, glow: true, tone: ok, during: [0.31, 0.44] }
+      - { on: typecheck, glow: true, tone: ok, during: [0.42, 0.55] }
+      - { on: test, glow: true, tone: ok, during: [0.53, 0.66] }
+      - { on: knip, glow: true, tone: ok, during: [0.64, 0.77] }
+      - { on: depcruise, glow: true, tone: ok, during: [0.75, 0.88] }
+      - { on: ready, glow: true, tone: ok, during: [0.86, 1] }
+
+  - short: Style
+    title: Format and lint settle the arguments
+    body:
+      - >-
+        `format:check` is Prettier, which also owns import order and Tailwind class order, so no
+        review ever discusses either.
+      - >-
+        `lint` is oxlint with type information, plus the repository's own rules for file roles:
+        a `*.constants.ts` file that defines a function fails here. Warnings fail too.
+    changes:
+      - ['+', '`format:check`: Prettier, import order, class order']
+      - ['+', '`lint`: oxlint, type-aware, with the `arch/*` rules']
+    cycle: 4200
+    show: [change, format, lint, build]
+    links: [{ id: to-format }, { id: to-lint }, { id: to-build }]
+    flows:
+      - { link: to-format, during: [0, 0.28] }
+      - { link: to-lint, during: [0.36, 0.64] }
+      - { link: to-build, during: [0.72, 1] }
+    marks:
+      - { on: change, pill: pnpm check }
+      - { on: build, dim: true }
+      - { on: format, pill: Prettier, glow: true, tone: ok, during: [0.26, 0.6] }
+      - { on: lint, pill: oxlint, glow: true, tone: ok, during: [0.62, 1] }
+
+  - short: Correctness
+    title: Build, typecheck and test prove it runs
+    body:
+      - >-
+        `build` compiles every package and app in dependency order. `typecheck` is strict
+        TypeScript, and `astro check` in the Astro apps. A renamed field in a shared schema stops
+        the gate here, in every app that still reads the old name.
+      - >-
+        `test` is Vitest across every workspace, with no database, no Docker and no network. The
+        API's end-to-end tests boot the real app against PGlite, in process.
+    changes:
+      - ['+', '`build`: packages first, then the apps that read them']
+      - ['+', '`typecheck`: strict TypeScript everywhere']
+      - ['+', '`test`: Vitest, with nothing to start first']
+    cycle: 4600
+    show: [lint, build, typecheck, test, knip]
+    links: [{ id: to-build }, { id: to-typecheck }, { id: to-test }, { id: to-knip }]
+    flows:
+      - { link: to-build, during: [0, 0.2] }
+      - { link: to-typecheck, during: [0.26, 0.46] }
+      - { link: to-test, during: [0.52, 0.72] }
+      - { link: to-knip, during: [0.8, 1] }
+    marks:
+      - { on: lint, dim: true }
+      - { on: knip, dim: true }
+      - { on: build, pill: in order, glow: true, tone: ok, during: [0.18, 0.46] }
+      - { on: typecheck, pill: strict, glow: true, tone: ok, during: [0.44, 0.72] }
+      - { on: test, pill: no Docker, glow: true, tone: ok, during: [0.7, 1] }
+
+  - short: Unused code
+    title: knip stops what nobody uses
+    body:
+      - >-
+        This change exports a helper that nothing imports. Everything before `knip` passed, since
+        unused code compiles and tests fine. It stops here.
+      - >-
+        knip fails on an unused file, export, type or dependency, and on a dependency that is
+        imported without being listed. Each workspace names its entry points in `knip.json`, and
+        everything must be reachable from one of them.
+    callout:
+      kind: tip
+      text: The fix is usually a deletion. Code kept "for later" is what this step exists to refuse.
+    changes:
+      - ['-', 'the change stops at `knip`: unused export']
+    cycle: 4000
+    show: [test, knip, depcruise, ready]
+    links: [{ id: to-knip }, { id: to-depcruise }, { id: to-ready }]
+    flows:
+      - { link: to-knip, during: [0, 0.3] }
+      - { link: to-depcruise, during: [0.4, 0.95], blocked: true }
+    marks:
+      - { on: depcruise, dim: true }
+      - { on: ready, dim: true }
+      - { on: test, glow: true, tone: ok, during: [0, 0.2] }
+      - { on: knip, pill: unused export, tone: bad, kind: rose, during: [0.3, 1] }
+
+  - short: Boundaries
+    title: depcruise stops an import that crosses a line
+    body:
+      - >-
+        This change makes the web app import a file from the API. It is formatted, typed, tested
+        and used, so six stations let it through. The seventh reads the import graph.
+      - >-
+        `depcruise` checks the boundaries between apps, packages and layers, and reports the rule
+        that was broken: here, `no-cross-app-imports`.
+    changes:
+      - ['-', 'the change stops at `depcruise`: `no-cross-app-imports`']
+    cycle: 4000
+    show: [test, knip, depcruise, ready]
+    links: [{ id: to-knip }, { id: to-depcruise }, { id: to-ready }]
+    flows:
+      - { link: to-knip, during: [0, 0.2] }
+      - { link: to-depcruise, during: [0.26, 0.5] }
+      - { link: to-ready, during: [0.56, 0.98], blocked: true }
+    marks:
+      - { on: ready, dim: true }
+      - { on: knip, glow: true, tone: ok, during: [0.18, 0.4] }
+      - { on: depcruise, pill: boundary, tone: bad, kind: rose, during: [0.5, 1] }
+
+  - short: CI
+    title: CI runs the same seven, side by side
+    body:
+      - >-
+        On every pull request, and every push to `dev` or `master`, CI runs the seven steps as
+        parallel jobs. Each shows up as its own status, and one failure does not hide the others.
+      - >-
+        `test:gate` is the eighth job: it generates code with `kit` into a copy of the repository
+        and runs the checks on the result. `test:integration` runs beside them against real
+        Postgres, Redis and RustFS.
+    changes:
+      - ['~', 'one after the other locally, all at once in CI']
+      - ['+', '`test:gate`, the generator check']
+    cycle: 4400
+    show: [format, lint, build, typecheck, test, knip, depcruise, ci, gate]
+    links:
+      - { id: ci-format, tone: signal }
+      - { id: ci-lint, tone: signal }
+      - { id: ci-build, tone: signal }
+      - { id: ci-typecheck, tone: signal }
+      - { id: ci-test, tone: signal }
+      - { id: ci-knip, tone: signal }
+      - { id: ci-depcruise, tone: signal }
+      - { id: ci-gate, tone: signal }
+    flows:
+      - { link: ci-format, during: [0.05, 0.5] }
+      - { link: ci-lint, during: [0.05, 0.5] }
+      - { link: ci-build, during: [0.05, 0.5] }
+      - { link: ci-typecheck, during: [0.05, 0.5] }
+      - { link: ci-test, during: [0.05, 0.5] }
+      - { link: ci-knip, during: [0.05, 0.5] }
+      - { link: ci-depcruise, during: [0.05, 0.5] }
+      - { link: ci-gate, during: [0.05, 0.5] }
+    marks:
+      - { on: ci, pill: 8 jobs at once }
+      - { on: format, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: lint, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: build, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: typecheck, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: test, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: knip, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: depcruise, glow: true, tone: ok, during: [0.46, 1] }
+      - { on: gate, glow: true, tone: ok, during: [0.46, 1] }

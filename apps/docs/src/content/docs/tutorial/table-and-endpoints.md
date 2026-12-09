@@ -3,6 +3,7 @@ title: 'Table and endpoints'
 description: 'Store notes per user, generate the migration, and write the service and controller behind the three endpoints.'
 section: 'Tutorial'
 order: 3
+lesson: api-layers
 ---
 
 The schema says what a note looks like on the wire. This page makes the API store one, per user,

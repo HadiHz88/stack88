@@ -3,6 +3,7 @@ title: 'Internationalization'
 description: 'Three languages from the start, one of them right to left, in every app and in the API.'
 section: 'Guides'
 order: 4
+lesson: i18n
 ---
 
 Every app ships in English, French and Arabic. Arabic is written right to left, so a layout that

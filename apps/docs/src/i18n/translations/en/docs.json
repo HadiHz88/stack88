@@ -11,6 +11,20 @@
     "previous": "Previous",
     "next": "Next"
   },
+  "lesson": {
+    "label": "Illustrated walkthrough",
+    "steps": "Steps",
+    "back": "Back",
+    "next": "Next",
+    "pause": "Pause the animation",
+    "replay": "Replay this step",
+    "changes": "What changed",
+    "callout": {
+      "tip": "Tip",
+      "note": "Note",
+      "warn": "Watch out"
+    }
+  },
   "edit": "Edit this page on GitHub",
   "englishOnly": "The documentation is written in English."
 }

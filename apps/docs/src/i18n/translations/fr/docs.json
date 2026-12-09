@@ -11,6 +11,20 @@
     "previous": "Précédent",
     "next": "Suivant"
   },
+  "lesson": {
+    "label": "Parcours illustré",
+    "steps": "Étapes",
+    "back": "Retour",
+    "next": "Suivant",
+    "pause": "Mettre l'animation en pause",
+    "replay": "Rejouer cette étape",
+    "changes": "Ce qui a changé",
+    "callout": {
+      "tip": "Astuce",
+      "note": "Remarque",
+      "warn": "Attention"
+    }
+  },
   "edit": "Modifier cette page sur GitHub",
   "englishOnly": "La documentation est rédigée en anglais."
 }
