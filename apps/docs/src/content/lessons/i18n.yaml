@@ -1,0 +1,173 @@
+title: One catalog, three languages
+caption: >-
+  An isometric view of the translations. English, French and Arabic catalogs stand on one platform,
+  and the API, web and mobile apps that read them on another. Later steps add the test that keeps
+  the three in step, a client asking for an error in Arabic, and the showcase with its own compiled
+  messages.
+
+entities:
+  - { id: catalogs, shape: slab, at: [0, 0], size: [3.3, 12.1, 0.35], kind: slab, edge: I18N }
+  - { id: apps, shape: slab, at: [6.5, 0], size: [3.3, 12.1, 0.35], kind: slab, edge: APPS }
+  - { id: en, shape: box, at: [0, -4.4], z: 0.35, size: [2.1, 2.1, 0.9], kind: violet, label: en }
+  - { id: fr, shape: box, at: [0, 0], z: 0.35, size: [2.1, 2.1, 0.9], kind: violet, label: fr }
+  - { id: ar, shape: box, at: [0, 4.4], z: 0.35, size: [2.1, 2.1, 0.9], kind: violet, label: ar }
+  - { id: api, shape: box, at: [6.5, -4.4], z: 0.35, size: [2.1, 2.1, 1.1], kind: sky, label: api }
+  - { id: web, shape: box, at: [6.5, 0], z: 0.35, size: [2.1, 2.1, 1.1], kind: sky, label: web }
+  - {
+      id: mobile,
+      shape: box,
+      at: [6.5, 4.4],
+      z: 0.35,
+      size: [2.1, 2.1, 1.1],
+      kind: sky,
+      label: mobile,
+    }
+  - { id: test, shape: puck, at: [-5, 0], radius: 0.9, height: 0.5, kind: teal, label: test }
+  - {
+      id: client,
+      shape: puck,
+      at: [12.5, -4.4],
+      radius: 0.85,
+      height: 0.45,
+      kind: slab,
+      label: client,
+    }
+  - { id: messages, shape: box, at: [0, 10.8], size: [2.1, 2.1, 0.9], kind: amber, label: messages }
+  - {
+      id: showcase,
+      shape: box,
+      at: [6.5, 10.8],
+      size: [2.1, 2.1, 1.1],
+      kind: amber,
+      label: showcase,
+    }
+
+links:
+  - { id: catalogs-apps, from: catalogs, to: apps, width: 5 }
+  - { id: test-catalogs, from: test, to: catalogs }
+  - { id: client-api, from: client, to: api }
+  - { id: ar-api, from: ar, to: api }
+  - { id: ar-web, from: ar, to: web }
+  - { id: messages-showcase, from: messages, to: showcase }
+
+steps:
+  - short: Catalog
+    title: One catalog for the API, web and mobile
+    body:
+      - >-
+        `packages/i18n` holds JSON catalogs, one folder per locale and one file per namespace:
+        `common`, `auth`, `emails` and `errors`.
+      - >-
+        The API reads them through `@nestjs/i18n`, and the web and mobile apps through i18next.
+        All three read the same single-brace `{name}` placeholders, so a string is written once.
+    cycle: 4000
+    show: [catalogs, apps, en, fr, ar, api, web, mobile]
+    links: [{ id: catalogs-apps }]
+    flows:
+      - { link: catalogs-apps, during: [0.05, 0.7], tone: accent, count: 3 }
+    marks:
+      - { on: api, pill: '@nestjs/i18n' }
+      - { on: web, pill: i18next }
+      - { on: mobile, pill: i18next }
+
+  - short: Parity
+    title: A string cannot ship in English alone
+    body:
+      - >-
+        A test walks every catalog and fails when a locale is missing a namespace or a key. Here
+        English and French pass, and Arabic lacks the key that was just added.
+      - >-
+        The test is part of `pnpm test`, so the gap is caught on the laptop, long before a reader
+        sees a raw key on screen.
+    changes:
+      - ['+', 'a key added to `en/common.json` and `fr/common.json`']
+      - ['-', 'the same key missing from `ar/common.json`: the catalog test fails']
+    cycle: 4200
+    show: [catalogs, en, fr, ar, test]
+    links: [{ id: test-catalogs }]
+    flows:
+      - { link: test-catalogs, during: [0, 0.3] }
+    marks:
+      - { on: en, glow: true, tone: ok, during: [0.3, 1] }
+      - { on: fr, glow: true, tone: ok, during: [0.4, 1] }
+      - { on: ar, kind: rose, pill: missing key, glow: true, tone: bad, during: [0.5, 1] }
+
+  - short: Plurals
+    title: Each language brings its own plural forms
+    body:
+      - >-
+        Copy with a count carries the forms the language needs: two in English and French, six in
+        Arabic, from `items_zero` to `items_other`.
+      - >-
+        The catalog test checks every plural key against the language's own plural rules, so a
+        missing Arabic form fails it like a missing key does.
+    show: [catalogs, en, fr, ar, test]
+    links: [{ id: test-catalogs }]
+    flows:
+      - { link: test-catalogs, during: [0, 0.35], tone: ok }
+    marks:
+      - { on: en, pill: 2 forms }
+      - { on: fr, pill: 2 forms }
+      - { on: ar, pill: 6 forms, glow: true, tone: signal }
+
+  - short: Errors
+    title: The API answers in the client's language
+    body:
+      - >-
+        A client sends `Accept-Language: ar`. The API writes its error message in Arabic, from the
+        `errors` namespace, and sends it back with a stable `errorCode`.
+      - >-
+        Every error code has a message there: a code without one fails the API's typecheck.
+        Clients branch on the code and show the message as it arrives.
+    cycle: 5000
+    show: [catalogs, apps, en, fr, ar, api, web, mobile, client]
+    links: [{ id: client-api }, { id: ar-api }]
+    flows:
+      - { link: client-api, during: [0, 0.28] }
+      - { link: ar-api, during: [0.28, 0.6], tone: accent }
+      - { link: client-api, during: [0.62, 0.92], tone: return, reverse: true }
+    marks:
+      - { on: client, pill: Accept-Language }
+      - { on: ar, glow: true, tone: accent, during: [0.26, 0.64] }
+      - { on: api, pill: errorCode, glow: true, tone: signal, during: [0.26, 0.94] }
+      - { on: web, dim: true }
+      - { on: mobile, dim: true }
+
+  - short: Direction
+    title: Arabic mirrors the layout, with no second stylesheet
+    body:
+      - >-
+        The web app writes the locale's direction to `<html dir>`, and every layout uses logical
+        CSS: `ps-4` rather than `pl-4`, `ms-auto` rather than `ml-auto`, `text-start` rather than
+        `text-left`.
+      - >-
+        Arrows that mean back or next flip with `rtl:-scale-x-100`. A layout that works in Arabic
+        works in any language added later.
+    cycle: 4000
+    show: [catalogs, apps, en, fr, ar, api, web, mobile]
+    links: [{ id: ar-web }]
+    flows:
+      - { link: ar-web, during: [0.05, 0.55], tone: accent }
+    marks:
+      - { on: ar, glow: true, tone: accent }
+      - { on: web, pill: dir="rtl", glow: true, tone: accent, during: [0.5, 1] }
+      - { on: api, dim: true }
+      - { on: mobile, dim: true }
+
+  - short: Showcase
+    title: The showcase compiles its messages away
+    body:
+      - >-
+        The Astro site keeps its own catalogs and compiles them with Paraglide JS, so its pages
+        ship no translation runtime: a message becomes a plain function call at build time.
+      - >-
+        Its routes are translated as well: `/fr/articles/…` and `/ar/مقالات/…` are the French and
+        Arabic paths of `/posts/…`.
+    cycle: 4000
+    show: [catalogs, en, fr, ar, messages, showcase]
+    links: [{ id: messages-showcase }]
+    flows:
+      - { link: messages-showcase, during: [0.05, 0.6], tone: accent, count: 2 }
+    marks:
+      - { on: showcase, pill: Paraglide JS, during: [0, 0.55] }
+      - { on: showcase, pill: no runtime, glow: true, tone: ok, during: [0.55, 1] }
