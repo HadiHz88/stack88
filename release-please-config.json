@@ -13,7 +13,13 @@
         { "type": "fix", "section": "Bug Fixes" },
         { "type": "perf", "section": "Performance" },
         { "type": "refactor", "section": "Code Refactoring" },
-        { "type": "revert", "section": "Reverts" }
+        { "type": "revert", "section": "Reverts" },
+        { "type": "docs", "section": "Documentation" },
+        { "type": "test", "section": "Tests" },
+        { "type": "build", "section": "Build System" },
+        { "type": "ci", "section": "Continuous Integration" },
+        { "type": "style", "section": "Styles" },
+        { "type": "chore", "section": "Miscellaneous Chores" }
       ],
       "extra-files": [
         { "type": "json", "path": "tooling/create/package.json", "jsonpath": "$.version" }

@@ -2,13 +2,20 @@
 export const CHANGELOG_PATH = '../../CHANGELOG.md';
 export const CHANGELOG_ENTRY_ID = 'changelog';
 
-// release-please's section headings, by the commit type each one collects.
+// release-please's section headings, by the commit type each one collects: the
+// `changelog-sections` of release-please-config.json, which a test keeps in step with this.
 export const CHANGELOG_SECTION_TYPES = {
   Features: 'feat',
   'Bug Fixes': 'fix',
   Performance: 'perf',
   'Code Refactoring': 'refactor',
   Reverts: 'revert',
+  Documentation: 'docs',
+  Tests: 'test',
+  'Build System': 'build',
+  'Continuous Integration': 'ci',
+  Styles: 'style',
+  'Miscellaneous Chores': 'chore',
   '⚠ BREAKING CHANGES': 'breaking',
 } as const satisfies Record<string, string>;
 
