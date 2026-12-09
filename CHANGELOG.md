@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.10.1](https://github.com/HadiHz88/stack88/compare/v0.10.0...v0.10.1) (2026-12-09)
+
+
+### Documentation
+
+* **docs:** add illustrated isometric lessons to the docs ([#95](https://github.com/HadiHz88/stack88/issues/95)) ([1732029](https://github.com/HadiHz88/stack88/commit/17320295f8f70c7a2c2e33bca3a9928429ce9d4b))
+
+
+### Continuous Integration
+
+* release on every commit type ([#96](https://github.com/HadiHz88/stack88/issues/96)) ([7c71093](https://github.com/HadiHz88/stack88/commit/7c710936078d5d064279f13a3a4d09f5c05699fc))
+* skip pull request runs that repeat a push run ([#90](https://github.com/HadiHz88/stack88/issues/90)) ([370e18e](https://github.com/HadiHz88/stack88/commit/370e18e3b2272f58fb421c2486e7870ab941ead0))
+
+
+### Miscellaneous Chores
+
+* add a pre-commit hook with husky and lint-staged ([#92](https://github.com/HadiHz88/stack88/issues/92)) ([44ec33e](https://github.com/HadiHz88/stack88/commit/44ec33edf3360d84ed382ae1148385f93feb4cd6))
+* move most workspaces to typescript 7.1 rc ([#91](https://github.com/HadiHz88/stack88/issues/91)) ([4fa902c](https://github.com/HadiHz88/stack88/commit/4fa902cdb51575dc7a6886cae60dcfb6686a7130))
+* promote dev to master ([#97](https://github.com/HadiHz88/stack88/issues/97)) ([c7d6108](https://github.com/HadiHz88/stack88/commit/c7d6108312e6a00fa94878677a967c0f58e0e3c7))
+* sync master into dev ([#89](https://github.com/HadiHz88/stack88/issues/89)) ([e0d7822](https://github.com/HadiHz88/stack88/commit/e0d78220ca482f4d4207f92573edb301072e8b1c))
+
 ## [0.10.0](https://github.com/HadiHz88/stack88/compare/v0.9.0...v0.10.0) (2026-12-08)
 
 
