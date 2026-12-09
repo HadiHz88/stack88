@@ -38,7 +38,7 @@
     "@nestjs/terminus": "^12.2.0",
     "@nestjs/throttler": "^6.8.0",
     "@scalar/nestjs-api-reference": "^1.2.47",
-    "@simplewebauthn/server": "^13.3.3",
+    "@simplewebauthn/server": "^14.1.0",
     "@stack88/contracts": "workspace:*",
     "@stack88/i18n": "workspace:*",
     "@stack88/schemas": "workspace:*",
