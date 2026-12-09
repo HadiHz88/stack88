@@ -47,28 +47,69 @@ If your project has no mobile app, skip step 6. Everything else stands on its ow
 These are the files the tutorial creates. It also edits a handful of existing ones, named on the
 page that changes them.
 
-```text
-packages/schemas/src/       note.constants.ts, note.schema.ts, note.types.ts, note.schema.spec.ts
-packages/contracts/src/     notes.contract.ts
-packages/i18n/locales/      en/notes.json, fr/notes.json, ar/notes.json
-apps/api/src/database/      schema/notes.ts
-apps/api/drizzle/           <timestamp>_add_notes/ (generated)
-apps/api/src/api/notes/     notes.module.ts, notes.controller.ts, notes.service.ts,
-                            notes.service.spec.ts, notes.types.ts, notes.utils.ts
-apps/web/src/features/notes/
-  api/                      notes.api.ts
-  queries/                  notes.queries.ts
-  model/                    notes.constants.ts
-  utils/                    notes-form.utils.ts, notes-errors.utils.ts
-  hooks/                    useNotes.ts, useCreateNote.ts
-  components/               NoteForm.tsx, NoteForm.spec.tsx, NoteList.tsx, NoteRow.tsx
-apps/web/src/routes/_app/   notes.tsx
-apps/mobile/src/features/notes/
-  api/                      notes.api.ts
-  utils/                    notes-validation.utils.ts, notes-validation.utils.spec.ts
-  hooks/                    useNotes.ts, useCreateNote.ts
-  components/               NoteForm.tsx, NoteRow.tsx
-  screens/                  NotesScreen.tsx, notes-screen.styles.ts
+```tree
+packages/
+  schemas/src/
+    note.constants.ts
+    note.schema.ts
+    note.schema.spec.ts
+    note.types.ts
+  contracts/src/
+    notes.contract.ts
+  i18n/locales/
+    en/notes.json
+    fr/notes.json
+    ar/notes.json
+apps/
+  api/
+    drizzle/
+      <timestamp>_add_notes/    generated
+    src/
+      database/schema/
+        notes.ts
+      api/notes/
+        notes.module.ts
+        notes.controller.ts
+        notes.service.ts
+        notes.service.spec.ts
+        notes.types.ts
+        notes.utils.ts
+  web/src/
+    features/notes/
+      api/
+        notes.api.ts
+      queries/
+        notes.queries.ts
+      model/
+        notes.constants.ts
+      utils/
+        notes-form.utils.ts
+        notes-errors.utils.ts
+      hooks/
+        useNotes.ts
+        useCreateNote.ts
+      components/
+        NoteForm.tsx
+        NoteForm.spec.tsx
+        NoteList.tsx
+        NoteRow.tsx
+    routes/_app/
+      notes.tsx
+  mobile/src/features/notes/
+    api/
+      notes.api.ts
+    utils/
+      notes-validation.utils.ts
+      notes-validation.utils.spec.ts
+    hooks/
+      useNotes.ts
+      useCreateNote.ts
+    components/
+      NoteForm.tsx
+      NoteRow.tsx
+    screens/
+      NotesScreen.tsx
+      notes-screen.styles.ts
 ```
 
 ## Before you start

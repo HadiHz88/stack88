@@ -47,6 +47,7 @@ src/
                              RevealScript
   lib/                       shiki.options.ts (theme and code frames), site and theme constants,
                              dates, the icon grid
+  lib/file-tree/             the tree fence: parser, renderer, file icons and the markdown plugin
   lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
                              scene and its clock
   pages/                     index, docs/[...slug], changelog, privacy, 404 and robots.txt
@@ -111,6 +112,25 @@ order: 1 # position within the section; previous and next follow the same order
 The table of contents lists the page's `##` and `###` headings. A fenced block's caption shows its
 language, or a file name given as `title`: ` ```ts title="apps/api/src/main.ts" `. Code colours come
 from role tokens in `src/lib/shiki.options.ts`, so they follow the theme.
+
+A ` ```tree ` fence draws a folder structure instead of code. One entry per line, two spaces of
+indentation per level, and two or more spaces before an optional note, which may hold `code` in
+backticks:
+
+```text
+apps/web/src/features/notes/
+  api/
+    notes.api.ts        one function per endpoint
+  components/
+    NoteForm.tsx        View
+```
+
+A name that ends in `/`, or has entries below it, is a folder; one with entries is a native
+`<details>`, open at first, so it folds without a script. A file takes its icon from how its name
+ends (`FILE_TREE_LOGOS` in `src/lib/file-tree/file-tree.constants.ts`): add a line there for a new
+file type, naming a Simple Icons logo. The fence is rewritten at build time by a Sätteri plugin
+(`markdown.processor` in `astro.config.mjs`), which is why `@astrojs/markdown-satteri` is a direct
+dependency; the styles are in `src/styles/file-tree.css`.
 
 The docs exist in English alone: `missingRouteBehavior` in `astro.config.mjs` skips the French and
 Arabic copies of every route under `ENGLISH_ONLY_ROUTE_PREFIX`, so `/fr/docs/` is a 404, the header
