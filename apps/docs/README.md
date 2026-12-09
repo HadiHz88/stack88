@@ -157,7 +157,13 @@ The scene is a pure function of the lesson and a time: `renderLessonFrame` retur
 and the script sets it every frame, so nothing holds state between frames. The build draws each
 lesson's first still frame and all of its text, which is what a reader without scripting, or with
 `prefers-reduced-motion`, sees. The clock stops when nothing moves, when the reader pauses it, and
-while the diagram is off screen. Every colour is an `--iso-*` token in `src/styles/iso.css`, with
+while the diagram is off screen.
+
+The diagram, its controls and the step text share one card whose size never changes. An inline
+script at the top of the section marks it `data-enhanced` before it paints, which shows the
+controls and stacks every step's text in one grid cell: the card is as tall as its longest step,
+so changing step moves nothing on the page. Keep it that way when adding a control: anything whose
+size depends on the step belongs inside that cell. Every colour is an `--iso-*` token in `src/styles/iso.css`, with
 its dark value beside it.
 
 The engine is declarative on purpose: a diagram that needs a shape or a motion the schema lacks

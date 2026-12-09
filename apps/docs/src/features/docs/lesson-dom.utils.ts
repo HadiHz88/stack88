@@ -17,14 +17,13 @@ export function lessonParts(root: HTMLElement): LessonParts {
     tabs: [...root.querySelectorAll<HTMLButtonElement>('[data-lesson-tab]')],
     back: part(root, 'back'),
     next: part(root, 'next'),
-    nextLabel: part(root, 'next-label'),
     pause: part(root, 'pause'),
     replay: part(root, 'replay'),
   };
 }
 
 export function showStep(parts: LessonParts, index: number): void {
-  const { lesson, steps, tabs, back, next, nextLabel } = parts;
+  const { lesson, steps, tabs, back, next } = parts;
   steps.forEach((step, position) => step.toggleAttribute('data-current', position === index));
   tabs.forEach((tab, position) => {
     if (position === index) {
@@ -38,5 +37,4 @@ export function showStep(parts: LessonParts, index: number): void {
   });
   back.disabled = index === 0;
   next.disabled = index === lesson.steps.length - 1;
-  nextLabel.textContent = lesson.steps[index + 1]?.short ?? '';
 }
