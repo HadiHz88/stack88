@@ -27,7 +27,7 @@
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@stack88/cli": "workspace:*",
     "dependency-cruiser": "^18.9.0",
-    "knip": "^6.51.1",
+    "knip": "^6.52.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
