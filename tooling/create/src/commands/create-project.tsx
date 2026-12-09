@@ -8,7 +8,7 @@ import type { CreateArgs } from '../cli/cli.types.js';
 import { nextSteps } from '../project/next-steps.utils.js';
 import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
 import { writeEnvFiles } from '../setup/env.utils.js';
-import { initRepository } from '../setup/git.utils.js';
+import { commitStartingPoint, initRepository } from '../setup/git.utils.js';
 import { installDependencies } from '../setup/install.utils.js';
 import type { SetupReport } from '../setup/setup.types.js';
 import {
@@ -64,12 +64,17 @@ async function setUp(
   templateRef: string,
 ): Promise<SetupReport> {
   const envFiles = setup.env ? await writeEnvFiles(root, project.apps) : [];
+  // Before the install, so the `prepare` script finds `.git` and installs the pre-commit hook.
+  const initialized = setup.git && (await task('Initializing git', () => initRepository(root)));
   if (setup.install) {
     await trackInstall((onProgress) => installDependencies(root, onProgress));
   }
-  const git = setup.git
-    ? await task('Initializing git', () => initRepository(root, templateRef))
-    : undefined;
+  if (!setup.git) {
+    return { envFiles, installed: setup.install, git: undefined };
+  }
+  const git = initialized
+    ? await task('Committing the starting point', () => commitStartingPoint(root, templateRef))
+    : 'existing-repository';
 
   return { envFiles, installed: setup.install, git };
 }
