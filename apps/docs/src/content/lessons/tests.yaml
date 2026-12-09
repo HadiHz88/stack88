@@ -1,0 +1,207 @@
+title: Three tiers, one app
+caption: >-
+  An isometric view of the API under test. A spec on the left drives a controller and a service on
+  one platform, with a database, a cache and object storage behind them. Each step changes what
+  stands behind the service: a hand-written fake, an in-memory stand-in, then the real service.
+
+entities:
+  - { id: app, shape: slab, at: [6.9, 0], size: [7.9, 3.3, 0.35], kind: slab, edge: APPMODULE }
+  - { id: spec, shape: box, at: [0, 0], size: [2.1, 2.1, 0.9], kind: teal, label: spec }
+  - {
+      id: controller,
+      shape: box,
+      at: [4.6, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: controller,
+    }
+  - {
+      id: service,
+      shape: box,
+      at: [9.2, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: service,
+    }
+  - {
+      id: database,
+      shape: puck,
+      at: [14, -4.6],
+      radius: 1,
+      height: 1.2,
+      bands: 2,
+      kind: violet,
+      label: database,
+    }
+  - {
+      id: cache,
+      shape: puck,
+      at: [14.6, 0],
+      radius: 1,
+      height: 1.2,
+      bands: 2,
+      kind: amber,
+      label: cache,
+    }
+  - {
+      id: storage,
+      shape: puck,
+      at: [14, 4.6],
+      radius: 1,
+      height: 1.2,
+      bands: 2,
+      kind: teal,
+      label: storage,
+    }
+
+links:
+  - { id: spec-service, from: spec, to: service }
+  - { id: spec-controller, from: spec, to: controller }
+  - { id: controller-service, from: controller, to: service }
+  - { id: service-database, from: service, to: database }
+  - { id: service-cache, from: service, to: cache }
+  - { id: service-storage, from: service, to: storage }
+
+steps:
+  - short: Unit
+    title: 'Unit: one provider, its neighbours replaced'
+    body:
+      - >-
+        A `*.spec.ts` file sits beside the provider it tests. It builds that provider with
+        `Test.createTestingModule` and swaps each dependency through `{ provide, useValue }`, the
+        way Nest would inject it.
+      - >-
+        Nothing else exists in the test: no HTTP, no SQL. It answers one question, whether this
+        class does its job when its neighbours behave as told.
+    changes:
+      - ['+', '`notes.service.spec.ts`, in the `unit` project']
+    cycle: 3600
+    show: [spec, service, database]
+    links: [{ id: spec-service }, { id: service-database }]
+    flows:
+      - { link: spec-service, during: [0, 0.3] }
+      - { link: service-database, during: [0.3, 0.48] }
+      - { link: service-database, during: [0.5, 0.68], tone: return, reverse: true }
+      - { link: spec-service, during: [0.68, 0.95], tone: return, reverse: true }
+    marks:
+      - { on: database, kind: slab, pill: useValue fake }
+      - { on: service, glow: true, tone: signal, during: [0.28, 0.7] }
+
+  - short: End to end
+    title: 'End to end: the whole app, nothing outside it'
+    body:
+      - >-
+        A `*.e2e.spec.ts` file boots the real `AppModule` with `createInMemoryTestApp()`. Requests
+        enter through `NodeAdapter.inject()`, so every guard, pipe, filter and query runs, yet no
+        port opens.
+      - >-
+        Behind the service stand in-memory versions of the real thing: PGlite with every real
+        migration applied, the memory cache, and an in-memory disk. No container starts.
+    callout:
+      kind: tip
+      text: >-
+        Each file signs up the users it needs. No test relies on a user that an earlier test
+        created.
+    changes:
+      - ['+', '`notes.e2e.spec.ts`, in the `e2e` project']
+    cycle: 5200
+    show: [app, spec, controller, service, database, cache, storage]
+    links:
+      - { id: spec-controller }
+      - { id: controller-service }
+      - { id: service-database }
+      - { id: service-cache }
+      - { id: service-storage }
+    flows:
+      - { link: spec-controller, during: [0, 0.18] }
+      - { link: controller-service, during: [0.18, 0.34] }
+      - { link: service-database, during: [0.34, 0.5] }
+      - { link: service-cache, during: [0.36, 0.5] }
+      - { link: service-storage, during: [0.38, 0.52] }
+      - { link: service-database, during: [0.54, 0.68], tone: return, reverse: true }
+      - { link: controller-service, during: [0.68, 0.82], tone: return, reverse: true }
+      - { link: spec-controller, during: [0.82, 0.97], tone: return, reverse: true }
+    marks:
+      - { on: spec, pill: inject() }
+      - { on: database, kind: slab, pill: PGlite }
+      - { on: cache, kind: slab, pill: memory }
+      - { on: storage, kind: slab, pill: InMemoryDisk }
+
+  - short: Integration
+    title: 'Integration: what the stand-ins cannot check'
+    body:
+      - >-
+        A `*.integration.spec.ts` file runs the same app against the services that
+        `pnpm services:up` starts: Postgres, Redis and RustFS, an S3-compatible store.
+      - >-
+        It covers only what a stand-in cannot: migrations on real Postgres, sessions cached in
+        Redis, presigned uploads and the bucket's CORS rules.
+    callout:
+      kind: note
+      text: >-
+        Run `pnpm test:integration` after touching storage, the cache, auth or migrations, then
+        bring the containers down with `pnpm services:down`.
+    changes:
+      - ['+', '`app.integration.spec.ts`, in the `integration` project']
+    cycle: 5200
+    show: [app, spec, controller, service, database, cache, storage]
+    links:
+      - { id: spec-controller }
+      - { id: controller-service }
+      - { id: service-database, tone: signal }
+      - { id: service-cache, tone: signal }
+      - { id: service-storage, tone: signal }
+    flows:
+      - { link: spec-controller, during: [0, 0.18] }
+      - { link: controller-service, during: [0.18, 0.34] }
+      - { link: service-database, during: [0.34, 0.5] }
+      - { link: service-cache, during: [0.36, 0.5] }
+      - { link: service-storage, during: [0.38, 0.52] }
+      - { link: service-storage, during: [0.54, 0.68], tone: return, reverse: true }
+      - { link: controller-service, during: [0.68, 0.82], tone: return, reverse: true }
+      - { link: spec-controller, during: [0.82, 0.97], tone: return, reverse: true }
+    marks:
+      - { on: database, pill: Postgres, glow: true, tone: ok }
+      - { on: cache, pill: Redis, glow: true, tone: ok }
+      - { on: storage, pill: RustFS, glow: true, tone: ok }
+
+  - short: When
+    title: Two tiers on every commit, the third when it matters
+    body:
+      - >-
+        `pnpm test` runs the unit and end-to-end projects. It needs neither Docker nor a network,
+        so it is part of `pnpm check` and finishes on any laptop.
+      - >-
+        `pnpm test:integration` is its own CI job, outside the gate. The environment for all three
+        lives in `vitest.config.ts`, so no spec ever writes `process.env`.
+    changes:
+      - ['~', '`pnpm test`: `unit` and `e2e`, inside `pnpm check`']
+      - ['~', '`pnpm test:integration`: `integration`, its own CI job']
+    cycle: 6400
+    show: [app, spec, controller, service, database, cache, storage]
+    links:
+      - { id: spec-controller }
+      - { id: controller-service }
+      - { id: service-database }
+      - { id: service-cache }
+      - { id: service-storage }
+    flows:
+      - { link: spec-controller, during: [0.02, 0.14] }
+      - { link: controller-service, during: [0.14, 0.26] }
+      - { link: service-database, during: [0.26, 0.4] }
+      - { link: spec-controller, during: [0.52, 0.64] }
+      - { link: controller-service, during: [0.64, 0.76] }
+      - { link: service-database, during: [0.76, 0.9] }
+      - { link: service-cache, during: [0.77, 0.9] }
+      - { link: service-storage, during: [0.78, 0.92] }
+    marks:
+      - { on: spec, pill: pnpm test, during: [0, 0.5] }
+      - { on: database, kind: slab, during: [0, 0.5] }
+      - { on: cache, kind: slab, during: [0, 0.5] }
+      - { on: storage, kind: slab, during: [0, 0.5] }
+      - { on: spec, pill: test:integration, during: [0.5, 1] }
+      - { on: database, glow: true, tone: ok, during: [0.5, 1] }
+      - { on: cache, glow: true, tone: ok, during: [0.5, 1] }
+      - { on: storage, glow: true, tone: ok, during: [0.5, 1] }

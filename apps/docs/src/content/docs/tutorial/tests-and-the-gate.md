@@ -3,6 +3,7 @@ title: 'Tests and the gate'
 description: 'Prove the feature end to end without Docker, test the web form and the mobile copy, and pass pnpm check.'
 section: 'Tutorial'
 order: 7
+lesson: tests
 ---
 
 The schema test and the service test from earlier pages cover the pieces. This page covers the

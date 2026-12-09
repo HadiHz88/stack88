@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { CHANGELOG_SECTION_TYPES } from './changelog.constants';
 import { codeSegments, laneOf, lanesOf, parseChangelog } from './changelog.utils';
 
 const CHANGELOG = `# Changelog
@@ -101,5 +103,21 @@ describe('codeSegments', () => {
       { code: true, value: 'notes' },
       { code: false, value: ' schema' },
     ]);
+  });
+});
+
+describe('CHANGELOG_SECTION_TYPES', () => {
+  it('names every section release-please-config.json can write', () => {
+    const config = JSON.parse(
+      readFileSync(new URL('../../../../../release-please-config.json', import.meta.url), 'utf8'),
+    ) as {
+      packages: Record<string, { 'changelog-sections': { type: string; section: string }[] }>;
+    };
+    const sections = config.packages['.']?.['changelog-sections'] ?? [];
+
+    expect(sections.length).toBeGreaterThan(0);
+    for (const { type, section } of sections) {
+      expect(CHANGELOG_SECTION_TYPES).toHaveProperty([section], type);
+    }
   });
 });

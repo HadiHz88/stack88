@@ -1,0 +1,192 @@
+title: One schema, every app
+caption: >-
+  An isometric scene. The schemas and contracts packages sit on one platform, and the web app, the
+  API and the mobile app on another. Dots travel along the cables between them: types at build
+  time, then a request and its response.
+
+entities:
+  - { id: packages, shape: slab, at: [0, 0], size: [7.4, 3.1, 0.35], kind: slab, edge: PACKAGES }
+  - { id: apps, shape: slab, at: [8.6, 0], size: [3.1, 12, 0.35], kind: slab, edge: APPS }
+  - {
+      id: schemas,
+      shape: box,
+      at: [-2, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: schemas,
+    }
+  - {
+      id: contracts,
+      shape: box,
+      at: [2, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: contracts,
+    }
+  - { id: web, shape: box, at: [8.6, -4.4], z: 0.35, size: [2.1, 2.1, 1.1], kind: sky, label: web }
+  - { id: api, shape: box, at: [8.6, 0], z: 0.35, size: [2.1, 2.1, 1.2], kind: amber, label: api }
+  - {
+      id: mobile,
+      shape: box,
+      at: [8.6, 4.4],
+      z: 0.35,
+      size: [2.1, 2.1, 1.1],
+      kind: teal,
+      label: mobile,
+    }
+
+links:
+  - { id: schema-contract, from: schemas, to: contracts }
+  - { id: contract-api, from: contracts, to: api }
+  - { id: contract-web, from: contracts, to: web }
+  - { id: contract-mobile, from: contracts, to: mobile }
+  - { id: web-api, from: web, to: api }
+  - { id: mobile-api, from: mobile, to: api }
+
+steps:
+  - short: Schema
+    title: It starts as one Zod schema
+    body:
+      - >-
+        `packages/schemas` holds the shape of a user as a Zod 4 schema. Its bounds, such as the
+        longest name allowed, come from a constants file beside it, so a form and the API reject
+        the same input for the same reason.
+      - Nothing else exists yet. Every later step reads this one declaration.
+    changes:
+      - ['+', '`userSchema` in `packages/schemas`']
+    show: [packages, schemas]
+    marks:
+      - { on: schemas, pill: user.schema.ts, glow: true, tone: accent }
+
+  - short: Contract
+    title: A contract gives the schema an address
+    body:
+      - >-
+        `packages/contracts` pairs a method and a path with the schemas for the inputs and the
+        response. `defineEndpoint` is the whole API of the package.
+      - >-
+        The purple dot is the schema's type, on its way to whoever imports it. `contracts` may
+        import `schemas` and nothing else in the repository, and dependency-cruiser fails the gate
+        if that changes.
+    changes:
+      - ['+', '`usersContract.me` for `GET /v1/users/me`']
+    show: [packages, schemas, contracts]
+    links: [{ id: schema-contract, tone: accent }]
+    flows:
+      - { link: schema-contract, during: [0.05, 0.6], tone: accent }
+    marks:
+      - { on: schemas, pill: user.schema.ts }
+      - { on: contracts, pill: GET /v1/users/me, glow: true, tone: accent, during: [0.5, 1] }
+
+  - short: API
+    title: The API validates and documents from it
+    body:
+      - >-
+        The controller hands the contract's schemas to Nest. A request schema goes on the
+        parameter, `@Body({ schema })`, where the global pipe validates it. The response schema
+        goes to `@ApiOkResponse`, which writes it into the OpenAPI document.
+      - One declaration covers both, so there is no second copy to drift.
+    callout:
+      kind: tip
+      text: A hand-rolled validation pipe would work too, and would leave Swagger guessing.
+    changes:
+      - ['+', 'validation in `apps/api`']
+      - ['+', 'the OpenAPI reference, from the same schema']
+    cycle: 4200
+    show: [packages, schemas, contracts, apps, api]
+    links: [{ id: schema-contract }, { id: contract-api, tone: accent }]
+    flows:
+      - { link: contract-api, during: [0.05, 0.45], tone: accent }
+    marks:
+      - { on: contracts, pill: GET /v1/users/me }
+      - { on: api, pill: validates input, glow: true, tone: accent, during: [0.4, 0.7] }
+      - { on: api, pill: documents OpenAPI, tone: accent, during: [0.7, 1] }
+
+  - short: Clients
+    title: Web and mobile call the same contract
+    body:
+      - >-
+        Both apps call `callEndpoint(usersContract.me)` through one client from
+        `@stack88/contracts/client`. The method, the path, the inputs and the type of the parsed
+        response all come from the contract.
+      - Neither app writes a URL or a response type by hand.
+    changes:
+      - ['+', 'a typed call in `apps/web`']
+      - ['+', 'the same call in `apps/mobile`']
+    show: [packages, schemas, contracts, apps, api, web, mobile]
+    links:
+      - { id: schema-contract }
+      - { id: contract-api }
+      - { id: contract-web, tone: accent }
+      - { id: contract-mobile, tone: accent }
+    flows:
+      - { link: contract-web, during: [0.05, 0.55], tone: accent }
+      - { link: contract-mobile, during: [0.15, 0.65], tone: accent }
+    marks:
+      - { on: web, pill: 'Promise<User>', glow: true, tone: accent, during: [0.5, 1] }
+      - { on: mobile, pill: 'Promise<User>', glow: true, tone: accent, during: [0.6, 1] }
+
+  - short: Request
+    title: At run time the schema checks both ends
+    body:
+      - >-
+        Now the dots are HTTP. A request leaves each app in amber, the API answers in blue, and
+        the client parses the response with the contract's schema before any component sees it.
+      - >-
+        A response that does not match fails loudly at the call, not three screens later. A
+        failed call throws `ApiError`: branch on its stable `errorCode`, never on the message.
+    changes:
+      - ['~', 'the cables now carry requests, not imports']
+    cycle: 4800
+    show: [packages, schemas, contracts, apps, api, web, mobile]
+    links:
+      - { id: schema-contract }
+      - { id: contract-api }
+      - { id: contract-web }
+      - { id: contract-mobile }
+      - { id: web-api, tone: signal }
+      - { id: mobile-api, tone: signal }
+    flows:
+      - { link: web-api, during: [0, 0.3], tone: signal }
+      - { link: mobile-api, during: [0.08, 0.38], tone: signal }
+      - { link: web-api, during: [0.55, 0.85], tone: return, reverse: true }
+      - { link: mobile-api, during: [0.63, 0.93], tone: return, reverse: true }
+    marks:
+      - { on: api, pill: 200 OK, glow: true, tone: signal, during: [0.3, 0.6] }
+      - { on: web, pill: parsed, tone: ok, during: [0.82, 1] }
+      - { on: mobile, pill: parsed, tone: ok, during: [0.9, 1] }
+
+  - short: Rename
+    title: Rename a field and everything that disagrees stops
+    body:
+      - >-
+        Rename `name` to `fullName` in the schema. The change travels the same cables as the
+        types did, and every app that still reads `name` stops compiling.
+      - >-
+        `pnpm check` reports each one at its `typecheck` step, so the mismatch is caught on your
+        machine and again in CI, before anything ships.
+    callout:
+      kind: warn
+      text: Consumers read each package's built `dist/`. `pnpm dev` at the root rebuilds it on save.
+    changes:
+      - ['~', '`name` becomes `fullName` in `userSchema`']
+      - ['-', 'a green typecheck in the API, web and mobile']
+    cycle: 4200
+    show: [packages, schemas, contracts, apps, api, web, mobile]
+    links:
+      - { id: schema-contract, tone: bad }
+      - { id: contract-api, tone: bad }
+      - { id: contract-web, tone: bad }
+      - { id: contract-mobile, tone: bad }
+    flows:
+      - { link: schema-contract, during: [0, 0.3], tone: bad }
+      - { link: contract-api, during: [0.3, 0.65], tone: bad }
+      - { link: contract-web, during: [0.3, 0.65], tone: bad }
+      - { link: contract-mobile, during: [0.3, 0.65], tone: bad }
+    marks:
+      - { on: schemas, pill: → fullName, tone: bad }
+      - { on: api, pill: TS2339, tone: bad, kind: rose, during: [0.62, 1] }
+      - { on: web, pill: TS2339, tone: bad, kind: rose, during: [0.62, 1] }
+      - { on: mobile, pill: TS2339, tone: bad, kind: rose, during: [0.62, 1] }

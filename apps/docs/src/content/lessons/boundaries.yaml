@@ -1,0 +1,302 @@
+title: Who may import whom
+caption: >-
+  An isometric map of the repository. Six packages stand on one platform and four apps on another,
+  with the kit generators and the infrastructure program on platforms of their own. Dots try to
+  cross between them: the allowed imports arrive, and the forbidden ones are stopped half way.
+
+entities:
+  - { id: packages, shape: slab, at: [0, 0], size: [7.9, 10.1, 0.35], kind: slab, edge: PACKAGES }
+  - { id: apps, shape: slab, at: [11.5, -1], size: [7.9, 6.9, 0.35], kind: slab, edge: APPS }
+  - { id: tooling, shape: slab, at: [5, 9.5], size: [3.4, 3.4, 0.35], kind: slab, edge: TOOLING }
+  - { id: infra, shape: slab, at: [12.5, 6.5], size: [3.4, 3.4, 0.35], kind: slab, edge: INFRA }
+  - {
+      id: schemas,
+      shape: box,
+      at: [-2.3, -3.4],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: schemas,
+    }
+  - {
+      id: contracts,
+      shape: box,
+      at: [2.3, -3.4],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: contracts,
+    }
+  - { id: ui, shape: box, at: [-2.3, 0], z: 0.35, size: [2.1, 2.1, 0.9], kind: violet, label: ui }
+  - {
+      id: table,
+      shape: box,
+      at: [2.3, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: table,
+    }
+  - {
+      id: i18n,
+      shape: box,
+      at: [-2.3, 3.4],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: i18n,
+    }
+  - {
+      id: utils,
+      shape: box,
+      at: [2.3, 3.4],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: utils,
+    }
+  - { id: api, shape: box, at: [9.2, -2.8], z: 0.35, size: [2.1, 2.1, 1.1], kind: sky, label: api }
+  - { id: web, shape: box, at: [13.8, -2.8], z: 0.35, size: [2.1, 2.1, 1.1], kind: sky, label: web }
+  - {
+      id: mobile,
+      shape: box,
+      at: [9.2, 0.8],
+      z: 0.35,
+      size: [2.1, 2.1, 1.1],
+      kind: sky,
+      label: mobile,
+    }
+  - {
+      id: showcase,
+      shape: box,
+      at: [13.8, 0.8],
+      z: 0.35,
+      size: [2.1, 2.1, 1.1],
+      kind: sky,
+      label: showcase,
+    }
+  - { id: kit, shape: box, at: [5, 9.5], z: 0.35, size: [2.1, 2.1, 1.1], kind: teal, label: kit }
+  - {
+      id: pulumi,
+      shape: box,
+      at: [12.5, 6.5],
+      z: 0.35,
+      size: [2.1, 2.1, 1.1],
+      kind: amber,
+      label: pulumi,
+    }
+
+links:
+  - { id: apps-packages, from: apps, to: packages, width: 5 }
+  - { id: web-api, from: web, to: api }
+  - { id: showcase-mobile, from: showcase, to: mobile }
+  - { id: contracts-schemas, from: contracts, to: schemas }
+  - { id: table-ui, from: table, to: ui }
+  - { id: kit-utils, from: kit, to: utils }
+  - { id: mobile-kit, from: mobile, to: kit }
+  - { id: showcase-pulumi, from: showcase, to: pulumi }
+
+steps:
+  - short: Map
+    title: Four folders, four jobs
+    body:
+      - >-
+        `apps/` holds one folder per deployable app. `packages/` holds the code more than one app
+        uses. `tooling/` holds `kit`, the generators, and `infra/` the Pulumi program.
+      - >-
+        The next steps send an import across each gap. A dot that arrives is allowed. A dot that
+        turns red and falls back is an import the gate refuses.
+    show:
+      [
+        packages,
+        apps,
+        tooling,
+        infra,
+        schemas,
+        contracts,
+        ui,
+        table,
+        i18n,
+        utils,
+        api,
+        web,
+        mobile,
+        showcase,
+        kit,
+        pulumi,
+      ]
+
+  - short: Apps
+    title: Apps import packages, never the reverse
+    body:
+      - >-
+        Every app may reach into `packages/`. The green dots are those imports. Each one resolves
+        to the package's built `dist/`, which is why a package change needs a rebuild.
+      - >-
+        The dot that sets off the other way is a package importing an app. It never arrives:
+        nothing specific to one app goes into a package.
+    changes:
+      - ['+', 'apps may import packages']
+      - ['-', 'packages importing apps: `packages-do-not-import-apps-or-infra`']
+    cycle: 4600
+    show: [packages, apps, schemas, contracts, ui, table, i18n, utils, api, web, mobile, showcase]
+    links: [{ id: apps-packages }]
+    flows:
+      - { link: apps-packages, during: [0, 0.5], tone: ok, count: 3 }
+      - { link: apps-packages, during: [0.52, 0.95], tone: accent, reverse: true, blocked: true }
+
+  - short: Sideways
+    title: Apps never import each other
+    body:
+      - >-
+        The web app would like a helper that lives in the API. The import is stopped: there is no
+        path from one app into another, in either direction.
+      - >-
+        Code moves into a package instead, and only once a second app needs it. Until then it
+        stays where it is used.
+    callout:
+      kind: tip
+      text: >-
+        `@stack88/contracts/client` is the example to follow: one HTTP client lives in a package
+        because both the web app and the mobile app call it.
+    changes:
+      - ['-', 'app to app, either way: `no-cross-app-imports`']
+    cycle: 3800
+    show: [apps, api, web, mobile, showcase]
+    links: [{ id: web-api }, { id: showcase-mobile }]
+    flows:
+      - { link: web-api, during: [0, 0.6], tone: accent, blocked: true }
+      - { link: showcase-mobile, during: [0.25, 0.85], tone: accent, reverse: true, blocked: true }
+
+  - short: Leaves
+    title: Three packages depend on nothing
+    body:
+      - >-
+        `schemas`, `i18n` and `utils` import no other workspace package. They are the bottom of
+        the graph, so anything may build on them without a cycle ever forming.
+      - A leaf that grows a dependency stops being safe to import from everywhere.
+    changes:
+      - ['~', '`schemas`, `i18n` and `utils` are leaves: `leaf-packages-stay-leaves`']
+    show: [packages, schemas, contracts, ui, table, i18n, utils]
+    marks:
+      - { on: schemas, pill: leaf, glow: true, tone: ok }
+      - { on: i18n, pill: leaf, glow: true, tone: ok }
+      - { on: utils, pill: leaf, glow: true, tone: ok }
+      - { on: contracts, dim: true }
+      - { on: ui, dim: true }
+      - { on: table, dim: true }
+
+  - short: Edges
+    title: The only two edges between packages
+    body:
+      - >-
+        `contracts` imports `schemas`, and `table` imports `ui`. Those are the only arrows inside
+        `packages/`, and each has a rule that names it.
+      - >-
+        The last dot is `ui` reaching for `table`. The design system stays presentational: state,
+        URL sync and data wiring belong in a behaviour package built on it, never inside it.
+    changes:
+      - ['+', '`contracts` to `schemas`: `contracts-only-imports-schemas`']
+      - ['+', '`table` to `ui`: `table-only-imports-ui`']
+      - ['-', '`ui` to `table`: `ui-stays-presentational`']
+    cycle: 4600
+    show: [packages, schemas, contracts, ui, table, i18n, utils]
+    links: [{ id: contracts-schemas }, { id: table-ui }]
+    flows:
+      - { link: contracts-schemas, during: [0, 0.4], tone: ok }
+      - { link: table-ui, during: [0.1, 0.5], tone: ok }
+      - { link: table-ui, during: [0.55, 0.98], tone: accent, reverse: true, blocked: true }
+    marks:
+      - { on: i18n, dim: true }
+      - { on: utils, dim: true }
+
+  - short: Apart
+    title: Tooling and infra stand apart
+    body:
+      - >-
+        `kit` writes code into apps and packages, yet imports none of it. A generator reads and
+        writes workspace files on disk, so it cannot break because the code it scaffolds changed.
+      - >-
+        Nothing imports `tooling/` either, and no app imports `infra/`: a deploy script must never
+        end up in a bundle.
+    changes:
+      - ['-', 'tooling importing the workspace: `tooling-is-isolated`']
+      - ['-', 'anything importing tooling: `nothing-imports-tooling`']
+      - ['-', 'apps importing infra: `apps-do-not-import-infra`']
+    cycle: 4400
+    show:
+      [
+        packages,
+        apps,
+        tooling,
+        infra,
+        schemas,
+        contracts,
+        ui,
+        table,
+        i18n,
+        utils,
+        api,
+        web,
+        mobile,
+        showcase,
+        kit,
+        pulumi,
+      ]
+    links: [{ id: kit-utils }, { id: mobile-kit }, { id: showcase-pulumi }]
+    flows:
+      - { link: kit-utils, during: [0, 0.55], tone: accent, blocked: true }
+      - { link: mobile-kit, during: [0.15, 0.7], tone: accent, blocked: true }
+      - { link: showcase-pulumi, during: [0.3, 0.85], tone: accent, blocked: true }
+    marks:
+      - { on: kit, pill: files on disk }
+
+  - short: Referee
+    title: dependency-cruiser checks every edge
+    body:
+      - >-
+        None of this relies on memory or review. `pnpm depcruise` walks every import in `apps`,
+        `packages`, `infra` and `tooling` and compares it with the rules, as the last step of
+        `pnpm check` and as its own CI job.
+      - >-
+        An import across a boundary fails with the name of the rule it broke, and each rule
+        carries a sentence saying why it exists.
+    callout:
+      kind: note
+      text: >-
+        The same file bans circular imports, imports of a package the manifest does not list, and
+        production code that imports a `devDependency`.
+    cycle: 5200
+    show:
+      [
+        packages,
+        apps,
+        tooling,
+        infra,
+        schemas,
+        contracts,
+        ui,
+        table,
+        i18n,
+        utils,
+        api,
+        web,
+        mobile,
+        showcase,
+        kit,
+        pulumi,
+      ]
+    links:
+      - { id: apps-packages }
+      - { id: web-api }
+      - { id: contracts-schemas }
+      - { id: table-ui }
+      - { id: kit-utils }
+      - { id: showcase-pulumi }
+    flows:
+      - { link: apps-packages, during: [0, 0.45], tone: ok, count: 2 }
+      - { link: contracts-schemas, during: [0.05, 0.45], tone: ok }
+      - { link: table-ui, during: [0.1, 0.5], tone: ok }
+      - { link: web-api, during: [0.45, 0.95], tone: accent, blocked: true }
+      - { link: kit-utils, during: [0.5, 0.97], tone: accent, blocked: true }
+      - { link: showcase-pulumi, during: [0.52, 0.99], tone: accent, blocked: true }

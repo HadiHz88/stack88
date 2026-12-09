@@ -1,0 +1,209 @@
+title: Inside the API
+caption: >-
+  An isometric view of apps/api/src. A notes domain holds a controller and a service on one
+  platform, beside a second domain, with the core, lib and config folders behind them and the
+  database to one side. Dots show a request passing through, then each import the layers allow or
+  refuse.
+
+entities:
+  - { id: notes, shape: slab, at: [2.3, 0], size: [7.9, 3.3, 0.35], kind: slab, edge: API/NOTES }
+  - { id: other, shape: slab, at: [4.6, 5.6], size: [3.3, 3.3, 0.35], kind: slab, edge: API/USERS }
+  - { id: client, shape: puck, at: [-4.6, 0], radius: 0.8, height: 0.45, kind: slab, label: client }
+  - {
+      id: controller,
+      shape: box,
+      at: [0, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: controller,
+    }
+  - {
+      id: service,
+      shape: box,
+      at: [4.6, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: service,
+    }
+  - {
+      id: users,
+      shape: box,
+      at: [4.6, 5.6],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: service,
+    }
+  - {
+      id: database,
+      shape: puck,
+      at: [9.8, 4.2],
+      radius: 1.1,
+      height: 1.2,
+      bands: 2,
+      kind: teal,
+      label: database,
+    }
+  - { id: core, shape: box, at: [4.6, -5.6], size: [2.3, 2.3, 1], kind: violet, label: core/ }
+  - { id: lib, shape: box, at: [10.4, -5.6], size: [2.3, 2.3, 1], kind: amber, label: lib/ }
+  - { id: config, shape: box, at: [-1.2, -5.6], size: [2.3, 2.3, 1], kind: slab, label: config/ }
+
+links:
+  - { id: client-controller, from: client, to: controller }
+  - { id: controller-service, from: controller, to: service }
+  - { id: service-database, from: service, to: database }
+  - { id: controller-database, from: controller, to: database }
+  - { id: service-users, from: service, to: users }
+  - { id: service-core, from: service, to: core }
+  - { id: core-lib, from: core, to: lib }
+  - { id: service-lib, from: service, to: lib }
+  - { id: service-config, from: service, to: config }
+
+steps:
+  - short: Layers
+    title: Five folders, each with one job
+    body:
+      - >-
+        `api/<domain>/` holds one folder per domain, with the role in every file name. `core/`
+        holds framework concerns that know nothing about any domain. `lib/<vendor>/` wraps one
+        third-party SDK per folder.
+      - >-
+        `database/` owns the Drizzle schema and `config/` the validated environment. The next
+        steps send an import between them, one pair at a time.
+    show: [notes, other, controller, service, users, database, core, lib, config]
+
+  - short: Request
+    title: A request passes through two files
+    body:
+      - >-
+        The controller is the HTTP edge. The Zod schema sits on the parameter, as in
+        `@Body({ schema: createNoteSchema })`, so one declaration validates the body and documents
+        it in Swagger.
+      - >-
+        The service holds the logic and is the only file that talks to the database. The answer
+        travels back the same way, in blue.
+    cycle: 5200
+    show: [notes, client, controller, service, database]
+    links: [{ id: client-controller }, { id: controller-service }, { id: service-database }]
+    flows:
+      - { link: client-controller, during: [0, 0.17] }
+      - { link: controller-service, during: [0.17, 0.34] }
+      - { link: service-database, during: [0.34, 0.5] }
+      - { link: service-database, during: [0.52, 0.66], tone: return, reverse: true }
+      - { link: controller-service, during: [0.66, 0.8], tone: return, reverse: true }
+      - { link: client-controller, during: [0.8, 0.95], tone: return, reverse: true }
+    marks:
+      - { on: controller, pill: validates, glow: true, tone: signal, during: [0.15, 0.36] }
+      - { on: service, pill: decides, glow: true, tone: signal, during: [0.32, 0.68] }
+
+  - short: Controllers
+    title: A controller never touches the database
+    body:
+      - >-
+        The shortcut from the controller straight to a table is refused. A `*.controller.ts` file
+        may import neither `database/` nor `drizzle-orm`.
+      - >-
+        Data access stays in the service, where a unit test can replace it, and the controller
+        stays a thin translation between HTTP and that service.
+    changes:
+      - ['-', 'controller to database: `api-controllers-do-not-import-database`']
+    cycle: 3800
+    show: [notes, controller, service, database]
+    links: [{ id: controller-service }, { id: service-database }, { id: controller-database }]
+    flows:
+      - { link: controller-database, during: [0, 0.5], tone: accent, blocked: true }
+      - { link: controller-service, during: [0.5, 0.72], tone: ok }
+      - { link: service-database, during: [0.72, 0.94], tone: ok }
+
+  - short: Siblings
+    title: Domains do not import each other
+    body:
+      - >-
+        The notes service would like a helper from the users domain. The import is stopped: one
+        folder under `api/` never reaches into another.
+      - >-
+        What two domains share moves down a layer instead, into `core/` when it is a framework
+        concern, or into a shared package when another app needs it too.
+    changes:
+      - ['-', 'domain to domain: `api-domains-do-not-import-sibling-domains`']
+    cycle: 3600
+    show: [notes, other, controller, service, users]
+    links: [{ id: service-users }]
+    flows:
+      - { link: service-users, during: [0.05, 0.75], tone: accent, blocked: true }
+    marks:
+      - { on: controller, dim: true }
+
+  - short: Vendors
+    title: A domain asks core, never the vendor
+    body:
+      - >-
+        Mail, storage, cache and auth reach a domain through `core/`. Behind it, `core/` binds the
+        official Nest module or the wrapper in `lib/<vendor>/`.
+      - >-
+        The dot that aims at `lib/` directly is refused, and so is a domain importing
+        `better-auth` itself. Swapping a provider then never reaches `api/`.
+    changes:
+      - ['+', 'domain to `core/`, and `core/` to `lib/`']
+      - ['-', 'domain to `lib/`: `api-domains-do-not-import-vendors`']
+      - ['-', 'domain to the auth SDK: `api-domains-do-not-import-vendor-auth-sdk`']
+    cycle: 4800
+    show: [notes, controller, service, core, lib]
+    links: [{ id: service-core }, { id: core-lib }, { id: service-lib }]
+    flows:
+      - { link: service-core, during: [0, 0.25], tone: ok }
+      - { link: core-lib, during: [0.25, 0.5], tone: ok }
+      - { link: service-lib, during: [0.52, 0.98], tone: accent, blocked: true }
+    marks:
+      - { on: controller, dim: true }
+
+  - short: Downward
+    title: Imports only point down
+    body:
+      - >-
+        `core/` is what every domain depends on, so it can know nothing about any of them. An
+        import from `core/` up into `api/` is refused.
+      - >-
+        `lib/` sits lower still: a vendor wrapper imports neither `core/` nor a domain, nor the
+        wrapper of another vendor beside it.
+    changes:
+      - ['-', '`core/` to a domain: `api-framework-code-does-not-import-domains`']
+      - ['-', '`lib/` to `core/` or a domain: `api-lib-does-not-import-core-or-domains`']
+      - ['-', 'vendor to vendor: `api-lib-vendors-are-isolated`']
+    cycle: 4200
+    show: [notes, controller, service, core, lib]
+    links: [{ id: service-core }, { id: core-lib }]
+    flows:
+      - { link: service-core, during: [0, 0.48], tone: accent, reverse: true, blocked: true }
+      - { link: core-lib, during: [0.5, 0.98], tone: accent, reverse: true, blocked: true }
+    marks:
+      - { on: controller, dim: true }
+
+  - short: Leaves
+    title: Database and config import nothing above them
+    body:
+      - >-
+        `database/` and `config/` are the bottom of the app. Neither imports `api/`, `core/` or
+        `lib/`, which keeps the schema free of cycles and lets migrations run without the app.
+      - >-
+        A service reads a narrow config slice through `ConfigModule.forFeature`, never `env`
+        itself. Only `config/`, `lib/observe/` and `main.ts` may import `config/env.ts`.
+    changes:
+      - ['~', '`database/` is a leaf: `api-database-is-leaf`']
+      - ['~', '`config/` is a leaf: `api-config-is-leaf`']
+      - ['-', 'reading `env.ts` from a domain: `api-no-direct-env-import`']
+    cycle: 4800
+    show: [notes, controller, service, database, core, lib, config]
+    links: [{ id: service-config }, { id: service-database }]
+    flows:
+      - { link: service-config, during: [0, 0.3], tone: ok }
+      - { link: service-database, during: [0.1, 0.4], tone: ok }
+      - { link: service-database, during: [0.5, 0.98], tone: accent, reverse: true, blocked: true }
+    marks:
+      - { on: database, pill: leaf, glow: true, tone: ok }
+      - { on: config, pill: config slice, glow: true, tone: ok }
+      - { on: controller, dim: true }
+      - { on: core, dim: true }
+      - { on: lib, dim: true }

@@ -37,11 +37,12 @@ temporary directory, prints the report and deletes it.
 5. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
 6. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
-   `pnpm install`, then `git init` and one commit when git knows who you are. The install runs
-   `--lockfile-only` first, so the lockfile drops the removed apps' packages, then installs from it
-   with `--reporter=ndjson` and draws a progress bar: linked packages against the lockfile's
-   `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not shown; its
-   error message is, when the install fails.
+   `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
+   `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. The
+   install runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
+   installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
+   lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not
+   shown; its error message is, when the install fails.
 
 ## Keeping it in step with the template
 
@@ -62,8 +63,10 @@ did not change.
 [release-please](https://github.com/googleapis/release-please) does the bookkeeping from the commit
 subjects. On every push to `master`, `.github/workflows/release.yml` keeps a `chore: release x.y.z`
 pull request open with the next version (in the root and this `package.json`) and the
-`CHANGELOG.md` entry; `feat` bumps the minor version and `fix`, `perf` and `refactor` the patch
-while the version is below 1.0; any other type (`chore`, `ci`, `docs`, …) opens no release.
+`CHANGELOG.md` entry; while the version is below 1.0, `feat` and a breaking change bump the minor
+version and every other type (`fix`, `docs`, `chore`, `ci`, …) the patch. Every type opens a
+release because `release-please-config.json` lists each one as a changelog section: release-please
+skips a release whose notes would be empty, so hiding a type there is how to stop it releasing.
 Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads, creates
 the GitHub Release with the same notes, and publishes this package through npm trusted publishing
 with provenance, with no npm token in the repository.

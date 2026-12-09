@@ -1,0 +1,225 @@
+title: kit writes, the gate proves
+caption: >-
+  An isometric view of one generator run. The kit box on the left sends work to two platforms: the
+  shared packages, where a schema and a contract appear, and the API, where a domain and its table
+  appear. The new pieces then import each other, and a last step runs the whole thing in a copy of
+  the repository.
+
+entities:
+  - {
+      id: packages,
+      shape: slab,
+      at: [6.9, -4.4],
+      size: [7.9, 3.3, 0.35],
+      kind: slab,
+      edge: PACKAGES,
+    }
+  - { id: api, shape: slab, at: [6.9, 2.2], size: [7.9, 3.3, 0.35], kind: slab, edge: APPS/API }
+  - { id: kit, shape: box, at: [0, 0], size: [2.3, 2.3, 1.1], kind: teal, label: kit }
+  - {
+      id: schemas,
+      shape: box,
+      at: [4.6, -4.4],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: schemas,
+    }
+  - {
+      id: contracts,
+      shape: box,
+      at: [9.2, -4.4],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: violet,
+      label: contracts,
+    }
+  - {
+      id: domain,
+      shape: box,
+      at: [4.6, 2.2],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: blog-posts,
+    }
+  - {
+      id: table,
+      shape: puck,
+      at: [9.2, 2.2],
+      z: 0.35,
+      radius: 0.95,
+      height: 1,
+      bands: 2,
+      kind: amber,
+      label: table,
+    }
+  - {
+      id: gate,
+      shape: puck,
+      at: [-4.6, 0],
+      radius: 0.95,
+      height: 0.5,
+      kind: slab,
+      label: test:gate,
+    }
+
+links:
+  - { id: kit-schemas, from: kit, to: schemas }
+  - { id: kit-contracts, from: kit, to: contracts }
+  - { id: kit-domain, from: kit, to: domain }
+  - { id: domain-table, from: domain, to: table }
+  - { id: domain-contracts, from: domain, to: contracts }
+  - { id: contracts-schemas, from: contracts, to: schemas }
+  - { id: gate-kit, from: gate, to: kit }
+
+steps:
+  - short: Command
+    title: One command starts a domain
+    body:
+      - >-
+        `pnpm kit generate api-domain blog-posts` takes the plural, kebab-case name of the domain.
+        The entity defaults to its singular, `blog-post`, and `--entity` covers the irregular ones.
+      - >-
+        Every prompt has a flag. With `-y`, or with no terminal, kit asks nothing and takes the
+        defaults, so a script or a coding agent can run it.
+    callout:
+      kind: tip
+      text: '`--dry-run` lists the files kit would create or change and writes nothing.'
+    show: [packages, api, kit]
+    marks:
+      - { on: kit, pill: kit generate, glow: true, tone: signal }
+
+  - short: Shape
+    title: The shared shape comes first
+    body:
+      - >-
+        Four files land in `@stack88/schemas`: the Zod schema, the constants its bounds come from,
+        the types inferred from it, and a test.
+      - >-
+        One file lands in `@stack88/contracts`, describing `GET /v1/blog-posts` with that schema as
+        its response.
+    changes:
+      - ['+', '`blog-post.schema.ts`, `.constants.ts`, `.types.ts`, `.schema.spec.ts`']
+      - ['+', '`blog-posts.contract.ts`']
+    cycle: 4000
+    show: [packages, api, kit, schemas, contracts]
+    links: [{ id: kit-schemas }, { id: kit-contracts }]
+    flows:
+      - { link: kit-schemas, during: [0.1, 0.5], count: 2 }
+      - { link: kit-contracts, during: [0.3, 0.7] }
+    marks:
+      - { on: schemas, pill: 4 files, glow: true, tone: signal, during: [0.45, 1] }
+      - { on: contracts, pill: 1 file, glow: true, tone: signal, during: [0.65, 1] }
+
+  - short: Domain
+    title: Then the Nest domain
+    body:
+      - >-
+        `apps/api/src/api/blog-posts/` receives a module, a controller, a service and the
+        service's unit test, each with its role in the file name.
+      - >-
+        The controller already carries the contract's path and the Swagger metadata, and the test
+        already builds the service through `Test.createTestingModule`.
+    changes:
+      - ['+', '`blog-posts.module.ts`, `.controller.ts`, `.service.ts`, `.service.spec.ts`']
+    cycle: 3800
+    show: [packages, api, kit, schemas, contracts, domain]
+    links: [{ id: kit-domain }]
+    flows:
+      - { link: kit-domain, during: [0.1, 0.55], count: 2 }
+    marks:
+      - { on: domain, pill: 4 files, glow: true, tone: signal, during: [0.5, 1] }
+      - { on: schemas, dim: true }
+      - { on: contracts, dim: true }
+
+  - short: Table
+    title: '--table adds the storage'
+    body:
+      - >-
+        With `--table`, kit also writes a Drizzle table under `database/schema/`, the row type, and
+        a helper that turns a row into the response the schema describes. The service it writes
+        reads that table.
+      - >-
+        The migration stays a manual step, printed with the other next steps:
+        `pnpm --filter @my-app/api db:generate`.
+    changes:
+      - ['+', '`database/schema/blog-posts.ts`']
+      - ['+', '`blog-posts.types.ts`, `blog-posts.utils.ts`']
+      - ['~', '`blog-posts.service.ts` reads the table']
+    cycle: 3800
+    show: [packages, api, kit, schemas, contracts, domain, table]
+    links: [{ id: kit-domain }, { id: domain-table }]
+    flows:
+      - { link: kit-domain, during: [0.05, 0.4] }
+      - { link: domain-table, during: [0.4, 0.7] }
+    marks:
+      - { on: table, pill: --table, glow: true, tone: signal, during: [0.65, 1] }
+      - { on: schemas, dim: true }
+      - { on: contracts, dim: true }
+
+  - short: Wired
+    title: Everything is registered for you
+    body:
+      - >-
+        kit adds the schema and the contract to their package entry points and the module to
+        `AppModule`, so the new pieces import each other from the first run: the domain reads the
+        contract, and the contract reads the schema.
+      - >-
+        Those edits to existing files go through the TypeScript compiler, never text markers. kit
+        refuses to overwrite a file that exists or to register a module twice.
+    changes:
+      - ['~', '`packages/schemas/src/index.ts`']
+      - ['~', '`packages/contracts/src/index.ts`']
+      - ['~', '`apps/api/src/app.module.ts`']
+      - ['~', '`database/schema/index.ts`, with `--table`']
+    cycle: 4000
+    show: [packages, api, kit, schemas, contracts, domain, table]
+    links:
+      - { id: domain-contracts, tone: accent }
+      - { id: contracts-schemas, tone: accent }
+      - { id: domain-table, tone: accent }
+    flows:
+      - { link: contracts-schemas, during: [0, 0.4], tone: accent }
+      - { link: domain-contracts, during: [0.3, 0.75], tone: accent }
+      - { link: domain-table, during: [0.5, 0.9], tone: accent }
+    marks:
+      - { on: kit, dim: true }
+
+  - short: Proved
+    title: The gate proves the output
+    body:
+      - >-
+        `pnpm test:gate` copies the repository to a temporary directory, generates a table-backed
+        domain and a plain one, then builds, typechecks, lints and tests the result.
+      - >-
+        It runs as its own CI job. When a convention changes, the matching template changes in the
+        same commit, or this job fails until the two agree.
+    callout:
+      kind: note
+      text: >-
+        The templates are plain functions that return source text, formatted with the project's
+        own Prettier configuration. They belong to your project: change them when your conventions
+        change.
+    cycle: 5600
+    show: [packages, api, kit, schemas, contracts, domain, table, gate]
+    links:
+      [
+        { id: gate-kit },
+        { id: kit-schemas },
+        { id: kit-contracts },
+        { id: kit-domain },
+        { id: domain-table },
+      ]
+    flows:
+      - { link: gate-kit, during: [0, 0.2] }
+      - { link: kit-schemas, during: [0.2, 0.45] }
+      - { link: kit-contracts, during: [0.22, 0.47] }
+      - { link: kit-domain, during: [0.24, 0.45] }
+      - { link: domain-table, during: [0.45, 0.6] }
+    marks:
+      - { on: gate, pill: a temp copy }
+      - { on: schemas, glow: true, tone: ok, during: [0.6, 1] }
+      - { on: contracts, glow: true, tone: ok, during: [0.64, 1] }
+      - { on: domain, glow: true, tone: ok, during: [0.68, 1] }
+      - { on: table, glow: true, tone: ok, during: [0.72, 1] }

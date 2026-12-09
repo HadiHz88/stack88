@@ -28,14 +28,17 @@ pnpm --filter @stack88/docs run clean  # dist, .astro, generated output, inlang 
 src/
   i18n/                      as in the showcase: locales, routes, getMessages, catalogs
                              (common, home, docs, changelog, privacy, errors)
-  content.config.ts          docs, legal (markdown per locale) and changelog (the repository
-                             CHANGELOG.md)
+  content.config.ts          docs, lessons, legal (markdown per locale) and changelog (the
+                             repository CHANGELOG.md)
   content/docs/              one markdown file per docs page, English only
+  content/lessons/           one YAML file per illustrated walkthrough
   content/legal/{en,fr,ar}/  privacy.md
   features/home/             home.constants.ts (the tree, stack logos, flow, check steps, language
                              samples) and the landing page sections in components/
   features/docs/             docs.schema.ts, docs.data.ts, docs.utils.ts (order, groups, paths),
-                             components/ (DocsPage, DocsSidebar, DocsNav, DocsToc, DocsPager)
+                             components/ (DocsPage, DocsSidebar, DocsNav, DocsToc, DocsPager,
+                             DocsLesson), and lesson.schema.ts with the lesson-*.utils.ts that turn
+                             a lesson and a moment into a scene
   features/changelog/        the loader that reads ../../CHANGELOG.md, the parser and lanes in
                              changelog.utils.ts / changelog.constants.ts, components/ChangelogGraph
   features/legal/            legal.schema.ts, legal.data.ts
@@ -44,6 +47,8 @@ src/
                              RevealScript
   lib/                       shiki.options.ts (theme and code frames), site and theme constants,
                              dates, the icon grid
+  lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
+                             scene and its clock
   pages/                     index, docs/[...slug], changelog, privacy, 404 and robots.txt
 ```
 
@@ -57,8 +62,8 @@ integration still writes its client runtime to `dist/_astro/`, but no page refer
 Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
 `ThemeToggle.astro` set and switch the theme, `CodeCopy.astro` reveals and wires the copy button on
 code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
-runs the rename demo, and `RevealScript.astro` starts the home and changelog sequences when they
-scroll in. Every control a script drives is rendered `hidden` or still, so a page without scripts
+runs the rename demo, `DocsLesson.astro` animates a walkthrough and steps through it, and
+`RevealScript.astro` starts the home and changelog sequences when they scroll in. Every control a script drives is rendered `hidden` or still, so a page without scripts
 reads as a plain page rather than one with dead buttons. The language switcher is pure CSS (radios
 and `:has()`).
 
@@ -115,6 +120,48 @@ and dropping the prefix.
 
 Headings have ids but no self-links; a small rehype plugin after Astro's heading ids is the upgrade
 path if readers ask for them.
+
+## Lessons
+
+A lesson is an animated isometric diagram with a few steps of text, shown above a docs page. Add
+`lesson: <file name>` to the page's frontmatter and write `src/content/lessons/<file name>.yaml`;
+`lesson.schema.ts` is the reference for every field and fails the build on a step that refers to
+something it does not show.
+
+```yaml
+entities: # everything that can stand on the floor, placed once
+  - { id: web, shape: box, at: [0, 0], size: [2.1, 2.1, 0.9], kind: sky, label: web }
+  - { id: api, shape: box, at: [4.6, 0], size: [2.1, 2.1, 0.9], kind: sky, label: api }
+links: # every cable a step may draw
+  - { id: web-api, from: web, to: api }
+steps:
+  - short: Sideways # the tab
+    title: Apps never import each other
+    body: ['Backticks become `code`.']
+    show: [web, api] # the camera closes in on these
+    links: [{ id: web-api }]
+    flows: [{ link: web-api, during: [0, 0.6], tone: accent, blocked: true }]
+    marks: [{ on: api, pill: no entry, glow: true, tone: bad }]
+```
+
+`at` is a position on the floor, where `x` runs up and to the right and `y` down and to the right.
+`during` is a stretch of the step's `cycle`, as fractions of it. Tones carry meaning and stay the
+same across lessons: `accent` is an import or a type, `signal` a request or work in progress,
+`return` a response, `ok` and `bad` a verdict. Keep the `rose` kind for what is broken.
+
+Three layout rules save a look in the browser: boxes joined by a cable sit at least 4.4 apart,
+since cables and dots are drawn under the objects; a cable must not pass through a box it does not
+join; and a pill stays under about 14 characters.
+
+The scene is a pure function of the lesson and a time: `renderLessonFrame` returns one SVG string
+and the script sets it every frame, so nothing holds state between frames. The build draws each
+lesson's first still frame and all of its text, which is what a reader without scripting, or with
+`prefers-reduced-motion`, sees. The clock stops when nothing moves, when the reader pauses it, and
+while the diagram is off screen. Every colour is an `--iso-*` token in `src/styles/iso.css`, with
+its dark value beside it.
+
+The engine is declarative on purpose: a diagram that needs a shape or a motion the schema lacks
+adds it to `lib/iso` and the schema, never to one lesson.
 
 ## Changelog
 

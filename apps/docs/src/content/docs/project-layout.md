@@ -3,6 +3,7 @@ title: 'Project layout'
 description: 'Where each kind of code goes, and the rules that keep the layers apart.'
 section: 'Start'
 order: 3
+lesson: boundaries
 ---
 
 Every workspace has a README describing its own layout. This page is the map; follow its links for
