@@ -139,6 +139,11 @@ Run these from the repo root.
 
 `pnpm check` is the gate: it is what CI runs, and it must pass before anything is committed.
 
+A pre-commit hook (husky and lint-staged: `.husky/pre-commit` and the `lint-staged` key of
+`package.json`) runs Prettier and oxlint, without the type-aware rules `pnpm lint` adds, on the
+staged files only, so most of what CI would reject fails in seconds instead; skip it once with
+`git commit --no-verify`, or turn it off with `HUSKY=0`.
+
 `pnpm build` — and therefore `pnpm check` — needs `VITE_API_URL`: the `apps/web/.env` from setup,
 or an environment variable as CI sets.
 
