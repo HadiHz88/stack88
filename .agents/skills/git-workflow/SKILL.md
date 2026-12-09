@@ -22,9 +22,10 @@ Two merge styles, chosen by what the commits on `master` must say:
   These carry many changes, and a squash would collapse them into one changelog line and make `dev`
   and `master` diverge.
 
-Commit subjects follow `AGENTS.md` › Commits. `feat`, `fix`, `perf` and `refactor` titles are
-release notes, and any one of them is enough to open a release: write them for someone deciding
-whether to upgrade. `chore`, `ci`, `docs`, `style` and `test` never reach the changelog.
+Commit subjects follow `AGENTS.md` › Commits. Every title is a line of the release notes, whatever
+its type, and any one commit is enough to open a release: write it for someone deciding whether to
+upgrade. So every promotion ends in a release, and its notes also list the promotion and the
+back-merge before it under Miscellaneous Chores.
 
 ## A change
 
@@ -46,8 +47,9 @@ Done when the squash commit is on `dev` and the topic branch is deleted.
 1. Promote: `gh pr create --base master --head dev --title "chore: promote dev to master"`, then
    `gh pr merge --merge` once CI is green.
 2. release-please opens or updates `chore(master): release x.y.z` within a minute. Check the version
-   (below 1.0, `feat` and `!` bump the minor, `fix`, `perf` and `refactor` the patch) and the `CHANGELOG.md` entry. CI does
-   not run on this pull request: the workflow token that opened it starts no other workflow.
+   (below 1.0, `feat` and `!` bump the minor, every other type the patch) and the `CHANGELOG.md`
+   entry. CI does not run on this pull request: the workflow token that opened it starts no other
+   workflow.
 3. Merge it with `gh pr merge --squash`. `release.yml` tags `vx.y.z`, creates the GitHub Release and
    publishes `create-stack88` to npm. Check the Release workflow run finished green.
 4. Back-merge, so `dev` carries the new version and changelog:

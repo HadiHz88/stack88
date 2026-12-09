@@ -63,8 +63,10 @@ did not change.
 [release-please](https://github.com/googleapis/release-please) does the bookkeeping from the commit
 subjects. On every push to `master`, `.github/workflows/release.yml` keeps a `chore: release x.y.z`
 pull request open with the next version (in the root and this `package.json`) and the
-`CHANGELOG.md` entry; `feat` bumps the minor version and `fix`, `perf` and `refactor` the patch
-while the version is below 1.0; any other type (`chore`, `ci`, `docs`, …) opens no release.
+`CHANGELOG.md` entry; while the version is below 1.0, `feat` and a breaking change bump the minor
+version and every other type (`fix`, `docs`, `chore`, `ci`, …) the patch. Every type opens a
+release because `release-please-config.json` lists each one as a changelog section: release-please
+skips a release whose notes would be empty, so hiding a type there is how to stop it releasing.
 Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads, creates
 the GitHub Release with the same notes, and publishes this package through npm trusted publishing
 with provenance, with no npm token in the repository.
