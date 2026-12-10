@@ -19,6 +19,8 @@ const { locale } = Astro.props;
 
 const t = getMessages(locale);
 const changelogHref = getLocalizedPath('/changelog', locale);
+// The Arabic path reaches Astro.url percent-encoded.
+const onChangelog = decodeURI(Astro.url.pathname) === changelogHref;
 
 const navLink = [
   'inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted',
@@ -54,7 +56,7 @@ const navLink = [
         </li>
         <li class="max-sm:hidden">
           <a
-            aria-current={Astro.url.pathname === changelogHref ? 'page' : undefined}
+            aria-current={onChangelog ? 'page' : undefined}
             class:list={navLink}
             href={changelogHref}
           >
