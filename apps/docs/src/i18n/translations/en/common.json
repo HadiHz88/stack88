@@ -17,13 +17,17 @@
     "label": "Site",
     "tagline": "An open-source TypeScript monorepo template.",
     "builtWith": "This site is built from the template's own Astro app.",
+    "release": "Latest release",
     "explore": "Explore",
     "project": "Project",
     "docs": "Documentation",
     "gettingStarted": "Getting started",
+    "tutorial": "Tutorial",
     "changelog": "Changelog",
     "source": "Source on GitHub",
+    "issues": "Report an issue",
     "license": "MIT license",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "backToTop": "Back to top"
   }
 }

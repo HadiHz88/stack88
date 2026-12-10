@@ -17,13 +17,17 @@
     "label": "الموقع",
     "tagline": "قالب مفتوح المصدر لمستودع TypeScript أحادي.",
     "builtWith": "بُني هذا الموقع انطلاقًا من تطبيق Astro الموجود في القالب نفسه.",
+    "release": "أحدث إصدار",
     "explore": "استكشف",
     "project": "المشروع",
     "docs": "التوثيق",
     "gettingStarted": "البدء",
+    "tutorial": "الدرس التطبيقي",
     "changelog": "سجل التغييرات",
     "source": "الشيفرة المصدرية على GitHub",
+    "issues": "الإبلاغ عن مشكلة",
     "license": "رخصة MIT",
-    "privacy": "الخصوصية"
+    "privacy": "الخصوصية",
+    "backToTop": "العودة إلى الأعلى"
   }
 }

@@ -105,6 +105,10 @@ navigation. Astro's `<ClientRouter />` is the upgrade path: it animates in those
 it keeps one document alive across pages, so every script above would have to start again on
 `astro:page-load`.
 
+The footer's wordmark rises letter by letter as it scrolls into view, a scroll-driven animation in
+`SiteFooter.astro` that needs no script and stays still where the browser lacks one. The release
+beside it is the newest entry of the repository's `CHANGELOG.md`, read at build time.
+
 Brand logos are Simple Icons through Iconify (`@iconify-json/simple-icons`), drawn at build time
 by `BrandIcon.astro` from a slug, so no icon reaches the browser as a request. The set carries no
 colours: each brand's hex sits beside its slug in `home.constants.ts`, taken from Simple Icons.
