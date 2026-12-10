@@ -11,8 +11,8 @@ import {
 } from './lesson-scene.utils';
 import { LESSON_STEP_KEYS } from './lesson.constants';
 
-// Takes over a lesson the build rendered still: draws the current step every frame, and wires the
-// tabs, Back and Next, the arrow keys, pause and replay.
+// Takes over a lesson the build rendered on its first step: draws the current step every frame,
+// and wires the tabs, Back and Next, the arrow keys, pause and replay.
 export function createLessonStage(root: HTMLElement): void {
   const parts = lessonParts(root);
   const { lesson, scene, stage, tabs, back, next, pause, replay } = parts;
@@ -65,10 +65,4 @@ export function createLessonStage(root: HTMLElement): void {
   new IntersectionObserver(([entry]) => player.setVisible(entry?.isIntersecting ?? true)).observe(
     stage,
   );
-
-  showStep(parts, state.index);
-  root.toggleAttribute('data-enhanced', true);
-  for (const control of root.querySelectorAll<HTMLElement>('[hidden]')) {
-    control.hidden = false;
-  }
 }

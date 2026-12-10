@@ -35,6 +35,7 @@ const firstFrame = renderLessonFrame(lesson, { step: 0, elapsed: 0, still: true 
 const spec = JSON.stringify(lesson).replaceAll('<', String.raw`<`);
 
 const calloutIcons = { tip: LightbulbIcon, note: InfoIcon, warn: WarningIcon };
+const stepButton = 'shrink-0 gap-1.5 max-sm:px-2';
 const control = [
   'group grid size-8 cursor-pointer place-items-center rounded-md border border-line bg-surface text-muted shadow-ledge-sm',
   'transition-colors duration-150 ease-press hover:text-ink',
@@ -43,6 +44,10 @@ const control = [
 ---
 
 <section aria-labelledby="lesson-title" class="lesson mt-10" data-lesson>
+  <!-- Runs before the section paints, so the controls and the one-step layout never flash in. -->
+  <script is:inline>
+    document.currentScript.parentElement.toggleAttribute('data-enhanced', true);
+  </script>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <h2 class="font-display text-xl font-semibold tracking-tight" id="lesson-title">
       {lesson.title}
@@ -50,122 +55,131 @@ const control = [
     <p class="text-sm text-muted">{t['docs:lesson.label']()}</p>
   </div>
 
-  <figure class="iso-stage relative mt-4 overflow-hidden rounded-lg border border-line shadow-ledge-sm">
-    <div class="overflow-x-auto">
-      <svg
-        aria-label={lesson.caption}
-        class="block w-full min-w-120"
-        data-lesson-stage
-        role="img"
-        viewBox={formatViewBox(firstCamera)}
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs set:html={isoDefs()} />
-        <g set:html={isoGrid(lessonViewBox(lesson))} />
-        <g data-lesson-scene set:html={firstFrame} />
-      </svg>
-    </div>
-    <div class="absolute end-2.5 top-2.5 flex gap-1.5" data-lesson-controls hidden>
+  <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface shadow-ledge-sm">
+    <figure class="iso-stage relative">
+      <div class="overflow-x-auto">
+        <svg
+          aria-label={lesson.caption}
+          class="block w-full min-w-120"
+          data-lesson-stage
+          role="img"
+          viewBox={formatViewBox(firstCamera)}
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs set:html={isoDefs()} />
+          <g set:html={isoGrid(lessonViewBox(lesson))} />
+          <g data-lesson-scene set:html={firstFrame} />
+        </svg>
+      </div>
+      <div class="absolute end-2.5 top-2.5 flex gap-1.5" data-lesson-control>
+        <button
+          aria-label={t['docs:lesson.pause']()}
+          aria-pressed="false"
+          class:list={control}
+          data-lesson-pause
+          type="button"
+        >
+          <PauseIcon
+            aria-hidden="true"
+            className="size-4 group-aria-pressed:hidden"
+            weight="fill"
+          />
+          <PlayIcon
+            aria-hidden="true"
+            className="hidden size-4 group-aria-pressed:block"
+            weight="fill"
+          />
+        </button>
+        <button
+          aria-label={t['docs:lesson.replay']()}
+          class:list={control}
+          data-lesson-replay
+          type="button"
+        >
+          <ArrowCounterClockwiseIcon aria-hidden="true" className="size-4" weight="bold" />
+        </button>
+      </div>
+    </figure>
+    <div class="flex items-center gap-2 border-t border-line p-2" data-lesson-control>
       <button
-        aria-label={t['docs:lesson.pause']()}
-        aria-pressed="false"
-        class:list={control}
-        data-lesson-pause
+        class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), stepButton]}
+        data-lesson-back
+        disabled
         type="button"
       >
-        <PauseIcon aria-hidden="true" className="size-4 group-aria-pressed:hidden" weight="fill" />
-        <PlayIcon
-          aria-hidden="true"
-          className="hidden size-4 group-aria-pressed:block"
-          weight="fill"
-        />
+        <ArrowIcon class="size-4" direction="back" />
+        <span class="sr-only sm:not-sr-only">{t['docs:lesson.back']()}</span>
       </button>
+      <div
+        aria-label={t['docs:lesson.steps']()}
+        class="lesson-strip relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-3 py-0.5"
+        role="group"
+      >
+        {lesson.steps.map((step, index) => (
+          <button
+            aria-current={index === 0 ? 'step' : undefined}
+            class="lesson-tab"
+            data-lesson-tab
+            type="button"
+          >
+            <span class="lesson-tab-number">{index + 1}</span>
+            {step.short}
+          </button>
+        ))}
+      </div>
       <button
-        aria-label={t['docs:lesson.replay']()}
-        class:list={control}
-        data-lesson-replay
+        class:list={[buttonVariants({ size: 'sm' }), stepButton]}
+        data-lesson-next
         type="button"
       >
-        <ArrowCounterClockwiseIcon aria-hidden="true" className="size-4" weight="bold" />
+        <span class="sr-only sm:not-sr-only">{t['docs:lesson.next']()}</span>
+        <ArrowIcon class="size-4" direction="forward" />
       </button>
     </div>
-  </figure>
 
-  <div
-    aria-label={t['docs:lesson.steps']()}
-    class="relative mt-3 flex gap-1.5 overflow-x-auto p-0.5 pb-1.5"
-    data-lesson-tabs
-    hidden
-    role="group"
-  >
-    {lesson.steps.map((step, index) => (
-      <button class="lesson-tab group" data-lesson-tab type="button">
-        <span class="lesson-tab-number">{index + 1}</span>
-        {step.short}
-      </button>
-    ))}
-  </div>
-
-  <ol aria-live="polite" class="lesson-steps mt-5 max-w-prose">
-    {lesson.steps.map((step) => {
-      const CalloutIcon = step.callout && calloutIcons[step.callout.kind];
-      return (
-        <li data-lesson-step>
-          <h3 class="font-display text-lg font-semibold tracking-tight text-ink">{step.title}</h3>
-          <Prose class="mt-2.5">
-            {step.body.map((paragraph) => (
-              <p set:html={inlineCode(paragraph)} />
-            ))}
-          </Prose>
-          {step.callout && CalloutIcon && (
-            <Prose class="mt-4 flex gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 shadow-ledge-sm">
-              <CalloutIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
-              <p>
-                <span class="sr-only">{t[`docs:lesson.callout.${step.callout.kind}`]()}: </span>
-                <Fragment set:html={inlineCode(step.callout.text)} />
-              </p>
+    <ol aria-live="polite" class="lesson-steps border-t border-line p-5 sm:p-6">
+      {lesson.steps.map((step, index) => {
+        const CalloutIcon = step.callout && calloutIcons[step.callout.kind];
+        return (
+          <li data-current={index === 0 ? '' : undefined} data-lesson-step>
+            <h3 class="font-display text-lg font-semibold tracking-tight text-ink">{step.title}</h3>
+            <Prose class="mt-2.5">
+              {step.body.map((paragraph) => (
+                <p set:html={inlineCode(paragraph)} />
+              ))}
             </Prose>
-          )}
-          {step.changes.length > 0 && (
-            <div class="mt-4">
-              <p class="text-xs font-semibold tracking-wide text-muted uppercase">
-                {t['docs:lesson.changes']()}
-              </p>
-              <ul class="mt-2 space-y-1.5 text-sm">
-                {step.changes.map(([sign, text]) => (
-                  <li class="flex gap-2.5">
-                    <span class="lesson-change" data-sign={sign}>
-                      {sign}
-                    </span>
-                    <Prose class="leading-6">
-                      <span set:html={inlineCode(text)} />
-                    </Prose>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </li>
-      );
-    })}
-  </ol>
-
-  <div class="mt-6 flex max-w-prose items-center justify-between gap-3" data-lesson-nav hidden>
-    <button
-      class:list={[buttonVariants({ variant: 'outline', size: 'md' }), 'gap-2']}
-      data-lesson-back
-      type="button"
-    >
-      <ArrowIcon class="size-4" direction="back" />
-      {t['docs:lesson.back']()}
-    </button>
-    <button class:list={[buttonVariants({ size: 'md' }), 'gap-2']} data-lesson-next type="button">
-      <span>
-        {t['docs:lesson.next']()}
-        <span class="lesson-next-label" data-lesson-next-label />
-      </span>
-      <ArrowIcon class="size-4" direction="forward" />
-    </button>
+            {step.callout && CalloutIcon && (
+              <Prose class="mt-4 flex gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 shadow-ledge-sm">
+                <CalloutIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+                <p>
+                  <span class="sr-only">{t[`docs:lesson.callout.${step.callout.kind}`]()}: </span>
+                  <Fragment set:html={inlineCode(step.callout.text)} />
+                </p>
+              </Prose>
+            )}
+            {step.changes.length > 0 && (
+              <div class="mt-4">
+                <p class="text-xs font-semibold tracking-wide text-muted uppercase">
+                  {t['docs:lesson.changes']()}
+                </p>
+                <ul class="mt-2 space-y-1.5 text-sm">
+                  {step.changes.map(([sign, text]) => (
+                    <li class="flex gap-2.5">
+                      <span class="lesson-change" data-sign={sign}>
+                        {sign}
+                      </span>
+                      <Prose class="leading-6">
+                        <span set:html={inlineCode(text)} />
+                      </Prose>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   </div>
 
   <script data-lesson-spec is:inline set:html={spec} type="application/json" />
@@ -173,15 +187,46 @@ const control = [
 
 <style is:global>
   /*
-   * Without scripting every step shows, as a numbered list under the first frame. The script marks
-   * the section enhanced, reveals the controls and leaves one step on screen at a time.
+   * Without scripting every step shows, as a numbered list under the first frame, and no control
+   * does. The inline script marks the section enhanced, which shows the controls and leaves one
+   * step on screen at a time.
    */
+  .lesson:not([data-enhanced]) [data-lesson-control] {
+    display: none;
+  }
+
   .lesson-steps > li + li {
     margin-top: 2rem;
   }
 
+  /*
+   * Every step sits in the same grid cell, so the list is as tall as its longest step and nothing
+   * under it moves when the step changes.
+   */
+  .lesson[data-enhanced] .lesson-steps {
+    display: grid;
+  }
+
+  .lesson[data-enhanced] .lesson-steps > li {
+    grid-area: 1 / 1;
+    min-width: 0;
+    margin-top: 0;
+  }
+
   .lesson[data-enhanced] .lesson-steps > li:not([data-current]) {
-    display: none;
+    visibility: hidden;
+  }
+
+  /* Tabs fade out at both ends of the strip, which says there are more to scroll to. */
+  .lesson-strip {
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 0.75rem,
+      black calc(100% - 0.75rem),
+      transparent
+    );
   }
 
   .lesson-tab {
@@ -237,10 +282,6 @@ const control = [
   .lesson-tab[aria-current] .lesson-tab-number {
     background: var(--color-accent);
     color: var(--color-accent-ink);
-  }
-
-  .lesson-next-label:not(:empty)::before {
-    content: ': ';
   }
 
   .lesson-change {

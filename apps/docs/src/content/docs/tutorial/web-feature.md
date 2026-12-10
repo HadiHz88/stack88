@@ -11,18 +11,24 @@ then adds the route and a link in the header.
 
 ## The feature folder
 
-```text
+```tree
 apps/web/src/features/notes/
-  api/notes.api.ts               one function per endpoint
-  model/notes.constants.ts       query keys
-  queries/notes.queries.ts       TanStack Query options
-  utils/notes-form.utils.ts      field error to message
-  utils/notes-errors.utils.ts    request error to message
-  hooks/useNotes.ts              ViewModel for the list
-  hooks/useCreateNote.ts         ViewModel for the form
-  components/NoteForm.tsx        View
-  components/NoteList.tsx        View
-  components/NoteRow.tsx         View
+  api/
+    notes.api.ts             one function per endpoint
+  model/
+    notes.constants.ts       query keys
+  queries/
+    notes.queries.ts         TanStack Query options
+  utils/
+    notes-form.utils.ts      field error to message
+    notes-errors.utils.ts    request error to message
+  hooks/
+    useNotes.ts              ViewModel for the list
+    useCreateNote.ts         ViewModel for the form
+  components/
+    NoteForm.tsx             View
+    NoteList.tsx             View
+    NoteRow.tsx              View
 ```
 
 Imports across folders use the `$/` alias, never `../`. `model/` and `utils/` may not import

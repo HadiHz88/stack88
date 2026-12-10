@@ -11,11 +11,25 @@ the detail.
 
 ## The workspace
 
-```text
-apps/       one folder per deployable app: api, web, mobile, showcase
-infra/      the Pulumi program
-packages/   code more than one app uses, and the shared tool presets
-tooling/    cli: the kit generators
+```tree
+apps/                one folder per deployable app
+  api/               the NestJS API
+  web/               the React app, with its Tauri desktop shell
+  mobile/            the Expo app
+  showcase/          the Astro site
+packages/            code more than one app uses, and the shared tool presets
+  schemas/           Zod schemas
+  contracts/         REST descriptors and the shared HTTP client
+  i18n/              JSON catalogs and helpers
+  ui/                presentational components
+  table/             table behaviour over `ui`
+  utils/             small shared helpers
+  ts-config/         TypeScript presets
+  oxlint-config/     lint presets and the architecture rules
+  tailwind-config/   the theme
+tooling/
+  cli/               `kit`, the generators
+infra/               the Pulumi program
 ```
 
 Apps never import each other. Code moves into a package only when a second app needs it, and
@@ -34,12 +48,15 @@ root watches them and rebuilds on save.
 
 **The API** splits by responsibility:
 
-```text
-src/api/<domain>/   one folder per domain: controller, service, module, specs
-src/core/           framework concerns with no domain knowledge: auth, cache, mail, storage
-src/lib/<vendor>/   one folder per third-party SDK
-src/database/       the Drizzle schema, relations and migrator
-src/config/         the validated environment and its config slices
+```tree
+apps/api/src/
+  api/
+    <domain>/     one folder per domain: controller, service, module, specs
+  core/           framework concerns with no domain knowledge: auth, cache, mail, storage
+  lib/
+    <vendor>/     one folder per third-party SDK
+  database/       the Drizzle schema, relations and migrator
+  config/         the validated environment and its config slices
 ```
 
 A domain never imports another domain, a controller never touches the database, and only `core/`
@@ -47,11 +64,13 @@ talks to vendor SDKs.
 
 **The web and mobile apps** are sliced by feature:
 
-```text
-src/routes/                  URL structure only (web)
-src/features/<domain>/       api, components, hooks, model, utils, queries
-src/shared/                  UI and utilities more than one feature uses
-src/lib/                     app-wide infrastructure: env, API client, i18n, query client
+```tree
+src/
+  routes/         URL structure only (web)
+  features/
+    <domain>/     api, components, hooks, model, utils, queries
+  shared/         UI and utilities more than one feature uses
+  lib/            app-wide infrastructure: env, API client, i18n, query client
 ```
 
 Features never import each other. `lib/` never imports `shared/` or `features/`, and `shared/`
@@ -63,9 +82,9 @@ Each file has one job, named by its suffix: `user.schema.ts` holds Zod schemas, 
 constants, `user.types.ts` types, `user.utils.ts` pure functions. React components and Astro pages
 take one file each, named in PascalCase.
 
-```text
+```tree
 user.constants.ts   UPPER_SNAKE_CASE values, `as const`
-user.schema.ts      Zod schemas, with bounds from user.constants.ts
+user.schema.ts      Zod schemas, with bounds from `user.constants.ts`
 user.types.ts       types only, no runtime imports
 user.utils.ts       pure, stateless helpers
 users.service.ts    a Nest service

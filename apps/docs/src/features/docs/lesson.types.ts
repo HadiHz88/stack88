@@ -54,7 +54,6 @@ export type LessonParts = {
   tabs: HTMLButtonElement[];
   back: HTMLButtonElement;
   next: HTMLButtonElement;
-  nextLabel: HTMLElement;
   pause: HTMLButtonElement;
   replay: HTMLButtonElement;
 };
