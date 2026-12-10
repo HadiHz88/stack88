@@ -387,6 +387,9 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.7
         version: 3.7.7
+      '@iconify-json/simple-icons':
+        specifier: ^1.2.105
+        version: 1.2.105
       '@stack88/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -406,9 +409,9 @@ importers:
       '@astrojs/check':
         specifier: ^0.9.12
         version: 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.10.2))(prettier@3.10.2)(typescript@6.0.3)
-      '@iconify-json/simple-icons':
-        specifier: ^1.2.105
-        version: 1.2.105
+      '@astrojs/markdown-satteri':
+        specifier: ^0.4.10
+        version: 0.4.10
       '@inlang/paraglide-js':
         specifier: 3.5.0
         version: 3.5.0(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))

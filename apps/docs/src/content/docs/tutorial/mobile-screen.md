@@ -12,16 +12,21 @@ library, so the hooks hold their own state.
 
 ## The feature folder
 
-```text
+```tree
 apps/mobile/src/features/notes/
-  api/notes.api.ts                       one function per endpoint
-  utils/notes-validation.utils.ts        Zod issue to message
-  hooks/useNotes.ts                      the list and deletes
-  hooks/useCreateNote.ts                 the draft and saving
-  components/NoteForm.tsx                the two inputs and the button
-  components/NoteRow.tsx                 one note
-  screens/NotesScreen.tsx                the screen
-  screens/notes-screen.styles.ts         StyleSheet.create(...)
+  api/
+    notes.api.ts                 one function per endpoint
+  utils/
+    notes-validation.utils.ts    Zod issue to message
+  hooks/
+    useNotes.ts                  the list and deletes
+    useCreateNote.ts             the draft and saving
+  components/
+    NoteForm.tsx                 the two inputs and the button
+    NoteRow.tsx                  one note
+  screens/
+    NotesScreen.tsx              the screen
+    notes-screen.styles.ts       `StyleSheet.create(...)`
 ```
 
 The boundaries are the web app's: no `../` imports, no imports from another feature, and `utils/`

@@ -1,0 +1,110 @@
+/*
+ * The markup comes from src/lib/file-tree, which turns a ```tree fence into this at build time.
+ * Names are monospace, so widths that depend on them are in `ch`: the figure carries its widest
+ * name and the step of one level, and each entry its depth.
+ */
+@layer components {
+  .file-tree {
+    --file-tree-lead: 2.75rem;
+
+    @apply overflow-x-auto rounded-lg border border-line bg-surface p-2 font-mono text-sm shadow-ledge-sm;
+    direction: ltr;
+  }
+
+  .file-tree .file-tree-list {
+    @apply m-0 list-none p-0;
+  }
+
+  /* The guide line of a folder drops from the middle of its caret. */
+  .file-tree .file-tree-list .file-tree-list {
+    margin-inline-start: 1.9ch;
+    padding-inline-start: calc((var(--file-tree-step) - 1.9) * 1ch - 1px);
+    border-inline-start: 1px solid var(--color-line);
+  }
+
+  .file-tree .file-tree-item {
+    @apply m-0 p-0;
+  }
+
+  .file-tree-row {
+    @apply flex items-start rounded-sm px-2 py-px leading-6;
+  }
+
+  summary.file-tree-row {
+    @apply cursor-pointer list-none outline-2 outline-offset-2 outline-transparent transition-colors duration-150 ease-press select-none hover:bg-surface-subtle focus-visible:outline-ring;
+  }
+
+  summary.file-tree-row::-webkit-details-marker {
+    display: none;
+  }
+
+  .file-tree-entry {
+    @apply flex h-6 flex-none items-center gap-1.5 whitespace-nowrap;
+  }
+
+  /* Every note starts in one column, whatever the depth of the name before it. */
+  .file-tree.has-notes .file-tree-entry {
+    width: calc(
+      var(--file-tree-lead) +
+        (var(--file-tree-names) - var(--file-tree-depth) * var(--file-tree-step)) * 1ch
+    );
+  }
+
+  .file-tree-caret,
+  .file-tree-icon {
+    @apply size-4 flex-none;
+  }
+
+  .file-tree-caret {
+    @apply text-muted transition-transform duration-150 ease-press;
+  }
+
+  details[open] > summary .file-tree-caret {
+    rotate: 90deg;
+  }
+
+  .file-tree-icon {
+    @apply text-muted;
+  }
+
+  .file-tree-folder {
+    @apply text-accent;
+  }
+
+  .file-tree-open,
+  details[open] > summary .file-tree-closed {
+    display: none;
+  }
+
+  details[open] > summary .file-tree-open {
+    display: block;
+  }
+
+  .file-tree-name {
+    @apply text-ink;
+  }
+
+  .is-folder > :is(.file-tree-row, details > summary) .file-tree-name {
+    @apply font-medium;
+  }
+
+  .file-tree-note {
+    @apply ms-6 min-w-0 flex-1 font-sans text-muted;
+  }
+
+  /* Too narrow for two columns: the note drops under its name. */
+  @media (width < 40rem) {
+    .file-tree-row {
+      @apply flex-wrap;
+    }
+
+    .file-tree.has-notes .file-tree-entry {
+      width: auto;
+    }
+
+    .file-tree-note {
+      @apply ms-0 basis-full pb-1;
+      padding-inline-start: var(--file-tree-lead);
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { rename, rm } from 'node:fs/promises';
+import { satteri } from '@astrojs/markdown-satteri';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
@@ -8,6 +9,7 @@ import { defineConfig } from 'astro/config';
 
 import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from './src/i18n/i18n.constants';
 import { ENGLISH_ONLY_ROUTE_PREFIX, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
+import { FILE_TREE_PLUGIN } from './src/lib/file-tree/file-tree.plugin';
 import { SHIKI_OPTIONS } from './src/lib/shiki.options';
 import { SITE_URL } from './src/lib/site.constants';
 
@@ -43,6 +45,7 @@ export default defineConfig({
     localizedNotFoundFiles,
   ],
   markdown: {
+    processor: satteri({ mdastPlugins: [FILE_TREE_PLUGIN] }),
     shikiConfig: SHIKI_OPTIONS,
   },
   vite: {
