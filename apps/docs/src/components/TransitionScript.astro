@@ -1,0 +1,33 @@
+---
+// Inline and in the head, so the listeners are in place before any link can be followed.
+---
+
+<script is:inline>
+  // A docs title grows out of the link that opened its page. Two elements cannot share a
+  // view-transition-name, so the page being left gives up its own title's and lends it to the
+  // label of the followed link, just before the browser takes its snapshot.
+  let followedLink = null;
+  addEventListener(
+    'click',
+    (event) => {
+      followedLink = event.target.closest('a');
+    },
+    true,
+  );
+  addEventListener('pageswap', async (event) => {
+    if (!event.viewTransition) {
+      return;
+    }
+    const title = document.querySelector('[data-page-title]');
+    const label =
+      followedLink?.href === event.activation?.entry.url
+        ? followedLink.querySelector('[data-title-label]')
+        : null;
+    title?.style.setProperty('view-transition-name', 'none');
+    label?.style.setProperty('view-transition-name', 'page-title');
+    // The back/forward cache can bring this document back, so the names return to the stylesheet.
+    await event.viewTransition.finished.catch(() => {});
+    title?.style.removeProperty('view-transition-name');
+    label?.style.removeProperty('view-transition-name');
+  });
+</script>

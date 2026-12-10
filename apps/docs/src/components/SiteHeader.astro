@@ -19,14 +19,21 @@ const { locale } = Astro.props;
 
 const t = getMessages(locale);
 const changelogHref = getLocalizedPath('/changelog', locale);
+const onDocs = Astro.url.pathname.startsWith(DOCS_PATH);
 // The Arabic path reaches Astro.url percent-encoded.
 const onChangelog = decodeURI(Astro.url.pathname) === changelogHref;
 
 const navLink = [
-  'inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted',
+  'relative inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted',
   'transition-colors duration-150 ease-press hover:bg-surface-subtle hover:text-ink',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
   'aria-[current]:text-ink',
+];
+// On the header's bottom border, under the current link; a page change slides it to the next one
+// (src/styles/transitions.css).
+const navMarker = [
+  'absolute inset-x-3 -bottom-3.75 h-0.5 bg-accent',
+  '[view-transition-name:site-nav-marker] rtl:[view-transition-name:site-nav-marker-rtl]',
 ];
 ---
 
@@ -46,12 +53,13 @@ const navLink = [
       <ul class="flex items-center gap-1">
         <li>
           <a
-            aria-current={Astro.url.pathname.startsWith(DOCS_PATH) ? 'page' : undefined}
+            aria-current={onDocs ? 'page' : undefined}
             class:list={navLink}
             href={DOCS_PATH}
             hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
           >
             {t['common:nav.docs']()}
+            {onDocs && <span aria-hidden="true" class:list={navMarker} />}
           </a>
         </li>
         <li class="max-sm:hidden">
@@ -61,6 +69,7 @@ const navLink = [
             href={changelogHref}
           >
             {t['common:nav.changelog']()}
+            {onChangelog && <span aria-hidden="true" class:list={navMarker} />}
           </a>
         </li>
         <li class="max-sm:hidden">
