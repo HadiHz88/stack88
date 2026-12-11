@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.12.0](https://github.com/HadiHz88/stack88/compare/v0.11.0...v0.12.0) (2026-12-11)
+
+
+### Features
+
+* **docs:** add view transitions and a new footer ([#107](https://github.com/HadiHz88/stack88/issues/107)) ([b9b3c42](https://github.com/HadiHz88/stack88/commit/b9b3c42764e1ac55772672a39623639543ab172c))
+
+
+### Bug Fixes
+
+* **docs:** load fonts before the first paint ([#108](https://github.com/HadiHz88/stack88/issues/108)) ([e9c0be7](https://github.com/HadiHz88/stack88/commit/e9c0be7be8f2e5a1082ce7ac533a48618a83583e))
+* **docs:** reword the arabic copy to read naturally ([#109](https://github.com/HadiHz88/stack88/issues/109)) ([9d2942d](https://github.com/HadiHz88/stack88/commit/9d2942d7d6ce9a9e57ce1c72b4621f987fd139b4))
+
+
+### Miscellaneous Chores
+
+* promote dev to master ([#110](https://github.com/HadiHz88/stack88/issues/110)) ([c147aca](https://github.com/HadiHz88/stack88/commit/c147acaa25ec532984bdcd8b6b869e37dad251f8))
+* sync master into dev ([#106](https://github.com/HadiHz88/stack88/issues/106)) ([7cf58f0](https://github.com/HadiHz88/stack88/commit/7cf58f0ad0fef02571193dc06283bc3b9d16a8f8))
+
 ## [0.11.0](https://github.com/HadiHz88/stack88/compare/v0.10.1...v0.11.0) (2026-12-10)
 
 
