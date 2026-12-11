@@ -14,11 +14,11 @@
     "clean": "rm -rf .expo"
   },
   "dependencies": {
-    "@better-auth/expo": "^1.7.29",
+    "@better-auth/expo": "^1.7.30",
     "@stack88/contracts": "workspace:*",
     "@stack88/i18n": "workspace:*",
     "@stack88/schemas": "workspace:*",
-    "better-auth": "^1.7.29",
+    "better-auth": "^1.7.30",
     "expo": "~57.0.34",
     "expo-constants": "~57.0.25",
     "expo-linking": "~57.0.7",
