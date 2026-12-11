@@ -47,6 +47,7 @@ src/
                              RevealScript, TransitionScript
   lib/                       shiki.options.ts (theme and code frames), site and theme constants,
                              dates, the icon grid
+  lib/fonts/                 the font families and the provider that reads them from node_modules
   lib/file-tree/             the tree fence: parser, renderer, file icons and the markdown plugin
   lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
                              scene and its clock
@@ -84,6 +85,29 @@ Rendered markdown takes its styles from `.prose` in `src/styles/global.css`, bes
 frames. Body text sits a step below the ink so headings, bold and inline code stand out; every
 colour there is a role, so it follows the theme. Code strings and numbers use `--code-literal`,
 defined in the same file, because `accent-strong` is too dim on the dark surface.
+
+## Fonts
+
+Astro's Fonts API serves the three families (`src/lib/fonts/fonts.options.ts`, wired in as `fonts`
+in `astro.config.mjs`), so this app imports `core.css` from `@stack88/tailwind-config`, the theme
+without its Fontsource stylesheets. `RootLayout.astro` renders a `<Font />` per family, which
+inlines the `@font-face` rules and preloads the Latin file of the two Latin families, plus the
+Arabic one on Arabic pages. `src/styles/global.css` builds `--font-sans` and `--font-display` from
+the variables Astro names the families in.
+
+The files still come from the `@fontsource-variable/*` packages: `installed-fonts.provider.ts`
+wraps Astro's `npm` provider with `remote: false`, so a build reads `node_modules` and never the
+network. The wrapper is there because that provider does not say which subset a face is, and the
+preload filter needs to know.
+
+`public/_headers` tells Cloudflare Pages to cache everything under `/_astro/` for a year. Those
+names carry a content hash, and without the header every page re-checks the stylesheet and the
+fonts with the server, which is long enough for the text to paint in a system font first.
+
+Astro can also generate a system fallback resized to match each family. It is off (`fallbacks: []`):
+that fallback sits right after its family and covers every character, so Arabic text would be drawn
+in it before the Arabic family is tried. Hand-written `@font-face` fallbacks limited to Latin are
+the upgrade path if the first visit's swap ever needs softening.
 
 ## Motion
 
@@ -232,5 +256,6 @@ Cloudflare Pages, with DNS left in Route 53:
 2. Add `stack88.hadihz.me` as a custom domain on the project, then create the record it asks for in
    the `hadihz.me` hosted zone: a `CNAME` from `stack88` to `<project>.pages.dev`.
 
-Pages serves the `404.html` nearest the missing path, so `/fr/…` and `/ar/…` get their own error
-page (the `localized-404-files` step in `astro.config.mjs` puts them there).
+Pages reads `public/_headers` for the cache rule on hashed assets (see Fonts). It serves the
+`404.html` nearest the missing path, so `/fr/…` and `/ar/…` get their own error page (the
+`localized-404-files` step in `astro.config.mjs` puts them there).
