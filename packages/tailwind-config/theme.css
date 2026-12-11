@@ -1,5 +1,2 @@
 @import './fonts.css';
-@import './palette.css';
-@import './colors.css';
-@import './tokens.css';
-@import './base.css';
+@import './core.css';
