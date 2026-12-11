@@ -22,10 +22,17 @@ Two merge styles, chosen by what the commits on `master` must say:
   These carry many changes, and a squash would collapse them into one changelog line and make `dev`
   and `master` diverge.
 
-Commit subjects follow `AGENTS.md` › Commits. Every title is a line of the release notes, whatever
-its type, and any one commit is enough to open a release: write it for someone deciding whether to
-upgrade. So every promotion ends in a release, and its notes also list the promotion and the
-back-merge before it under Miscellaneous Chores.
+Commit subjects follow `AGENTS.md` › Commits. `feat`, `fix`, `perf`, `refactor` and `revert`
+titles are release notes, and any one of them is enough to open a release: write them for someone
+deciding whether to upgrade. `docs`, `test`, `build`, `ci`, `style` and `chore` are hidden in
+`release-please-config.json`, so they never reach the changelog and a promotion holding only those
+opens no release. Neither does a commit whose files all sit under `apps/docs` (`exclude-paths`),
+whatever its type: the scaffolder removes that app, so docs-site work is not a template release.
+The site still deploys from `master` on every promotion.
+
+Dependabot titles its pull requests `chore(deps): …`, so bumps ship with the next `feat` or `fix`
+release. A security bump that must go out on its own gets a hand-written title before the squash:
+`gh pr edit <n> --title "fix(deps): bump <package> to <version>"`.
 
 ## A change
 
@@ -47,8 +54,9 @@ Done when the squash commit is on `dev` and the topic branch is deleted.
 1. Promote: `gh pr create --base master --head dev --title "chore: promote dev to master"`, then
    `gh pr merge --merge` once CI is green.
 2. release-please opens or updates `chore(master): release x.y.z` within a minute. Check the version
-   (below 1.0, `feat` and `!` bump the minor, every other type the patch) and the `CHANGELOG.md`
-   entry. CI does not run on this pull request: the workflow token that opened it starts no other
+   (below 1.0, `feat` and `!` bump the minor, `fix`, `perf`, `refactor` and `revert` the patch) and
+   the `CHANGELOG.md` entry. If no pull request appears, nothing since the last release changes the
+   template. CI does not run on this pull request: the workflow token that opened it starts no other
    workflow.
 3. Merge it with `gh pr merge --squash`. `release.yml` tags `vx.y.z`, creates the GitHub Release and
    publishes `create-stack88` to npm. Check the Release workflow run finished green.

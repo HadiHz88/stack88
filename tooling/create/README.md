@@ -64,9 +64,11 @@ did not change.
 subjects. On every push to `master`, `.github/workflows/release.yml` keeps a `chore: release x.y.z`
 pull request open with the next version (in the root and this `package.json`) and the
 `CHANGELOG.md` entry; while the version is below 1.0, `feat` and a breaking change bump the minor
-version and every other type (`fix`, `docs`, `chore`, `ci`, …) the patch. Every type opens a
-release because `release-please-config.json` lists each one as a changelog section: release-please
-skips a release whose notes would be empty, so hiding a type there is how to stop it releasing.
+version and `fix`, `perf`, `refactor` and `revert` the patch. Only those types open a release:
+`release-please-config.json` marks `docs`, `test`, `build`, `ci`, `style` and `chore` as hidden
+changelog sections, and release-please skips a release whose notes would be empty. It also skips
+commits that only touch `apps/docs` (`exclude-paths`), since the scaffolder removes that app: the
+site still deploys from `master`, but its changes move neither the version nor the changelog.
 Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads, creates
 the GitHub Release with the same notes, and publishes this package through npm trusted publishing
 with provenance, with no npm token in the repository.
