@@ -1,9 +1,21 @@
 @import 'tailwindcss';
-@import '@stack88/tailwind-config/theme.css';
+@import '@stack88/tailwind-config/core.css';
 @import '@stack88/ui/styles.css';
 @import './iso.css';
 @import './file-tree.css';
 @import './transitions.css';
+
+/*
+ * Astro's Fonts API serves the families (src/lib/fonts/fonts.options.ts) and names each one in a
+ * variable. The Arabic family follows the Latin ones, which have no Arabic letters.
+ */
+@theme inline {
+  --font-sans:
+    var(--font-instrument-sans), var(--font-noto-sans-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    var(--font-bricolage-grotesque), var(--font-instrument-sans), var(--font-noto-sans-arabic),
+    ui-sans-serif, system-ui, sans-serif;
+}
 
 /*
  * Strings and numbers in code (src/lib/shiki.options.ts). accent-strong is the right step in light
