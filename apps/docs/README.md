@@ -44,7 +44,7 @@ src/
   features/legal/            legal.schema.ts, legal.data.ts
   components/                Seo, SiteHeader, SiteFooter, LocaleSwitcher, ThemeScript, ThemeToggle,
                              BrandMark, PageHeader, Prose, ArrowIcon, CodeCopy, BrandIcon,
-                             RevealScript
+                             RevealScript, TransitionScript
   lib/                       shiki.options.ts (theme and code frames), site and theme constants,
                              dates, the icon grid
   lib/file-tree/             the tree fence: parser, renderer, file icons and the markdown plugin
@@ -63,10 +63,12 @@ integration still writes its client runtime to `dist/_astro/`, but no page refer
 Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
 `ThemeToggle.astro` set and switch the theme, `CodeCopy.astro` reveals and wires the copy button on
 code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
-runs the rename demo, `DocsLesson.astro` animates a walkthrough and steps through it, and
-`RevealScript.astro` starts the home and changelog sequences when they scroll in. Every control a script drives is rendered `hidden` or still, so a page without scripts
-reads as a plain page rather than one with dead buttons. The language switcher is pure CSS (radios
-and `:has()`).
+runs the rename demo, `DocsLesson.astro` animates a walkthrough and steps through it,
+`RevealScript.astro` starts the home and changelog sequences when they scroll in, and
+`TransitionScript.astro` picks the link a docs title grows out of. Every control a script drives is
+rendered `hidden` or still, so a page without scripts reads as a plain page rather than one with
+dead buttons. The language switcher is pure CSS (radios and `:has()`). Astro's `prefetch` adds one
+more script, which fetches a link's page on hover or focus.
 
 ## Theme
 
@@ -92,6 +94,20 @@ shared keyframes and the `[data-reveal]` hold live in `src/styles/global.css`. A
 once; an interactive one uses transitions so a quick second click reverses it mid-way. Under
 `prefers-reduced-motion` the theme cuts durations and this app also drops the delays, so content
 shows at once.
+
+Going from one page to another is a cross-document view transition, declared in
+`src/styles/transitions.css`: every page is still its own document and no router runs in the
+browser. The page being left holds still while the next one fades in over it, so the header and the
+docs sidebar never move, and three things travel: the bar under the header's current link, the bar
+beside the sidebar's, and a docs page's title, which grows out of the sidebar or pager link that
+opened it. Browsers without the feature, and readers who ask for reduced motion, get a plain
+navigation. Astro's `<ClientRouter />` is the upgrade path: it animates in those browsers too, but
+it keeps one document alive across pages, so every script above would have to start again on
+`astro:page-load`.
+
+The footer's wordmark rises letter by letter as it scrolls into view, a scroll-driven animation in
+`SiteFooter.astro` that needs no script and stays still where the browser lacks one. The release
+beside it is the newest entry of the repository's `CHANGELOG.md`, read at build time.
 
 Brand logos are Simple Icons through Iconify (`@iconify-json/simple-icons`), drawn at build time
 by `BrandIcon.astro` from a slug, so no icon reaches the browser as a request. The set carries no

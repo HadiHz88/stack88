@@ -44,6 +44,9 @@ export default defineConfig({
     sitemap(),
     localizedNotFoundFiles,
   ],
+  // Fetches a link's page on hover or focus, so the view transition that follows has nothing to
+  // wait for.
+  prefetch: { prefetchAll: true },
   markdown: {
     processor: satteri({ mdastPlugins: [FILE_TREE_PLUGIN] }),
     shikiConfig: SHIKI_OPTIONS,

@@ -3,6 +3,7 @@
 @import '@stack88/ui/styles.css';
 @import './iso.css';
 @import './file-tree.css';
+@import './transitions.css';
 
 /*
  * Strings and numbers in code (src/lib/shiki.options.ts). accent-strong is the right step in light
@@ -228,9 +229,12 @@
   }
 }
 
-/* A jump from the docs' table of contents glides, so the reader sees where the page went. */
+/*
+ * A jump within a page (the docs' table of contents, the footer's way back up) glides, so the
+ * reader sees where the page went.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.docs-toc) {
+  html {
     scroll-behavior: smooth;
   }
 }

@@ -34,7 +34,10 @@ const lesson = page.lesson && (await getLesson(page.lesson));
   <article class="min-w-0 pt-10 pb-section lg:pt-12">
     <header class="max-w-prose">
       <p class="text-sm font-medium text-accent">{page.section}</p>
-      <h1 class="mt-2 font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl">
+      <h1
+        class="mt-2 w-fit font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl"
+        data-page-title
+      >
         {page.title}
       </h1>
       <p class="mt-4 text-lg text-pretty text-muted">{page.description}</p>
