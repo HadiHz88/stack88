@@ -2,50 +2,108 @@
 import { getLocalizedPath } from 'virtual:astro-localized-routes';
 
 import { buttonVariants } from '@stack88/ui';
-import { GithubLogoIcon } from '@stack88/ui/icons';
+import {
+  ArrowUpIcon,
+  ArrowUpRightIcon,
+  BookOpenIcon,
+  BugIcon,
+  GitBranchIcon,
+  GithubLogoIcon,
+  GraduationCapIcon,
+  RocketLaunchIcon,
+  ScalesIcon,
+  ShieldCheckIcon,
+  type Icon,
+} from '@stack88/ui/icons';
 
+import ArrowIcon from '~/components/ArrowIcon.astro';
 import BrandMark from '~/components/BrandMark.astro';
+import { getLatestRelease } from '~/features/changelog/changelog.data';
 import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { DOCS_PATH, GETTING_STARTED_PATH, REPOSITORY_URL } from '~/lib/site.constants';
+import { formatLongDate } from '~/lib/date.utils';
+import {
+  DOCS_PATH,
+  GETTING_STARTED_PATH,
+  REPOSITORY_URL,
+  TUTORIAL_PATH,
+} from '~/lib/site.constants';
 
 type Props = {
   locale: Locale;
 };
 
+type FooterLink = {
+  href: string | undefined;
+  label: string;
+  icon: Icon;
+  hreflang?: Locale | undefined;
+  external?: boolean;
+};
+
 const { locale } = Astro.props;
 
 const t = getMessages(locale);
+const brand = t['common:brand']();
+const changelogHref = getLocalizedPath('/changelog', locale);
 const docsLang = locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE;
+const release = await getLatestRelease();
 
-const columns = [
+const columns: { heading: string; links: FooterLink[] }[] = [
   {
     heading: t['common:footer.explore'](),
     links: [
-      { href: DOCS_PATH, label: t['common:footer.docs'](), hreflang: docsLang },
+      { href: DOCS_PATH, label: t['common:footer.docs'](), icon: BookOpenIcon, hreflang: docsLang },
       {
         href: GETTING_STARTED_PATH,
         label: t['common:footer.gettingStarted'](),
+        icon: RocketLaunchIcon,
         hreflang: docsLang,
       },
-      { href: getLocalizedPath('/changelog', locale), label: t['common:footer.changelog']() },
+      {
+        href: TUTORIAL_PATH,
+        label: t['common:footer.tutorial'](),
+        icon: GraduationCapIcon,
+        hreflang: docsLang,
+      },
+      { href: changelogHref, label: t['common:footer.changelog'](), icon: GitBranchIcon },
     ],
   },
   {
     heading: t['common:footer.project'](),
     links: [
-      { href: REPOSITORY_URL, label: t['common:footer.source']() },
-      { href: `${REPOSITORY_URL}/blob/master/LICENSE`, label: t['common:footer.license']() },
-      { href: getLocalizedPath('/privacy', locale), label: t['common:footer.privacy']() },
+      {
+        href: REPOSITORY_URL,
+        label: t['common:footer.source'](),
+        icon: GithubLogoIcon,
+        external: true,
+      },
+      {
+        href: `${REPOSITORY_URL}/issues/new`,
+        label: t['common:footer.issues'](),
+        icon: BugIcon,
+        external: true,
+      },
+      {
+        href: `${REPOSITORY_URL}/blob/master/LICENSE`,
+        label: t['common:footer.license'](),
+        icon: ScalesIcon,
+        external: true,
+      },
+      {
+        href: getLocalizedPath('/privacy', locale),
+        label: t['common:footer.privacy'](),
+        icon: ShieldCheckIcon,
+      },
     ],
   },
 ];
 ---
 
-<footer class="border-t border-line bg-surface">
+<footer class="overflow-clip border-t border-line bg-surface">
   <div class="mx-auto max-w-page px-gutter">
-    <div class="grid gap-x-12 gap-y-10 py-14 md:grid-cols-[minmax(0,1.6fr)_minmax(0,2fr)]">
+    <div class="grid gap-x-12 gap-y-12 py-14 md:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)]">
       <div class="max-w-sm">
         <a
           aria-label={t['common:homeLink']()}
@@ -53,30 +111,61 @@ const columns = [
           href={getLocalizedPath('/', locale)}
         >
           <BrandMark />
-          <span class="font-display text-xl font-bold tracking-tight">{t['common:brand']()}</span>
+          <span class="font-display text-xl font-bold tracking-tight">{brand}</span>
         </a>
         <p class="mt-4 text-pretty">{t['common:footer.tagline']()}</p>
-        <a
-          class:list={[buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-6']}
-          href={REPOSITORY_URL}
-        >
-          <GithubLogoIcon aria-hidden="true" className="size-4" />
-          {t['common:nav.github']()}
-        </a>
+        {release && (
+          <a
+            class:list={[
+              'group mt-7 flex items-center gap-3.5 rounded-lg border border-line-strong bg-surface px-4 py-3 shadow-ledge',
+              'transition-[background-color,box-shadow,translate] duration-150 ease-press',
+              'hover:bg-surface-subtle active:translate-y-0.5 active:shadow-none',
+              'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
+            ]}
+            href={changelogHref}
+          >
+            <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-success" />
+            <span class="grid min-w-0 gap-0.5">
+              <span class="text-xs font-medium text-muted">{t['common:footer.release']()}</span>
+              <span class="flex flex-wrap items-baseline gap-x-2.5">
+                <span class="font-mono text-sm font-semibold" dir="ltr">
+                  v{release.version}
+                </span>
+                <time class="text-sm text-muted" datetime={release.date}>
+                  {formatLongDate(new Date(`${release.date}T12:00:00Z`), locale)}
+                </time>
+              </span>
+            </span>
+            <ArrowIcon
+              class="ms-auto size-4 text-muted transition-colors duration-150 ease-press group-hover:text-accent"
+              direction="forward"
+            />
+          </a>
+        )}
       </div>
       <nav aria-label={t['common:footer.label']()} class="grid grid-cols-2 gap-8">
         {columns.map((column) => (
           <div>
             <p class="text-sm font-semibold">{column.heading}</p>
             <ul class="mt-4 grid gap-3 text-sm">
-              {column.links.map((link) => (
+              {column.links.map(({ icon: Icon, ...link }) => (
                 <li>
                   <a
-                    class="rounded-xs text-muted outline-2 outline-offset-2 outline-transparent transition-colors duration-150 ease-press hover:text-ink focus-visible:outline-ring"
+                    class="group inline-flex items-center gap-2.5 rounded-xs text-muted outline-2 outline-offset-2 outline-transparent transition-colors duration-150 ease-press hover:text-ink focus-visible:outline-ring"
                     href={link.href}
                     hreflang={link.hreflang}
                   >
+                    <Icon
+                      aria-hidden="true"
+                      className="size-4 shrink-0 transition-colors duration-150 ease-press group-hover:text-accent"
+                    />
                     {link.label}
+                    {link.external && (
+                      <ArrowUpRightIcon
+                        aria-hidden="true"
+                        className="-ms-1 size-3 shrink-0 rtl:-scale-x-100"
+                      />
+                    )}
                   </a>
                 </li>
               ))}
@@ -85,8 +174,92 @@ const columns = [
         ))}
       </nav>
     </div>
-    <p class="border-t border-line py-6 text-sm text-pretty text-muted">
-      {t['common:footer.builtWith']()}
-    </p>
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line py-6">
+      <p class="text-sm text-pretty text-muted">{t['common:footer.builtWith']()}</p>
+      <a class={buttonVariants({ variant: 'outline', size: 'sm' })} href="#top">
+        <ArrowUpIcon aria-hidden="true" className="size-3.5" weight="bold" />
+        {t['common:footer.backToTop']()}
+      </a>
+    </div>
+    <div aria-hidden="true" class="wordmark pt-2 pb-10" dir="ltr">
+      <p>
+        {[...brand].map((letter, index) => (
+          <span style={`--i: ${index}`}>{letter}</span>
+        ))}
+      </p>
+    </div>
   </div>
 </footer>
+
+<style>
+  /*
+   * The brand again, as wide as the page, each letter a key with the buttons' ledge under it. The
+   * fill is painted over the stroke: a variable font's glyphs overlap, and a bare stroke would
+   * draw every seam inside the letters.
+   */
+  .wordmark {
+    container-type: inline-size;
+    view-timeline-name: --wordmark;
+    user-select: none;
+  }
+
+  /* The line box is cut down to the glyphs: no letter here rises above the k or drops below the line. */
+  .wordmark p {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: var(--ledge);
+    font-family: var(--font-display);
+    font-size: 26cqi;
+    font-weight: 800;
+    line-height: 0.72;
+
+    --ledge: max(2px, 0.028em);
+  }
+
+  .wordmark span {
+    color: var(--color-surface);
+    -webkit-text-stroke: max(2px, 0.011em) var(--color-line-strong);
+    paint-order: stroke fill;
+    text-shadow: 0 var(--ledge) 0 var(--color-line-strong);
+    transition:
+      color 150ms var(--ease-press),
+      -webkit-text-stroke-color 150ms var(--ease-press),
+      text-shadow 150ms var(--ease-press),
+      translate 150ms var(--ease-press);
+  }
+
+  .wordmark span:hover {
+    color: var(--color-accent);
+    -webkit-text-stroke-color: var(--color-accent);
+    text-shadow: 0 var(--ledge) 0 var(--color-accent-strong);
+  }
+
+  .wordmark span:active {
+    text-shadow: 0 0 0 var(--color-accent-strong);
+    translate: 0 var(--ledge);
+  }
+
+  /*
+   * Scrubbed by the scroll rather than played: each letter rises as the wordmark enters the
+   * viewport, one after the other. It uses `transform` so the press above, on `translate`, still
+   * applies. The last range ends before `entry 100%`, which the end of the page only just reaches.
+   * The footer clips the letters with `overflow: clip`: `hidden` would make it the scroller this
+   * timeline follows, and it never scrolls.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .wordmark span {
+        animation: wordmark-rise linear both;
+        animation-timeline: --wordmark;
+        animation-range: entry calc(var(--i) * 7%) entry calc(46% + var(--i) * 7%);
+      }
+    }
+  }
+
+  @keyframes wordmark-rise {
+    from {
+      opacity: 0;
+      transform: translateY(40%);
+    }
+  }
+</style>

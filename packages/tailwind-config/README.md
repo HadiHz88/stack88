@@ -10,7 +10,8 @@ An app imports the single entry, `theme.css`, from its own CSS entry after Tailw
 @import '@stack88/tailwind-config/theme.css';
 ```
 
-`theme.css` only imports the other files, in this order. Each one changes for a different reason:
+`theme.css` only imports the other files, in this order: `fonts.css`, then `core.css`, which imports
+the remaining four. Each one changes for a different reason:
 
 | File          | Holds                                                                                                                 | Edit it to…                    |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -20,7 +21,9 @@ An app imports the single entry, `theme.css`, from its own CSS entry after Tailw
 | `tokens.css`  | Font stacks, type scale, tracking, spacing, containers, radii, shadows, insets, easing                                | adjust the design scale        |
 | `base.css`    | Page defaults (`scrollbar-gutter`, body font and colours, `::selection`, `touch-action`) and `prefers-reduced-motion` | change global element defaults |
 
-Only `theme.css` is exported: importing one part alone would leave the theme half-defined. Keep the
+`theme.css` is the entry. `core.css` is exported too, for an app that serves the fonts another way
+and names them in its own `--font-sans` and `--font-display` (`apps/docs` does, through Astro's
+Fonts API). No other part is exported: alone it would leave the theme half-defined. Keep the
 files flat in this folder — Turborepo's `globalDependencies` and the package's `files` both match
 `*.css` here.
 

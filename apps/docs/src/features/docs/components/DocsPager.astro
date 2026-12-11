@@ -27,7 +27,9 @@ const card = [
         <ArrowIcon class="size-3.5" direction="back" />
         {t['docs:pager.previous']()}
       </span>
-      <span class="font-semibold group-hover:text-accent">{previous.title}</span>
+      <span class="w-fit font-semibold group-hover:text-accent" data-title-label>
+        {previous.title}
+      </span>
     </a>
   )}
   {next && (
@@ -40,7 +42,9 @@ const card = [
         {t['docs:pager.next']()}
         <ArrowIcon class="size-3.5" direction="forward" />
       </span>
-      <span class="font-semibold group-hover:text-accent">{next.title}</span>
+      <span class="w-fit font-semibold group-hover:text-accent" data-title-label>
+        {next.title}
+      </span>
     </a>
   )}
 </nav>

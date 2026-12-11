@@ -10,6 +10,7 @@ import { defineConfig } from 'astro/config';
 import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from './src/i18n/i18n.constants';
 import { ENGLISH_ONLY_ROUTE_PREFIX, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
 import { FILE_TREE_PLUGIN } from './src/lib/file-tree/file-tree.plugin';
+import { FONT_FAMILIES } from './src/lib/fonts/fonts.options';
 import { SHIKI_OPTIONS } from './src/lib/shiki.options';
 import { SITE_URL } from './src/lib/site.constants';
 
@@ -30,6 +31,7 @@ const localizedNotFoundFiles = {
 
 export default defineConfig({
   site: SITE_URL,
+  fonts: FONT_FAMILIES,
   integrations: [
     localizedRoutes({
       locales: SITE_LOCALES,
@@ -44,6 +46,9 @@ export default defineConfig({
     sitemap(),
     localizedNotFoundFiles,
   ],
+  // Fetches a link's page on hover or focus, so the view transition that follows has nothing to
+  // wait for.
+  prefetch: { prefetchAll: true },
   markdown: {
     processor: satteri({ mdastPlugins: [FILE_TREE_PLUGIN] }),
     shikiConfig: SHIKI_OPTIONS,

@@ -1,0 +1,46 @@
+/*
+ * Page changes, in browsers with cross-document view transitions; the others navigate as before.
+ * The page being left holds still while the next one fades in over it, so what the two share (the
+ * header, the docs sidebar) never moves. Whatever carries a view-transition-name travels instead:
+ * the markers on the current links, and a docs title out of the link that opened its page.
+ *
+ * The header's markers take another name on a right-to-left page (`rtl:` beside the name): going
+ * to or from Arabic mirrors the header, and a marker would cross all of it, so there they fade.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Normal blending on both: the default adds the two pages' light, which flashes over a held one. */
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: page-in 220ms var(--ease-press) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(*) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-enter);
+}
+
+/*
+ * src/components/TransitionScript.astro takes the name off the page being left, so a title only
+ * ever arrives. Without scripting two titles would pair up and stretch into each other.
+ */
+@media (scripting: enabled) {
+  [data-page-title] {
+    view-transition-name: page-title;
+  }
+}

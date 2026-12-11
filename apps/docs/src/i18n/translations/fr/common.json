@@ -17,13 +17,17 @@
     "label": "Site",
     "tagline": "Un modèle de monorepo TypeScript open source.",
     "builtWith": "Ce site est construit à partir de l'application Astro du modèle.",
+    "release": "Dernière version",
     "explore": "Explorer",
     "project": "Projet",
     "docs": "Documentation",
     "gettingStarted": "Prise en main",
+    "tutorial": "Tutoriel",
     "changelog": "Notes de version",
     "source": "Code source sur GitHub",
+    "issues": "Signaler un problème",
     "license": "Licence MIT",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "backToTop": "Haut de page"
   }
 }

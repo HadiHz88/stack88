@@ -44,9 +44,10 @@ src/
   features/legal/            legal.schema.ts, legal.data.ts
   components/                Seo, SiteHeader, SiteFooter, LocaleSwitcher, ThemeScript, ThemeToggle,
                              BrandMark, PageHeader, Prose, ArrowIcon, CodeCopy, BrandIcon,
-                             RevealScript
+                             RevealScript, TransitionScript
   lib/                       shiki.options.ts (theme and code frames), site and theme constants,
                              dates, the icon grid
+  lib/fonts/                 the font families and the provider that reads them from node_modules
   lib/file-tree/             the tree fence: parser, renderer, file icons and the markdown plugin
   lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
                              scene and its clock
@@ -63,10 +64,12 @@ integration still writes its client runtime to `dist/_astro/`, but no page refer
 Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
 `ThemeToggle.astro` set and switch the theme, `CodeCopy.astro` reveals and wires the copy button on
 code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
-runs the rename demo, `DocsLesson.astro` animates a walkthrough and steps through it, and
-`RevealScript.astro` starts the home and changelog sequences when they scroll in. Every control a script drives is rendered `hidden` or still, so a page without scripts
-reads as a plain page rather than one with dead buttons. The language switcher is pure CSS (radios
-and `:has()`).
+runs the rename demo, `DocsLesson.astro` animates a walkthrough and steps through it,
+`RevealScript.astro` starts the home and changelog sequences when they scroll in, and
+`TransitionScript.astro` picks the link a docs title grows out of. Every control a script drives is
+rendered `hidden` or still, so a page without scripts reads as a plain page rather than one with
+dead buttons. The language switcher is pure CSS (radios and `:has()`). Astro's `prefetch` adds one
+more script, which fetches a link's page on hover or focus.
 
 ## Theme
 
@@ -83,6 +86,29 @@ frames. Body text sits a step below the ink so headings, bold and inline code st
 colour there is a role, so it follows the theme. Code strings and numbers use `--code-literal`,
 defined in the same file, because `accent-strong` is too dim on the dark surface.
 
+## Fonts
+
+Astro's Fonts API serves the three families (`src/lib/fonts/fonts.options.ts`, wired in as `fonts`
+in `astro.config.mjs`), so this app imports `core.css` from `@stack88/tailwind-config`, the theme
+without its Fontsource stylesheets. `RootLayout.astro` renders a `<Font />` per family, which
+inlines the `@font-face` rules and preloads the Latin file of the two Latin families, plus the
+Arabic one on Arabic pages. `src/styles/global.css` builds `--font-sans` and `--font-display` from
+the variables Astro names the families in.
+
+The files still come from the `@fontsource-variable/*` packages: `installed-fonts.provider.ts`
+wraps Astro's `npm` provider with `remote: false`, so a build reads `node_modules` and never the
+network. The wrapper is there because that provider does not say which subset a face is, and the
+preload filter needs to know.
+
+`public/_headers` tells Cloudflare Pages to cache everything under `/_astro/` for a year. Those
+names carry a content hash, and without the header every page re-checks the stylesheet and the
+fonts with the server, which is long enough for the text to paint in a system font first.
+
+Astro can also generate a system fallback resized to match each family. It is off (`fallbacks: []`):
+that fallback sits right after its family and covers every character, so Arabic text would be drawn
+in it before the Arabic family is tried. Hand-written `@font-face` fallbacks limited to Latin are
+the upgrade path if the first visit's swap ever needs softening.
+
 ## Motion
 
 Motion follows Emil Kowalski's rules (https://github.com/emilkowalski/skills): it explains
@@ -92,6 +118,20 @@ shared keyframes and the `[data-reveal]` hold live in `src/styles/global.css`. A
 once; an interactive one uses transitions so a quick second click reverses it mid-way. Under
 `prefers-reduced-motion` the theme cuts durations and this app also drops the delays, so content
 shows at once.
+
+Going from one page to another is a cross-document view transition, declared in
+`src/styles/transitions.css`: every page is still its own document and no router runs in the
+browser. The page being left holds still while the next one fades in over it, so the header and the
+docs sidebar never move, and three things travel: the bar under the header's current link, the bar
+beside the sidebar's, and a docs page's title, which grows out of the sidebar or pager link that
+opened it. Browsers without the feature, and readers who ask for reduced motion, get a plain
+navigation. Astro's `<ClientRouter />` is the upgrade path: it animates in those browsers too, but
+it keeps one document alive across pages, so every script above would have to start again on
+`astro:page-load`.
+
+The footer's wordmark rises letter by letter as it scrolls into view, a scroll-driven animation in
+`SiteFooter.astro` that needs no script and stays still where the browser lacks one. The release
+beside it is the newest entry of the repository's `CHANGELOG.md`, read at build time.
 
 Brand logos are Simple Icons through Iconify (`@iconify-json/simple-icons`), drawn at build time
 by `BrandIcon.astro` from a slug, so no icon reaches the browser as a request. The set carries no
@@ -216,5 +256,6 @@ Cloudflare Pages, with DNS left in Route 53:
 2. Add `stack88.hadihz.me` as a custom domain on the project, then create the record it asks for in
    the `hadihz.me` hosted zone: a `CNAME` from `stack88` to `<project>.pages.dev`.
 
-Pages serves the `404.html` nearest the missing path, so `/fr/…` and `/ar/…` get their own error
-page (the `localized-404-files` step in `astro.config.mjs` puts them there).
+Pages reads `public/_headers` for the cache rule on hashed assets (see Fonts). It serves the
+`404.html` nearest the missing path, so `/fr/…` and `/ar/…` get their own error page (the
+`localized-404-files` step in `astro.config.mjs` puts them there).

@@ -32,6 +32,8 @@ const hrefOf = (alternate: Locale) =>
             'hover:text-ink',
             'aria-[current]:bg-surface aria-[current]:text-ink aria-[current]:shadow-ledge-sm',
             'aria-[current]:inset-ring aria-[current]:inset-ring-line',
+            'aria-[current]:[view-transition-name:locale-current]',
+            'rtl:aria-[current]:[view-transition-name:locale-current-rtl]',
           ]}
           href={hrefOf(alternate)}
           hreflang={alternate}
