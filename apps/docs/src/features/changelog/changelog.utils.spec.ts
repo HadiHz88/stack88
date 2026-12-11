@@ -107,17 +107,33 @@ describe('codeSegments', () => {
 });
 
 describe('CHANGELOG_SECTION_TYPES', () => {
-  it('names every section release-please-config.json can write', () => {
-    const config = JSON.parse(
-      readFileSync(new URL('../../../../../release-please-config.json', import.meta.url), 'utf8'),
-    ) as {
-      packages: Record<string, { 'changelog-sections': { type: string; section: string }[] }>;
-    };
-    const sections = config.packages['.']?.['changelog-sections'] ?? [];
+  const readRoot = (file: string) =>
+    readFileSync(new URL(`../../../../../${file}`, import.meta.url), 'utf8');
 
-    expect(sections.length).toBeGreaterThan(0);
-    for (const { type, section } of sections) {
+  it('names every section release-please-config.json still writes', () => {
+    const config = JSON.parse(readRoot('release-please-config.json')) as {
+      packages: Record<
+        string,
+        { 'changelog-sections': { type: string; section: string; hidden?: boolean }[] }
+      >;
+    };
+    const visible = (config.packages['.']?.['changelog-sections'] ?? []).filter(
+      (section) => !section.hidden,
+    );
+
+    expect(visible.length).toBeGreaterThan(0);
+    for (const { type, section } of visible) {
       expect(CHANGELOG_SECTION_TYPES).toHaveProperty([section], type);
     }
+  });
+
+  it('reads every section CHANGELOG.md already holds as a commit type', () => {
+    const known = new Set<string>(Object.values(CHANGELOG_SECTION_TYPES));
+    const types = parseChangelog(readRoot('CHANGELOG.md')).flatMap((release) =>
+      release.changes.map((change) => change.type),
+    );
+
+    expect(types.length).toBeGreaterThan(0);
+    expect(types.filter((type) => !known.has(type))).toEqual([]);
   });
 });

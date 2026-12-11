@@ -13,12 +13,6 @@
 * **docs:** load fonts before the first paint ([#108](https://github.com/HadiHz88/stack88/issues/108)) ([e9c0be7](https://github.com/HadiHz88/stack88/commit/e9c0be7be8f2e5a1082ce7ac533a48618a83583e))
 * **docs:** reword the arabic copy to read naturally ([#109](https://github.com/HadiHz88/stack88/issues/109)) ([9d2942d](https://github.com/HadiHz88/stack88/commit/9d2942d7d6ce9a9e57ce1c72b4621f987fd139b4))
 
-
-### Miscellaneous Chores
-
-* promote dev to master ([#110](https://github.com/HadiHz88/stack88/issues/110)) ([c147aca](https://github.com/HadiHz88/stack88/commit/c147acaa25ec532984bdcd8b6b869e37dad251f8))
-* sync master into dev ([#106](https://github.com/HadiHz88/stack88/issues/106)) ([7cf58f0](https://github.com/HadiHz88/stack88/commit/7cf58f0ad0fef02571193dc06283bc3b9d16a8f8))
-
 ## [0.11.0](https://github.com/HadiHz88/stack88/compare/v0.10.1...v0.11.0) (2026-12-10)
 
 
@@ -30,14 +24,6 @@
 ### Bug Fixes
 
 * **docs:** keep the lesson controls and text from shifting between steps ([#101](https://github.com/HadiHz88/stack88/issues/101)) ([638f687](https://github.com/HadiHz88/stack88/commit/638f6877790cbc2b2b34b8cda95c991fc616742d))
-
-
-### Miscellaneous Chores
-
-* **deps:** bump protobufjs from 7.6.5 to 7.6.6 in the security group across 1 directory ([#103](https://github.com/HadiHz88/stack88/issues/103)) ([dbbdb35](https://github.com/HadiHz88/stack88/commit/dbbdb35d86f512b7c5e07e1bb433fd9b6cf84ef0))
-* **deps:** bump the minor-and-patch group across 1 directory with 7 updates ([#100](https://github.com/HadiHz88/stack88/issues/100)) ([dd5a347](https://github.com/HadiHz88/stack88/commit/dd5a347d4dac82fa1a55fc4b8e1c66293368c358))
-* promote dev to master ([922f924](https://github.com/HadiHz88/stack88/commit/922f924935237f24d63c60378bf0c58ef4757c28))
-* sync master into dev ([#99](https://github.com/HadiHz88/stack88/issues/99)) ([ba30736](https://github.com/HadiHz88/stack88/commit/ba307363d0f173d03201b636f101530a06cb0101))
 
 ## [0.10.1](https://github.com/HadiHz88/stack88/compare/v0.10.0...v0.10.1) (2026-12-09)
 
@@ -57,8 +43,6 @@
 
 * add a pre-commit hook with husky and lint-staged ([#92](https://github.com/HadiHz88/stack88/issues/92)) ([44ec33e](https://github.com/HadiHz88/stack88/commit/44ec33edf3360d84ed382ae1148385f93feb4cd6))
 * move most workspaces to typescript 7.1 rc ([#91](https://github.com/HadiHz88/stack88/issues/91)) ([4fa902c](https://github.com/HadiHz88/stack88/commit/4fa902cdb51575dc7a6886cae60dcfb6686a7130))
-* promote dev to master ([#97](https://github.com/HadiHz88/stack88/issues/97)) ([c7d6108](https://github.com/HadiHz88/stack88/commit/c7d6108312e6a00fa94878677a967c0f58e0e3c7))
-* sync master into dev ([#89](https://github.com/HadiHz88/stack88/issues/89)) ([e0d7822](https://github.com/HadiHz88/stack88/commit/e0d78220ca482f4d4207f92573edb301072e8b1c))
 
 ## [0.10.0](https://github.com/HadiHz88/stack88/compare/v0.9.0...v0.10.0) (2026-12-08)
 
