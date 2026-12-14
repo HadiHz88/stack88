@@ -4,11 +4,11 @@ import { defaultPasskeyRpId, originMatchesRpId, webOrigins } from '../auth-env.u
 import { env, isProduction } from '../env.js';
 
 const passkeyRpId =
-  env.AUTH_PASSKEY_RP_ID ?? defaultPasskeyRpId(env.TRUSTED_ORIGINS, env.BETTER_AUTH_URL);
+  env.AUTH_PASSKEY_RP_ID ?? defaultPasskeyRpId(env.TRUSTED_ORIGINS, env.API_PUBLIC_URL);
 
 export const betterAuthConfig = registerAs('betterAuth', () => ({
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.BETTER_AUTH_URL,
+  baseURL: env.API_PUBLIC_URL,
   trustedOrigins: env.TRUSTED_ORIGINS,
   trustedProxies: env.TRUSTED_PROXIES,
   methods: env.AUTH_METHODS,

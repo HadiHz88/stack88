@@ -7,7 +7,7 @@ import { parseEnv } from './env.utils.js';
 const valid = {
   DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/stack88_db',
   BETTER_AUTH_SECRET: 'a'.repeat(32),
-  BETTER_AUTH_URL: 'http://localhost:3000',
+  API_PUBLIC_URL: 'http://localhost:3000',
   TRUSTED_ORIGINS: 'http://localhost:5174',
   S3_BUCKET: 'stack88',
   S3_REGION: 'eu-west-3',

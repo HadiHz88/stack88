@@ -2,7 +2,7 @@ import type { AuthMethod, EmailVerificationMode } from '@stack88/schemas';
 
 export type AuthEnv = {
   NODE_ENV: string;
-  BETTER_AUTH_URL: string;
+  API_PUBLIC_URL: string;
   TRUSTED_ORIGINS: readonly string[];
   EMAIL_PROVIDER: string;
   AUTH_METHODS: readonly AuthMethod[];

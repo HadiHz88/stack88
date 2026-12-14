@@ -87,9 +87,9 @@ pnpm --filter @stack88/api dev
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `NODE_ENV`                | `development` \| `test` \| `production`, defaults to `development`           |
 | `PORT`                    | defaults to `3000`                                                           |
+| `API_PUBLIC_URL`          | public origin of this API: auth callbacks and profile image URLs             |
 | `DATABASE_URL`            | Postgres connection string                                                   |
 | `BETTER_AUTH_SECRET`      | at least 32 characters (`openssl rand -base64 32`)                           |
-| `BETTER_AUTH_URL`         | public origin of this API                                                    |
 | `TRUSTED_ORIGINS`         | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
 | `TRUSTED_PROXIES`         | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
 | `API_DOCS`                | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
@@ -263,7 +263,7 @@ them, so a field a domain needs is added there first.
   `role`, `banned`, `banReason` and `banExpires` are the users module's (see Users): the plugin only
   reads them, to refuse a banned sign-in and put `role` on the session. After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
-  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
+  `config/configs/better-auth.config.ts` and `BETTER_AUTH_SECRET`, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
   It also implements `AuthSessionsService`'s `refresh` and `revoke` and refuses sign-in to banned
@@ -297,8 +297,7 @@ The client never names a storage key or sends a file through a JSON route:
    key the API picks, `avatars/<userId>/<uuid>.<ext>`. The URL pins the type and exact length.
 2. The client `PUT`s the file straight to the bucket with the returned headers.
 3. `PUT /v1/users/me/image` with `{ key }` checks the key is in the caller's folder and the file is
-   there, sets `image` to `<publicUrl>/v1/users/<userId>/image/<uuid>.<ext>` (`appConfig`, from
-   `BETTER_AUTH_URL`), and deletes the
+   there, sets `image` to `<API_PUBLIC_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
    previous file when it was one of ours (an OAuth provider's URL is left alone).
 
 `DELETE /v1/users/me/image` clears `image` and deletes the file the same way.
