@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@stack88/ui';
 import { ProhibitIcon, UserSwitchIcon } from '@stack88/ui/icons';
 
-import type { AdminUser } from '$/features/auth/model/auth.types';
+import type { AdminUser } from '$/features/users/model/admin-users.types';
 
 type Props = {
   users: readonly AdminUser[];
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function AdminBulkActions({ users, onChangeRole, onBan }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const bannable = users.filter((user) => !user.banned);
 
   return (

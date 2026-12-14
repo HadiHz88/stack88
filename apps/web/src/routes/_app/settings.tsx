@@ -7,11 +7,11 @@ import { ActiveSessionsCard } from '$/features/auth/components/ActiveSessionsCar
 import { ChangePasswordForm } from '$/features/auth/components/ChangePasswordForm';
 import { PasskeysCard } from '$/features/auth/components/PasskeysCard';
 import { TwoFactorCard } from '$/features/auth/components/TwoFactorCard';
-import { UpdateProfileForm } from '$/features/auth/components/UpdateProfileForm';
 import { useAuthMethods } from '$/features/auth/hooks/useAuthMethods';
 import { useSession } from '$/features/auth/hooks/useSession';
 import { passkeysQueryOptions, sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
 import { ProfileImageCard } from '$/features/users/components/ProfileImageCard';
+import { UpdateProfileForm } from '$/features/users/components/UpdateProfileForm';
 import { meQueryOptions } from '$/features/users/queries/users.queries';
 import { i18n } from '$/lib/i18n/i18n';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
@@ -49,12 +49,12 @@ function SettingsPage() {
 
       <div>
         <SettingsSection
-          description={t('account.profile.description')}
-          title={t('account.profile.title')}
+          description={t('profile.description', { ns: 'users' })}
+          title={t('profile.title', { ns: 'users' })}
         >
           <div className="space-y-4">
             <ProfileImageCard />
-            <UpdateProfileForm />
+            <UpdateProfileForm user={user} />
           </div>
         </SettingsSection>
         {methods.password ? (

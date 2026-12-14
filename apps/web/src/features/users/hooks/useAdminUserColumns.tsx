@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next';
 
 import { createSelectionColumn, createServerColumnHelper } from '@stack88/table';
 
-import { AdminRoleBadge } from '$/features/auth/components/AdminRoleBadge';
-import { AdminUserActions } from '$/features/auth/components/AdminUserActions';
-import { AdminUserIdentity } from '$/features/auth/components/AdminUserIdentity';
-import type { AdminUser } from '$/features/auth/model/auth.types';
+import { AdminRoleBadge } from '$/features/users/components/AdminRoleBadge';
+import { AdminUserActions } from '$/features/users/components/AdminUserActions';
+import { AdminUserIdentity } from '$/features/users/components/AdminUserIdentity';
+import type { AdminUser } from '$/features/users/model/admin-users.types';
 import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
 
@@ -18,9 +18,9 @@ type Options = {
 
 const column = createServerColumnHelper<AdminUser>();
 
-// Column ids double as better-auth `sortBy` fields, so a sortable column keeps its field name.
+// Column ids double as the users API's sort keys, so a sortable column keeps its field name.
 export function useAdminUserColumns(options: Options) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const locale = useLocale();
 
   return column.columns([

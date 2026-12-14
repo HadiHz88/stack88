@@ -1,9 +1,21 @@
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
+import { listUsers } from '$/features/users/api/admin-users.api';
 import { getMe } from '$/features/users/api/users.api';
+import type { AdminUsersSearch } from '$/features/users/model/admin-users.types';
 import { USERS_QUERY_KEYS } from '$/features/users/model/users.constants';
+import { adminUsersListQuery } from '$/features/users/utils/admin-users.utils';
 
 export const meQueryOptions = queryOptions({
   queryKey: USERS_QUERY_KEYS.ME,
   queryFn: ({ signal }) => getMe(signal),
 });
+
+// The previous page stays on screen while the next one loads, so paging does not flash a spinner.
+export function adminUsersQueryOptions(search: AdminUsersSearch) {
+  return queryOptions({
+    queryKey: [...USERS_QUERY_KEYS.LIST, search],
+    queryFn: ({ signal }) => listUsers(adminUsersListQuery(search), signal),
+    placeholderData: keepPreviousData,
+  });
+}

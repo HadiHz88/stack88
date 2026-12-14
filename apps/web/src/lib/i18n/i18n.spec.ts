@@ -24,8 +24,8 @@ describe('web i18next instance', () => {
 
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
-    expect(i18n.t('admin.bulk.banned', { ns: 'auth', count: 2 })).toBe('تم حظر مستخدمَين.');
-    expect(i18n.t('admin.bulk.banned', { ns: 'auth', count: 11 })).toBe('تم حظر 11 مستخدمًا.');
+    expect(i18n.t('admin.bulk.banned', { ns: 'users', count: 2 })).toBe('تم حظر مستخدمَين.');
+    expect(i18n.t('admin.bulk.banned', { ns: 'users', count: 11 })).toBe('تم حظر 11 مستخدمًا.');
 
     await setLocale('en');
 

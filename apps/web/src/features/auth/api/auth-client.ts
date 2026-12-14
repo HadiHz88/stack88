@@ -1,7 +1,7 @@
 import { passkeyClient } from '@better-auth/passkey/client';
 import {
-  adminClient,
   emailOTPClient,
+  inferAdditionalFields,
   magicLinkClient,
   twoFactorClient,
 } from 'better-auth/client/plugins';
@@ -14,7 +14,14 @@ import { getLocale } from '$/lib/i18n/i18n';
 export const authClient = createAuthClient({
   // Must match AUTH_BASE_PATH in the API.
   baseURL: env.VITE_API_URL,
-  plugins: [adminClient(), emailOTPClient(), magicLinkClient(), twoFactorClient(), passkeyClient()],
+  plugins: [
+    // The role guards the admin pages; the users API, not this client, is what changes it.
+    inferAdditionalFields({ user: { role: { type: 'string', required: false, input: false } } }),
+    emailOTPClient(),
+    magicLinkClient(),
+    twoFactorClient(),
+    passkeyClient(),
+  ],
   fetchOptions: {
     credentials: 'include',
     auth: { type: 'Bearer', token: readDesktopAuthToken },

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
+import { ADMIN_ROLE, DEFAULT_USER_ROLE } from '@stack88/schemas';
 import { FilterMenu } from '@stack88/ui';
 
-import { ADMIN_ROLE, DEFAULT_USER_ROLE } from '$/features/auth/model/auth.constants';
-import type { AdminUserRole } from '$/features/auth/model/auth.types';
-import { parseRoleFilter } from '$/features/auth/utils/admin-users.utils';
+import type { AdminUserRole } from '$/features/users/model/admin-users.types';
+import { parseRoleFilter } from '$/features/users/utils/admin-users.utils';
 
 type Props = {
   value: AdminUserRole | undefined;
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function AdminRoleFilter({ value, onChange }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const { t: tCommon } = useTranslation();
 
   return (

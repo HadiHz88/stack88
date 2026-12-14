@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Avatar, Badge, Text } from '@stack88/ui';
 
-import type { AdminUser } from '$/features/auth/model/auth.types';
+import type { AdminUser } from '$/features/users/model/admin-users.types';
 
 type Props = {
   user: AdminUser;
@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function AdminUserIdentity({ user, isCurrentUser }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
 
   return (
     <div className="flex items-center gap-3">

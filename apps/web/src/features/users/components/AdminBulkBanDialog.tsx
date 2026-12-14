@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function AdminBulkBanDialog({ open, count, loading, onOpenChange, onConfirm }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const { t: tCommon } = useTranslation();
 
   return (

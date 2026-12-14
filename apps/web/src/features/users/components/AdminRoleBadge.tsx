@@ -1,15 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
+import { ADMIN_ROLE } from '@stack88/schemas';
 import { Badge } from '@stack88/ui';
-
-import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 
 type Props = {
   role: string | null | undefined;
 };
 
 export function AdminRoleBadge({ role }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const isAdmin = role === ADMIN_ROLE;
 
   return (

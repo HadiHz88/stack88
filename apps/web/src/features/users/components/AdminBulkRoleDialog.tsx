@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
+import { ADMIN_ROLE, DEFAULT_USER_ROLE } from '@stack88/schemas';
 import { Button, Dialog, DialogActions, DialogClose, RadioCard, RadioGroup } from '@stack88/ui';
 
-import { ADMIN_ROLE, DEFAULT_USER_ROLE } from '$/features/auth/model/auth.constants';
-import type { AdminUserRole } from '$/features/auth/model/auth.types';
-import { parseRoleFilter } from '$/features/auth/utils/admin-users.utils';
+import type { AdminUserRole } from '$/features/users/model/admin-users.types';
+import { parseRoleFilter } from '$/features/users/utils/admin-users.utils';
 
 type Props = {
   open: boolean;
@@ -25,7 +25,7 @@ export function AdminBulkRoleDialog({
   onRoleChange,
   onSubmit,
 }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const { t: tCommon } = useTranslation();
 
   return (

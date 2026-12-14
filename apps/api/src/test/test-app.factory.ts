@@ -45,7 +45,7 @@ export async function createInMemoryTestApp({
   const pglite = new PGlite();
   const db = drizzle({ client: pglite, relations });
   await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
-  const disk = new InMemoryDisk({
+  const storage = new InMemoryDisk({
     signedUrls: { baseUrl: IN_MEMORY_BUCKET_URL, keys: [IN_MEMORY_SIGNING_KEY] },
   });
 
@@ -57,7 +57,7 @@ export async function createInMemoryTestApp({
           .overrideProvider(getDrizzleToken())
           .useValue(db)
           .overrideProvider(StorageDisk)
-          .useValue(disk),
+          .useValue(storage),
       ),
   });
 
