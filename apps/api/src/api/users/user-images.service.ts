@@ -22,17 +22,15 @@ import {
   type UserImageUploadRequest,
 } from '@stack88/schemas';
 
-import {
-  betterAuthConfig,
-  type BetterAuthConfig,
-} from '../../config/configs/better-auth.config.js';
-import { AuthUsersService } from '../../core/auth/auth-users.service.js';
+import { appConfig, type AppConfig } from '../../config/configs/app.config.js';
 import type { SessionUser } from '../../core/auth/auth.types.js';
+import type { UserRecord } from '../../database/database.types.js';
 import {
   USER_IMAGE_CACHE_CONTROL,
   USER_IMAGE_EXTENSIONS,
   USER_IMAGE_UPLOAD_EXPIRES_IN,
 } from './users.constants.js';
+import { UsersService } from './users.service.js';
 import type { UserImageParams } from './users.types.js';
 import {
   storedUserImageKey,
@@ -47,8 +45,8 @@ export class UserImagesService {
 
   constructor(
     private readonly disk: StorageDisk,
-    private readonly authUsers: AuthUsersService,
-    @Inject(betterAuthConfig.KEY) private readonly config: BetterAuthConfig,
+    private readonly users: UsersService,
+    @Inject(appConfig.KEY) private readonly config: AppConfig,
   ) {}
 
   async createUpload(userId: string, request: UserImageUploadRequest): Promise<UserImageUpload> {
@@ -69,7 +67,7 @@ export class UserImagesService {
     };
   }
 
-  async update(user: SessionUser, key: string): Promise<SessionUser> {
+  async update(user: SessionUser, key: string): Promise<UserRecord> {
     const fileName = userImageFileName(user.id, key);
 
     if (fileName === null) {
@@ -87,11 +85,10 @@ export class UserImagesService {
       throw new BadRequestException();
     }
 
-    const previousKey = storedUserImageKey(this.config.baseURL, user.id, user.image);
-    const updated = await this.authUsers.setImage(
-      user.id,
-      userImageUrl(this.config.baseURL, user.id, fileName),
-    );
+    const previousKey = storedUserImageKey(this.config.publicUrl, user.id, user.image);
+    const updated = await this.users.update(user.id, {
+      image: userImageUrl(this.config.publicUrl, user.id, fileName),
+    });
 
     if (previousKey !== null && previousKey !== key) {
       await this.deleteQuietly(previousKey);
@@ -100,9 +97,9 @@ export class UserImagesService {
     return updated;
   }
 
-  async remove(user: SessionUser): Promise<SessionUser> {
-    const key = storedUserImageKey(this.config.baseURL, user.id, user.image);
-    const updated = await this.authUsers.setImage(user.id, null);
+  async remove(user: SessionUser): Promise<UserRecord> {
+    const key = storedUserImageKey(this.config.publicUrl, user.id, user.image);
+    const updated = await this.users.update(user.id, { image: null });
 
     if (key !== null) {
       await this.deleteQuietly(key);

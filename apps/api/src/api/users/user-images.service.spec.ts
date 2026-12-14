@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
 
-import { betterAuthConfig } from '../../config/configs/better-auth.config.js';
-import { AuthUsersService } from '../../core/auth/auth-users.service.js';
+import { appConfig } from '../../config/configs/app.config.js';
 import type { SessionUser } from '../../core/auth/auth.types.js';
+import type { UserRecord } from '../../database/database.types.js';
 import { UserImagesService } from './user-images.service.js';
+import { UsersService } from './users.service.js';
 
 const BASE_URL = 'http://localhost:3000';
 const BUCKET_URL = 'http://localhost:9000/stack88';
@@ -28,24 +29,34 @@ const user: SessionUser = {
   updatedAt: new Date('2026-08-25T10:00:00.000Z'),
 };
 
+const record: UserRecord = {
+  ...user,
+  image: null,
+  role: 'user',
+  banned: false,
+  banReason: null,
+  banExpires: null,
+  twoFactorEnabled: false,
+};
+
 describe('UserImagesService', () => {
   let disk: InMemoryDisk;
-  let setImage: ReturnType<typeof vi.fn<AuthUsersService['setImage']>>;
+  let updateUser: ReturnType<typeof vi.fn<UsersService['update']>>;
   let service: UserImagesService;
 
   beforeEach(async () => {
     disk = new InMemoryDisk({
       signedUrls: { baseUrl: BUCKET_URL, keys: ['k'.repeat(32)] },
     });
-    setImage = vi.fn<AuthUsersService['setImage']>((_id, image) =>
-      Promise.resolve({ ...user, image }),
+    updateUser = vi.fn<UsersService['update']>((_id, patch) =>
+      Promise.resolve({ ...record, ...patch }),
     );
     const moduleRef = await Test.createTestingModule({
       providers: [
         UserImagesService,
         { provide: StorageDisk, useValue: disk },
-        { provide: AuthUsersService, useValue: { setImage } },
-        { provide: betterAuthConfig.KEY, useValue: { baseURL: BASE_URL } },
+        { provide: UsersService, useValue: { update: updateUser } },
+        { provide: appConfig.KEY, useValue: { publicUrl: BASE_URL } },
       ],
     }).compile();
     service = moduleRef.get(UserImagesService);
@@ -71,10 +82,9 @@ describe('UserImagesService', () => {
 
     const updated = await service.update({ ...user, image: previousUrl }, KEY);
 
-    expect(setImage).toHaveBeenCalledWith(
-      USER_ID,
-      `${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`,
-    );
+    expect(updateUser).toHaveBeenCalledWith(USER_ID, {
+      image: `${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`,
+    });
     expect(updated.image).toBe(`${BASE_URL}/v1/users/${USER_ID}/image/${FILE_NAME}`);
     expect(disk.keys()).toEqual([KEY]);
   });
@@ -95,7 +105,7 @@ describe('UserImagesService', () => {
     await expect(service.update(user, `${KEY}/../x.png`)).rejects.toBeInstanceOf(
       ForbiddenException,
     );
-    expect(setImage).not.toHaveBeenCalled();
+    expect(updateUser).not.toHaveBeenCalled();
   });
 
   it('answers 404 when nothing was uploaded under the key', async () => {
@@ -110,7 +120,7 @@ describe('UserImagesService', () => {
     await expect(service.update(user, KEY)).rejects.toBeInstanceOf(BadRequestException);
 
     expect(disk.keys()).toEqual([]);
-    expect(setImage).not.toHaveBeenCalled();
+    expect(updateUser).not.toHaveBeenCalled();
   });
 
   it('clears the image and deletes the file it pointed to', async () => {
@@ -119,7 +129,7 @@ describe('UserImagesService', () => {
 
     const updated = await service.remove({ ...user, image });
 
-    expect(setImage).toHaveBeenCalledWith(USER_ID, null);
+    expect(updateUser).toHaveBeenCalledWith(USER_ID, { image: null });
     expect(updated.image).toBeNull();
     expect(disk.keys()).toEqual([]);
   });
@@ -129,7 +139,7 @@ describe('UserImagesService', () => {
 
     await service.remove({ ...user, image: 'https://lh3.example.com/a/photo.jpg' });
 
-    expect(setImage).toHaveBeenCalledWith(USER_ID, null);
+    expect(updateUser).toHaveBeenCalledWith(USER_ID, { image: null });
     expect(disk.keys()).toEqual([KEY]);
   });
 });

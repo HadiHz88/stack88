@@ -20,7 +20,12 @@ import {
   AUTH_OTP_LENGTH,
 } from './better-auth.constants.js';
 import type { BetterAuthFactoryOptions } from './better-auth.types.js';
-import { disabledAuthPaths, expandTrustedProxies, requestLocale } from './better-auth.utils.js';
+import {
+  disabledAuthPaths,
+  expandTrustedProxies,
+  requestLocale,
+  userRecordPaths,
+} from './better-auth.utils.js';
 
 function buildEmailAuthOptions({ mail, methods, emailVerification }: BetterAuthFactoryOptions) {
   return {
@@ -115,6 +120,7 @@ function buildTwoFactorPlugin({ mail }: BetterAuthFactoryOptions) {
 
 export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
   const trustedProxies = expandTrustedProxies(options.trustedProxies);
+  const adminPlugin = admin();
 
   return {
     appName: AUTH_APP_NAME,
@@ -127,7 +133,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
       usePlural: true,
       schema,
     }),
-    disabledPaths: disabledAuthPaths(options.methods),
+    disabledPaths: [...disabledAuthPaths(options.methods), ...userRecordPaths(adminPlugin)],
     ...buildEmailAuthOptions(options),
     ...(options.secondaryStorage ? { secondaryStorage: options.secondaryStorage } : {}),
     // Keep Postgres as the source of truth even when Redis secondary storage is
@@ -147,7 +153,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
       ...(trustedProxies.length > 0 ? { ipAddress: { trustedProxies } } : {}),
     },
     plugins: [
-      admin(),
+      adminPlugin,
       // The desktop webview cannot keep cross-site cookies, so it authenticates with a token.
       bearer(),
       expo(),
