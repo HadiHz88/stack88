@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.0](https://github.com/HadiHz88/stack88/compare/v0.12.0...v0.13.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** rename BETTER_AUTH_URL to API_PUBLIC_URL ([#121](https://github.com/HadiHz88/stack88/issues/121))
+
+### Features
+
+* **api:** add pagination helpers ([#119](https://github.com/HadiHz88/stack88/issues/119)) ([94cc727](https://github.com/HadiHz88/stack88/commit/94cc727560ef319110f48be8683fdec6e3e40881))
+* **api:** own the user record in the users module ([#120](https://github.com/HadiHz88/stack88/issues/120)) ([a4f2678](https://github.com/HadiHz88/stack88/commit/a4f267812b9420fcc4613321be500b6d0c76dab7))
+
+
+### Code Refactoring
+
+* **api:** rename BETTER_AUTH_URL to API_PUBLIC_URL ([#121](https://github.com/HadiHz88/stack88/issues/121)) ([ac37bc7](https://github.com/HadiHz88/stack88/commit/ac37bc7c4f58d40be8b230bf950c6cc717a99be9))
+
 ## [0.12.0](https://github.com/HadiHz88/stack88/compare/v0.11.0...v0.12.0) (2026-12-11)
 
 
