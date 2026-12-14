@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { ConfirmDialog } from '@stack88/ui';
 
-import { ADMIN_CONFIRMATION_COPY } from '$/features/auth/model/auth.constants';
-import type { AdminConfirmation } from '$/features/auth/model/auth.types';
+import type { AdminConfirmation } from '$/features/users/model/admin-users.types';
+import { ADMIN_CONFIRMATION_COPY } from '$/features/users/model/users.constants';
 
 type Props = {
   confirmation: AdminConfirmation | null;

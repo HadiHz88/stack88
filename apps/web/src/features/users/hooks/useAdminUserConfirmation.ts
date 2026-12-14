@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
-import { useAdminUserMutations } from '$/features/auth/hooks/useAdminUserMutations';
-import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
-import type { AdminConfirmation, AdminUser } from '$/features/auth/model/auth.types';
+import { ADMIN_ROLE } from '@stack88/schemas';
+
+import { useAdminUserMutations } from '$/features/users/hooks/useAdminUserMutations';
+import type { AdminConfirmation, AdminUser } from '$/features/users/model/admin-users.types';
 
 export function useAdminUserConfirmation() {
   const [confirmation, setConfirmation] = useState<AdminConfirmation | null>(null);

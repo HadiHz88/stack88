@@ -78,10 +78,6 @@ export type ResetPasswordInput = {
   newPassword: string;
 };
 
-export type UpdateProfileInput = {
-  name: string;
-};
-
 export type ChangePasswordInput = {
   currentPassword: string;
   newPassword: string;
@@ -93,40 +89,6 @@ export type ActiveSession = {
   createdAt: Date;
   userAgent?: string | null;
   ipAddress?: string | null;
-};
-
-export type AdminUserRole = 'admin' | 'user';
-
-export type AdminConfirmation = {
-  kind: 'ban' | 'makeAdmin' | 'removeAdmin';
-  user: AdminUser;
-};
-
-export type AdminBulkKind = 'role' | 'ban';
-
-export type AdminBulkRequest = {
-  kind: AdminBulkKind;
-  users: readonly AdminUser[];
-};
-
-export type AdminBulkResult = {
-  updated: number;
-  failed: number;
-};
-
-export type AdminUser = {
-  id: string;
-  name: string;
-  email: string;
-  image?: string | null;
-  role?: string | null;
-  banned?: boolean | null;
-  createdAt: Date;
-};
-
-export type AdminUsersPage = {
-  users: AdminUser[];
-  total: number;
 };
 
 export type UserAgentSummary = {

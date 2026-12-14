@@ -6,26 +6,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from '@stack88/ui';
 
-import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
 
 import { UpdateProfileForm } from './UpdateProfileForm';
 
-const updateUserMock =
-  vi.fn<(input: UpdateProfileInput) => Promise<{ error: { message: string } | null }>>();
+type Endpoint = { method: string; path: string };
+type CallOptions = { body?: { name: string } };
 
-vi.mock('$/features/auth/hooks/useSession', () => ({
-  useSession: () => ({
-    user: { id: 'u1', name: 'Ada', email: 'ada@example.com' },
-    session: { id: 's1' },
-  }),
+const callEndpointMock = vi.fn<(endpoint: Endpoint, options?: CallOptions) => Promise<unknown>>();
+
+vi.mock('$/lib/api-client', () => ({
+  callEndpoint: (endpoint: Endpoint, options?: CallOptions) => callEndpointMock(endpoint, options),
 }));
 
-vi.mock('$/features/auth/api/auth-client', () => ({
-  authClient: {
-    updateUser: (input: UpdateProfileInput) => updateUserMock(input),
-  },
-}));
+function profileUpdates(): (CallOptions | undefined)[] {
+  return callEndpointMock.mock.calls
+    .filter(([endpoint]) => endpoint.method === 'PATCH' && endpoint.path === '/v1/users/me')
+    .map(([, options]) => options);
+}
 
 function renderForm() {
   const queryClient = new QueryClient({
@@ -35,15 +33,23 @@ function renderForm() {
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <UpdateProfileForm />
+        <UpdateProfileForm user={{ name: 'Ada', email: 'ada@example.com' }} />
       </I18nextProvider>
     </QueryClientProvider>,
   );
 }
 
 beforeEach(() => {
-  updateUserMock.mockReset();
-  updateUserMock.mockResolvedValue({ error: null });
+  callEndpointMock.mockReset();
+  callEndpointMock.mockImplementation((_endpoint, options) =>
+    Promise.resolve({
+      id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+      email: 'ada@example.com',
+      name: options?.body?.name ?? 'Ada',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }),
+  );
   vi.spyOn(toast, 'success').mockReturnValue('toast');
 });
 
@@ -58,7 +64,7 @@ describe('UpdateProfileForm', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByText('Enter your name.')).toBeInTheDocument();
-    expect(updateUserMock).not.toHaveBeenCalled();
+    expect(profileUpdates()).toEqual([]);
   });
 
   it('clears the error once the name is fixed', async () => {
@@ -86,7 +92,7 @@ describe('UpdateProfileForm', () => {
     await user.type(nameInput, '  Ada Lovelace  ');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(updateUserMock).toHaveBeenCalledWith({ name: 'Ada Lovelace' });
+    await vi.waitFor(() => expect(profileUpdates()).toEqual([{ body: { name: 'Ada Lovelace' } }]));
     await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile updated.'));
   });
 });

@@ -1,53 +1,40 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useMutation } from '@tanstack/react-query';
+import { useForm, useFormState } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { toast } from '@stack88/ui';
+import type { UpdateProfile } from '@stack88/schemas';
 
-import { authClient } from '$/features/auth/api/auth-client';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
-import { useSession } from '$/features/auth/hooks/useSession';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
-import { updateProfileFormSchema } from '$/features/auth/model/auth.schema';
-import type { UpdateProfileInput } from '$/features/auth/model/auth.types';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
-import { useLocale } from '$/shared/hooks/useLocale';
+import { updateMe } from '$/features/users/api/users.api';
+import { useApplyMe } from '$/features/users/hooks/useApplyMe';
+import { profileFormSchema } from '$/features/users/model/profile.schema';
+import type { ProfileFormUser } from '$/features/users/model/users.types';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
 
-export function useUpdateProfile() {
-  const locale = useLocale();
+export function useUpdateProfile(user: ProfileFormUser) {
   const { t } = useTranslation('auth');
-  const session = useSession();
-  const queryClient = useQueryClient();
-  const form = useForm<UpdateProfileInput>({
-    resolver: zodResolver(updateProfileFormSchema),
-    defaultValues: { name: session.user.name },
+  const applyMe = useApplyMe();
+  const form = useForm<UpdateProfile>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: { name: user.name },
   });
+  // A fresh object on every update, so the React Compiler does not cache a stale error.
+  const { errors } = useFormState({ control: form.control });
 
   const { mutate, isPending, error } = useMutation({
-    mutationFn: async (input: UpdateProfileInput) => {
-      const { error: authError } = await authClient.updateUser(input);
-
-      if (authError) {
-        throw new AuthRequestError(authError);
-      }
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries();
-      toast.success(t('account.profile.saved'));
-    },
+    mutationFn: (input: UpdateProfile) => updateMe(input),
+    onSuccess: (updated) => applyMe(updated, t('account.profile.saved')),
   });
 
-  const fieldError = useFieldErrors(form);
-
   return {
-    email: session.user.email,
+    email: user.email,
     register: form.register,
     onSubmit: form.handleSubmit((data) => mutate(data)),
     fieldErrors: {
-      name: fieldError('name'),
+      name: errors.name === undefined ? undefined : t('validation.nameMin'),
     },
     isPending,
-    errorMessage: error === null ? null : authErrorMessage(error, locale),
+    errorMessage:
+      error === null ? null : apiErrorMessage(error, t('errors.unexpected', { ns: 'common' })),
   };
 }

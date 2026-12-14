@@ -2,18 +2,19 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_USER_ROLE } from '@stack88/schemas';
 import { toast } from '@stack88/ui';
 
-import { banUsers, setUsersRole } from '$/features/auth/api/admin-users.api';
-import { AUTH_QUERY_KEYS, DEFAULT_USER_ROLE } from '$/features/auth/model/auth.constants';
+import { banUsers, setUsersRole } from '$/features/users/api/admin-users.api';
 import type {
   AdminBulkKind,
   AdminBulkRequest,
   AdminUser,
   AdminUserRole,
-} from '$/features/auth/model/auth.types';
-import { suggestedBulkRole } from '$/features/auth/utils/admin-users.utils';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+} from '$/features/users/model/admin-users.types';
+import { USERS_QUERY_KEYS } from '$/features/users/model/users.constants';
+import { suggestedBulkRole } from '$/features/users/utils/admin-users.utils';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
 
 type BulkVariables = AdminBulkRequest & { role: AdminUserRole };
 
@@ -26,25 +27,25 @@ export function useAdminBulkActions(onApplied: () => void) {
 
   const apply = useMutation({
     mutationFn: ({ kind, users, role: nextRole }: BulkVariables) =>
-      kind === 'ban' ? banUsers(users) : setUsersRole(users, nextRole),
+      kind === 'ban'
+        ? banUsers(users.map((user) => user.id))
+        : setUsersRole(
+            users.map((user) => user.id),
+            nextRole,
+          ),
     onSuccess: async (result, { kind }) => {
-      await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.ADMIN_USERS });
+      await queryClient.invalidateQueries({ queryKey: USERS_QUERY_KEYS.LIST });
 
-      if (result.updated > 0) {
-        toast.success(
-          t(kind === 'ban' ? 'admin.bulk.banned' : 'admin.bulk.roleUpdated', {
-            count: result.updated,
-          }),
-        );
-      }
-
-      if (result.failed > 0) {
-        toast.error(t('admin.bulk.failed', { count: result.failed }));
-      }
+      toast.success(
+        t(kind === 'ban' ? 'admin.bulk.banned' : 'admin.bulk.roleUpdated', {
+          count: result.updated,
+        }),
+      );
 
       onApplied();
     },
-    onError: (error) => toast.error(authErrorMessage(error)),
+    onError: (error) =>
+      toast.error(apiErrorMessage(error, t('errors.unexpected', { ns: 'common' }))),
     onSettled: () => setOpenKind(null),
   });
 

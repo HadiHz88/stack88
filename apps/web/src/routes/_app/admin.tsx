@@ -1,12 +1,12 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { ADMIN_ROLE } from '@stack88/schemas';
 import { Text } from '@stack88/ui';
 
-import { AdminUsersCard } from '$/features/auth/components/AdminUsersCard';
-import { adminUsersSearchSchema } from '$/features/auth/model/admin-users.schema';
-import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
-import { adminUsersQueryOptions } from '$/features/auth/queries/auth.queries';
+import { AdminUsersCard } from '$/features/users/components/AdminUsersCard';
+import { adminUsersSearchSchema } from '$/features/users/model/admin-users.schema';
+import { adminUsersQueryOptions } from '$/features/users/queries/users.queries';
 import { i18n } from '$/lib/i18n/i18n';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
@@ -31,6 +31,7 @@ function AdminPage() {
   const { t } = useTranslation('auth');
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { session } = Route.useRouteContext();
 
   return (
     <div className="space-y-10">
@@ -44,6 +45,7 @@ function AdminPage() {
       </header>
 
       <AdminUsersCard
+        currentUserId={session.user.id}
         onSearchChange={(patch) =>
           void navigate({ search: (previous) => ({ ...previous, ...patch }) })
         }

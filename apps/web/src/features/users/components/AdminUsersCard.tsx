@@ -3,23 +3,24 @@ import { useTranslation } from 'react-i18next';
 import { DataTable } from '@stack88/table';
 import { Callout, Card } from '@stack88/ui';
 
-import { AdminBulkActions } from '$/features/auth/components/AdminBulkActions';
-import { AdminBulkBanDialog } from '$/features/auth/components/AdminBulkBanDialog';
-import { AdminBulkRoleDialog } from '$/features/auth/components/AdminBulkRoleDialog';
-import { AdminConfirmDialog } from '$/features/auth/components/AdminConfirmDialog';
-import { AdminRoleFilter } from '$/features/auth/components/AdminRoleFilter';
-import { useAdminUsers } from '$/features/auth/hooks/useAdminUsers';
-import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
+import { AdminBulkActions } from '$/features/users/components/AdminBulkActions';
+import { AdminBulkBanDialog } from '$/features/users/components/AdminBulkBanDialog';
+import { AdminBulkRoleDialog } from '$/features/users/components/AdminBulkRoleDialog';
+import { AdminConfirmDialog } from '$/features/users/components/AdminConfirmDialog';
+import { AdminRoleFilter } from '$/features/users/components/AdminRoleFilter';
+import { useAdminUsers } from '$/features/users/hooks/useAdminUsers';
+import type { AdminUsersSearch } from '$/features/users/model/admin-users.types';
 import { LoadingCard } from '$/shared/components/LoadingCard';
 
 type Props = {
   search: AdminUsersSearch;
   onSearchChange: (patch: AdminUsersSearch) => void;
+  currentUserId: string;
 };
 
-export function AdminUsersCard({ search, onSearchChange }: Props) {
+export function AdminUsersCard({ search, onSearchChange, currentUserId }: Props) {
   const { t } = useTranslation('auth');
-  const vm = useAdminUsers(search, onSearchChange);
+  const vm = useAdminUsers(search, onSearchChange, currentUserId);
 
   if (vm.isPending) {
     return <LoadingCard />;

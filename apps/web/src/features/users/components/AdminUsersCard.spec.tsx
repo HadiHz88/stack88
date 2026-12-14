@@ -4,37 +4,26 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
-import type { AdminUser, AdminUsersPage } from '$/features/auth/model/auth.types';
+import type { AdminUser, AdminUsersSearch } from '$/features/users/model/admin-users.types';
 import { i18n } from '$/lib/i18n/i18n';
 import { AppTableLabels } from '$/shared/components/AppTableLabels';
 
 import { AdminUsersCard } from './AdminUsersCard';
 
-type ListUsersInput = { query: Record<string, unknown> };
+type Endpoint = { method: string; path: string };
+type CallOptions = { query?: Record<string, unknown>; body?: unknown };
 
-const listUsersMock =
-  vi.fn<(input: ListUsersInput) => Promise<{ data: AdminUsersPage; error: null }>>();
-const banUserMock = vi.fn<(input: { userId: string }) => Promise<{ error: null }>>();
-const setRoleMock = vi.fn<(input: { userId: string; role: string }) => Promise<{ error: null }>>();
+const callEndpointMock = vi.fn<(endpoint: Endpoint, options?: CallOptions) => Promise<unknown>>();
 
-vi.mock('$/features/auth/hooks/useSession', () => ({
-  useSession: () => ({
-    user: { id: 'admin-1', name: 'Ada', email: 'ada@example.com', role: 'admin' },
-    session: { id: 's1' },
-  }),
+vi.mock('$/lib/api-client', () => ({
+  callEndpoint: (endpoint: Endpoint, options?: CallOptions) => callEndpointMock(endpoint, options),
 }));
 
-vi.mock('$/features/auth/api/auth-client', () => ({
-  authClient: {
-    admin: {
-      listUsers: (input: ListUsersInput) => listUsersMock(input),
-      banUser: (input: { userId: string }) => banUserMock(input),
-      unbanUser: (input: { userId: string }) => banUserMock(input),
-      setRole: (input: { userId: string; role: string }) => setRoleMock(input),
-    },
-  },
-}));
+function callsTo(path: string): (CallOptions | undefined)[] {
+  return callEndpointMock.mock.calls
+    .filter(([endpoint]) => endpoint.path === path)
+    .map(([, options]) => options);
+}
 
 const SAMPLE_USERS: AdminUser[] = [
   {
@@ -43,7 +32,8 @@ const SAMPLE_USERS: AdminUser[] = [
     email: 'ada@example.com',
     role: 'admin',
     banned: false,
-    createdAt: new Date('2026-01-01T00:00:00Z'),
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
   },
   {
     id: 'user-2',
@@ -51,7 +41,8 @@ const SAMPLE_USERS: AdminUser[] = [
     email: 'grace@example.com',
     role: 'user',
     banned: false,
-    createdAt: new Date('2026-02-01T00:00:00Z'),
+    createdAt: '2026-02-01T00:00:00.000Z',
+    updatedAt: '2026-02-01T00:00:00.000Z',
   },
 ];
 
@@ -65,7 +56,7 @@ function renderCard(search: AdminUsersSearch = {}) {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <AppTableLabels>
-          <AdminUsersCard onSearchChange={onSearchChange} search={search} />
+          <AdminUsersCard currentUserId="admin-1" onSearchChange={onSearchChange} search={search} />
         </AppTableLabels>
       </I18nextProvider>
     </QueryClientProvider>,
@@ -75,12 +66,14 @@ function renderCard(search: AdminUsersSearch = {}) {
 }
 
 beforeEach(() => {
-  listUsersMock.mockReset();
-  listUsersMock.mockResolvedValue({ data: { users: SAMPLE_USERS, total: 2 }, error: null });
-  banUserMock.mockReset();
-  banUserMock.mockResolvedValue({ error: null });
-  setRoleMock.mockReset();
-  setRoleMock.mockResolvedValue({ error: null });
+  callEndpointMock.mockReset();
+  callEndpointMock.mockImplementation((endpoint) =>
+    Promise.resolve(
+      endpoint.path === '/v1/users'
+        ? { items: SAMPLE_USERS, total: 2, page: 1, pageSize: 20 }
+        : { updated: 1 },
+    ),
+  );
 });
 
 describe('AdminUsersCard', () => {
@@ -101,12 +94,12 @@ describe('AdminUsersCard', () => {
 
     await screen.findByRole('row', { name: /Grace Hopper/u });
 
-    expect(listUsersMock.mock.lastCall?.[0].query).toMatchObject({
-      offset: 20,
-      sortBy: 'name',
-      sortDirection: 'asc',
-      searchValue: 'grace',
-      filterValue: 'user',
+    expect(callsTo('/v1/users').at(-1)?.query).toEqual({
+      page: 2,
+      pageSize: undefined,
+      sort: 'name',
+      q: 'grace',
+      role: 'user',
     });
     expect(screen.getByRole('columnheader', { name: 'User' })).toHaveAttribute(
       'aria-sort',
@@ -142,10 +135,10 @@ describe('AdminUsersCard', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Make admin' }));
 
     const dialog = await screen.findByRole('alertdialog', { name: 'Make Grace Hopper an admin?' });
-    expect(setRoleMock).not.toHaveBeenCalled();
+    expect(callsTo('/v1/users/role')).toEqual([]);
 
     await user.click(within(dialog).getByRole('button', { name: 'Make admin' }));
-    expect(setRoleMock).toHaveBeenCalledWith({ userId: 'user-2', role: 'admin' });
+    expect(callsTo('/v1/users/role')).toEqual([{ body: { userIds: ['user-2'], role: 'admin' } }]);
   });
 
   it('bans another user only after confirming, and cancelling changes nothing', async () => {
@@ -160,7 +153,7 @@ describe('AdminUsersCard', () => {
         { name: 'Cancel' },
       ),
     );
-    expect(banUserMock).not.toHaveBeenCalled();
+    expect(callsTo('/v1/users/ban')).toEqual([]);
 
     await user.click(screen.getByRole('button', { name: 'Actions for Grace Hopper' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Ban' }));
@@ -170,7 +163,7 @@ describe('AdminUsersCard', () => {
         { name: 'Ban user' },
       ),
     );
-    expect(banUserMock).toHaveBeenCalledWith({ userId: 'user-2' });
+    expect(callsTo('/v1/users/ban')).toEqual([{ body: { userIds: ['user-2'] } }]);
   });
 
   it('changes the role of the selected users from the bulk dialog', async () => {
@@ -191,7 +184,7 @@ describe('AdminUsersCard', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Change role' }));
 
     await waitFor(() =>
-      expect(setRoleMock).toHaveBeenCalledWith({ userId: 'user-2', role: 'admin' }),
+      expect(callsTo('/v1/users/role')).toEqual([{ body: { userIds: ['user-2'], role: 'admin' } }]),
     );
     await waitFor(() =>
       expect(

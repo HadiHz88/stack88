@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { ADMIN_ROLE } from '@stack88/schemas';
 import { Badge } from '@stack88/ui';
-
-import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
 
 type Props = {
   role: string | null | undefined;

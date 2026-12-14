@@ -1,10 +1,19 @@
 import { usersContract } from '@stack88/contracts';
-import type { User, UserImageUpload, UserImageUploadRequest } from '@stack88/schemas';
+import type {
+  UpdateProfile,
+  User,
+  UserImageUpload,
+  UserImageUploadRequest,
+} from '@stack88/schemas';
 
 import { callEndpoint } from '$/lib/api-client';
 
 export function getMe(signal?: AbortSignal): Promise<User> {
   return callEndpoint(usersContract.me, { signal });
+}
+
+export function updateMe(body: UpdateProfile): Promise<User> {
+  return callEndpoint(usersContract.updateMe, { body });
 }
 
 export function createImageUpload(body: UserImageUploadRequest): Promise<UserImageUpload> {

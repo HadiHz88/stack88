@@ -2,11 +2,17 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, Callout, Card, FormField } from '@stack88/ui';
 
-import { useUpdateProfile } from '$/features/auth/hooks/useUpdateProfile';
+import { useUpdateProfile } from '$/features/users/hooks/useUpdateProfile';
+import type { ProfileFormUser } from '$/features/users/model/users.types';
 
-export function UpdateProfileForm() {
+type Props = {
+  user: ProfileFormUser;
+};
+
+export function UpdateProfileForm({ user }: Props) {
   const { t } = useTranslation('auth');
-  const { email, register, onSubmit, fieldErrors, isPending, errorMessage } = useUpdateProfile();
+  const { email, register, onSubmit, fieldErrors, isPending, errorMessage } =
+    useUpdateProfile(user);
 
   return (
     <Card padding="none" render={<form noValidate onSubmit={(event) => void onSubmit(event)} />}>

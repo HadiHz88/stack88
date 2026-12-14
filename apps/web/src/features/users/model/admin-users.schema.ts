@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
+import { USER_ROLES } from '@stack88/schemas';
 import { tableSearchSchema } from '@stack88/table';
 
-import { ADMIN_ROLE, DEFAULT_USER_ROLE } from '$/features/auth/model/auth.constants';
-
 export const adminUsersSearchSchema = tableSearchSchema.extend({
-  role: z.enum([ADMIN_ROLE, DEFAULT_USER_ROLE]).optional().catch(undefined),
+  role: z.enum(USER_ROLES).optional().catch(undefined),
 });

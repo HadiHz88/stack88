@@ -2,37 +2,35 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useServerTable } from '@stack88/table';
 
-import { useAdminBulkActions } from '$/features/auth/hooks/useAdminBulkActions';
-import { useAdminUserColumns } from '$/features/auth/hooks/useAdminUserColumns';
-import { useAdminUserConfirmation } from '$/features/auth/hooks/useAdminUserConfirmation';
-import { useSession } from '$/features/auth/hooks/useSession';
-import type { AdminUsersSearch } from '$/features/auth/model/admin-users.types';
-import { ADMIN_USERS_DEFAULT_SORT } from '$/features/auth/model/auth.constants';
-import type { AdminUserRole } from '$/features/auth/model/auth.types';
-import { adminUsersQueryOptions } from '$/features/auth/queries/auth.queries';
+import { useAdminBulkActions } from '$/features/users/hooks/useAdminBulkActions';
+import { useAdminUserColumns } from '$/features/users/hooks/useAdminUserColumns';
+import { useAdminUserConfirmation } from '$/features/users/hooks/useAdminUserConfirmation';
+import type { AdminUserRole, AdminUsersSearch } from '$/features/users/model/admin-users.types';
+import { ADMIN_USERS_DEFAULT_SORT } from '$/features/users/model/users.constants';
+import { adminUsersQueryOptions } from '$/features/users/queries/users.queries';
 
 export function useAdminUsers(
   search: AdminUsersSearch,
   onSearchChange: (patch: AdminUsersSearch) => void,
+  currentUserId: string,
 ) {
-  const session = useSession();
   const usersQuery = useQuery(adminUsersQueryOptions(search));
   const confirmation = useAdminUserConfirmation();
   const columns = useAdminUserColumns({
-    currentUserId: session.user.id,
+    currentUserId: currentUserId,
     pendingUserId: confirmation.pendingUserId,
     onToggleBan: confirmation.requestBanToggle,
     onToggleRole: confirmation.requestRoleToggle,
   });
   const table = useServerTable({
-    data: usersQuery.data?.users ?? [],
+    data: usersQuery.data?.items ?? [],
     columns,
     rowCount: usersQuery.data?.total ?? 0,
     search,
     onSearchChange,
     getRowId: (user) => user.id,
     defaultSort: ADMIN_USERS_DEFAULT_SORT,
-    enableRowSelection: (user) => user.id !== session.user.id,
+    enableRowSelection: (user) => user.id !== currentUserId,
   });
   const bulk = useAdminBulkActions(() => table.resetRowSelection());
 

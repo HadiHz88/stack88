@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { ADMIN_ROLE } from '@stack88/schemas';
 import { Button, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@stack88/ui';
 import {
   ArrowCounterClockwiseIcon,
@@ -9,8 +10,7 @@ import {
   ShieldSlashIcon,
 } from '@stack88/ui/icons';
 
-import { ADMIN_ROLE } from '$/features/auth/model/auth.constants';
-import type { AdminUser } from '$/features/auth/model/auth.types';
+import type { AdminUser } from '$/features/users/model/admin-users.types';
 
 type Props = {
   user: AdminUser;
