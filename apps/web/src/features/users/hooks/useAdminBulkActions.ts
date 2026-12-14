@@ -19,7 +19,7 @@ import { apiErrorMessage } from '$/shared/utils/error.utils';
 type BulkVariables = AdminBulkRequest & { role: AdminUserRole };
 
 export function useAdminBulkActions(onApplied: () => void) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const queryClient = useQueryClient();
   const [request, setRequest] = useState<AdminBulkRequest | null>(null);
   const [openKind, setOpenKind] = useState<AdminBulkKind | null>(null);

@@ -19,7 +19,7 @@ type Props = {
 };
 
 export function AdminUsersCard({ search, onSearchChange, currentUserId }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const vm = useAdminUsers(search, onSearchChange, currentUserId);
 
   if (vm.isPending) {

@@ -20,7 +20,7 @@ export function AdminConfirmDialog({
   onOpenChange,
   onConfirm,
 }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const { t: tCommon } = useTranslation();
   const copy = ADMIN_CONFIRMATION_COPY[confirmation?.kind ?? 'ban'];
 

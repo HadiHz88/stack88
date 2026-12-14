@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function AdminUserIdentity({ user, isCurrentUser }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
 
   return (
     <div className="flex items-center gap-3">

@@ -12,7 +12,7 @@ import type { ProfileFormUser } from '$/features/users/model/users.types';
 import { apiErrorMessage } from '$/shared/utils/error.utils';
 
 export function useUpdateProfile(user: ProfileFormUser) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const applyMe = useApplyMe();
   const form = useForm<UpdateProfile>({
     resolver: zodResolver(profileFormSchema),
@@ -23,7 +23,7 @@ export function useUpdateProfile(user: ProfileFormUser) {
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: (input: UpdateProfile) => updateMe(input),
-    onSuccess: (updated) => applyMe(updated, t('account.profile.saved')),
+    onSuccess: (updated) => applyMe(updated, t('profile.saved')),
   });
 
   return {
@@ -31,7 +31,7 @@ export function useUpdateProfile(user: ProfileFormUser) {
     register: form.register,
     onSubmit: form.handleSubmit((data) => mutate(data)),
     fieldErrors: {
-      name: errors.name === undefined ? undefined : t('validation.nameMin'),
+      name: errors.name === undefined ? undefined : t('profile.nameMin'),
     },
     isPending,
     errorMessage:

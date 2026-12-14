@@ -10,9 +10,10 @@ locales/
   en/
     common.json   shared UI chrome, labels, and generic errors
     auth.json     sign-in, sign-up, password reset, and signed-in copy
+    users.json    the profile form and the admin users screen
     emails.json   transactional email copy (single-brace `{var}` placeholders)
     errors.json   API error messages: `codes.<ERROR_CODE>` and `validation.<zod issue code>`
-  fr/ ar/         the same four files
+  fr/ ar/         the same five files
 src/
   index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, Locale, LocaleDirection, isLocale,
                   matchLocale, localeDirection
@@ -35,7 +36,7 @@ line.
 ## Error copy
 
 `errors.json` is the copy the API sends in error envelopes, read only by `apps/api`. Its own
-namespace keeps the API's dictionary apart from the apps' UI copy in `common` and `auth`, which
+namespace keeps the API's dictionary apart from the apps' UI copy in `common`, `auth` and `users`, which
 the API never sends.
 
 - `codes` holds one message per `ERROR_CODES` entry of `@stack88/schemas`, keyed by the code

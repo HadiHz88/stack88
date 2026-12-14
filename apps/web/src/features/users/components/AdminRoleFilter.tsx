@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function AdminRoleFilter({ value, onChange }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const { t: tCommon } = useTranslation();
 
   return (

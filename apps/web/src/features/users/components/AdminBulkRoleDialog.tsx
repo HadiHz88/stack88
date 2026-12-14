@@ -25,7 +25,7 @@ export function AdminBulkRoleDialog({
   onRoleChange,
   onSubmit,
 }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const { t: tCommon } = useTranslation();
 
   return (

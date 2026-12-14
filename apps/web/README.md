@@ -207,8 +207,8 @@ view-model hook owns its open state, and unbanning or signing out one device doe
 
 ## Internationalization
 
-`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`
-and `auth` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
+`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`,
+`auth` and `users` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
 `useSyncExternalStore` so React Compiler never caches stale values); `lib/api-client.ts` and

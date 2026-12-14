@@ -49,8 +49,8 @@ function SettingsPage() {
 
       <div>
         <SettingsSection
-          description={t('account.profile.description')}
-          title={t('account.profile.title')}
+          description={t('profile.description', { ns: 'users' })}
+          title={t('profile.title', { ns: 'users' })}
         >
           <div className="space-y-4">
             <ProfileImageCard />

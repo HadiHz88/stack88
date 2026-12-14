@@ -12,7 +12,7 @@ type Props = {
 };
 
 export function AdminBulkActions({ users, onChangeRole, onBan }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const bannable = users.filter((user) => !user.banned);
 
   return (

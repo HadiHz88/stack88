@@ -8,7 +8,7 @@ import { USERS_QUERY_KEYS } from '$/features/users/model/users.constants';
 import { apiErrorMessage } from '$/shared/utils/error.utils';
 
 export function useAdminUserMutations(onSettled: () => void) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const queryClient = useQueryClient();
 
   const ban = useMutation({

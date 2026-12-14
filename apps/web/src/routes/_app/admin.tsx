@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_app/admin')({
 });
 
 function AdminPage() {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { session } = Route.useRouteContext();

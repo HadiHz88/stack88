@@ -20,7 +20,7 @@ type Props = {
 };
 
 export function AdminUserActions({ user, isBusy, onToggleRole, onToggleBan }: Props) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const isAdmin = user.role === ADMIN_ROLE;
 
   return (

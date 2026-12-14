@@ -20,7 +20,7 @@ const column = createServerColumnHelper<AdminUser>();
 
 // Column ids double as the users API's sort keys, so a sortable column keeps its field name.
 export function useAdminUserColumns(options: Options) {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation('users');
   const locale = useLocale();
 
   return column.columns([
