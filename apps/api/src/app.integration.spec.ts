@@ -240,7 +240,7 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
     });
 
     it('uploads, sets, serves, replaces and removes the image', async () => {
-      const disk = api.app.get(StorageDisk);
+      const storage = api.app.get(StorageDisk);
 
       const first = await setImage();
       const served = await api.adapter.inject({ method: 'GET', url: first.url.pathname });
@@ -250,8 +250,8 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
 
       const second = await setImage();
       expect(second.key).not.toBe(first.key);
-      expect(await disk.exists(first.key)).toBe(false);
-      expect(await disk.exists(second.key)).toBe(true);
+      expect(await storage.exists(first.key)).toBe(false);
+      expect(await storage.exists(second.key)).toBe(true);
       const replaced = await api.adapter.inject({ method: 'GET', url: first.url.pathname });
       expect(replaced.statusCode).toBe(404);
 
@@ -262,7 +262,7 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
       });
       expect(removed.statusCode).toBe(200);
       expect(userSchema.parse(removed.json()).image).toBeNull();
-      expect(await disk.exists(second.key)).toBe(false);
+      expect(await storage.exists(second.key)).toBe(false);
     });
   });
 });

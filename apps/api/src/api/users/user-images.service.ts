@@ -44,7 +44,7 @@ export class UserImagesService {
   private readonly logger = new Logger(UserImagesService.name);
 
   constructor(
-    private readonly disk: StorageDisk,
+    private readonly storage: StorageDisk,
     private readonly users: UsersService,
     @Inject(appConfig.KEY) private readonly config: AppConfig,
   ) {}
@@ -52,7 +52,7 @@ export class UserImagesService {
   async createUpload(userId: string, request: UserImageUploadRequest): Promise<UserImageUpload> {
     const extension = USER_IMAGE_EXTENSIONS[request.contentType];
     const key = userImageKey(userId, `${randomUUID()}.${extension}`);
-    const upload = await this.disk.signedUpload(key, {
+    const upload = await this.storage.signedUpload(key, {
       contentType: request.contentType,
       contentLength: request.contentLength,
       expiresIn: USER_IMAGE_UPLOAD_EXPIRES_IN,
@@ -76,12 +76,12 @@ export class UserImagesService {
 
     const file = await this.stat(key);
 
-    // The signed upload already pins type and length; this guards against a disk that does not.
+    // The signed upload already pins type and length; this guards against a backend that does not.
     if (
       file.size > USER_IMAGE_MAX_BYTES ||
       !userImageContentTypeSchema.safeParse(file.contentType).success
     ) {
-      await this.disk.delete(key);
+      await this.storage.delete(key);
       throw new BadRequestException();
     }
 
@@ -113,7 +113,7 @@ export class UserImagesService {
     req: unknown,
     res: unknown,
   ): Promise<StreamableFile | undefined> {
-    return serveFile(this.disk, userImageKey(userId, fileName), {
+    return serveFile(this.storage, userImageKey(userId, fileName), {
       req,
       res,
       disposition: 'inline',
@@ -123,7 +123,7 @@ export class UserImagesService {
 
   private async stat(key: string): Promise<StorageFile> {
     try {
-      return await this.disk.stat(key);
+      return await this.storage.stat(key);
     } catch (error) {
       if (error instanceof StorageFileNotFoundError) {
         throw new NotFoundException();
@@ -137,7 +137,7 @@ export class UserImagesService {
   // the change.
   private async deleteQuietly(key: string): Promise<void> {
     try {
-      await this.disk.delete(key);
+      await this.storage.delete(key);
     } catch (error) {
       this.logger.warn({ message: 'Could not delete the previous profile image', key, error });
     }
