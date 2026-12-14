@@ -34,6 +34,9 @@ export const AUTH_METHOD_PATHS = {
   'two-factor': ['/two-factor/enable'],
 } as const satisfies Record<AuthMethod, readonly string[]>;
 
+// The users module owns the user record, so better-auth's own route for changing it stays closed.
+export const AUTH_UPDATE_USER_PATH = '/update-user';
+
 // Better Auth validates proxy entries as IP/CIDR only; expand NodeAdapter keywords.
 export const PROXY_KEYWORDS: Record<string, readonly string[]> = {
   loopback: ['127.0.0.1/8', '::1/128'],

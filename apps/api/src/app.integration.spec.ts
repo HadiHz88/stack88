@@ -11,7 +11,7 @@ import { AUTH_CACHE_PREFIX } from './core/auth/auth.constants.js';
 import { CacheKvService } from './core/cache/cache-kv.service.js';
 import { createTestApp } from './test/test-app.factory.js';
 import type { TestApp } from './test/test-app.types.js';
-import { sessionToken, signUp } from './test/test-auth.utils.js';
+import { sessionCookie, sessionToken, signUp } from './test/test-auth.utils.js';
 import {
   MIGRATIONS_FOLDER,
   PNG_HEX,
@@ -115,6 +115,60 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
     expect(userSchema.parse(me.json()).email).toBe('ada@example.com');
   });
 
+  it('keeps sessions cached in Redis in step with what the users module writes', async () => {
+    const password = 'super-secure-password';
+    const kv = api.app.get(CacheKvService);
+    const cachedUser = async (cookie: string) =>
+      (
+        JSON.parse((await kv.get(`${AUTH_CACHE_PREFIX}${sessionToken(cookie)}`)) ?? 'null') as {
+          user?: { name: string; role: string };
+        } | null
+      )?.user;
+
+    await signUp(api.adapter, { name: 'Margaret', email: 'margaret@example.com', password });
+    await pool.query("UPDATE users SET role = 'admin' WHERE email = 'margaret@example.com'");
+    // A session made before the direct UPDATE above would still cache the old role.
+    const signIn = await api.adapter.inject({
+      method: 'POST',
+      url: '/api/auth/sign-in/email',
+      headers: WEB_JSON_HEADERS,
+      payload: JSON.stringify({ email: 'margaret@example.com', password }),
+    });
+    const admin = sessionCookie(signIn.headers['set-cookie']);
+    const grace = await signUp(api.adapter, {
+      name: 'Grace',
+      email: 'grace@example.com',
+      password,
+    });
+    const send = (cookie: string, method: 'PATCH' | 'PUT' | 'POST', url: string, body: unknown) =>
+      api.adapter.inject({
+        method,
+        url,
+        headers: { ...WEB_JSON_HEADERS, cookie },
+        payload: JSON.stringify(body),
+      });
+
+    await send(grace, 'PATCH', '/v1/users/me', { name: 'Grace Hopper' });
+    expect(await cachedUser(grace)).toMatchObject({ name: 'Grace Hopper' });
+
+    const graceId = userSchema.parse(
+      (
+        await api.adapter.inject({ method: 'GET', url: '/v1/users/me', headers: { cookie: grace } })
+      ).json(),
+    ).id;
+    await send(admin, 'PUT', '/v1/users/role', { userIds: [graceId], role: 'admin' });
+    expect(await cachedUser(grace)).toMatchObject({ role: 'admin' });
+
+    await send(admin, 'POST', '/v1/users/ban', { userIds: [graceId] });
+    expect(await cachedUser(grace)).toBeUndefined();
+    const me = await api.adapter.inject({
+      method: 'GET',
+      url: '/v1/users/me',
+      headers: { cookie: grace },
+    });
+    expect(me.statusCode).toBe(401);
+  });
+
   describe('profile images in RustFS', () => {
     let cookie = '';
 
@@ -186,7 +240,7 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
     });
 
     it('uploads, sets, serves, replaces and removes the image', async () => {
-      const disk = api.app.get(StorageDisk);
+      const storage = api.app.get(StorageDisk);
 
       const first = await setImage();
       const served = await api.adapter.inject({ method: 'GET', url: first.url.pathname });
@@ -196,8 +250,8 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
 
       const second = await setImage();
       expect(second.key).not.toBe(first.key);
-      expect(await disk.exists(first.key)).toBe(false);
-      expect(await disk.exists(second.key)).toBe(true);
+      expect(await storage.exists(first.key)).toBe(false);
+      expect(await storage.exists(second.key)).toBe(true);
       const replaced = await api.adapter.inject({ method: 'GET', url: first.url.pathname });
       expect(replaced.statusCode).toBe(404);
 
@@ -208,7 +262,7 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
       });
       expect(removed.statusCode).toBe(200);
       expect(userSchema.parse(removed.json()).image).toBeNull();
-      expect(await disk.exists(second.key)).toBe(false);
+      expect(await storage.exists(second.key)).toBe(false);
     });
   });
 });

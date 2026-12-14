@@ -14,14 +14,22 @@ import { toApiDomainNames } from './api-domain.utils.js';
 
 async function schemasIndex(root: string, { entity }: ApiDomainNames): Promise<FileChange> {
   const path = `${SCHEMAS_SRC}/index.ts`;
-  const constants = `${entity.constant}_NAME_MAX_LENGTH, ${entity.constant}_NAME_MIN_LENGTH`;
+  const constants = [
+    `${entity.constant}_DEFAULT_SORT`,
+    `${entity.constant}_NAME_MAX_LENGTH`,
+    `${entity.constant}_NAME_MIN_LENGTH`,
+    `${entity.constant}_SORT_FIELDS`,
+  ].join(', ');
+  const schemas = [
+    `${entity.camel}ListQuerySchema`,
+    `${entity.camel}PageSchema`,
+    `${entity.camel}Schema`,
+  ].join(', ');
+  const types = [entity.pascal, `${entity.pascal}ListQuery`, `${entity.pascal}Page`].join(', ');
   const edits = [
     [`export { ${constants} } from './${entity.kebab}.constants.js';`, 'constants'],
-    [
-      `export { ${entity.camel}ListSchema, ${entity.camel}Schema } from './${entity.kebab}.schema.js';`,
-      'schema',
-    ],
-    [`export type { ${entity.pascal} } from './${entity.kebab}.types.js';`, 'types'],
+    [`export { ${schemas} } from './${entity.kebab}.schema.js';`, 'schema'],
+    [`export type { ${types} } from './${entity.kebab}.types.js';`, 'types'],
   ] as const;
 
   let source = await readSource(root, path);

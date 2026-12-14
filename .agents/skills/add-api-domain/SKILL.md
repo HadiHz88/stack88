@@ -10,11 +10,17 @@ Follow this sequence so the new domain passes `oxlint`, `depcruise`, `knip`, and
 ## 0. Generate the skeleton
 
 `pnpm kit generate api-domain <plural-kebab-name> [--entity <singular>] [--table] -y` writes steps 1–3 and the unit tests of step 4
-(schemas with a spec, a `GET /v1/<name>` list contract, module/controller/service with a spec, and with
+(schemas with a spec, a paged `GET /v1/<name>` list contract, module/controller/service with a spec, and with
 `--table` a Drizzle table plus row mapping) and updates both package indexes, `app.module.ts`, and the
 table index. Add `--dry-run` to see the files first. Then extend the generated files by hand (more
 fields, endpoints, e2e tests) following the rest of this guide, and run
 `pnpm --filter @stack88/api db:generate` if you added a table.
+
+The list is paged: `<entity>ListQuerySchema` extends `pageQuerySchema` with a `sort` from
+`sortSchema(<ENTITY>_SORT_FIELDS)`, and the response is `pageSchema(<entity>Schema)`. To sort on
+another column, add it to `<ENTITY>_SORT_FIELDS` and to the service's `sortColumns` map, which
+`orderBySort` (`apps/api/src/database/pagination.utils.ts`) reads. See "Lists and paging" in
+`apps/api/README.md`.
 
 ## 1. Shared schemas (`packages/schemas`)
 

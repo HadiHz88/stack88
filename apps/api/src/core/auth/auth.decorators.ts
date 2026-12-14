@@ -1,1 +1,1 @@
-export { AllowAnonymous, Session } from '@thallesp/nestjs-better-auth';
+export { AllowAnonymous, Roles, Session } from '@thallesp/nestjs-better-auth';

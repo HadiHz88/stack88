@@ -5,7 +5,7 @@ const TEST_ENV = {
   NODE_ENV: 'test',
   DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/stack88_test',
   BETTER_AUTH_SECRET: 'test-secret-with-at-least-32-characters-0000',
-  BETTER_AUTH_URL: 'http://localhost:3000',
+  API_PUBLIC_URL: 'http://localhost:3000',
   TRUSTED_ORIGINS: 'http://localhost:5174,tauri://localhost,stack88://',
   S3_BUCKET: 'stack88',
   S3_REGION: 'us-east-1',

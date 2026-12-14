@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   Req,
@@ -27,6 +28,7 @@ import {
 import { usersContract } from '@stack88/contracts';
 import {
   USER_IMAGE_CONTENT_TYPES,
+  type UpdateProfile,
   type User,
   type UserImageUpdate,
   type UserImageUpload,
@@ -54,6 +56,19 @@ export class UsersController {
   @ApiOkResponse({ description: 'The session user.', standardSchema: usersContract.me.response })
   me(@Session() session: AuthSession): User {
     return this.usersService.toResponse(session.user);
+  }
+
+  @Patch('me')
+  @ApiOperation({ summary: "Update the signed-in user's profile" })
+  @ApiOkResponse({
+    description: 'The updated user.',
+    standardSchema: usersContract.updateMe.response,
+  })
+  async updateMe(
+    @Session() session: AuthSession,
+    @Body({ schema: usersContract.updateMe.body }) body: UpdateProfile,
+  ): Promise<User> {
+    return this.usersService.toResponse(await this.usersService.update(session.user.id, body));
   }
 
   @Post('me/image/upload')

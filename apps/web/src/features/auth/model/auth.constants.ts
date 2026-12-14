@@ -9,11 +9,6 @@ export const AUTH_QR_QUIET_ZONE = 4;
 export const AUTH_HTTP_SERVER_ERROR_MIN = 500;
 export const AUTH_HTTP_TOO_MANY_REQUESTS = 429;
 export const AUTH_FETCH_ERROR_TEXT = 'Fetch Error';
-export const ADMIN_ROLE = 'admin';
-export const DEFAULT_USER_ROLE = 'user';
-export const ADMIN_USERS_DEFAULT_SORT = '-createdAt';
-
-export const ADMIN_USERS_EMAIL_MARKER = '@';
 
 // Any base works: a target is rejected unless it resolves back to it.
 export const AUTH_SAME_ORIGIN_BASE = 'http://redirect.invalid';
@@ -35,30 +30,8 @@ export const AUTH_HOME_REDIRECT = {
 export const AUTH_QUERY_KEYS = {
   SESSION: ['auth', 'session'] as const,
   SESSIONS: ['auth', 'sessions'] as const,
-  ADMIN_USERS: ['auth', 'admin', 'users'] as const,
   PASSKEYS: ['auth', 'passkeys'] as const,
   CONFIG: ['auth', 'config'] as const,
-} as const;
-
-export const ADMIN_CONFIRMATION_COPY = {
-  ban: {
-    title: 'admin.confirm.banTitle',
-    body: 'admin.confirm.banBody',
-    confirm: 'admin.confirm.banConfirm',
-    tone: 'danger',
-  },
-  makeAdmin: {
-    title: 'admin.confirm.makeAdminTitle',
-    body: 'admin.confirm.makeAdminBody',
-    confirm: 'admin.confirm.makeAdminConfirm',
-    tone: 'default',
-  },
-  removeAdmin: {
-    title: 'admin.confirm.removeAdminTitle',
-    body: 'admin.confirm.removeAdminBody',
-    confirm: 'admin.confirm.removeAdminConfirm',
-    tone: 'danger',
-  },
 } as const;
 
 export const AUTH_SESSION_STALE_TIME_MS = 5 * 60 * 1000;

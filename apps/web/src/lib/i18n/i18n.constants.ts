@@ -1,18 +1,21 @@
 import arAuth from '@stack88/i18n/locales/ar/auth.json';
 import arCommon from '@stack88/i18n/locales/ar/common.json';
+import arUsers from '@stack88/i18n/locales/ar/users.json';
 import enAuth from '@stack88/i18n/locales/en/auth.json';
 import enCommon from '@stack88/i18n/locales/en/common.json';
+import enUsers from '@stack88/i18n/locales/en/users.json';
 import frAuth from '@stack88/i18n/locales/fr/auth.json';
 import frCommon from '@stack88/i18n/locales/fr/common.json';
+import frUsers from '@stack88/i18n/locales/fr/users.json';
 
 export const LOCALE_STORAGE_KEY = 'stack88:locale';
 export const I18N_DEFAULT_NS = 'common' as const;
-export const I18N_NAMESPACES = ['common', 'auth'] as const;
+export const I18N_NAMESPACES = ['common', 'auth', 'users'] as const;
 export const I18N_INTERPOLATION_PREFIX = '{';
 export const I18N_INTERPOLATION_SUFFIX = '}';
 
 export const I18N_RESOURCES = {
-  en: { common: enCommon, auth: enAuth },
-  fr: { common: frCommon, auth: frAuth },
-  ar: { common: arCommon, auth: arAuth },
+  en: { common: enCommon, auth: enAuth, users: enUsers },
+  fr: { common: frCommon, auth: frAuth, users: frUsers },
+  ar: { common: arCommon, auth: arAuth, users: arUsers },
 } as const;

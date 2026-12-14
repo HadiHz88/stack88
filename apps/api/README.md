@@ -37,7 +37,7 @@ src/
     migrate.ts             standalone production migrator (`node dist/database/migrate.js`)
     schema/
       columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
-      users.ts             users domain table (including Better Auth admin role/ban columns)
+      users.ts             users domain table (including the role/ban columns better-auth reads)
       auth.ts              Better Auth plumbing tables (sessions, accounts, verifications, two_factors, passkeys)
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
@@ -87,9 +87,9 @@ pnpm --filter @stack88/api dev
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `NODE_ENV`                | `development` \| `test` \| `production`, defaults to `development`           |
 | `PORT`                    | defaults to `3000`                                                           |
+| `API_PUBLIC_URL`          | public origin of this API: auth callbacks and profile image URLs             |
 | `DATABASE_URL`            | Postgres connection string                                                   |
 | `BETTER_AUTH_SECRET`      | at least 32 characters (`openssl rand -base64 32`)                           |
-| `BETTER_AUTH_URL`         | public origin of this API                                                    |
 | `TRUSTED_ORIGINS`         | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
 | `TRUSTED_PROXIES`         | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
 | `API_DOCS`                | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
@@ -128,7 +128,7 @@ pnpm --filter @stack88/api dev
   where Better Auth runs its own origin check.
 - **Rate limiting & auth guards:** `ThrottlerGuard` (`@nestjs/throttler`) runs before
   `@thallesp/nestjs-better-auth`'s global guard so anonymous floods are throttled before spending a
-  session lookup. Better Auth enables email/password, the `admin()` plugin (`role`, `banned`), and `bearer()` for the
+  session lookup. Better Auth enables email/password, the `admin()` plugin (which refuses banned users), and `bearer()` for the
   Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
   `Authorization: Bearer`), and
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
@@ -154,6 +154,25 @@ pnpm --filter @stack88/api dev
 - **Structured logging & route diagnostics:** `ConsoleLogger` switches to compact JSON with field
   redaction in production, `RequestLoggingInterceptor` logs structured params, and
   `routeConflictPolicy: { duplicate: 'error', shadow: 'warn' }` fails fast on duplicate routes.
+
+## Lists and paging
+
+A list endpoint takes `?page=&pageSize=&sort=&q=`, the same keys `@stack88/table` keeps in the web
+app's URL, and answers `{ items, total, page, pageSize }`. Both shapes come from
+`@stack88/schemas`: `pageQuerySchema` (pages start at 1; `pageSize` defaults to 20 and caps at 100;
+query-string numbers are coerced), `sortSchema(fields)` (each field, plus `-field` for descending)
+and `pageSchema(item)`. A bad value, such as a sort key outside the list, gets the usual translated 400. Nothing reaches SQL unchecked.
+
+`src/database/pagination.utils.ts` turns a parsed query into Drizzle: `pageWindow` gives the
+`limit`/`offset`, `orderBySort` maps the sort key onto a whitelisted column map and always adds the
+primary key last, so rows that tie keep a stable order from page to page. `containsFilter` is a
+case-insensitive `ilike` with `%` and `_` escaped, and `toPage` builds the envelope. A page past
+the end is an empty `items` with the real `total`, not a 404. `kit generate api-domain --table`
+writes a service that uses all four.
+
+These are offset pages: simple, and they can jump to any page, which is what the table's pager
+needs. For very large tables, or ones that change fast enough for rows to shift between requests,
+the upgrade path is keyset (cursor) paging on the same sort columns.
 
 ## Errors
 
@@ -239,15 +258,35 @@ them, so a field a domain needs is added there first.
   `password`, a passkey domain no web origin sits under, and `EMAIL_PROVIDER=log` in production when
   signing in depends on email. `MailService` writes every email from `emails.*` (see Emails).
 
-- **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `role`, `banned`,
-  `banReason` and `banExpires` on `users` and `impersonatedBy` on `sessions` (the `admin()`
-  plugin), and `twoFactorEnabled` on `users` (the `twoFactor()` plugin). After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
+- **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `impersonatedBy` on
+  `sessions` (the `admin()` plugin) and `twoFactorEnabled` on `users` (the `twoFactor()` plugin).
+  `role`, `banned`, `banReason` and `banExpires` are the users module's (see Users): the plugin only
+  reads them, to refuse a banned sign-in and put `role` on the session. After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
-  `config/configs/better-auth.config.ts` and the `BETTER_AUTH_*` variables, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
+  `config/configs/better-auth.config.ts` and `BETTER_AUTH_SECRET`, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
-  The web and mobile apps call better-auth's client directly (web's `features/auth/`, mobile's
+  It also implements `AuthSessionsService`'s `refresh` and `revoke` and refuses sign-in to banned
+  users. Nothing in `api/users`, the contracts or the web's `features/users` changes. The web and
+  mobile apps call better-auth's client for sign-in and sessions (web's `features/auth/`, mobile's
   `lib/auth-client.ts` and `features/auth/`); rewriting those is the larger part of the job.
+
+## Users
+
+`api/users` owns the user record. Profile edits (`PATCH /v1/users/me`, the image routes) and the
+admin routes write `users` with Drizzle, never through better-auth:
+
+- `GET /v1/users` pages, sorts (`name`, `email`, `role`, `createdAt`), searches name or email with
+  `q`, and filters by `role`.
+- `PUT /v1/users/role`, `POST /v1/users/ban` and `POST /v1/users/unban` take up to `USER_BULK_MAX`
+  ids, change them in one statement and answer `{ updated }`, the rows that changed. An admin
+  cannot ban or demote themselves (`CANNOT_MODIFY_SELF`).
+
+All four are `@Roles([ADMIN_ROLE])`, from `core/auth`. After a write the service calls
+`AuthSessionsService`: `refresh` rewrites the user in sessions cached in Redis, so a new name or
+role shows up without signing in again, and `revoke` ends a banned user's sessions. better-auth's
+own `/admin/*` and `/update-user` routes are switched off (`userRecordPaths`), so there is one way
+to change a user.
 
 ## Profile images
 
@@ -258,7 +297,7 @@ The client never names a storage key or sends a file through a JSON route:
    key the API picks, `avatars/<userId>/<uuid>.<ext>`. The URL pins the type and exact length.
 2. The client `PUT`s the file straight to the bucket with the returned headers.
 3. `PUT /v1/users/me/image` with `{ key }` checks the key is in the caller's folder and the file is
-   there, sets `image` to `<BETTER_AUTH_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
+   there, sets `image` to `<API_PUBLIC_URL>/v1/users/<userId>/image/<uuid>.<ext>`, and deletes the
    previous file when it was one of ours (an OAuth provider's URL is left alone).
 
 `DELETE /v1/users/me/image` clears `image` and deletes the file the same way.
@@ -266,9 +305,8 @@ The client never names a storage key or sends a file through a JSON route:
 `GET /v1/users/:userId/image/:fileName` streams the file with `serveFile`. It is public like any
 avatar: the random file name is the secret, an `<img>` cannot send the desktop app's bearer token,
 and serving through the API keeps one origin in the web app's `img-src` whatever the disk. Each
-upload has a new name, so responses are `immutable`. The write goes through better-auth
-(`AuthUsersService` in `core/auth`) rather than Drizzle so sessions cached in Redis see the new
-image.
+upload has a new name, so responses are `immutable`. The write is the users module's like any
+profile edit, so sessions cached in Redis see the new image (see Users).
 
 - **CORS and CSP:** the browser uploads straight to the bucket, so a production bucket needs the
   rules in `docker/storage-cors.json` with its own web origins
