@@ -58,7 +58,7 @@ function passkeyIssues(env: AuthEnv): AuthEnvIssue[] {
   }
 
   const rpId =
-    env.AUTH_PASSKEY_RP_ID ?? defaultPasskeyRpId(env.TRUSTED_ORIGINS, env.BETTER_AUTH_URL);
+    env.AUTH_PASSKEY_RP_ID ?? defaultPasskeyRpId(env.TRUSTED_ORIGINS, env.API_PUBLIC_URL);
   const covered = webOrigins(env.TRUSTED_ORIGINS).some((origin) => originMatchesRpId(origin, rpId));
 
   return covered
