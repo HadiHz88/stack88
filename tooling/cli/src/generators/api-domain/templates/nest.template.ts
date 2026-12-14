@@ -16,13 +16,13 @@ export class ${domain.pascal}Module {}
 
 export function domainControllerTemplate(names: ApiDomainNames, table: boolean): string {
   const { scope, domain, entity } = names;
-  const returnType = table ? `Promise<${entity.pascal}[]>` : `${entity.pascal}[]`;
+  const returnType = table ? `Promise<${entity.pascal}Page>` : `${entity.pascal}Page`;
 
-  return `import { Controller, Get } from '@nestjs/common';
+  return `import { Controller, Get, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
 import { ${domain.camel}Contract } from '${scope}/contracts';
-import type { ${entity.pascal} } from '${scope}/schemas';
+import type { ${entity.pascal}ListQuery, ${entity.pascal}Page } from '${scope}/schemas';
 
 import { ${domain.pascal}Service } from './${domain.kebab}.service.js';
 
@@ -34,9 +34,9 @@ export class ${domain.pascal}Controller {
 
   @Get()
   @ApiOperation({ summary: 'List ${domain.words}' })
-  @ApiOkResponse({ description: 'Every ${entity.words}.', standardSchema: ${domain.camel}Contract.list.response })
-  list(): ${returnType} {
-    return this.${domain.camel}Service.list();
+  @ApiOkResponse({ description: 'One page of ${domain.words}.', standardSchema: ${domain.camel}Contract.list.response })
+  list(@Query({ schema: ${domain.camel}Contract.list.query }) query: ${entity.pascal}ListQuery): ${returnType} {
+    return this.${domain.camel}Service.list(query);
   }
 }
 `;
@@ -45,12 +45,12 @@ export class ${domain.pascal}Controller {
 export function domainServiceTemplate({ scope, domain, entity }: ApiDomainNames): string {
   return `import { Injectable } from '@nestjs/common';
 
-import type { ${entity.pascal} } from '${scope}/schemas';
+import type { ${entity.pascal}ListQuery, ${entity.pascal}Page } from '${scope}/schemas';
 
 @Injectable()
 export class ${domain.pascal}Service {
-  list(): ${entity.pascal}[] {
-    return [];
+  list({ page, pageSize }: ${entity.pascal}ListQuery): ${entity.pascal}Page {
+    return { items: [], total: 0, page, pageSize };
   }
 }
 `;
@@ -73,8 +73,13 @@ describe('${domain.pascal}Service', () => {
     service = moduleRef.get(${domain.pascal}Service);
   });
 
-  it('starts with no ${domain.words}', () => {
-    expect(service.list()).toEqual([]);
+  it('starts with an empty page of ${domain.words}', () => {
+    expect(service.list({ page: 2, pageSize: 10, sort: '-createdAt' })).toEqual({
+      items: [],
+      total: 0,
+      page: 2,
+      pageSize: 10,
+    });
   });
 });
 `;

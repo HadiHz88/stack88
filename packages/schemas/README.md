@@ -35,6 +35,12 @@ consumer. `ctx` is a `looseObject`: `validationErrors` is typed, because the API
 pipe produces it on any route carrying a schema, and unknown keys survive so a route can attach its
 own context without a change here.
 
+`pageQuerySchema`, `sortSchema(fields)` and `pageSchema(item)`: the paging contract for list
+endpoints (`?page=&pageSize=&sort=&q=` in, `{ items, total, page, pageSize }` out). The bounds live
+in `page.constants.ts`. `@stack88/table` repeats the same defaults in its own constants, because
+the package graph keeps it from importing this package. See "Lists and paging" in
+`apps/api/README.md`.
+
 The session user inside `apps/web` is typed from the better-auth client's inference instead — that
 shape is better-auth's to define, and the client follows the API's plugins automatically.
 

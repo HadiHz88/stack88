@@ -155,6 +155,25 @@ pnpm --filter @stack88/api dev
   redaction in production, `RequestLoggingInterceptor` logs structured params, and
   `routeConflictPolicy: { duplicate: 'error', shadow: 'warn' }` fails fast on duplicate routes.
 
+## Lists and paging
+
+A list endpoint takes `?page=&pageSize=&sort=&q=`, the same keys `@stack88/table` keeps in the web
+app's URL, and answers `{ items, total, page, pageSize }`. Both shapes come from
+`@stack88/schemas`: `pageQuerySchema` (pages start at 1; `pageSize` defaults to 20 and caps at 100;
+query-string numbers are coerced), `sortSchema(fields)` (each field, plus `-field` for descending)
+and `pageSchema(item)`. A bad value, such as a sort key outside the list, gets the usual translated 400. Nothing reaches SQL unchecked.
+
+`src/database/pagination.utils.ts` turns a parsed query into Drizzle: `pageWindow` gives the
+`limit`/`offset`, `orderBySort` maps the sort key onto a whitelisted column map and always adds the
+primary key last, so rows that tie keep a stable order from page to page. `containsFilter` is a
+case-insensitive `ilike` with `%` and `_` escaped, and `toPage` builds the envelope. A page past
+the end is an empty `items` with the real `total`, not a 404. `kit generate api-domain --table`
+writes a service that uses all four.
+
+These are offset pages: simple, and they can jump to any page, which is what the table's pager
+needs. For very large tables, or ones that change fast enough for rows to shift between requests,
+the upgrade path is keyset (cursor) paging on the same sort columns.
+
 ## Errors
 
 Every error the filter writes carries a `message` in the request's `Accept-Language` (en, fr or

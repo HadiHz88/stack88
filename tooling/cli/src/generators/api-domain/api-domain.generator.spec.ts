@@ -56,10 +56,10 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
     const plan = await planApiDomain(workspace, { name: 'news', entity: 'story', table: false });
 
     expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
-      "export { storyListSchema, storySchema } from './story.schema.js';",
+      "export { storyListQuerySchema, storyPageSchema, storySchema } from './story.schema.js';",
     );
     expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
-      "export type { Story } from './story.types.js';",
+      "export type { Story, StoryListQuery, StoryPage } from './story.types.js';",
     );
     expect(updated(plan, 'packages/contracts/src/index.ts')).toContain(
       "export { newsContract } from './news.contract.js';",
