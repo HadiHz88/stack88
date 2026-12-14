@@ -2,7 +2,7 @@
 
 React 19 + Vite 8 single-page application with React Compiler enabled. TanStack Router for routing,
 TanStack Query for server state, Zustand for client UI state, React Hook Form + Zod 4 for forms,
-better-auth for sessions (password, emailed code, magic link, passkey, two-step verification) and admin management, `@stack88/ui` (Base UI +
+better-auth for sessions (password, emailed code, magic link, passkey, two-step verification), the API's users routes for profile and admin management, `@stack88/ui` (Base UI +
 Tailwind v4 + Sonner toasts) for primitives, and shared light/dark theme tokens.
 
 ## Running it
@@ -141,9 +141,10 @@ every dev and build run — commit it, never edit it.
 Lists use `@stack88/table` (see its README) with their state in the URL: the route's
 `validateSearch` extends `tableSearchSchema` with the screen's filters, its `loaderDeps` and loader
 prefetch the page, and the route hands `search` plus an `onSearchChange` that merges the patch into
-the URL to the feature, which stays router-agnostic. `features/auth` shows the whole path:
-`admin-users.schema.ts`, `adminUsersListQuery` turning the search into better-auth's `listUsers`
-query, `useAdminUserColumns`, and `useAdminUsers` composing them with `useServerTable`. Table copy
+the URL to the feature, which stays router-agnostic. `features/users` shows the whole path:
+`admin-users.schema.ts`, `adminUsersListQuery` passing the search to `GET /v1/users` as it is,
+`useAdminUserColumns` (column ids are the API's sort keys), and `useAdminUsers` composing them with
+`useServerTable`. Bulk actions send one request for the whole selection. Table copy
 comes from `AppTableLabels` in `__root.tsx`.
 
 React Compiler only compiles `src/` (the `sources` filter in `vite.config.ts`): workspace packages
@@ -243,7 +244,9 @@ serves images from its own origin, which `vite.config.ts` adds to `img-src` besi
 the upload goes to the bucket, whose origin comes from `VITE_STORAGE_URL`.
 
 Type the session user from better-auth's client inference (`AuthSession` in
-`features/auth/api/auth-client.ts`), not from `@stack88/schemas`.
+`features/auth/api/auth-client.ts`), not from `@stack88/schemas`. `features/auth` is identity only
+(sign-in, sessions, password, 2FA, passkeys); the profile form and the admin screen live in
+`features/users` and change the user through the API, never through better-auth's client.
 
 ## Desktop app (Tauri)
 

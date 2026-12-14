@@ -42,7 +42,7 @@ src/
     api-client.ts                  contract-typed fetch client forwarding Better Auth cookies + Accept-Language
   features/
     auth/
-      api/auth-client.ts           Better Auth React client with expoClient(SecureStore) + adminClient()
+      api/auth-client.ts           Better Auth React client with expoClient(SecureStore)
       screens/AuthScreen.tsx       sign-in / sign-up screen with locale switcher
     users/
       api/users.api.ts             getMe() via usersContract.me
