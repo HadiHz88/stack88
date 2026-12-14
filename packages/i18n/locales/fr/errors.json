@@ -7,7 +7,8 @@
     "FORBIDDEN": "Vous n'avez pas l'autorisation de faire cela.",
     "NOT_FOUND": "Ce que vous cherchez n'existe pas ou n'est plus disponible.",
     "TOO_MANY_REQUESTS": "Trop de tentatives. Patientez un instant puis réessayez.",
-    "INTERNAL_ERROR": "Une erreur est survenue de notre côté. Veuillez réessayer."
+    "INTERNAL_ERROR": "Une erreur est survenue de notre côté. Veuillez réessayer.",
+    "CANNOT_MODIFY_SELF": "Vous ne pouvez pas bannir votre propre compte ni retirer votre propre rôle d'admin."
   },
   "validation": {
     "invalid": "Vérifiez ce champ.",

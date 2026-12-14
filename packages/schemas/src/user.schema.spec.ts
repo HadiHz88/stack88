@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { userSchema } from './user.schema.js';
+import { updateProfileSchema, userSchema } from './user.schema.js';
 
 const validUser = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
@@ -35,5 +35,12 @@ describe('userSchema', () => {
 
   it('rejects a non-ISO timestamp', () => {
     expect(() => userSchema.parse({ ...validUser, updatedAt: '2026-08-25' })).toThrow();
+  });
+});
+
+describe('updateProfileSchema', () => {
+  it('trims the name and rejects a blank one', () => {
+    expect(updateProfileSchema.parse({ name: '  Ada  ' })).toEqual({ name: 'Ada' });
+    expect(() => updateProfileSchema.parse({ name: '   ' })).toThrow();
   });
 });
