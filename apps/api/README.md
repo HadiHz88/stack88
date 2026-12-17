@@ -11,6 +11,7 @@ probes, and rate limiting, Scalar API reference at `/docs`, and optional traces 
 src/
   main.ts                  bootstrap: ConsoleLogger (JSON in prod), route conflict policy, shutdown
   app.setup.ts             createHttpAdapter (NodeAdapter + trustProxy), security headers, CSRF, CORS, docs
+  app.options.ts           the option bags app.setup.ts passes to security headers, CORS and CSRF
   app.module.ts            root module graph
   config/
     env.schema.ts          Zod 4 schema over the whole environment, side-effect free
@@ -21,10 +22,11 @@ src/
     auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
     cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
+    http/                  x-request-id middleware (applyRequestId) and getRequestPath
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
     mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
-    pipes/                 global I18nStandardSchemaValidationPipe with localized issues
+    pipes/                 createValidationPipe: @nestjs/i18n's I18nStandardSchemaValidationPipe, localized issues
     storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod)
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (password, email codes, magic links, 2FA, passkeys, admin) and CLI generator
@@ -41,6 +43,7 @@ src/
       auth.ts              Better Auth plumbing tables (sessions, accounts, verifications, two_factors, passkeys)
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
+    auth-config/           GET /v1/auth/config: the enabled sign-in methods and email verification mode
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
     users/                 the user record and GET/PATCH /v1/users/me (see Users)
       images/              the profile image routes (see Profile images)
@@ -52,14 +55,26 @@ drizzle/                   generated SQL migrations
 Dockerfile                 multi-stage production image (turbo prune + pnpm deploy)
 ```
 
-Two `depcruise` rules enforce the architecture: `api/` may not import `lib/` (domains read
-capabilities from `core/` or `@nestjs/*`, never vendor wrappers), and `core/` may not import `api/`.
+The `api-*` rules in the root `.dependency-cruiser.js` enforce the architecture:
+
+- `api/` domains import neither `lib/` nor the vendor auth packages (`better-auth`,
+  `@thallesp/nestjs-better-auth`); they read capabilities from `core/` or `@nestjs/*`.
+- A domain does not import a sibling domain, and a `*.controller.ts` imports neither `database/`
+  nor `drizzle-orm`.
+- `core/` does not import `api/`. `lib/` imports neither `core/` nor `api/`, and one `lib/<vendor>/`
+  does not import another.
+- `database/` and `config/` are leaves: neither imports `api/`, `core/` or `lib/`, and `config/`
+  does not import `database/`.
+- Only `config/`, `lib/observe/` and `main.ts` import `config/env.ts`; everything else reads a config
+  slice.
+- Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`).
+- `core/auth` reaches Redis through `core/cache`, never `@keyv/redis` or `storage.config.ts`.
 
 ## Running it
 
 ```sh
-cp .env.example .env         # then set BETTER_AUTH_SECRET
-pnpm services:up             # from the repo root: Postgres, Redis and RustFS in Docker
+cp apps/api/.env.example apps/api/.env   # then set BETTER_AUTH_SECRET
+pnpm services:up                         # Postgres, Redis and RustFS in Docker
 pnpm --filter @stack88/api db:migrate
 pnpm --filter @stack88/api dev
 ```
@@ -153,7 +168,8 @@ pnpm --filter @stack88/api dev
   (`users.ts` separate from `auth.ts`), using `uuidPrimaryKey()` and `timestamps()` (`timestamptz`)
   from `schema/columns.ts`, `snake_case` SQL columns and index names (`<table>_<col>_idx`), and
   explicit `onDelete` rules on every foreign key.
-- **Validation & contracts:** `StandardSchemaValidationPipe` validates `@Body({ schema })`,
+- **Validation & contracts:** the global pipe (`createValidationPipe()` in `core/pipes`, building
+  `@nestjs/i18n`'s `I18nStandardSchemaValidationPipe`) validates `@Body({ schema })`,
   `@Query({ schema })`, and `@Param({ schema })` against Zod 4 schemas from `@stack88/schemas`
   and `@stack88/contracts`.
 - **Error envelope & `errorCode`:** `HttpExceptionFilter` normalizes errors to `apiErrorSchema`
@@ -208,9 +224,9 @@ from the `errors` namespace of `@stack88/i18n`.
 - **A new code** goes in `ERROR_CODES` (`@stack88/schemas`) and in `errors.codes` of every
   locale. `errors.codes.${ErrorCode}` is a typed `i18n.t()` key, so a code without its English copy
   fails typecheck, and `catalogs.spec.ts` catches a missing fr or ar copy.
-- **Validation:** `I18nStandardSchemaValidationPipe` translates each Zod issue from
-  `errors.validation`, trying `<code>.<format>`, `<code>.<origin>`, `<code>`, then the shared
-  `invalid` (`core/pipes/validation.utils.ts`). Counted messages (`too_small.string`) get `{count}`
+- **Validation:** the global `I18nStandardSchemaValidationPipe` (`core/pipes/validation.factory.ts`)
+  translates each Zod issue from `errors.validation`, trying `<code>.<format>`, `<code>.<origin>`,
+  `<code>`, then the shared `invalid` (`core/pipes/validation.utils.ts`). Counted messages (`too_small.string`) get `{count}`
   and pick their plural form from it. A schema's own `error` text is replaced the same way; give a
   field specific copy with `i18nIssueMessage(key)` from `@nestjs/i18n`.
 - **Plurals:** the catalogs write i18next's `key_one` / `key_other`; `foldCatalogs`
@@ -270,7 +286,9 @@ them, so a field a domain needs is added there first.
 - **Schema ownership:** `schema/auth.ts` belongs to better-auth, as do `impersonatedBy` on
   `sessions` (the `admin()` plugin) and `twoFactorEnabled` on `users` (the `twoFactor()` plugin).
   `role`, `banned`, `banReason` and `banExpires` are the users module's (see Users): the plugin only
-  reads them, to refuse a banned sign-in and put `role` on the session. After upgrading better-auth or adding a plugin, diff them against `pnpm auth:generate`.
+  reads them, to refuse a banned sign-in and put `role` on the session. After upgrading
+  better-auth or adding a plugin, diff them against the output of
+  `pnpm --filter @stack88/api auth:generate`.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
   `config/configs/better-auth.config.ts` and `BETTER_AUTH_SECRET`, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
@@ -288,14 +306,26 @@ admin routes write `users` with Drizzle, never through better-auth:
 - `GET /v1/users` pages, sorts (`name`, `email`, `role`, `createdAt`), searches name or email with
   `q`, and filters by `role`.
 - `PUT /v1/users/role`, `POST /v1/users/ban` and `POST /v1/users/unban` take up to `USER_BULK_MAX`
-  ids, change them in one statement and answer `{ updated }`, the rows that changed. An admin
-  cannot ban or demote themselves (`CANNOT_MODIFY_SELF`).
+  ids and change them in one statement. They answer `{ updated }`, the number of selected ids that
+  matched a user: an id with no user is skipped, and a user already in that state still counts. An
+  admin cannot ban or demote themselves (`CANNOT_MODIFY_SELF`).
 
 All four are `@Roles([ADMIN_ROLE])`, from `core/auth`. After a write the service calls
 `AuthSessionsService`: `refresh` rewrites the user in sessions cached in Redis, so a new name or
 role shows up without signing in again, and `revoke` ends a banned user's sessions. better-auth's
 own `/admin/*` and `/update-user` routes are switched off (`userRecordPaths`), so there is one way
 to change a user.
+
+Every account signs up as a plain user, and only an admin can make another one, so the first admin
+is set in the database. Sign up through the web app, then run this from the repo root while
+`pnpm services:up` is running:
+
+```sh
+docker compose exec postgres psql -U postgres -d stack88_db \
+  -c "UPDATE users SET role = 'admin' WHERE email = 'you@example.com';"
+```
+
+Sign out and back in so the session carries the new role.
 
 ## Profile images
 
