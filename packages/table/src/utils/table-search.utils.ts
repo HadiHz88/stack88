@@ -48,8 +48,12 @@ export function sortingPatch(next: SortingState, defaultSort: string | undefined
   return { sort: sort === defaultSort ? undefined : sort, page: undefined };
 }
 
+export function normalizeSearch(query: string): string {
+  return query.trim();
+}
+
 export function searchPatch(query: string): TableSearch {
-  const q = query.trim();
+  const q = normalizeSearch(query);
 
   return { q: q.length === 0 ? undefined : q, page: undefined };
 }

@@ -52,6 +52,25 @@ describe('DataTable', () => {
     expect(screen.getByRole('navigation', { name: 'Pages' })).toHaveTextContent('1–7 of 7');
   });
 
+  it('keeps a space typed before the pause', async () => {
+    const { user, onSearchChange } = setup();
+    const searchbox = screen.getByRole('searchbox', { name: 'Search people' });
+
+    await user.type(searchbox, 'Person ');
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenCalledWith({ q: 'Person', page: undefined }),
+    );
+
+    expect(searchbox).toHaveValue('Person ');
+
+    await user.type(searchbox, '4');
+
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenLastCalledWith({ q: 'Person 4', page: undefined }),
+    );
+    expect(onSearchChange).toHaveBeenCalledTimes(2);
+  });
+
   it('selects the rows on the page and clears them on a new page', async () => {
     const { user } = setup();
 
