@@ -1,16 +1,19 @@
-import type { ErrorComponentProps } from '@tanstack/react-router';
+import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Text } from '@stack88/ui';
 
 import { env } from '$/lib/env';
 
-export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
+export function RouteErrorFallback({ error }: ErrorComponentProps) {
   const { t } = useTranslation();
+  const router = useRouter();
 
   return (
     <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <Text variant="title">{t('errors.pageErrorTitle')}</Text>
+      <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
+        {t('errors.pageErrorTitle')}
+      </Text>
       <Text tone="muted" variant="body">
         {t('errors.pageErrorBody')}
       </Text>
@@ -19,7 +22,7 @@ export function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
           {error instanceof Error ? error.message : String(error)}
         </pre>
       ) : null}
-      <Button onClick={reset} variant="outline">
+      <Button onClick={() => void router.invalidate()} variant="outline">
         {t('retry')}
       </Button>
     </section>

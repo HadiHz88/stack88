@@ -3,11 +3,21 @@ import babel from '@rolldown/plugin-babel';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
+
 export default defineConfig({
-  // Tests compile like the app: the React Compiler changes when hooks re-read state.
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+  // Tests compile like the app, with the same `sources` as vite.config.ts: the React Compiler
+  // changes when hooks re-read state, and must leave workspace packages' dist alone.
+  plugins: [
+    react(),
+    babel({
+      presets: [
+        reactCompilerPreset({ sources: (filename) => filename.startsWith(`${sourceDirectory}/`) }),
+      ],
+    }),
+  ],
   resolve: {
-    alias: { $: fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: { $: sourceDirectory },
   },
   test: {
     environment: 'happy-dom',
