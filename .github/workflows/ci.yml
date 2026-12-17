@@ -64,8 +64,9 @@ jobs:
       - name: ${{ matrix.task }}
         run: pnpm ${{ matrix.task }}
         env:
-          # Placeholder for the web build: the bundle is only compiled here, never served.
+          # Placeholders for the web build: the bundle is only compiled here, never served.
           VITE_API_URL: http://localhost:3000
+          VITE_STORAGE_URL: http://localhost:9000
 
   integration:
     # The API against the Postgres, Redis and RustFS that `pnpm services:up` runs: what PGlite and

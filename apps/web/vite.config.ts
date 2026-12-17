@@ -8,17 +8,34 @@ import { z } from 'zod';
 
 const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
 
-function validateWebEnv(mode: string): Plugin {
+function requireUrl(name: string, value: string | undefined, purpose: string): void {
+  if (!z.url().safeParse(value).success) {
+    throw new Error(
+      `${name} must be a URL ${purpose}, got ${JSON.stringify(value)}. ` +
+        'Copy apps/web/.env.example to apps/web/.env, or set it in the build environment.',
+    );
+  }
+}
+
+function validateWebEnv(mode: string, command: 'build' | 'serve'): Plugin {
   return {
     name: 'stack88-validate-web-env',
     buildStart() {
-      const { VITE_API_URL } = loadEnv(mode, process.cwd(), 'VITE_');
+      const { VITE_API_URL, VITE_STORAGE_URL, VITE_WEB_URL, TAURI_ENV_PLATFORM } = loadEnv(
+        mode,
+        process.cwd(),
+        ['VITE_', 'TAURI_ENV_'],
+      );
 
-      if (!z.url().safeParse(VITE_API_URL).success) {
-        throw new Error(
-          `VITE_API_URL must be a URL, got ${JSON.stringify(VITE_API_URL)}. ` +
-            'Copy apps/web/.env.example to apps/web/.env, or set it in the build environment.',
-        );
+      requireUrl('VITE_API_URL', VITE_API_URL, 'to reach the API');
+      if (command !== 'build') {
+        return;
+      }
+      // Without it the Content-Security-Policy leaves the bucket out and every upload is blocked.
+      requireUrl('VITE_STORAGE_URL', VITE_STORAGE_URL, 'for uploads in a build');
+      // A desktop build runs on tauri://localhost, which no browser can open from an email.
+      if (TAURI_ENV_PLATFORM !== undefined) {
+        requireUrl('VITE_WEB_URL', VITE_WEB_URL, 'for links a desktop build emails');
       }
     },
   };
@@ -64,10 +81,10 @@ function contentSecurityPolicy(mode: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
   // tanstackRouter must run before react(): it rewrites the files react() then compiles.
   plugins: [
-    validateWebEnv(mode),
+    validateWebEnv(mode, command),
     tanstackRouter({
       target: 'react',
       // @tanstack/router-plugin interpolates the file path into single quotes unescaped.

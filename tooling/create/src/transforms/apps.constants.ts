@@ -10,7 +10,7 @@ export const PRETTIER_OVERRIDES = {
 } as const;
 
 export const TURBO_BUILD_ENV = {
-  web: ['VITE_API_URL', 'VITE_STORAGE_URL'],
+  web: ['VITE_API_URL', 'VITE_STORAGE_URL', 'VITE_WEB_URL', 'TAURI_ENV_PLATFORM'],
   mobile: 'EXPO_PUBLIC_API_URL',
 } as const;
 
@@ -73,8 +73,9 @@ export const CI_SNIPPETS = {
         run: pnpm services:down
 `,
   web: `        env:
-          # Placeholder for the web build: the bundle is only compiled here, never served.
+          # Placeholders for the web build: the bundle is only compiled here, never served.
           VITE_API_URL: http://localhost:3000
+          VITE_STORAGE_URL: http://localhost:9000
 `,
   showcase: `
       # knip resolves \`$paraglide/*\` in apps/showcase only once its build has generated them.
