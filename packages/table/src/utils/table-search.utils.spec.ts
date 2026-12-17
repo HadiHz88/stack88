@@ -59,5 +59,6 @@ describe('table search', () => {
     expect(pageRange({ pageIndex: 1, pageSize: 20 }, 42)).toEqual({ from: 21, to: 40 });
     expect(pageRange({ pageIndex: 2, pageSize: 20 }, 42)).toEqual({ from: 41, to: 42 });
     expect(pageRange({ pageIndex: 0, pageSize: 20 }, 0)).toEqual({ from: 0, to: 0 });
+    expect(pageRange({ pageIndex: 8, pageSize: 20 }, 45)).toEqual({ from: 0, to: 0 });
   });
 });

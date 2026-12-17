@@ -64,12 +64,13 @@ export function searchPatch(query: string): TableSearch {
   return { q: q.length === 0 ? undefined : q, page: undefined };
 }
 
+// A page past the last row (a stale link, rows deleted since) shows no rows, like an empty table.
 export function pageRange(pagination: PaginationState, rowCount: number) {
-  if (rowCount === 0) {
+  const from = pagination.pageIndex * pagination.pageSize + 1;
+
+  if (from > rowCount) {
     return { from: 0, to: 0 };
   }
-
-  const from = pagination.pageIndex * pagination.pageSize + 1;
 
   return { from, to: Math.min(from + pagination.pageSize - 1, rowCount) };
 }
