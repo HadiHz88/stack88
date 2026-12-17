@@ -22,22 +22,23 @@ import {
   type UserImageUploadRequest,
 } from '@stack88/schemas';
 
-import { appConfig, type AppConfig } from '../../config/configs/app.config.js';
-import type { SessionUser } from '../../core/auth/auth.types.js';
-import type { UserRecord } from '../../database/database.types.js';
+import { appConfig, type AppConfig } from '../../../config/configs/app.config.js';
+import type { SessionUser } from '../../../core/auth/auth.types.js';
+import type { UserRecord } from '../../../database/database.types.js';
+import { UsersService } from '../users.service.js';
 import {
   USER_IMAGE_CACHE_CONTROL,
   USER_IMAGE_EXTENSIONS,
   USER_IMAGE_UPLOAD_EXPIRES_IN,
-} from './users.constants.js';
-import { UsersService } from './users.service.js';
-import type { UserImageParams } from './users.types.js';
+} from './user-images.constants.js';
+import { toUserImageUpload } from './user-images.mapper.js';
+import type { UserImageParams } from './user-images.types.js';
 import {
   storedUserImageKey,
   userImageFileName,
   userImageKey,
   userImageUrl,
-} from './users.utils.js';
+} from './user-images.utils.js';
 
 @Injectable()
 export class UserImagesService {
@@ -58,13 +59,7 @@ export class UserImagesService {
       expiresIn: USER_IMAGE_UPLOAD_EXPIRES_IN,
     });
 
-    return {
-      key,
-      url: upload.url,
-      method: upload.method,
-      headers: upload.headers,
-      expiresAt: upload.expiresAt.toISOString(),
-    };
+    return toUserImageUpload(key, upload);
   }
 
   async update(user: SessionUser, key: string): Promise<UserRecord> {

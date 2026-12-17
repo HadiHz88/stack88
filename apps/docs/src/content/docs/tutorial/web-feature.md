@@ -41,11 +41,11 @@ Each endpoint gets one function that hands the contract to the app's client:
 
 ```ts title="apps/web/src/features/notes/api/notes.api.ts"
 import { notesContract } from '@stack88/contracts';
-import type { CreateNoteInput, Note } from '@stack88/schemas';
+import type { CreateNoteInput, Note, NotePage } from '@stack88/schemas';
 
 import { callEndpoint } from '$/lib/api-client';
 
-export function listNotes(signal?: AbortSignal): Promise<Note[]> {
+export function listNotes(signal?: AbortSignal): Promise<NotePage> {
   return callEndpoint(notesContract.list, { signal });
 }
 
@@ -62,6 +62,9 @@ export function deleteNote(id: string): Promise<Note> {
 header for the current locale, and in the desktop app a bearer token. It resolves `/v1/notes/:id`
 from `params`, parses the response with the contract's schema, and throws an `ApiError` on any
 failure.
+
+`listNotes` sends no `query`, so the API answers with the schema's defaults: the first page of 20
+notes, newest first. What comes back is a page, `{ items, total, page, pageSize }`, not an array.
 
 ### The query
 
@@ -235,7 +238,8 @@ export function useNotes() {
   });
 
   return {
-    notes: notesQuery.data ?? [],
+    notes: notesQuery.data?.items ?? [],
+    total: notesQuery.data?.total ?? 0,
     isPending: notesQuery.isPending,
     isError: notesQuery.error !== null,
     deletingId: deleteMutation.isPending ? deleteMutation.variables : null,
@@ -244,6 +248,9 @@ export function useNotes() {
   };
 }
 ```
+
+The hook unwraps the page: the list renders `items`, and the count reads `total`, which counts
+every note of the user, not only those on the first page.
 
 Both hooks invalidate `NOTES_QUERY_KEYS.LIST` on success, and TanStack Query refetches the list.
 The server stays the one source of truth; there is no local copy to keep in sync.
@@ -310,7 +317,7 @@ export function NoteList() {
   return (
     <Card padding="none">
       <Text className="border-b border-line px-6 py-3" tone="muted" variant="caption">
-        {t('count', { count: vm.notes.length })}
+        {t('count', { count: vm.total })}
       </Text>
       {vm.actionErrorMessage === null ? null : (
         <div className="px-6 pt-6">

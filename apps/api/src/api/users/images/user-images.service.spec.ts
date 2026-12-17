@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
 
-import { appConfig } from '../../config/configs/app.config.js';
-import type { SessionUser } from '../../core/auth/auth.types.js';
-import type { UserRecord } from '../../database/database.types.js';
+import { appConfig } from '../../../config/configs/app.config.js';
+import type { SessionUser } from '../../../core/auth/auth.types.js';
+import type { UserRecord } from '../../../database/database.types.js';
+import { UsersService } from '../users.service.js';
 import { UserImagesService } from './user-images.service.js';
-import { UsersService } from './users.service.js';
 
 const BASE_URL = 'http://localhost:3000';
 const BUCKET_URL = 'http://localhost:9000/stack88';

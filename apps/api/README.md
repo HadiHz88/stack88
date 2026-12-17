@@ -42,7 +42,9 @@ src/
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
-    users/                 GET /v1/users/me and the profile image (see Profile images)
+    users/                 the user record and GET/PATCH /v1/users/me (see Users)
+      images/              the profile image routes (see Profile images)
+      admin/               listing, roles and bans, for admins only
   test/                    createTestApp / createInMemoryTestApp, shared test constants and sign-up helper
   app.e2e.spec.ts          cross-cutting HTTP behaviour (security headers, request id, CSRF)
   app.integration.spec.ts  the app against the compose.yaml services (pnpm test:integration)

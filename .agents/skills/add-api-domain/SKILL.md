@@ -60,6 +60,7 @@ export const postsContract = {
 Create small, single-responsibility files (ESM `.js` extensions on all relative imports; no barrel `index.ts`):
 
 - `<domain>.constants.ts`, `<domain>.types.ts`, `<domain>.utils.ts` (only as needed)
+- `<domain>.mapper.ts` — pure `to<Entity>()` functions that turn a row into the response a contract returns, returning `<entity>Schema.parse({...})` so a bad row fails loudly. Services and controllers call a mapper; they never map inline or in a private method. Give each mapper a colocated `*.mapper.spec.ts`.
 - `<domain>.service.ts` — injects `@InjectDrizzle() private readonly db: DrizzleDb` (from `../../database/database.types.js`) and any config slice via `ConfigModule.forFeature(fooConfig)` + `FooConfig` (never import `config/env.ts`).
 - `<domain>.controller.ts` — delegates all DB work to the service; never imports `database/` or `drizzle-orm`.
   - Auth decorators come from `../../core/auth/auth.decorators.js` (`Session`, `AllowAnonymous`) — never `@thallesp/nestjs-better-auth` or `better-auth`.
@@ -80,10 +81,14 @@ create(
 - `<domain>.module.ts` — registers controller & service.
 - Register `<Domain>Module` in `apps/api/src/app.module.ts`.
 
+A domain starts flat. Once a second use case brings its own controller, give each use case a folder beside the files they share (`users/images/`, `users/admin/`), each with its own controller, service, mapper and e2e spec, all still registered in the one `<Domain>Module`. Never split a domain into folders by layer (`controllers/`, `services/`) or into Nest sub-modules.
+
 ## 4. Tests
 
 - Unit test `<domain>.service.spec.ts` colocated beside the service, built with `Test.createTestingModule` (dependencies through `{ provide, useValue }`, e.g. `getDrizzleToken()` for the database).
 - End-to-end test `<domain>.e2e.spec.ts` beside it: `createInMemoryTestApp()` from `apps/api/src/test/` in `beforeAll` (return `api.close`), `signUp()` for the users it needs, then `api.adapter.inject({ method, url, headers, payload })` against the in-process PGlite DB (no Docker, no listening sockets).
+  - Send `WEB_JSON_HEADERS` (`apps/api/src/test/test.constants.ts`: JSON content type and a trusted web `origin`) plus the session `cookie`, as the web client does, so each request meets the same CORS, CSRF and Better Auth origin checks it meets in production.
+  - For an admin-only route, sign the user up, then set `role: 'admin'` on their row through `api.app.get<DrizzleDb>(getDrizzleToken())`, as `users/admin/users-admin.e2e.spec.ts` does. Each file signs up its own users; never rely on another test's.
 
 ## 5. Boundaries to respect
 

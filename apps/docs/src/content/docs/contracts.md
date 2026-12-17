@@ -49,7 +49,7 @@ global validation pipe checks them, and the response schema documents the endpoi
 @Get('me')
 @ApiOkResponse({ description: 'The session user.', standardSchema: usersContract.me.response })
 me(@Session() session: AuthSession): User {
-  return this.usersService.toResponse(session.user);
+  return toUser(session.user);
 }
 ```
 

@@ -1,14 +1,4 @@
-import { USER_IMAGE_FILE_NAME_PATTERN, USER_IMAGE_KEY_PREFIX } from './users.constants.js';
-
-export function toIsoString(value: Date | string): string {
-  const date = typeof value === 'string' ? new Date(value) : value;
-
-  if (Number.isNaN(date.getTime())) {
-    throw new TypeError(`Invalid date value: ${String(value)}`);
-  }
-
-  return date.toISOString();
-}
+import { USER_IMAGE_FILE_NAME_PATTERN, USER_IMAGE_KEY_PREFIX } from './user-images.constants.js';
 
 export function userImageKey(userId: string, fileName: string): string {
   return `${USER_IMAGE_KEY_PREFIX}/${userId}/${fileName}`;

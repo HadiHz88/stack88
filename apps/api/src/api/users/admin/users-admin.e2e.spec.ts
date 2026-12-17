@@ -10,12 +10,12 @@ import {
   type ManagedUserPage,
 } from '@stack88/schemas';
 
-import type { DrizzleDb } from '../../database/database.types.js';
-import { users } from '../../database/schema/users.js';
-import { createInMemoryTestApp } from '../../test/test-app.factory.js';
-import type { TestApp, TestUser } from '../../test/test-app.types.js';
-import { signUp } from '../../test/test-auth.utils.js';
-import { WEB_JSON_HEADERS } from '../../test/test.constants.js';
+import type { DrizzleDb } from '../../../database/database.types.js';
+import { users } from '../../../database/schema/users.js';
+import { createInMemoryTestApp } from '../../../test/test-app.factory.js';
+import type { TestApp, TestUser } from '../../../test/test-app.types.js';
+import { signUp } from '../../../test/test-auth.utils.js';
+import { WEB_JSON_HEADERS } from '../../../test/test.constants.js';
 
 const PASSWORD = 'super-secure-password';
 const people = {
@@ -25,7 +25,7 @@ const people = {
   linus: { name: 'Linus Torvalds', email: 'linus@example.com', password: PASSWORD },
 } satisfies Record<string, TestUser>;
 
-describe('Users administration and profile (e2e)', () => {
+describe('Users administration (e2e)', () => {
   let api: TestApp;
   const cookies: Partial<Record<keyof typeof people, string>> = {};
   const ids: Partial<Record<keyof typeof people, string>> = {};
@@ -161,16 +161,6 @@ describe('Users administration and profile (e2e)', () => {
     });
     expect(selfDemote.json()).toMatchObject({ errorCode: ERROR_CODES.CANNOT_MODIFY_SELF });
     expect((await list('?role=admin')).total).toBe(1);
-  });
-
-  it('renames the signed-in user, as /me and the session both report', async () => {
-    const renamed = await send('linus', 'PATCH', '/v1/users/me', {
-      payload: { name: '  Linus B. Torvalds ' },
-    });
-    expect(userSchema.parse(renamed.json()).name).toBe('Linus B. Torvalds');
-
-    const session = await send('linus', 'GET', '/api/auth/get-session');
-    expect(session.json()).toMatchObject({ user: { name: 'Linus B. Torvalds' } });
   });
 
   it('serves none of better-auth’s own user-management routes', async () => {

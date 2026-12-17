@@ -14,11 +14,11 @@ write notes, list them and delete them, in the web app and the mobile app, in th
 A note has a title and an optional body, and belongs to the user who wrote it. The API exposes
 three endpoints:
 
-| Method   | Path            | Does                                      |
-| -------- | --------------- | ----------------------------------------- |
-| `GET`    | `/v1/notes`     | lists the signed-in user's notes          |
-| `POST`   | `/v1/notes`     | creates a note from a title and a body    |
-| `DELETE` | `/v1/notes/:id` | deletes one of the user's notes by its id |
+| Method   | Path            | Does                                               |
+| -------- | --------------- | -------------------------------------------------- |
+| `GET`    | `/v1/notes`     | lists the signed-in user's notes, a page at a time |
+| `POST`   | `/v1/notes`     | creates a note from a title and a body             |
+| `DELETE` | `/v1/notes/:id` | deletes one of the user's notes by its id          |
 
 One Zod schema describes a note. The API validates requests with it, documents itself with it and
 shapes its responses with it. The web app validates its form with the same schema, and both clients
@@ -73,7 +73,7 @@ apps/
         notes.service.ts
         notes.service.spec.ts
         notes.types.ts
-        notes.utils.ts
+        notes.mapper.ts
   web/src/
     features/notes/
       api/
@@ -150,7 +150,7 @@ Files:
   create apps/api/src/api/notes/notes.service.ts
   create apps/api/src/api/notes/notes.service.spec.ts
   create apps/api/src/api/notes/notes.types.ts
-  create apps/api/src/api/notes/notes.utils.ts
+  create apps/api/src/api/notes/notes.mapper.ts
   create apps/api/src/database/schema/notes.ts
   update packages/schemas/src/index.ts
   update packages/contracts/src/index.ts
@@ -180,13 +180,19 @@ change.
 
 ### The shared schema
 
-`note.schema.ts` holds the Zod schema of a note as the API returns it, plus a schema for a list of
-notes:
+`note.schema.ts` holds the Zod schema of a note as the API returns it, plus the query and the
+response of a paged list of notes:
 
 ```ts title="packages/schemas/src/note.schema.ts"
 import { z } from 'zod';
 
-import { NOTE_NAME_MAX_LENGTH, NOTE_NAME_MIN_LENGTH } from './note.constants.js';
+import {
+  NOTE_DEFAULT_SORT,
+  NOTE_NAME_MAX_LENGTH,
+  NOTE_NAME_MIN_LENGTH,
+  NOTE_SORT_FIELDS,
+} from './note.constants.js';
+import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
 
 export const noteSchema = z.object({
   id: z.uuid(),
@@ -195,22 +201,36 @@ export const noteSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-export const noteListSchema = z.array(noteSchema);
+export const noteListQuerySchema = pageQuerySchema.extend({
+  sort: sortSchema(NOTE_SORT_FIELDS).default(NOTE_DEFAULT_SORT),
+});
+
+export const notePageSchema = pageSchema(noteSchema);
 ```
 
 The bounds live in `note.constants.ts`, so a form and the API reject the same input for the same
-reason. `note.types.ts` infers the `Note` type from the schema, and `note.schema.spec.ts` tests it.
-kit exports all of them from `packages/schemas/src/index.ts`, by name.
+reason. So do the fields a list may be sorted by, `NOTE_SORT_FIELDS`, and the default order,
+newest first.
+
+Every list in the API is paged the same way. `pageQuerySchema` reads `?page=&pageSize=&q=` from the
+query string, with pages from 1 and 20 notes to a page by default, and `sortSchema` adds a `sort`
+that accepts each field, or the field with a `-` in front for descending order. `pageSchema` wraps
+the answer as `{ items, total, page, pageSize }`. A sort key outside the list is a `400`, so
+nothing reaches SQL unchecked.
+
+`note.types.ts` infers the `Note`, `NoteListQuery` and `NotePage` types from the schemas, and
+`note.schema.spec.ts` tests them. kit exports all of them from `packages/schemas/src/index.ts`, by
+name.
 
 Every generated entity starts with a `name`. A note wants a `title` and a `body` instead; the
 [next page](/docs/tutorial/schema-and-contract/) makes that change.
 
 ### The contract
 
-`notes.contract.ts` pairs a method and a path with the schema of the response:
+`notes.contract.ts` pairs a method and a path with the schemas of the query and the response:
 
 ```ts title="packages/contracts/src/notes.contract.ts"
-import { noteListSchema } from '@stack88/schemas';
+import { noteListQuerySchema, notePageSchema } from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 
@@ -218,7 +238,8 @@ export const notesContract = {
   list: defineEndpoint({
     method: 'GET',
     path: '/v1/notes',
-    response: noteListSchema,
+    query: noteListQuerySchema,
+    response: notePageSchema,
   }),
 } as const;
 ```
@@ -251,11 +272,13 @@ generator look for tables.
 
 - `notes.module.ts` binds the controller and the service. kit adds `NotesModule` to the imports of
   `app.module.ts`.
-- `notes.controller.ts` serves `GET /v1/notes` and hands the contract's response schema to Swagger.
-- `notes.service.ts` reads the table through the injected Drizzle client.
+- `notes.controller.ts` serves `GET /v1/notes`, validates its query with the contract's query
+  schema, and hands the contract's response schema to Swagger.
+- `notes.service.ts` reads one page of the table through the injected Drizzle client, with the
+  helpers in `database/pagination.utils.ts`: the window, the order, the search and the envelope.
 - `notes.types.ts` infers the `NoteRow` type from the table.
-- `notes.utils.ts` turns a row into a response, through `noteSchema.parse`, so the API can never
-  send a shape the clients would reject.
+- `notes.mapper.ts` holds `toNote()`, which turns a row into a response through `noteSchema.parse`,
+  so the API can never send a shape the clients would reject.
 - `notes.service.spec.ts` tests the service against a fake database.
 
 The generated controller lists every note in the table, whoever wrote it. That is a fine skeleton

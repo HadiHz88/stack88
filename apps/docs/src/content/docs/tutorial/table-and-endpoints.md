@@ -95,12 +95,12 @@ export type NoteRow = typeof notes.$inferSelect;
 Update the mapper. It copies the fields a client may see, leaves `userId` out, and parses the result
 with the shared schema:
 
-```ts title="apps/api/src/api/notes/notes.utils.ts"
+```ts title="apps/api/src/api/notes/notes.mapper.ts"
 import { noteSchema, type Note } from '@stack88/schemas';
 
 import type { NoteRow } from './notes.types.js';
 
-export function toNoteResponse(row: NoteRow): Note {
+export function toNote(row: NoteRow): Note {
   return noteSchema.parse({
     id: row.id,
     title: row.title,
@@ -111,6 +111,9 @@ export function toNoteResponse(row: NoteRow): Note {
 }
 ```
 
+A mapper file holds only pure `to<Target>()` functions like this one. Mapping never happens inline
+in a service or a controller, so every response the domain sends goes through the same parse.
+
 ## The service
 
 The service owns every query. Each method takes the user's id first, so no code path can read or
@@ -119,26 +122,44 @@ delete another user's note:
 ```ts title="apps/api/src/api/notes/notes.service.ts"
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
-import type { CreateNoteInput, Note } from '@stack88/schemas';
+import type { CreateNoteInput, Note, NoteListQuery, NotePage } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
+import {
+  containsFilter,
+  orderBySort,
+  pageWindow,
+  toPage,
+} from '../../database/pagination.utils.js';
 import { notes } from '../../database/schema/notes.js';
-import { toNoteResponse } from './notes.utils.js';
+import { toNote } from './notes.mapper.js';
 
 @Injectable()
 export class NotesService {
   constructor(@InjectDrizzle() private readonly db: DrizzleDb) {}
 
-  async list(userId: string): Promise<Note[]> {
-    const rows = await this.db
-      .select()
-      .from(notes)
-      .where(eq(notes.userId, userId))
-      .orderBy(desc(notes.createdAt));
+  async list(userId: string, query: NoteListQuery): Promise<NotePage> {
+    const where = and(eq(notes.userId, userId), containsFilter(notes.title, query.q));
+    const sortColumns = { title: notes.title, createdAt: notes.createdAt };
+    const { limit, offset } = pageWindow(query);
+    const [rows, total] = await Promise.all([
+      this.db
+        .select()
+        .from(notes)
+        .where(where)
+        .orderBy(...orderBySort(query.sort, sortColumns, notes.id))
+        .limit(limit)
+        .offset(offset),
+      this.db.$count(notes, where),
+    ]);
 
-    return rows.map((row) => toNoteResponse(row));
+    return toPage(
+      rows.map((row) => toNote(row)),
+      total,
+      query,
+    );
   }
 
   async create(userId: string, input: CreateNoteInput): Promise<Note> {
@@ -151,7 +172,7 @@ export class NotesService {
       throw new Error('Insert into notes returned no row.');
     }
 
-    return toNoteResponse(row);
+    return toNote(row);
   }
 
   async remove(userId: string, id: string): Promise<Note> {
@@ -164,10 +185,21 @@ export class NotesService {
       throw new NotFoundException();
     }
 
-    return toNoteResponse(row);
+    return toNote(row);
   }
 }
 ```
+
+### One page at a time
+
+`list` keeps the paging kit wrote and adds the owner to the filter. `and()` drops the search when
+`q` is empty, so the same `where` serves the page and the count. `pageWindow` turns the page into a
+`limit` and an `offset`, and `orderBySort` maps the sort key onto the columns in `sortColumns`,
+then orders by `notes.id` last, so two notes written in the same instant keep their places from
+one page to the next. `toPage` wraps the rows and the total as `{ items, total, page, pageSize }`.
+A page past the end is an empty `items` with the real `total`, not a `404`.
+
+To sort by another column, add it to both `NOTE_SORT_FIELDS` and `sortColumns`.
 
 ### Not found, not forbidden
 
@@ -180,8 +212,8 @@ request's `Accept-Language`.
 
 ### Update the service test
 
-The generated test fakes `select().from()`. The service now chains `.where().orderBy()`, and
-`remove` has a branch worth covering:
+The generated test already fakes the paged select and the count. Give its rows a title, a body and
+an owner, pass the user's id, and cover the branch in `remove`:
 
 ```ts title="apps/api/src/api/notes/notes.service.spec.ts"
 import { NotFoundException } from '@nestjs/common';
@@ -203,10 +235,25 @@ const row = {
 };
 
 async function createService(rows: (typeof row)[]): Promise<NotesService> {
-  const returning = () => Promise.resolve(rows);
+  const select = {
+    from() {
+      return this;
+    },
+    where() {
+      return this;
+    },
+    orderBy() {
+      return this;
+    },
+    limit() {
+      return this;
+    },
+    offset: () => Promise.resolve(rows),
+  };
   const db = {
-    select: () => ({ from: () => ({ where: () => ({ orderBy: () => Promise.resolve(rows) }) }) }),
-    delete: () => ({ where: () => ({ returning }) }),
+    select: () => select,
+    $count: () => Promise.resolve(rows.length),
+    delete: () => ({ where: () => ({ returning: () => Promise.resolve(rows) }) }),
   };
   const moduleRef = await Test.createTestingModule({
     providers: [NotesService, { provide: getDrizzleToken(), useValue: db }],
@@ -216,18 +263,24 @@ async function createService(rows: (typeof row)[]): Promise<NotesService> {
 }
 
 describe('NotesService', () => {
-  it('returns rows in the shape of the shared schema', async () => {
+  it('returns a page of rows in the shape of the shared schema', async () => {
     const service = await createService([row]);
+    const query = { page: 1, pageSize: 20, sort: '-createdAt' } as const;
 
-    await expect(service.list(userId)).resolves.toEqual([
-      {
-        id: row.id,
-        title: 'Groceries',
-        body: 'Eggs, flour, milk.',
-        createdAt: '2026-08-25T10:00:00.000Z',
-        updatedAt: '2026-08-25T11:30:00.000Z',
-      },
-    ]);
+    await expect(service.list(userId, query)).resolves.toEqual({
+      items: [
+        {
+          id: row.id,
+          title: 'Groceries',
+          body: 'Eggs, flour, milk.',
+          createdAt: '2026-08-25T10:00:00.000Z',
+          updatedAt: '2026-08-25T11:30:00.000Z',
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    });
   });
 
   it('throws NotFoundException when no note of the user matches', async () => {
@@ -248,7 +301,7 @@ The controller reads the session, hands the contract's schemas to Nest, and dele
 never imports `database/` or `drizzle-orm`; the boundary check fails if it does.
 
 ```ts title="apps/api/src/api/notes/notes.controller.ts"
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiCreatedResponse,
@@ -259,7 +312,7 @@ import {
 } from '@nestjs/swagger';
 
 import { notesContract } from '@stack88/contracts';
-import type { CreateNoteInput, Note, NoteParams } from '@stack88/schemas';
+import type { CreateNoteInput, Note, NoteListQuery, NotePage, NoteParams } from '@stack88/schemas';
 
 import { Session } from '../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../core/auth/auth.types.js';
@@ -274,11 +327,14 @@ export class NotesController {
   @Get()
   @ApiOperation({ summary: 'List your notes' })
   @ApiOkResponse({
-    description: 'Your notes, newest first.',
+    description: 'One page of your notes, newest first unless sorted otherwise.',
     standardSchema: notesContract.list.response,
   })
-  list(@Session() session: AuthSession): Promise<Note[]> {
-    return this.notesService.list(session.user.id);
+  list(
+    @Session() session: AuthSession,
+    @Query({ schema: notesContract.list.query }) query: NoteListQuery,
+  ): Promise<NotePage> {
+    return this.notesService.list(session.user.id, query);
   }
 
   @Post()
@@ -312,11 +368,11 @@ export class NotesController {
 
 ### The schema goes on the parameter
 
-`@Body({ schema })` and `@Param({ schema })` are Nest 12's own options. The global validation pipe
-in `core/pipes` reads the schema to validate the input, and `@nestjs/swagger` reads the same
-metadata to document it. There is no hand-written pipe and no DTO class to keep in step with the
-schema. A request that fails validation gets a `400` with the `VALIDATION_FAILED` error code and
-one translated message per field.
+`@Body({ schema })`, `@Param({ schema })` and `@Query({ schema })` are Nest 12's own options. The
+global validation pipe in `core/pipes` reads the schema to validate the input, and
+`@nestjs/swagger` reads the same metadata to document it. There is no hand-written pipe and no DTO
+class to keep in step with the schema. A request that fails validation gets a `400` with the
+`VALIDATION_FAILED` error code and one translated message per field.
 
 ### Authentication is the default
 
