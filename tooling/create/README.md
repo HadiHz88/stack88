@@ -75,7 +75,9 @@ commits that only touch `apps/docs` (`exclude-paths`), since the scaffolder remo
 site still deploys from `master`, but its changes move neither the version nor the changelog.
 Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads, creates
 the GitHub Release with the same notes, and publishes this package through npm trusted publishing
-with provenance, with no npm token in the repository.
+with provenance, with no npm token in the repository. The install, checks and `pnpm pack` run in
+one job and hand the tarball to the publish job, the only one allowed to mint the OIDC token, so no
+dependency's install script ever runs next to it.
 
 Squash merges make the pull request title the commit release-please reads, which is why
 `pr-title.yml` checks it. Pull requests opened with the workflow's token do not start other
