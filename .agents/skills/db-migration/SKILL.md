@@ -1,6 +1,6 @@
 ---
 name: db-migration
-description: Add or modify Drizzle PostgreSQL tables, relations, and SQL migrations in apps/api, including Better Auth schema regeneration and PGlite e2e verification. Use when changing database tables, columns, indexes, or migrations.
+description: Add or modify Drizzle PostgreSQL tables, relations, and SQL migrations in apps/api, including porting Better Auth schema changes from its generated reference and PGlite e2e verification. Use when changing database tables, columns, indexes, or migrations.
 ---
 
 # Database Schema & Migration Workflow
@@ -32,13 +32,40 @@ export const posts = pgTable('posts', {
 - Re-export the table explicitly from `apps/api/src/database/schema/index.ts` (no `export *`).
 - If you need relational queries, add relations in `apps/api/src/database/relations.ts`.
 
-### Better Auth schema changes only
+### Better Auth schema changes
 
-If you added/changed a Better Auth plugin in `apps/api/src/lib/better-auth/`, regenerate the generated schema first (never hand-edit `.auth.generated.ts`):
+Do this after adding or changing a Better Auth plugin or option in
+`apps/api/src/lib/better-auth/better-auth.options.ts`, or after upgrading `better-auth`.
+`drizzle.config.ts` reads only `src/database/schema/index.ts`, which re-exports the hand-written
+`schema/auth.ts` and `schema/users.ts`. The CLI output is a reference to diff against, nothing reads
+it, so `db:generate` sees no change until you port it by hand.
 
-```bash
-pnpm --filter @stack88/api run auth:generate
-```
+1. Write Better Auth's view of the schema (gitignored, never edited, never imported):
+
+   ```bash
+   pnpm --filter @stack88/api run auth:generate
+   ```
+
+   This writes `apps/api/src/database/schema/.auth.generated.ts` from
+   `src/lib/better-auth/better-auth.generator.ts`, a database-less copy of the real options.
+
+2. Diff it against `schema/auth.ts` (sessions, accounts, verifications, two-factor, passkeys) and
+   `schema/users.ts` (the plugin columns on `users`, such as `twoFactorEnabled`). Port every new
+   table, column and index into those files in the house style, not the generated one:
+   - ids are `uuidPrimaryKey()` and `createdAt`/`updatedAt` are `...timestamps()` from
+     `./columns.js`;
+   - every `timestamp(...)` takes `{ withTimezone: true }`;
+   - a `user_id` foreign key is `uuid(...)` with `.references(() => users.id, { onDelete: 'cascade' })`
+     and an index named `<table>_user_id_idx`;
+   - relations go in the `authRelations` `defineRelationsPart(...)` block at the bottom of
+     `schema/auth.ts` (add a new table to its table map too), not the generated `relations()`
+     calls.
+
+3. Export a new table explicitly from `schema/index.ts`. Leave `role`, `banned`, `banReason` and
+   `banExpires` on `users` alone: the users module owns them, the `admin()` plugin only reads them.
+
+4. Continue with step 2 below. The e2e suite then runs Better Auth against the migrated tables, so
+   a column you missed fails `core/auth/auth.e2e.spec.ts`.
 
 ## 2. Generate the SQL migration
 
