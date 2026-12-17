@@ -10,7 +10,6 @@ export const betterAuthConfig = registerAs('betterAuth', () => ({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.API_PUBLIC_URL,
   trustedOrigins: env.TRUSTED_ORIGINS,
-  trustedProxies: env.TRUSTED_PROXIES,
   methods: env.AUTH_METHODS,
   emailVerification: env.AUTH_EMAIL_VERIFICATION,
   passkey: {

@@ -53,7 +53,6 @@ export type BetterAuthFactoryOptions = {
   secret: string;
   baseURL: string;
   trustedOrigins: readonly string[];
-  trustedProxies?: readonly string[];
   methods: readonly AuthMethod[];
   emailVerification: EmailVerificationMode;
   passkey: PasskeyFactoryOptions;

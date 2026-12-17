@@ -1,9 +1,13 @@
 import { createHmac } from 'node:crypto';
+import { getDrizzleToken } from '@nestjs/drizzle';
 import { Mailer, type MailSendOptions } from '@nestjs/mail';
+import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { userSchema } from '@stack88/schemas';
 
+import type { DrizzleDb } from '../../database/database.types.js';
+import { sessions } from '../../database/schema/index.js';
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp, TestUser } from '../../test/test-app.types.js';
 import { sessionCookie, signUp } from '../../test/test-auth.utils.js';
@@ -77,6 +81,46 @@ describe('Auth (e2e)', () => {
 
     const magicLink = await post('/api/auth/sign-in/magic-link', { email: ada.email });
     expect(magicLink.statusCode).toBe(404);
+  });
+
+  it('records the address the connection came from, not one the client claims', async () => {
+    const signIn = await post(
+      '/api/auth/sign-in/email',
+      { email: ada.email, password: ada.password },
+      { 'x-forwarded-for': '203.0.113.9', 'x-auth-client-ip': '198.51.100.7' },
+    );
+    const { token } = signIn.json<{ token: string }>();
+
+    const db = api.app.get<DrizzleDb>(getDrizzleToken());
+    const [session] = await db
+      .select({ ipAddress: sessions.ipAddress })
+      .from(sessions)
+      .where(eq(sessions.token, token));
+
+    expect(signIn.statusCode).toBe(200);
+    expect(session?.ipAddress).toBe('127.0.0.1');
+  });
+
+  it('keeps every new name within what the user schema accepts', async () => {
+    const blank = await post('/api/auth/sign-up/email', {
+      name: '   ',
+      email: 'blank-name@example.com',
+      password: 'orbital-mechanics-password',
+    });
+    const long = await post('/api/auth/sign-up/email', {
+      name: 'a'.repeat(121),
+      email: 'long-name@example.com',
+      password: 'fortran-routines-password',
+    });
+    const me = await api.adapter.inject({
+      method: 'GET',
+      url: '/v1/users/me',
+      headers: { cookie: sessionCookie(blank.headers['set-cookie']) },
+    });
+
+    expect(blank.statusCode).toBe(200);
+    expect(userSchema.parse(me.json()).name).toBe('blank-name');
+    expect(long.statusCode).toBe(400);
   });
 
   it('signs the mobile app in from its trusted URL scheme', async () => {

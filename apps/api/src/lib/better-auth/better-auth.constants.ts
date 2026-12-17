@@ -37,9 +37,7 @@ export const AUTH_METHOD_PATHS = {
 // The users module owns the user record, so better-auth's own route for changing it stays closed.
 export const AUTH_UPDATE_USER_PATH = '/update-user';
 
-// Better Auth validates proxy entries as IP/CIDR only; expand NodeAdapter keywords.
-export const PROXY_KEYWORDS: Record<string, readonly string[]> = {
-  loopback: ['127.0.0.1/8', '::1/128'],
-  linklocal: ['169.254.0.0/16', 'fe80::/10'],
-  uniquelocal: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'],
-};
+// The only header Better Auth reads a client IP from. Better Auth sees headers, never the socket,
+// and on its own believes a single-value X-Forwarded-For a client wrote itself; core/auth sets this
+// header from the NodeAdapter's req.ip, which applies TRUSTED_PROXIES.
+export const AUTH_CLIENT_IP_HEADER = 'x-auth-client-ip';

@@ -23,6 +23,7 @@ import {
   ApiProduces,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 import { usersContract } from '@stack88/contracts';
 import {
@@ -36,6 +37,7 @@ import {
 import { AllowAnonymous, Session } from '../../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../../core/auth/auth.types.js';
 import { toUser } from '../users.mapper.js';
+import { USER_IMAGE_THROTTLE } from './user-images.constants.js';
 import { userImageParamsSchema } from './user-images.schema.js';
 import { UserImagesService } from './user-images.service.js';
 import type { UserImageParams } from './user-images.types.js';
@@ -90,6 +92,7 @@ export class UserImagesController {
   // desktop app's bearer token.
   @Get(':userId/image/:fileName')
   @AllowAnonymous()
+  @Throttle({ default: USER_IMAGE_THROTTLE })
   @ApiOperation({ summary: 'A profile image' })
   @ApiProduces(...USER_IMAGE_CONTENT_TYPES)
   @ApiOkResponse({ description: 'The image file.' })
