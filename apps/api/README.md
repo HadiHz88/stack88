@@ -67,6 +67,8 @@ The `api-*` rules in the root `.dependency-cruiser.js` enforce the architecture:
   does not import `database/`.
 - Only `config/`, `lib/observe/` and `main.ts` import `config/env.ts`; everything else reads a config
   slice.
+- A domain never imports `better-auth.config.ts`, which carries `BETTER_AUTH_SECRET`; it reads a
+  narrow slice such as `auth-methods.config.ts`.
 - Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`).
 - `core/auth` reaches Redis through `core/cache`, never `@keyv/redis` or `storage.config.ts`.
 
@@ -104,7 +106,7 @@ pnpm --filter @stack88/api dev
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `NODE_ENV`                | `development` \| `test` \| `production`, defaults to `development`           |
 | `PORT`                    | defaults to `3000`                                                           |
-| `API_PUBLIC_URL`          | public origin of this API: auth callbacks and profile image URLs             |
+| `API_PUBLIC_URL`          | public origin of this API, no path: auth callbacks and profile image URLs    |
 | `DATABASE_URL`            | Postgres connection string                                                   |
 | `BETTER_AUTH_SECRET`      | at least 32 characters (`openssl rand -base64 32`)                           |
 | `TRUSTED_ORIGINS`         | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
@@ -156,7 +158,9 @@ pnpm --filter @stack88/api dev
   Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
   `Authorization: Bearer`), and
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
-  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Every route is private by
+  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Those emails go out after the
+  reply, through `AuthBackgroundTasksService` (`core/auth`), so a known address answers as fast as
+  an unknown one; a shutdown waits for the ones still queued. Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
 - **Object storage is S3 everywhere:** `S3Disk` presigns uploads and downloads against
   `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
@@ -410,7 +414,8 @@ environment for every project, so specs never write `process.env`.
   migration, the memory cache and `InMemoryDisk`, requests through `NodeAdapter.inject()`. No
   Docker, no network, a few seconds per file; this is where most API behaviour is tested. A file
   signs up its own users with `signUp()`, and returns `api.close` from `beforeAll` so a failed
-  start reports its own error rather than one from the teardown.
+  start reports its own error rather than one from the teardown. Auth emails leave after the
+  response, so `await api.settle()` before reading a spied `Mailer.send`.
 - **`integration`** (`pnpm test:integration`): `*.integration.spec.ts`, which boots `AppModule`
   against the Postgres, Redis (`CACHE_PROVIDER=redis`) and RustFS that `pnpm services:up` starts.
   It migrates a database of its own, `stack88_integration`, and drops it afterwards, so it leaves
