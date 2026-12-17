@@ -42,6 +42,14 @@ export type CallEndpointOptions<T extends EndpointContract> = {
   ([EndpointQuery<T>] extends [never] ? { query?: never } : { query?: EndpointQuery<T> }) &
   ([EndpointParams<T>] extends [never] ? { params?: never } : { params: EndpointParams<T> });
 
+// The options become a required argument once the endpoint declares a body or path params, so
+// leaving them out fails to compile instead of sending an empty request.
+export type CallEndpointArgs<T extends EndpointContract, TExtra = unknown> = [
+  EndpointBody<T> | EndpointParams<T>,
+] extends [never]
+  ? [options?: CallEndpointOptions<T> & TExtra]
+  : [options: CallEndpointOptions<T> & TExtra];
+
 export type ApiClient = {
   apiFetch: <TSchema extends z.ZodType>(
     path: string,
@@ -49,6 +57,6 @@ export type ApiClient = {
   ) => Promise<z.infer<TSchema>>;
   callEndpoint: <T extends EndpointContract>(
     endpoint: T,
-    options?: CallEndpointOptions<T>,
+    ...args: CallEndpointArgs<T>
   ) => Promise<EndpointResponse<T>>;
 };

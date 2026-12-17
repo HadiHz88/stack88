@@ -23,7 +23,9 @@ export const usersContract = {
   `@ApiOkResponse({ standardSchema: ... })`.
 - **`apps/web` and `apps/mobile`** import `createApiClient` and `ApiError` from
   `@stack88/contracts/client` and call `callEndpoint(usersContract.me)` to infer the method,
-  path, inputs, and parsed response type from the same object.
+  path, inputs, and parsed response type from the same object. The options argument is required
+  once the endpoint declares a `body` or `params` (`callEndpoint(usersContract.ban, { body })`),
+  and a wrapper that adds its own options types them with `CallEndpointArgs<T, Extra>`.
 
 `ApiError` carries the envelope the API sends. Branch on `errorCode` (stable, from `ERROR_CODES`)
 and show `message` as is: the API writes it in the `Accept-Language` the client sent, which

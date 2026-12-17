@@ -9,12 +9,7 @@ import {
 } from './api-client.utils.js';
 import { API_ERROR_NAMES } from './api.constants.js';
 import { ApiError } from './api.error.js';
-import type {
-  ApiClient,
-  ApiClientConfig,
-  ApiFetchOptions,
-  CallEndpointOptions,
-} from './api.types.js';
+import type { ApiClient, ApiClientConfig, ApiFetchOptions, CallEndpointArgs } from './api.types.js';
 
 export function createApiClient(config: ApiClientConfig): ApiClient {
   async function apiFetch<TSchema extends z.ZodType>(
@@ -53,7 +48,7 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
 
   function callEndpoint<T extends EndpointContract>(
     endpoint: T,
-    options?: CallEndpointOptions<T>,
+    ...[options]: CallEndpointArgs<T>
   ): Promise<EndpointResponse<T>> {
     const { path, fetchOptions } = resolveEndpointCall(endpoint, options);
     return apiFetch(path, fetchOptions);
