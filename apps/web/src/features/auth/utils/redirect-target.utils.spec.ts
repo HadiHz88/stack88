@@ -28,5 +28,11 @@ describe('parseRedirectTarget', () => {
     expect(parseRedirectTarget('/sign-up')).toEqual(HOME);
     expect(parseRedirectTarget('/forgot-password')).toEqual(HOME);
     expect(parseRedirectTarget('/reset-password?token=abc')).toEqual(HOME);
+    expect(parseRedirectTarget('/verify-email?email=ada%40example.com')).toEqual(HOME);
+    expect(parseRedirectTarget('/sign-in/two-factor')).toEqual(HOME);
+  });
+
+  it('keeps a page whose name only starts like an auth route', () => {
+    expect(parseRedirectTarget('/sign-inbox')).toEqual({ pathname: '/sign-inbox', search: {} });
   });
 });

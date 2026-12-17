@@ -42,6 +42,14 @@ function resolveTheme(mode: ThemeMode): ResolvedTheme {
   return window.matchMedia(THEME_DARK_MEDIA_QUERY).matches ? 'dark' : 'light';
 }
 
+export function watchSystemTheme(onChange: () => void): void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return;
+  }
+
+  window.matchMedia(THEME_DARK_MEDIA_QUERY).addEventListener('change', onChange);
+}
+
 export function applyTheme(mode: ThemeMode): void {
   if (typeof document === 'undefined') {
     return;

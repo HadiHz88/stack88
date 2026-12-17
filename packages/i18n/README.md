@@ -10,7 +10,7 @@ locales/
   en/
     common.json   shared UI chrome, labels, and generic errors
     auth.json     sign-in, sign-up, password reset, and signed-in copy
-    users.json    the profile form and the admin users screen
+    users.json    the user record: profile, profile image, roles and the admin users screen
     emails.json   transactional email copy (single-brace `{var}` placeholders)
     errors.json   API error messages: `codes.<ERROR_CODE>` and `validation.<zod issue code>`
   fr/ ar/         the same five files

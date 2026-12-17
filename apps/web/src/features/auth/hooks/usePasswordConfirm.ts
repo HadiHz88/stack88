@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { PASSWORD_CONFIRM_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { passwordConfirmFormSchema } from '$/features/auth/model/auth.schema';
 import {
@@ -41,7 +41,7 @@ export function usePasswordConfirm<TResult>({ confirm, onConfirmed }: Options<TR
     },
   });
 
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
 
   return {
     register: form.register,

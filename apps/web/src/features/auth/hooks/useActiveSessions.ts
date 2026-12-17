@@ -6,10 +6,9 @@ import { toast } from '@stack88/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useSession } from '$/features/auth/hooks/useSession';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
 import { sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { authErrorMessage, throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useActiveSessions() {
@@ -23,9 +22,7 @@ export function useActiveSessions() {
   const revokeMutation = useMutation({
     mutationFn: async (token: string) => {
       const { error } = await authClient.revokeSession({ token });
-      if (error) {
-        throw new AuthRequestError(error);
-      }
+      throwIfAuthError(error);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.SESSIONS });
@@ -36,9 +33,7 @@ export function useActiveSessions() {
   const revokeOthersMutation = useMutation({
     mutationFn: async () => {
       const { error } = await authClient.revokeOtherSessions();
-      if (error) {
-        throw new AuthRequestError(error);
-      }
+      throwIfAuthError(error);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.SESSIONS });

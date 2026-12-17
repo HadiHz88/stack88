@@ -4,25 +4,15 @@ import { Button, Callout, Checkbox, Text } from '@stack88/ui';
 
 import { OneTimeCodeField } from '$/features/auth/components/OneTimeCodeField';
 import { useTwoFactorChallenge } from '$/features/auth/hooks/useTwoFactorChallenge';
-import type { TwoFactorMethod } from '$/features/auth/model/auth.types';
+import {
+  TWO_FACTOR_METHOD_SUBTITLES,
+  TWO_FACTOR_METHOD_SWITCHES,
+  TWO_FACTOR_METHODS,
+} from '$/features/auth/model/two-factor.constants';
 
 type Props = {
   redirect: string | undefined;
 };
-
-const METHOD_SUBTITLES = {
-  totp: 'twoFactor.totpSubtitle',
-  otp: 'twoFactor.otpSubtitle',
-  backup: 'twoFactor.backupSubtitle',
-} as const satisfies Record<TwoFactorMethod, string>;
-
-const METHOD_SWITCHES = {
-  totp: 'twoFactor.useTotp',
-  otp: 'twoFactor.useOtp',
-  backup: 'twoFactor.useBackup',
-} as const satisfies Record<TwoFactorMethod, string>;
-
-const METHODS = ['totp', 'otp', 'backup'] as const satisfies readonly TwoFactorMethod[];
 
 export function TwoFactorChallengeForm({ redirect }: Props) {
   const { t } = useTranslation('auth');
@@ -31,7 +21,7 @@ export function TwoFactorChallengeForm({ redirect }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <Text tone="muted" variant="body">
-        {t(METHOD_SUBTITLES[vm.method])}
+        {t(TWO_FACTOR_METHOD_SUBTITLES[vm.method])}
       </Text>
 
       <form
@@ -65,9 +55,9 @@ export function TwoFactorChallengeForm({ redirect }: Props) {
             {t('code.resend')}
           </Button>
         ) : null}
-        {METHODS.filter((method) => method !== vm.method).map((method) => (
+        {TWO_FACTOR_METHODS.filter((method) => method !== vm.method).map((method) => (
           <Button key={method} onClick={() => vm.chooseMethod(method)} size="sm" variant="ghost">
-            {t(METHOD_SWITCHES[method])}
+            {t(TWO_FACTOR_METHOD_SWITCHES[method])}
           </Button>
         ))}
       </div>

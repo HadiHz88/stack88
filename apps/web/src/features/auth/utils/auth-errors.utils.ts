@@ -22,7 +22,9 @@ function isKnownCode(code: unknown): code is keyof typeof AUTH_ERROR_KEYS {
   return typeof code === 'string' && Object.hasOwn(AUTH_ERROR_KEYS, code);
 }
 
-export function throwIfAuthError(error: AuthErrorPayload | null | undefined): void {
+export function throwIfAuthError(
+  error: AuthErrorPayload | null | undefined,
+): asserts error is null | undefined {
   if (error) {
     throw new AuthRequestError(error);
   }
@@ -53,17 +55,19 @@ export function authErrorField<TField extends string>(
   return typeof code === 'string' && Object.hasOwn(fields, code) ? fields[code] : undefined;
 }
 
-export function authErrorMessage(error: unknown, locale?: Locale): string {
-  if (error instanceof TypeError) {
-    return i18n.t('errors.network', { lng: locale });
-  }
+function isNetworkFailure(error: unknown): boolean {
+  return (
+    error instanceof TypeError ||
+    readErrorProperty(error, 'status') === 0 ||
+    readErrorProperty(error, 'statusText') === AUTH_FETCH_ERROR_TEXT
+  );
+}
 
+export function authErrorMessage(error: unknown, locale?: Locale): string {
   const status = readErrorProperty(error, 'status');
-  const statusText = readErrorProperty(error, 'statusText');
-  const message = readErrorProperty(error, 'message');
   const key = authErrorKey(error);
 
-  if (status === 0 || statusText === AUTH_FETCH_ERROR_TEXT) {
+  if (isNetworkFailure(error)) {
     return i18n.t('errors.network', { lng: locale });
   }
 
@@ -79,8 +83,11 @@ export function authErrorMessage(error: unknown, locale?: Locale): string {
     return i18n.t('errors.serviceUnavailable', { lng: locale });
   }
 
-  if (typeof message === 'string' && message.trim().length > 0) {
-    return message;
+  // better-auth's own text, for a code with no copy yet. Other errors carry developer text.
+  const serverMessage = error instanceof AuthRequestError ? error.serverMessage?.trim() : undefined;
+
+  if (serverMessage !== undefined && serverMessage.length > 0) {
+    return serverMessage;
   }
 
   return i18n.t('errors.unexpected', { lng: locale });
