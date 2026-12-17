@@ -24,7 +24,9 @@ tooling/create  `create-stack88`, the npm scaffolder; removed from the projects 
 ## Where code goes
 
 **`apps/api/src`** — `api/<domain>/` one folder per domain, split by responsibility with the role in
-the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …); `core/` framework
+the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …). A domain starts flat;
+once a second use case brings its own controller, each use case gets a folder (`users/images/`,
+`users/admin/`) beside the files they share, still under one Nest module per domain; `core/` framework
 concerns and Nest module bindings with no domain knowledge (`auth/`, `cache/`, `http/`, `i18n/`,
 `mail/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
 integrations, one folder per SDK (`better-auth/`, `observe/`, `swagger/`); `database/`
@@ -74,6 +76,8 @@ helpers, and classes into one file — extract them into sibling role-suffixed f
 - **`*.options.ts`** — Nest `forRootAsync`/`registerAsync` option builders and SDK/client option
   bags.
 - **`*.utils.ts`** — pure, stateless helper functions (or dedicated static helper classes).
+- **`*.mapper.ts`** — pure `to<Target>()` functions that turn a record into the response a contract
+  returns, parsed by the shared schema. Mapping never lives in a service or controller method.
 - **`*.error.ts`** — custom `Error` class (one class per file).
 - **`*.factory.ts`** — `create*()` factories only (never eager side-effect modules or imperative
   bootstraps — those use `*.setup.ts`).

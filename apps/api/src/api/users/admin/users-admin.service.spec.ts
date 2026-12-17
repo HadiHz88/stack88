@@ -3,8 +3,8 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AuthSessionsService } from '../../core/auth/auth-sessions.service.js';
-import type { UserRecord } from '../../database/database.types.js';
+import { AuthSessionsService } from '../../../core/auth/auth-sessions.service.js';
+import type { UserRecord } from '../../../database/database.types.js';
 import { UsersAdminService } from './users-admin.service.js';
 
 const ACTOR_ID = '0b8e8a0e-4f3a-4c1e-9a52-3f0d2b7c9e11';

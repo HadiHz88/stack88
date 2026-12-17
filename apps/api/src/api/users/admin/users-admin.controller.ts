@@ -18,10 +18,9 @@ import {
   type UsersSelection,
 } from '@stack88/schemas';
 
-import { Roles, Session } from '../../core/auth/auth.decorators.js';
-import type { AuthSession } from '../../core/auth/auth.types.js';
+import { Roles, Session } from '../../../core/auth/auth.decorators.js';
+import type { AuthSession } from '../../../core/auth/auth.types.js';
 import { UsersAdminService } from './users-admin.service.js';
-import { UsersService } from './users.service.js';
 
 @Controller('users')
 @Roles([ADMIN_ROLE])
@@ -29,10 +28,7 @@ import { UsersService } from './users.service.js';
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
 @ApiForbiddenResponse({ description: 'The signed-in user is not an admin.' })
 export class UsersAdminController {
-  constructor(
-    private readonly usersService: UsersService,
-    private readonly usersAdmin: UsersAdminService,
-  ) {}
+  constructor(private readonly usersAdmin: UsersAdminService) {}
 
   @Get()
   @ApiOperation({ summary: 'List users (admins only)' })
@@ -40,7 +36,7 @@ export class UsersAdminController {
   list(
     @Query({ schema: usersContract.list.query }) query: ManagedUserListQuery,
   ): Promise<ManagedUserPage> {
-    return this.usersService.list(query);
+    return this.usersAdmin.list(query);
   }
 
   @Put('role')

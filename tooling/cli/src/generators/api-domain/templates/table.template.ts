@@ -20,12 +20,12 @@ export type ${entity.pascal}Row = typeof ${domain.camel}.$inferSelect;
 `;
 }
 
-export function rowUtilsTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function rowMapperTemplate({ scope, domain, entity }: ApiDomainNames): string {
   return `import { ${entity.camel}Schema, type ${entity.pascal} } from '${scope}/schemas';
 
 import type { ${entity.pascal}Row } from './${domain.kebab}.types.js';
 
-export function to${entity.pascal}Response(row: ${entity.pascal}Row): ${entity.pascal} {
+export function to${entity.pascal}(row: ${entity.pascal}Row): ${entity.pascal} {
   return ${entity.camel}Schema.parse({
     id: row.id,
     name: row.name,
@@ -50,7 +50,7 @@ import {
   toPage,
 } from '../../database/pagination.utils.js';
 import { ${domain.camel} } from '../../database/schema/${domain.kebab}.js';
-import { to${entity.pascal}Response } from './${domain.kebab}.utils.js';
+import { to${entity.pascal} } from './${domain.kebab}.mapper.js';
 
 @Injectable()
 export class ${domain.pascal}Service {
@@ -72,7 +72,7 @@ export class ${domain.pascal}Service {
     ]);
 
     return toPage(
-      rows.map((row) => to${entity.pascal}Response(row)),
+      rows.map((row) => to${entity.pascal}(row)),
       total,
       query,
     );

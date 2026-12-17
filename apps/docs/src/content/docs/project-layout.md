@@ -79,7 +79,8 @@ never imports `features/`.
 ## File names say what a file holds
 
 Each file has one job, named by its suffix: `user.schema.ts` holds Zod schemas, `user.constants.ts`
-constants, `user.types.ts` types, `user.utils.ts` pure functions. React components and Astro pages
+constants, `user.types.ts` types, `user.utils.ts` pure functions, `user.mapper.ts` the functions
+that turn a record into a response. React components and Astro pages
 take one file each, named in PascalCase.
 
 ```tree
@@ -87,6 +88,7 @@ user.constants.ts   UPPER_SNAKE_CASE values, `as const`
 user.schema.ts      Zod schemas, with bounds from `user.constants.ts`
 user.types.ts       types only, no runtime imports
 user.utils.ts       pure, stateless helpers
+user.mapper.ts      toUser(): a record to the response a contract returns
 users.service.ts    a Nest service
 useSignIn.ts        one hook
 ```
