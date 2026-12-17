@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { authConfigSchema } from '@stack88/schemas';
 
-import { betterAuthConfig } from '../../config/configs/better-auth.config.js';
+import { authMethodsConfig } from '../../config/configs/auth-methods.config.js';
 import { AuthConfigService } from './auth-config.service.js';
 
 describe('AuthConfigService', () => {
@@ -14,12 +14,8 @@ describe('AuthConfigService', () => {
       providers: [
         AuthConfigService,
         {
-          provide: betterAuthConfig.KEY,
-          useValue: {
-            methods: ['magic-link', 'passkey'],
-            emailVerification: 'off',
-            secret: 'never-sent-to-clients-never-sent-to-clients',
-          },
+          provide: authMethodsConfig.KEY,
+          useValue: { methods: ['magic-link', 'passkey'], emailVerification: 'off' },
         },
       ],
     }).compile();
@@ -27,7 +23,7 @@ describe('AuthConfigService', () => {
     service = moduleRef.get(AuthConfigService);
   });
 
-  it('exposes the methods and verification mode, and nothing else', () => {
+  it('exposes the methods and verification mode', () => {
     const current = service.current();
 
     expect(current).toEqual({ methods: ['magic-link', 'passkey'], emailVerification: 'off' });

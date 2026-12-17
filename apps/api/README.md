@@ -67,6 +67,8 @@ The `api-*` rules in the root `.dependency-cruiser.js` enforce the architecture:
   does not import `database/`.
 - Only `config/`, `lib/observe/` and `main.ts` import `config/env.ts`; everything else reads a config
   slice.
+- A domain never imports `better-auth.config.ts`, which carries `BETTER_AUTH_SECRET`; it reads a
+  narrow slice such as `auth-methods.config.ts`.
 - Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`).
 - `core/auth` reaches Redis through `core/cache`, never `@keyv/redis` or `storage.config.ts`.
 
