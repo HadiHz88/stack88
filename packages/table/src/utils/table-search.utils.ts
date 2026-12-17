@@ -1,6 +1,10 @@
 import type { PaginationState, SortingState } from '@tanstack/react-table';
 
-import { TABLE_DEFAULT_PAGE_SIZE, TABLE_DESCENDING_PREFIX } from '../model/table.constants.js';
+import {
+  TABLE_DEFAULT_PAGE_SIZE,
+  TABLE_DESCENDING_PREFIX,
+  TABLE_SEARCH_MAX_LENGTH,
+} from '../model/table.constants.js';
 import type { TableSearch } from '../model/table.types.js';
 
 export function readSorting(sort: string | undefined): SortingState {
@@ -48,8 +52,10 @@ export function sortingPatch(next: SortingState, defaultSort: string | undefined
   return { sort: sort === defaultSort ? undefined : sort, page: undefined };
 }
 
+// `tableSearchSchema` drops a longer `q` from the URL, which would clear the search instead of
+// keeping its first characters.
 export function normalizeSearch(query: string): string {
-  return query.trim();
+  return query.trim().slice(0, TABLE_SEARCH_MAX_LENGTH);
 }
 
 export function searchPatch(query: string): TableSearch {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { tableSearchSchema } from '../model/table-search.schema.js';
+import { TABLE_SEARCH_MAX_LENGTH } from '../model/table.constants.js';
 import {
   pageRange,
   paginationPatch,
@@ -39,6 +40,13 @@ describe('table search', () => {
       page: undefined,
     });
     expect(searchPatch('   ')).toEqual({ q: undefined, page: undefined });
+  });
+
+  it('cuts a search to the length the URL schema accepts', () => {
+    const patch = searchPatch(` ${'a'.repeat(TABLE_SEARCH_MAX_LENGTH + 1)}`);
+
+    expect(patch.q).toBe('a'.repeat(TABLE_SEARCH_MAX_LENGTH));
+    expect(tableSearchSchema.parse(patch).q).toBe(patch.q);
   });
 
   it('returns to the first page when the page size changes', () => {
