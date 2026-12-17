@@ -4,8 +4,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { useCompleteSignIn } from '$/features/auth/hooks/useCompleteSignIn';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { signInFormSchema } from '$/features/auth/model/auth.schema';
 import type { SignInInput } from '$/features/auth/model/auth.types';
@@ -51,7 +51,7 @@ export function useSignIn(redirect: string | undefined) {
     },
   });
 
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
 
   return {
     register: form.register,

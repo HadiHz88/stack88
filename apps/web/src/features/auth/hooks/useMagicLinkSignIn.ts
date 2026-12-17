@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { emailFormSchema } from '$/features/auth/model/auth.schema';
 import { authErrorMessage, throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
 import { magicLinkCallbacks } from '$/features/auth/utils/magic-link.utils';
@@ -27,7 +27,7 @@ export function useMagicLinkSignIn(redirect: string | undefined) {
     },
   });
 
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
 
   return {
     register: form.register,

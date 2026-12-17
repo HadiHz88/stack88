@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
@@ -29,7 +29,7 @@ export function useForgotPassword() {
     },
   });
 
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
 
   return {
     register: form.register,
