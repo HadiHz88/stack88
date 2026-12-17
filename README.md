@@ -96,8 +96,9 @@ pnpm dev
 along with the containers, which is the fastest way back to a clean migration run.
 
 That gives you the API on `http://localhost:3000` (Scalar reference at `/docs`), the web app on
-`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` starts _every_
-workspace with a `dev` script, so filter down when you only want part of it.
+`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` builds the packages
+once, so every app finds their `dist/`, then starts _every_ workspace with a `dev` script; filter down
+when you only want part of it.
 
 ## Removing an app you don't need
 
