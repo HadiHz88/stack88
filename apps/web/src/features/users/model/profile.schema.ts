@@ -2,8 +2,15 @@ import { z } from 'zod';
 
 import { USER_NAME_MAX_LENGTH } from '@stack88/schemas';
 
-import { PROFILE_NAME_MIN_LENGTH } from '$/features/users/model/users.constants';
+import {
+  PROFILE_NAME_MIN_LENGTH,
+  PROFILE_VALIDATION_KEYS,
+} from '$/features/users/model/users.constants';
 
 export const profileFormSchema = z.object({
-  name: z.string().trim().min(PROFILE_NAME_MIN_LENGTH).max(USER_NAME_MAX_LENGTH),
+  name: z
+    .string()
+    .trim()
+    .min(PROFILE_NAME_MIN_LENGTH, { error: PROFILE_VALIDATION_KEYS.NAME_MIN })
+    .max(USER_NAME_MAX_LENGTH, { error: PROFILE_VALIDATION_KEYS.NAME_MAX }),
 });

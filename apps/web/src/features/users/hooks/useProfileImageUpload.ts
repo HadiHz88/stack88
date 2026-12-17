@@ -7,7 +7,7 @@ import { useApplyMe } from '$/features/users/hooks/useApplyMe';
 import { toUserImageUploadRequest } from '$/features/users/utils/user-image.utils';
 
 export function useProfileImageUpload() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('users');
   const applyMe = useApplyMe();
   const inputRef = useRef<HTMLInputElement>(null);
 

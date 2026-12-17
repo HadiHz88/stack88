@@ -5,7 +5,7 @@ import { removeImage } from '$/features/users/api/users.api';
 import { useApplyMe } from '$/features/users/hooks/useApplyMe';
 
 export function useProfileImageRemove() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('users');
   const applyMe = useApplyMe();
 
   return useMutation({

@@ -38,3 +38,8 @@ export const USER_IMAGE_MAX_MEGABYTES = USER_IMAGE_MAX_BYTES / (1024 * 1024);
 
 // Stricter than the API's minimum of one: a single letter is more likely a slip than a name.
 export const PROFILE_NAME_MIN_LENGTH = 2;
+
+export const PROFILE_VALIDATION_KEYS = {
+  NAME_MIN: 'profile.nameMin',
+  NAME_MAX: 'profile.nameMax',
+} as const;

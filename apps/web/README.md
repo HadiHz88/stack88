@@ -29,16 +29,20 @@ at the root.
 
 ## Environment
 
-| Variable           | Example                 | Purpose                                           |
-| ------------------ | ----------------------- | ------------------------------------------------- |
-| `VITE_API_URL`     | `http://localhost:3000` | API origin; better-auth is mounted at `/api/auth` |
-| `VITE_STORAGE_URL` | `http://localhost:9000` | Bucket origin uploads go to; build-time CSP only  |
+| Variable           | Example                   | Purpose                                           |
+| ------------------ | ------------------------- | ------------------------------------------------- |
+| `VITE_API_URL`     | `http://localhost:3000`   | API origin; better-auth is mounted at `/api/auth` |
+| `VITE_STORAGE_URL` | `http://localhost:9000`   | Bucket origin uploads go to; build-time CSP only  |
+| `VITE_WEB_URL`     | `https://app.example.com` | Web app origin for links a desktop build emails   |
 
 `src/lib/env.ts` validates `import.meta.env` with Zod at import time, so a missing or malformed
 variable fails at boot instead of surfacing later as an opaque CORS or fetch error, and it normalizes
 `VITE_API_URL` to a bare origin. Read env through `env`, never through `import.meta.env`.
 
-`vite.config.ts` runs the same check at build time through `loadEnv`, and injects a production-only
+`vite.config.ts` runs the same check at build time through `loadEnv`: a build also needs
+`VITE_STORAGE_URL`, and a desktop build (`TAURI_ENV_PLATFORM` set by Tauri) needs `VITE_WEB_URL`,
+since a password-reset link opens in the system browser, which cannot load `tauri://localhost`. Its
+origin must be in the API's `TRUSTED_ORIGINS`. The config also injects a production-only
 Content-Security-Policy `<meta>` tag allowing `VITE_API_URL`'s origin in `connect-src` and
 `img-src`, and `VITE_STORAGE_URL`'s in `connect-src` for uploads straight to the bucket.
 `src/lib/zod.setup.ts` sets `z.config({ jitless: true })` before any schema is built so Zod 4 never
@@ -56,7 +60,7 @@ src/
   routes/               URL structure only; routes compose features, they do not implement them
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
-    _app/index.tsx      `/` — prefetches `meQueryOptions`, greets user, renders `ProfileCard`
+    _app/index.tsx      `/` — prefetches `meQueryOptions`; `ProfileGreeting`, `ProfileCard`, `SignOutButton`
     _app/settings.tsx   `/settings` — profile photo and name, password, two-step verification, passkeys, sessions
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
@@ -105,7 +109,8 @@ every dev and build run — commit it, never edit it.
 1. `_app.tsx` guards in `beforeLoad` via `queryClient.query(sessionQueryOptions)`. A
    `null` session throws `redirect({ to: '/sign-in', search: { redirect: location.href } })` before
    any child route renders. A failed request rejects `beforeLoad` and renders `SessionErrorFallback`
-   with a retry button — an API hiccup never evicts a signed-in user.
+   with a retry button that refetches the session and re-runs the route (`router.invalidate()`) — an
+   API hiccup never evicts a signed-in user.
 2. `_auth.tsx` does the mirror image in `beforeLoad`: a visitor with an active session is redirected
    to the parsed target from `redirect-target.utils.ts` (same-origin, path-absolute, non-auth).
 3. Child routes under `_app/` read the cached session via `useSession()` (`useSuspenseQuery`) inside
@@ -122,7 +127,8 @@ every dev and build run — commit it, never edit it.
    reads it as flags (`authMethodFlags`), and pages for a method that is off redirect to `/sign-in`
    (`requireAuthMethod`). `/sign-in` leads with a password, else a code, else a magic link, and
    offers the rest below; settings show password, two-step verification and passkeys only when they
-   are on. Magic links are hidden in the desktop app, whose links open the system browser.
+   are on. Magic links are hidden in the desktop app, whose links open the system browser, and
+   `requireAuthMethod` turns `/sign-in/link` away there too (`isAuthMethodAvailable`).
 6. Sign-in has several entries and one finish. A password sign-in that answers `twoFactorRedirect`
    continues at `/sign-in/two-factor` (authenticator code, emailed code, or backup code), and one
    refused with `EMAIL_NOT_VERIFIED` continues at `/verify-email`. Every path ends in
@@ -131,10 +137,12 @@ every dev and build run — commit it, never edit it.
    (`magicLinkCallbacks`). A signed-in password account with an unconfirmed email sees
    `EmailVerificationBanner` in the `_app` shell unless `AUTH_EMAIL_VERIFICATION=off`. Passkeys are hidden in the desktop app (`canUsePasskeys`): WebAuthn refuses its
    `tauri://` origin.
-7. `QueryCache` in `lib/query-client.factory.ts` listens for `401` / `ERROR_CODES.UNAUTHORIZED`
-   responses, clears cached data, and navigates to `/sign-in` when a session expires mid-use.
+7. `QueryCache` and `MutationCache` in `lib/query-client.factory.ts` share one `onError` that listens
+   for `401` / `ERROR_CODES.UNAUTHORIZED` responses, clears cached data, and navigates to `/sign-in`
+   when a session expires mid-use, unless the page is already an auth page (`isAuthPath`).
 8. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
-   rendered by `<HeadContent />` in `__root.tsx`.
+   rendered by `<HeadContent />` in `__root.tsx`. `router.factory.ts` invalidates the router on a
+   locale change, so titles switch language with the page.
 
 ## Tables
 

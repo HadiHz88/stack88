@@ -40,7 +40,7 @@ export function useAdminUsers(
     table,
     isPending: usersQuery.isPending,
     isError: usersQuery.error !== null,
-    isFetching: usersQuery.isPlaceholderData,
+    isShowingPreviousPage: usersQuery.isPlaceholderData,
     roleFilter: search.role,
     setRoleFilter: (role: AdminUserRole | undefined) => onSearchChange({ role, page: undefined }),
   };

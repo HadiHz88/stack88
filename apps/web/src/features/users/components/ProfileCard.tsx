@@ -1,17 +1,18 @@
 import { useTranslation } from 'react-i18next';
 
-import { ApiError } from '@stack88/contracts/client';
-import { Avatar, Badge, Callout, Card, Spinner, Text } from '@stack88/ui';
+import { Avatar, Callout, Card, Spinner, Text } from '@stack88/ui';
 
+import { UserRoleBadge } from '$/features/users/components/UserRoleBadge';
 import { useMe } from '$/features/users/hooks/useMe';
 import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
 
 export function ProfileCard() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('users');
   const locale = useLocale();
   const { data: user, isPending, error } = useMe();
-  const title = t('profile.title');
+  const title = t('profile.cardTitle');
 
   if (isPending) {
     return (
@@ -19,7 +20,7 @@ export function ProfileCard() {
         <div className="flex items-center gap-2">
           <Spinner size="sm" />
           <Text tone="muted" variant="body">
-            {t('loading')}
+            {t('loading', { ns: 'common' })}
           </Text>
         </div>
       </Card>
@@ -29,9 +30,7 @@ export function ProfileCard() {
   if (error !== null) {
     return (
       <Card title={title}>
-        <Callout variant="danger">
-          {error instanceof ApiError ? error.message : t('profile.loadError')}
-        </Callout>
+        <Callout variant="danger">{apiErrorMessage(error, t('profile.loadError'))}</Callout>
       </Card>
     );
   }
@@ -45,7 +44,7 @@ export function ProfileCard() {
         <Text render={<p />} variant="heading" weight="medium">
           {user.name}
         </Text>
-        {user.role ? <Badge className="uppercase">{user.role}</Badge> : null}
+        {user.role ? <UserRoleBadge role={user.role} /> : null}
       </div>
       <Text tone="muted" variant="body">
         {user.email}

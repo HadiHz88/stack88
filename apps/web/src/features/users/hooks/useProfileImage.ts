@@ -9,7 +9,7 @@ import { userImageErrorMessage } from '$/features/users/utils/user-image.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useProfileImage() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('users');
   const locale = useLocale();
   const { data: user } = useMe();
   const upload = useProfileImageUpload();
