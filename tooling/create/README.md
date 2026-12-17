@@ -40,8 +40,11 @@ temporary directory, prints the report and deletes it.
    name, in every text file; changed files are reformatted because the line widths moved.
 6. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
    `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
-   `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. The
-   install runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
+   `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
+   commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
+   `pnpm install --lockfile-only` first, and if that fails it leaves the repository without a
+   commit rather than commit a lockfile the first `--frozen-lockfile` install rejects. The install
+   runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
    installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
    lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not
    shown; its error message is, when the install fails.

@@ -106,13 +106,25 @@ async function pnpm(
   return progress;
 }
 
-// Dropping apps leaves the template's lockfile listing their packages too, so it is synced first
-// (under a second) to make its package count match what the install will link.
+// Dropping apps and renaming the scope leave the template's lockfile out of step with the
+// workspace; syncing it takes under a second.
+async function syncLockfile(root: string): Promise<void> {
+  await pnpm(root, LOCKFILE_SYNC_ARGS, EMPTY_INSTALL_PROGRESS, () => undefined);
+}
+
+export async function refreshLockfile(root: string): Promise<boolean> {
+  return syncLockfile(root).then(
+    () => true,
+    () => false,
+  );
+}
+
+// Synced first so the lockfile's package count matches what the install will link.
 export async function installDependencies(
   root: string,
   onProgress: (progress: InstallProgress) => void,
 ): Promise<InstallProgress> {
-  await pnpm(root, LOCKFILE_SYNC_ARGS, EMPTY_INSTALL_PROGRESS, () => undefined);
+  await syncLockfile(root);
   const start = { ...EMPTY_INSTALL_PROGRESS, expected: await expectedPackages(root) };
   onProgress(start);
 
