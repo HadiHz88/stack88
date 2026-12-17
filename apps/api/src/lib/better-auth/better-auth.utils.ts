@@ -1,19 +1,7 @@
 import { AUTH_METHODS, type AuthMethod } from '@stack88/schemas';
 
-import {
-  AUTH_METHOD_PATHS,
-  AUTH_UPDATE_USER_PATH,
-  PROXY_KEYWORDS,
-} from './better-auth.constants.js';
+import { AUTH_METHOD_PATHS, AUTH_UPDATE_USER_PATH } from './better-auth.constants.js';
 import type { RequestLike } from './better-auth.types.js';
-
-export function expandTrustedProxies(entries: readonly string[] | undefined): string[] {
-  if (!entries?.length) {
-    return [];
-  }
-
-  return entries.flatMap((entry) => PROXY_KEYWORDS[entry.toLowerCase()] ?? [entry]);
-}
 
 export function requestLocale(source: RequestLike | Request | undefined): string | undefined {
   if (source === undefined) {

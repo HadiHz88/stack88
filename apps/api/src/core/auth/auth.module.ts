@@ -12,6 +12,7 @@ import { createAuth } from '../../lib/better-auth/better-auth.factory.js';
 import { CacheKvService } from '../cache/cache-kv.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { isJsonRequest } from './auth-body-parser.utils.js';
+import { forwardClientIp } from './auth-client-ip.utils.js';
 import { createAuthSecondaryStorage } from './auth-secondary-storage.factory.js';
 import { AuthSessionsService } from './auth-sessions.service.js';
 import { JSON_BODY_LIMIT } from './auth.constants.js';
@@ -34,13 +35,13 @@ import { JSON_BODY_LIMIT } from './auth.constants.js';
           secret: config.secret,
           baseURL: config.baseURL,
           trustedOrigins: config.trustedOrigins,
-          trustedProxies: config.trustedProxies,
           methods: config.methods,
           emailVerification: config.emailVerification,
           passkey: config.passkey,
           describeRoutes: config.describeRoutes,
         }),
         disableTrustedOriginsCors: true,
+        middleware: forwardClientIp,
         bodyParser: {
           json: { limit: JSON_BODY_LIMIT, type: isJsonRequest },
           urlencoded: { enabled: false },

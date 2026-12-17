@@ -115,6 +115,10 @@ pnpm --filter @stack88/api dev
 
 - **HTTP adapter (`@nestjs/platform-node`):** runs directly on Node's `http` module (`NodeAdapter`)
   with `trustProxy` driven by `TRUSTED_PROXIES` and `return503OnClosing: true` for clean shutdowns.
+  `req.ip` is the one client address in the app: the throttler keys on it, and `core/auth` hands it
+  to Better Auth in its own header, so neither ever trusts an `X-Forwarded-For` a client wrote. Behind
+  a reverse proxy, set `TRUSTED_PROXIES` to it; left blank, every request comes from the proxy's
+  address and all clients share one rate limit.
   `express` remains a direct dependency only because `@thallesp/nestjs-better-auth` requires it for
   its body parser middleware.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
@@ -130,7 +134,10 @@ pnpm --filter @stack88/api dev
   where Better Auth runs its own origin check.
 - **Rate limiting & auth guards:** `ThrottlerGuard` (`@nestjs/throttler`) runs before
   `@thallesp/nestjs-better-auth`'s global guard so anonymous floods are throttled before spending a
-  session lookup. Better Auth enables email/password, the `admin()` plugin (which refuses banned users), and `bearer()` for the
+  session lookup. A route that needs another limit says so with `@Throttle()` (profile images allow
+  1,000 reads a minute, since one admin page loads 100). `/api/auth/*` is served before Nest's
+  guards, so Better Auth's own rate limiter covers it (on in production, counting in Redis when
+  `CACHE_PROVIDER=redis`). Better Auth enables email/password, the `admin()` plugin (which refuses banned users), and `bearer()` for the
   Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
   `Authorization: Bearer`), and
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +

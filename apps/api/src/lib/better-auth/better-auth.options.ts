@@ -12,6 +12,7 @@ import * as schema from '../../database/schema/index.js';
 import {
   AUTH_APP_NAME,
   AUTH_BASE_PATH,
+  AUTH_CLIENT_IP_HEADER,
   AUTH_MAGIC_LINK_EXPIRES_IN_MINUTES,
   AUTH_MAGIC_LINK_EXPIRES_IN_SECONDS,
   AUTH_OTP_ALLOWED_ATTEMPTS,
@@ -20,12 +21,7 @@ import {
   AUTH_OTP_LENGTH,
 } from './better-auth.constants.js';
 import type { BetterAuthFactoryOptions } from './better-auth.types.js';
-import {
-  disabledAuthPaths,
-  expandTrustedProxies,
-  requestLocale,
-  userRecordPaths,
-} from './better-auth.utils.js';
+import { disabledAuthPaths, requestLocale, userRecordPaths } from './better-auth.utils.js';
 
 function buildEmailAuthOptions({ mail, methods, emailVerification }: BetterAuthFactoryOptions) {
   return {
@@ -119,7 +115,6 @@ function buildTwoFactorPlugin({ mail }: BetterAuthFactoryOptions) {
 }
 
 export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
-  const trustedProxies = expandTrustedProxies(options.trustedProxies);
   const adminPlugin = admin();
 
   return {
@@ -150,7 +145,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
       database: {
         generateId: 'uuid',
       },
-      ...(trustedProxies.length > 0 ? { ipAddress: { trustedProxies } } : {}),
+      ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
     },
     plugins: [
       adminPlugin,
