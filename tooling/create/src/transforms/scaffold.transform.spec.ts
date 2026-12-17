@@ -63,6 +63,30 @@ describe('scaffold', () => {
     }
   });
 
+  it('cuts what only the template repo needs from the agent guide and README', async () => {
+    const { read } = await scaffolded({});
+    const guide = await read('AGENTS.md');
+    const readme = await read('README.md');
+
+    for (const text of [guide, readme]) {
+      expect(text).not.toMatch(/apps\/docs|tooling\/create|create-stack88|~\/\*|template-only/);
+    }
+    expect(guide).not.toMatch(/template usage|git-workflow/);
+    expect(guide).toContain('serves in every locale.\n');
+    expect(guide).toContain(
+      'use `$/*` in\n    `apps/web` and `apps/showcase`, and `@/*` in `apps/mobile`',
+    );
+    expect(guide).toContain('- In `apps/web`, `apps/mobile`, and `apps/showcase`:');
+    expect(guide).toMatch(
+      /^## Where code goes\n[\s\S]*`tooling\/cli\/src`[\s\S]*\n\n## File roles/m,
+    );
+    expect(readme).not.toMatch(/Using this template|docs\/ {7}|release-please|port 4322/);
+    expect(readme).toContain('`apps/mobile`).\n');
+    expect(readme).toContain('## Getting started');
+    expect(readme).toContain('pnpm --filter @acme/api db:migrate');
+    expect(readme).toMatch(/`tsc --noEmit`; `astro check` in `apps\/showcase` +\|/);
+  });
+
   it('drops every app but the showcase along with its config', async () => {
     const { root, report, read, json } = await scaffolded({ apps: ['showcase'] });
 
@@ -87,7 +111,9 @@ describe('scaffold', () => {
     expect(await json('.claude/launch.json')).toMatchObject({
       configurations: [{ name: 'showcase' }],
     });
-    expect(report.docsMentioningDropped).toContain('README.md');
+    expect(report.docsMentioningDropped).toEqual(
+      expect.arrayContaining(['README.md', 'AGENTS.md']),
+    );
   });
 
   it('drops the desktop shell from a kept web app', async () => {

@@ -1,15 +1,19 @@
-import { CliError } from '../cli/cli.error.js';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 import { CI_WORKFLOW, LAUNCH_FILE } from './apps.constants.js';
 import {
+  AGENTS_GUIDE,
   DOCS_CI_SNIPPET,
   DOCS_DEPCRUISE_ALIAS,
   DOCS_IMPORT_ORDER,
   DOCS_LAUNCH_CONFIGURATION,
   DOCS_PRETTIER_OVERRIDE,
   ROOT_README,
+  TEMPLATE_ONLY_GUIDE_EDITS,
   TEMPLATE_ONLY_KNIP_WORKSPACES,
   TEMPLATE_ONLY_PATHS,
-  TEMPLATE_ONLY_README_BLOCK,
+  TEMPLATE_ONLY_README_EDITS,
 } from './template-only.constants.js';
 import {
   asObject,
@@ -18,15 +22,22 @@ import {
   editText,
   pruneList,
   removeIfPresent,
+  replaceOnce,
   withoutEntries,
+  writeFormatted,
 } from './tree.utils.js';
 
-function withoutTemplateOnlyBlock(readme: string): string {
-  if (!TEMPLATE_ONLY_README_BLOCK.test(readme)) {
-    throw new CliError(`The template changed: ${ROOT_README} has no template-only block.`);
-  }
-
-  return readme.replace(TEMPLATE_ONLY_README_BLOCK, '');
+async function editDoc(
+  root: string,
+  path: string,
+  edits: readonly (readonly [string | RegExp, string])[],
+): Promise<void> {
+  const text = await readFile(join(root, path), 'utf8');
+  const edited = edits.reduce(
+    (current, [snippet, replacement]) => replaceOnce(current, snippet, replacement, path),
+    text,
+  );
+  await writeFormatted(root, path, edited);
 }
 
 async function removeDocsConfig(root: string): Promise<void> {
@@ -75,7 +86,8 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
     delete manifest['version'];
   });
 
-  await editText(root, ROOT_README, withoutTemplateOnlyBlock);
+  await editDoc(root, ROOT_README, TEMPLATE_ONLY_README_EDITS);
+  await editDoc(root, AGENTS_GUIDE, TEMPLATE_ONLY_GUIDE_EDITS);
   await removeDocsConfig(root);
 
   return { removed: TEMPLATE_ONLY_PATHS.filter((_, index) => present[index]) };

@@ -30,7 +30,7 @@ src/
   i18n/
     i18n.constants.ts        SHOWCASE_LOCALES, DEFAULT_SHOWCASE_LOCALE, LOCALE_NAMES -- source of truth
     i18n.types.ts            Locale and Messages types
-    i18n.utils.ts            isLocale, localeFromRoutePattern (for getStaticPaths)
+    i18n.utils.ts            localeFromRoutePattern (for getStaticPaths)
     messages.utils.ts        getMessages(locale): the catalogue bound to one locale
     routes.constants.ts      LOCALIZED_ROUTES: the translated paths, read by astro.config.mjs
     translations/{en,fr,ar}/ namespaced JSON catalogs (common, errors, home, posts)
@@ -226,13 +226,15 @@ isolated left to right, so paths and identifiers read correctly inside Arabic se
 ## Content collections
 
 `src/content.config.ts` is a manifest: one `defineCollection` per source, importing each feature's
-`schema.ts`, with no fetch or mapping logic of its own. The `posts` collection uses Astro's `glob`
-loader over `src/content/posts/**/*.md`, and because the locale is the first path segment the entry
-ids come out as `<locale>/<slug>`.
+`<domain>.schema.ts` (`postSchema` from `features/posts/posts.schema.ts`), with no fetch or mapping
+logic of its own. The `posts` collection uses Astro's `glob` loader over
+`src/content/posts/**/*.md`, and because the locale is the first path segment the entry ids come out
+as `<locale>/<slug>`.
 
-That id shape is the whole localization mechanism. `byLocale(locale)` in `$/lib/content` is a prefix
-filter on the id -- there is no per-entry locale field that could disagree with it -- and `toSlug`
-takes the other half. `features/posts/data.ts` is the only place that calls `getCollection`.
+That id shape is the whole localization mechanism. `byLocale(locale)` in `$/lib/content.utils` is
+a prefix filter on the id -- there is no per-entry locale field that could disagree with it -- and
+`toSlug` takes the other half. `features/posts/posts.data.ts` is the only place that calls
+`getCollection`.
 
 The markdown under `src/content/posts/` is placeholder sample content, present so the collection is
 actually exercised. The same slug exists in every locale.
@@ -246,9 +248,10 @@ Each of these is a documented seam, not an oversight.
   `getLocalizedPath('/posts/[slug]', locale, { slug })`, passing `null` for a locale the post is
   missing in; `getAlternates` cannot know those slugs, so the switcher would need the same.
 - **Remote/CMS content loaders.** A `src/lib/content-loader.ts` helper can expose localized
-  collection loaders that call a feature's `api.ts` over `fetch` and write `<locale>/<key>` entries
-  into the store. They are the drop-in replacement for the `glob` loader in `content.config.ts` when
-  posts come from the API -- `byLocale`, `data.ts` and the pages do not change.
+  collection loaders that call a feature's `<domain>.api.ts` over `fetch` and write
+  `<locale>/<key>` entries into the store. They are the drop-in replacement for the `glob` loader in
+  `content.config.ts` when posts come from the API -- `byLocale`, `posts.data.ts` and the pages do
+  not change.
 - **Client islands.** No React integration, no `<script>` blocks. When the first island lands, pass
   it `locale` as a prop and import individual generated message modules inside it.
 - **Dark mode.** The theme's `.dark` roles exist, but nothing sets the class: doing so before first

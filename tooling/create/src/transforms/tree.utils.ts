@@ -128,12 +128,22 @@ export function withoutEntries(
   return list.filter((entry: unknown) => !values.includes(String(asObject(entry, label)[key])));
 }
 
-export function cut(text: string, snippet: string, path: string): string {
-  if (!text.includes(snippet)) {
-    throw new CliError(`The template changed: ${path} no longer contains\n${snippet}`);
+export function replaceOnce(
+  text: string,
+  snippet: string | RegExp,
+  replacement: string,
+  path: string,
+): string {
+  const found = typeof snippet === 'string' ? text.includes(snippet) : snippet.test(text);
+  if (!found) {
+    throw new CliError(`The template changed: ${path} no longer contains\n${String(snippet)}`);
   }
 
-  return text.replace(snippet, '');
+  return text.replace(snippet, replacement);
+}
+
+export function cut(text: string, snippet: string, path: string): string {
+  return replaceOnce(text, snippet, '', path);
 }
 
 export async function editText(

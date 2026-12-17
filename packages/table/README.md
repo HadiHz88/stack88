@@ -33,7 +33,7 @@ A table then takes three steps:
 
 ```tsx
 const table = useServerTable({
-  data: query.data?.users ?? [],
+  data: query.data?.items ?? [],
   columns,
   rowCount: query.data?.total ?? 0,
   search, // Route.useSearch()

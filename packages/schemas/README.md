@@ -22,34 +22,49 @@ stale or missing. Two ways to stay correct:
 
 ## What is in it
 
-`userSchema` — better-auth's user as it crosses the wire (`id`, `email`, `name`, optional `image`,
-`createdAt`, `updatedAt`), with the timestamps as ISO strings rather than `Date`. The API narrows
-better-auth's wider record and parses it on the way out of `GET /users/me`; the web app parses the
-same schema on the way in. That is why the timestamps are strings:
-`userSchema.parse(await response.json())` has to work unchanged in a browser.
+One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `user.constants.ts`,
+…), re-exported by name from `src/index.ts`:
 
-`apiErrorSchema` — the one shape every API error arrives in (`statusCode`, `error`, `message` and an
-optional `ctx`). `HttpExceptionFilter` type-checks what it emits against it and `apps/web`'s
-`api-client.ts` parses responses with it, so the envelope has one definition rather than one per
-consumer. `ctx` is a `looseObject`: `validationErrors` is typed, because the API's global validation
-pipe produces it on any route carrying a schema, and unknown keys survive so a route can attach its
-own context without a change here.
+- **`user.*`** — `userSchema`, the user record as it crosses the wire (`id`, `email`, `name`,
+  optional `image` and `role`, `createdAt`, `updatedAt`), with the timestamps as ISO strings rather
+  than `Date`. The API parses its `users` row through it on the way out of `GET /v1/users/me`
+  (`users.mapper.ts`); the clients parse the same schema on the way in. That is why the timestamps
+  are strings: `userSchema.parse(await response.json())` has to work unchanged in a browser.
+  `updateProfileSchema` is the body of `PATCH /v1/users/me`, with the name bounds in
+  `user.constants.ts`.
+- **`error.*`** — `apiErrorSchema`, the one shape every API error arrives in (`statusCode`,
+  `error`, optional `errorCode`, `message` and optional `ctx`), and `ERROR_CODES`, the codes
+  `errorCode` can carry. `HttpExceptionFilter` type-checks what it emits against it and
+  `@stack88/contracts/client`'s `ApiError` parses responses with it, so the envelope has one
+  definition rather than one per consumer. `ctx` is a `looseObject`: `validationErrors` is typed,
+  because the API's global validation pipe produces it on any route carrying a schema, and unknown
+  keys survive so a route can attach its own context without a change here.
+- **`page.*`** — `pageQuerySchema`, `sortSchema(fields)` and `pageSchema(item)`: the paging
+  contract for list endpoints (`?page=&pageSize=&sort=&q=` in, `{ items, total, page, pageSize }`
+  out). The bounds live in `page.constants.ts`. `@stack88/table` repeats the same defaults in its
+  own constants, because the package graph keeps it from importing this package. See "Lists and
+  paging" in `apps/api/README.md`.
+- **`managed-user.*`** — the admin side of users: `managedUserSchema` (a user plus `banned`), the
+  list query and page, `usersSelectionSchema` and `setUsersRoleSchema` for the bulk routes (at most
+  `USER_BULK_MAX` ids), `bulkResultSchema` (`{ updated }`), and `ADMIN_ROLE` / `USER_ROLES`.
+- **`user-image.*`** — the profile image upload: the request (`contentType`, `contentLength` up to
+  `USER_IMAGE_MAX_BYTES`), the signed upload the API answers, and the `{ key }` that confirms it.
+- **`auth-config.*`** — `authConfigSchema`, the answer of `GET /v1/auth/config` (the enabled sign-in
+  methods out of `AUTH_METHODS` and the email verification mode), so clients draw the matching
+  pages.
 
-`pageQuerySchema`, `sortSchema(fields)` and `pageSchema(item)`: the paging contract for list
-endpoints (`?page=&pageSize=&sort=&q=` in, `{ items, total, page, pageSize }` out). The bounds live
-in `page.constants.ts`. `@stack88/table` repeats the same defaults in its own constants, because
-the package graph keeps it from importing this package. See "Lists and paging" in
-`apps/api/README.md`.
-
-The session user inside `apps/web` is typed from the better-auth client's inference instead — that
-shape is better-auth's to define, and the client follows the API's plugins automatically.
+The session user inside `apps/web` and `apps/mobile` is typed from the better-auth client's
+inference instead — that shape is better-auth's to define, and the client follows the API's plugins
+automatically.
 
 ## Adding an entity
 
-1. A new file per entity in `src/`, exporting the schema and its inferred type
-   (`export type Post = z.infer<typeof postSchema>`).
-2. Re-export it from `src/index.ts`; the package has one entry point.
-3. A `*.spec.ts` beside it covering what the schema is meant to reject — the bounds are the contract.
+1. Files per role in `src/`: `<entity>.schema.ts` for the schemas, `<entity>.types.ts` for the
+   inferred types (`export type Post = z.infer<typeof postSchema>`), and `<entity>.constants.ts`
+   for any bounds the schemas read.
+2. Re-export each name from `src/index.ts`; the package has one entry point.
+3. A `<entity>.schema.spec.ts` beside it covering what the schema is meant to reject — the bounds
+   are the contract.
 4. Rebuild before the consuming app is expected to see it.
 
 ## Zod 4 notes

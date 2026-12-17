@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: Scaffold a new product feature in apps/web and/or apps/mobile using shared contracts, feature-sliced folders, path aliases, TanStack Query/Router, and strict layer boundaries. Use when adding a UI feature, screen, route, hook, or API client call.
+description: Scaffold a new product feature in apps/web and/or apps/mobile using shared contracts, feature-sliced folders, path aliases, TanStack Query/Router, and strict layer boundaries. Use when adding a UI feature, screen, route, role-guarded page, header navigation link, form, hook, or API client call.
 ---
 
 # Add a Frontend Feature
@@ -39,12 +39,74 @@ export function listPosts(signal?: AbortSignal): Promise<Post[]> {
 
 - `queries/<domain>.queries.ts` — TanStack Query `queryOptions(...)` referencing `model/<domain>.constants`.
 - `hooks/use<UseCase>.ts` — one per-use-case MVVM ViewModel hook per file: owns `react-hook-form` + `zodResolver`, `useQuery`/`useMutation`, `useSession()`, toast feedback (`toast` from `@stack88/ui`), and derived state so components stay thin Views with no prop drilling.
+  For form field errors, call `useFieldErrors(form, toMessage)` from `$/shared/hooks/useFieldErrors` and return the messages per field (`fieldErrors: { name: fieldError('name') }`, see `features/users/hooks/useUpdateProfile.ts`). Never read `form.formState.errors` directly: the React Compiler caches it. Auth forms use `useAuthFieldErrors(form)`, which wraps it with the `auth` namespace's messages.
 - `components/<PascalCase>.tsx` — thin View component (one per file, named export) built from `@stack88/ui` primitives (`Button`, `Card`, `FormField`, `Input`, `Text`, `Callout`, `Badge`, `SegmentedControl`, `Spinner`, `Separator`). Use `useLocale()` from `$/shared/hooks/useLocale` (never `getLocale()`) during render so React Compiler stays reactive.
-- Thin route in `apps/web/src/routes/_app/<route>.tsx` (or `_auth/`) that sets `head: () => pageTitle(...)`, prefetches with `prefetchQueryQuietly(context.queryClient, ...)` (using `queryClient.query`, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and composes feature components with zero prop drilling. Run `pnpm --filter @stack88/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
+- Route in `apps/web/src/routes/_app/<route>.tsx` (signed-in pages; `_auth/` for signed-out ones). A route only composes feature components: it sets `head: () => pageTitle(i18n.t('<key>'))`, prefetches in `loader` with `prefetchQueryQuietly(context.queryClient, ...)` (`queryClient.query` underneath, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and renders a page header plus the feature's components with no props (URL search state is the one exception the route owns and passes down, as in `admin.tsx`). Forms, queries and mutations live in the components' hooks, not in the route. `apps/web/src/routes/_app/settings.tsx` is the model:
+
+```tsx
+export const Route = createFileRoute('/_app/settings')({
+  head: () => pageTitle(i18n.t('settings')),
+  loader: ({ context }) => prefetchQueryQuietly(context.queryClient, meQueryOptions),
+  component: SettingsPage,
+});
+
+function SettingsPage() {
+  const { t } = useTranslation('auth');
+
+  return (
+    <div className="space-y-12">
+      <header className="space-y-2">
+        <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
+          {t('account.title')}
+        </Text>
+      </header>
+      <ProfileSettings />
+      <SecuritySettings />
+    </div>
+  );
+}
+```
+
+Run `pnpm --filter @stack88/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
+
+### Guard a route by role (`apps/web`)
+
+`/_app` (`apps/web/src/routes/_app.tsx`) already redirects anonymous visitors to `/sign-in` and puts `session` and `authConfig` on the route context. To limit a page to a role, check it in the child route's `beforeLoad` and throw a redirect, as `apps/web/src/routes/_app/admin.tsx` does:
+
+```tsx
+import { ADMIN_ROLE } from '@stack88/schemas';
+
+export const Route = createFileRoute('/_app/admin')({
+  beforeLoad: ({ context }) => {
+    if (context.session.user.role !== ADMIN_ROLE) {
+      // TanStack Router redirects by throwing a Redirect object.
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({ to: '/', replace: true });
+    }
+  },
+  // head, loader, component as above
+});
+```
+
+Take role names from `@stack88/schemas`, never string literals. The guard only hides the page: the API controller must check the role too, with `@Roles([ADMIN_ROLE])` from `core/auth/auth.decorators` (see `apps/api/src/api/users/admin/users-admin.controller.ts`).
+
+### Add the page to the header navigation (`apps/web`)
+
+1. Add a `HeaderNavLink` to `apps/web/src/shared/components/layout/HeaderNav.tsx`, in the order the pages should appear:
+
+   ```tsx
+   <HeaderNavLink icon={<NotebookIcon aria-hidden="true" />} label={t('notes')} to="/notes" />
+   ```
+
+   Take the icon from `@stack88/ui/icons`. Pass `exact` only for `/`. `to` is type-checked against the route tree, so build once after adding the route.
+
+2. Add the label key to `common` in all three locales (`packages/i18n/locales/{en,fr,ar}/common.json`, see `add-i18n-keys`); `HeaderNav` calls `useTranslation()` with the default namespace, `common`.
+3. For a role-guarded page, show the link only for that role, like the admin link: `HeaderNav` takes `isAdmin`, which `Header` passes down from `apps/web/src/routes/_app.tsx` (`session.user.role === ADMIN_ROLE`). Add a prop the same way for another role. `HeaderNav` is in `shared/`, so it never imports a feature.
 
 ### `apps/mobile/src/features/<domain>/` (alias: `@/*`, never `../`)
 
 Same slice structure, with:
+
 - `api/<domain>.api.ts` — passes the session cookie from `authClient.getCookie()` to `callEndpoint` from `@/lib/api-client`.
 - `screens/<PascalCase>Screen.tsx` + sibling `<kebab-case>-screen.styles.ts` (`StyleSheet.create(...)` using `@/shared/styles/theme.constants`).
 

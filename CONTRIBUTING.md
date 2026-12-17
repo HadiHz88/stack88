@@ -106,7 +106,7 @@ Beyond the gate passing, a reviewer is asking the questions `AGENTS.md` sets out
   bigger one gets a sentence in the relevant README's "Intentional limitations".
 - **Are the comments carrying their weight?** The default is none. Write one only when it says what
   the code cannot — a non-obvious constraint, an ordering requirement, a library quirk. Why, never
-  what. Roughly twenty comments across the whole repo is the expected order of magnitude.
+  what. A comment that restates the line below it or narrates the change is removed in review.
 - **Did anything generated get hand-edited?** `apps/web/src/routeTree.gen.ts` and anything under
   `src/.generated/` are regenerated, never edited.
 
