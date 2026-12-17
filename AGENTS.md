@@ -4,6 +4,12 @@ The working guide for this repo, and the part that is not obvious from the code.
 setup, template usage, and tooling; each app and package README covers its own conventions — read
 the one you are about to touch.
 
+The skills in `.agents/skills/` come in two kinds. `add-api-domain`, `add-feature`, `add-i18n-keys`,
+`add-package`, `db-migration` and `git-workflow` are written for this repo. The rest are vendored
+from upstream (`skills-lock.json` names the source) and teach each library in general; where one
+disagrees with this guide (a deprecated TanStack Query call, a Nest pattern this repo replaced), this
+guide wins.
+
 ## Repository map
 
 ```text
@@ -237,6 +243,12 @@ leave them alone.
   `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
   flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
   Arabic plural forms (see `packages/i18n/README.md`).
+- **Two TypeScript lines.** `apps/web`, `apps/mobile`, `packages/{ui,contracts,schemas,table,i18n}`
+  and `tooling/create` run TypeScript `7.1.1-rc`; the root, `apps/api`, the Astro apps, `infra` and
+  `tooling/cli` stay on `~6.0.3`, because their tools do not take 7 yet: the Nest CLI refuses it,
+  Pulumi and `@astrojs/check` cap their peer below 7, and dependency-cruiser and `kit` load the
+  `typescript` package as a library. A workspace keeps the line it is on; check a new tool's
+  `typescript` peer range before adding it to a 7.x workspace.
 - **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route
   loaders), never deprecated `ensureQueryData`, `fetchQuery`, or `prefetchQuery`.
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.
@@ -248,7 +260,7 @@ documented seam for the next step: no speculative abstractions, no layers with o
 dependency that saves five lines. When torn between two options, take the smaller one and write one
 sentence in the relevant README about the bigger one being the upgrade path. New dependencies:
 prefer none, then the smallest well-maintained one, and check its peer ranges tolerate this stack
-(Nest 12, Vite 8, Astro 7, TypeScript 6).
+(Nest 12, Vite 8, Astro 7, and the workspace's TypeScript line, see "Two TypeScript lines" above).
 
 ## Commits
 
