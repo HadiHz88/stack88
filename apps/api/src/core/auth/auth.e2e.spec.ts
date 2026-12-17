@@ -101,6 +101,28 @@ describe('Auth (e2e)', () => {
     expect(session?.ipAddress).toBe('127.0.0.1');
   });
 
+  it('keeps every new name within what the user schema accepts', async () => {
+    const blank = await post('/api/auth/sign-up/email', {
+      name: '   ',
+      email: 'blank-name@example.com',
+      password: 'orbital-mechanics-password',
+    });
+    const long = await post('/api/auth/sign-up/email', {
+      name: 'a'.repeat(121),
+      email: 'long-name@example.com',
+      password: 'fortran-routines-password',
+    });
+    const me = await api.adapter.inject({
+      method: 'GET',
+      url: '/v1/users/me',
+      headers: { cookie: sessionCookie(blank.headers['set-cookie']) },
+    });
+
+    expect(blank.statusCode).toBe(200);
+    expect(userSchema.parse(me.json()).name).toBe('blank-name');
+    expect(long.statusCode).toBe(400);
+  });
+
   it('signs the mobile app in from its trusted URL scheme', async () => {
     const signIn = await api.adapter.inject({
       method: 'POST',

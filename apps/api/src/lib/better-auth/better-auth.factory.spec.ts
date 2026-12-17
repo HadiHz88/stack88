@@ -81,6 +81,16 @@ describe('createAuth without passwords', () => {
     });
   });
 
+  it('names a person who signs up with a mailed code and no name after their email', async () => {
+    await post('/email-otp/send-verification-otp', { email: 'kofi@example.com', type: 'sign-in' });
+    const code = mail.sendOneTimeCode.mock.lastCall?.[0].code;
+
+    const signIn = await post('/sign-in/email-otp', { email: 'kofi@example.com', otp: code });
+
+    expect(signIn.status).toBe(200);
+    expect(await signIn.json()).toMatchObject({ user: { name: 'kofi' } });
+  });
+
   it('signs a new person up with a magic link that works once', async () => {
     const sent = await post('/sign-in/magic-link', {
       email: 'noor@example.com',

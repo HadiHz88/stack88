@@ -1,4 +1,6 @@
-import { AUTH_METHODS, type AuthMethod } from '@stack88/schemas';
+import { APIError } from 'better-auth/api';
+
+import { AUTH_METHODS, USER_NAME_MAX_LENGTH, type AuthMethod } from '@stack88/schemas';
 
 import { AUTH_METHOD_PATHS, AUTH_UPDATE_USER_PATH } from './better-auth.constants.js';
 import type { RequestLike } from './better-auth.types.js';
@@ -25,4 +27,23 @@ export function disabledAuthPaths(methods: readonly AuthMethod[]): string[] {
 // job, so none of them is served.
 export function userRecordPaths(adminPlugin: { endpoints: Record<string, { path: string }> }) {
   return [AUTH_UPDATE_USER_PATH, ...Object.values(adminPlugin.endpoints).map(({ path }) => path)];
+}
+
+// Sign-up by mailed code or link creates the user with an empty name, and the email route takes any
+// string. Every app parses the user with userSchema, so the record must satisfy it from the start.
+function newUserName(name: string, email: string): string {
+  const trimmed = name.trim();
+  if (trimmed.length > USER_NAME_MAX_LENGTH) {
+    throw new APIError('BAD_REQUEST', {
+      message: `The name must be at most ${USER_NAME_MAX_LENGTH} characters.`,
+    });
+  }
+
+  return trimmed || (email.split('@')[0] ?? email);
+}
+
+export function withNewUserName<T extends { name: string; email: string }>(
+  user: T,
+): Promise<{ data: T }> {
+  return Promise.resolve({ data: { ...user, name: newUserName(user.name, user.email) } });
 }

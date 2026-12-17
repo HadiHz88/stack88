@@ -21,7 +21,12 @@ import {
   AUTH_OTP_LENGTH,
 } from './better-auth.constants.js';
 import type { BetterAuthFactoryOptions } from './better-auth.types.js';
-import { disabledAuthPaths, requestLocale, userRecordPaths } from './better-auth.utils.js';
+import {
+  disabledAuthPaths,
+  requestLocale,
+  userRecordPaths,
+  withNewUserName,
+} from './better-auth.utils.js';
 
 function buildEmailAuthOptions({ mail, methods, emailVerification }: BetterAuthFactoryOptions) {
   return {
@@ -140,6 +145,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     verification: {
       storeInDatabase: true,
     },
+    databaseHooks: { user: { create: { before: withNewUserName } } },
     // Keeps `userSchema.id` a `z.uuid()` for every app parsing this user.
     advanced: {
       database: {
