@@ -12,8 +12,8 @@ works in it works in any language you add later.
 ## One catalog for the API, web and mobile
 
 `packages/i18n` holds JSON catalogs, one folder per locale and one file per namespace: `common`,
-`auth`, `emails` and `errors`. The API reads them through `@nestjs/i18n`, and the web and mobile
-apps through i18next. Both read the same single-brace `{name}` placeholders.
+`auth`, `users`, `emails` and `errors`. The API reads them through `@nestjs/i18n`, and the web and
+mobile apps through i18next. Both read the same single-brace `{name}` placeholders.
 
 A test fails when a locale is missing a namespace or a key, so a new string cannot ship in English
 alone.

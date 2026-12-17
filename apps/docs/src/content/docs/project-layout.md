@@ -52,6 +52,7 @@ root watches them and rebuilds on save.
 apps/api/src/
   api/
     <domain>/     one folder per domain: controller, service, module, specs
+      <use-case>/ once a second use case brings its own controller (users/images/)
   core/           framework concerns with no domain knowledge: auth, cache, mail, storage
   lib/
     <vendor>/     one folder per third-party SDK
@@ -59,8 +60,10 @@ apps/api/src/
   config/         the validated environment and its config slices
 ```
 
-A domain never imports another domain, a controller never touches the database, and only `core/`
-talks to vendor SDKs.
+A domain starts flat; once a second use case brings its own controller, each use case gets a folder
+beside the files they share, still under one Nest module. A domain never imports another domain, a
+controller never touches the database, and domains reach vendor SDKs only through `core/`, which
+wires the integrations in `lib/`.
 
 **The web and mobile apps** are sliced by feature:
 
@@ -79,7 +82,7 @@ never imports `features/`.
 ## File names say what a file holds
 
 Each file has one job, named by its suffix: `user.schema.ts` holds Zod schemas, `user.constants.ts`
-constants, `user.types.ts` types, `user.utils.ts` pure functions, `user.mapper.ts` the functions
+constants, `user.types.ts` types, `user.utils.ts` pure functions, `users.mapper.ts` the functions
 that turn a record into a response. React components and Astro pages
 take one file each, named in PascalCase.
 
@@ -88,7 +91,7 @@ user.constants.ts   UPPER_SNAKE_CASE values, `as const`
 user.schema.ts      Zod schemas, with bounds from `user.constants.ts`
 user.types.ts       types only, no runtime imports
 user.utils.ts       pure, stateless helpers
-user.mapper.ts      toUser(): a record to the response a contract returns
+users.mapper.ts     toUser(): a record to the response a contract returns
 users.service.ts    a Nest service
 useSignIn.ts        one hook
 ```

@@ -11,12 +11,14 @@ mobile app all follow, or fail to compile until they do. Start every feature in 
 ## The bounds
 
 A note has a title of one to 120 characters and a body of up to 2,000. Replace the generated name
-bounds:
+bounds, and sort the list by `title` where kit wrote `name`:
 
 ```ts title="packages/schemas/src/note.constants.ts"
 export const NOTE_TITLE_MIN_LENGTH = 1;
 export const NOTE_TITLE_MAX_LENGTH = 120;
 export const NOTE_BODY_MAX_LENGTH = 2000;
+export const NOTE_SORT_FIELDS = ['title', 'createdAt'] as const;
+export const NOTE_DEFAULT_SORT = '-createdAt';
 ```
 
 Constants files hold `UPPER_SNAKE_CASE` values and nothing else. The schema imports them, and so
@@ -31,9 +33,12 @@ import { z } from 'zod';
 
 import {
   NOTE_BODY_MAX_LENGTH,
+  NOTE_DEFAULT_SORT,
+  NOTE_SORT_FIELDS,
   NOTE_TITLE_MAX_LENGTH,
   NOTE_TITLE_MIN_LENGTH,
 } from './note.constants.js';
+import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
 
 export const noteSchema = z.object({
   id: z.uuid(),
@@ -43,7 +48,11 @@ export const noteSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-export const noteListSchema = z.array(noteSchema);
+export const noteListQuerySchema = pageQuerySchema.extend({
+  sort: sortSchema(NOTE_SORT_FIELDS).default(NOTE_DEFAULT_SORT),
+});
+
+export const notePageSchema = pageSchema(noteSchema);
 
 export const createNoteSchema = noteSchema.pick({ title: true, body: true });
 
@@ -59,6 +68,10 @@ dropped before the service sees the input.
 
 `noteParamsSchema` validates the `:id` in `DELETE /v1/notes/:id`. A malformed id is rejected with
 a `400` before any query runs.
+
+`noteListQuerySchema` and `notePageSchema` are kit's, unchanged: the list now sorts on `title` or
+`createdAt` because the constants say so, and `notePageSchema` follows `noteSchema` wherever it
+goes.
 
 `.trim()` runs before `.min()`, so a title of only spaces counts as empty. Because the web form
 validates with the same schema, it trims too, and sends what the API stores.
@@ -77,9 +90,19 @@ Types are inferred, never written by hand, and the file imports nothing at runti
 ```ts title="packages/schemas/src/note.types.ts"
 import type { z } from 'zod';
 
-import type { createNoteSchema, noteParamsSchema, noteSchema } from './note.schema.js';
+import type {
+  createNoteSchema,
+  noteListQuerySchema,
+  notePageSchema,
+  noteParamsSchema,
+  noteSchema,
+} from './note.schema.js';
 
 export type Note = z.infer<typeof noteSchema>;
+
+export type NoteListQuery = z.infer<typeof noteListQuerySchema>;
+
+export type NotePage = z.infer<typeof notePageSchema>;
 
 export type CreateNoteInput = z.infer<typeof createNoteSchema>;
 
@@ -94,15 +117,23 @@ repository. Replace the three lines kit added:
 ```ts title="packages/schemas/src/index.ts"
 export {
   NOTE_BODY_MAX_LENGTH,
+  NOTE_DEFAULT_SORT,
+  NOTE_SORT_FIELDS,
   NOTE_TITLE_MAX_LENGTH,
   NOTE_TITLE_MIN_LENGTH,
 } from './note.constants.js';
-export { createNoteSchema, noteListSchema, noteParamsSchema, noteSchema } from './note.schema.js';
-export type { CreateNoteInput, Note, NoteParams } from './note.types.js';
+export {
+  createNoteSchema,
+  noteListQuerySchema,
+  notePageSchema,
+  noteParamsSchema,
+  noteSchema,
+} from './note.schema.js';
+export type { CreateNoteInput, Note, NoteListQuery, NotePage, NoteParams } from './note.types.js';
 ```
 
-`knip` fails the gate on an export nobody imports. Every one of these is used by the end of the
-tutorial.
+The two sort constants stay exported, as kit left them, for a client that sorts the list, such as
+a table that names its sortable columns.
 
 ## Test the schema
 
@@ -113,7 +144,13 @@ matter to the feature, not Zod itself:
 import { describe, expect, it } from 'vitest';
 
 import { NOTE_TITLE_MAX_LENGTH } from './note.constants.js';
-import { createNoteSchema, noteListSchema, noteSchema } from './note.schema.js';
+import {
+  createNoteSchema,
+  noteListQuerySchema,
+  notePageSchema,
+  noteSchema,
+} from './note.schema.js';
+import { PAGE_SIZE_DEFAULT } from './page.constants.js';
 
 const validNote = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
@@ -158,9 +195,26 @@ describe('createNoteSchema', () => {
   });
 });
 
-describe('noteListSchema', () => {
-  it('accepts an empty list', () => {
-    expect(noteListSchema.parse([])).toEqual([]);
+describe('noteListQuerySchema', () => {
+  it('defaults to the first page, newest first', () => {
+    expect(noteListQuerySchema.parse({})).toEqual({
+      page: 1,
+      pageSize: PAGE_SIZE_DEFAULT,
+      sort: '-createdAt',
+    });
+  });
+
+  it('sorts by title, but not by a field outside the list', () => {
+    expect(noteListQuerySchema.parse({ sort: '-title' }).sort).toBe('-title');
+    expect(() => noteListQuerySchema.parse({ sort: 'name' })).toThrow();
+  });
+});
+
+describe('notePageSchema', () => {
+  it('accepts an empty page', () => {
+    const empty = { items: [], total: 0, page: 1, pageSize: PAGE_SIZE_DEFAULT };
+
+    expect(notePageSchema.parse(empty)).toEqual(empty);
   });
 });
 ```
@@ -175,7 +229,13 @@ Add the two new endpoints next to `list`. A descriptor names its method and path
 its inputs, and the schema of its response:
 
 ```ts title="packages/contracts/src/notes.contract.ts"
-import { createNoteSchema, noteListSchema, noteParamsSchema, noteSchema } from '@stack88/schemas';
+import {
+  createNoteSchema,
+  noteListQuerySchema,
+  notePageSchema,
+  noteParamsSchema,
+  noteSchema,
+} from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 
@@ -183,7 +243,8 @@ export const notesContract = {
   list: defineEndpoint({
     method: 'GET',
     path: '/v1/notes',
-    response: noteListSchema,
+    query: noteListQuerySchema,
+    response: notePageSchema,
   }),
   create: defineEndpoint({
     method: 'POST',
@@ -205,7 +266,8 @@ export const notesContract = {
 The shared client in `@stack88/contracts/client` reads the descriptor to type each call. For
 `create`, `body` is required and typed as `CreateNoteInput`. For `remove`, `params` is required and
 `:id` is filled from it. A call that omits either does not compile, and every response is parsed
-against its schema before the caller sees it.
+against its schema before the caller sees it. For `list`, `query` may be left out, and the API
+falls back to the schema's defaults.
 
 `remove` answers with the deleted note rather than an empty `204`. Every endpoint then has a
 response schema to parse, and a client can name what it deleted.
@@ -220,7 +282,7 @@ pnpm --filter @stack88/schemas --filter @stack88/contracts build
 
 If `pnpm dev` is running, it watches both packages and rebuilds them for you.
 
-Now run `pnpm --filter @stack88/api test`. The generated service test fails: `notes.utils.ts` still
-maps a row with a `name` into `noteSchema.parse`, which now wants a `title` and a `body`. The API
-refuses to send a shape its clients would reject, and
+Now run `pnpm --filter @stack88/api test`. The generated service test fails: `toNote()` in
+`notes.mapper.ts` still maps a row with a `name` into `noteSchema.parse`, which now wants a `title`
+and a `body`. The API refuses to send a shape its clients would reject, and
 [the next page](/docs/tutorial/table-and-endpoints/) brings it in line.

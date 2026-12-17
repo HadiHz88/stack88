@@ -97,8 +97,8 @@ steps:
         Four files land in `@stack88/schemas`: the Zod schema, the constants its bounds come from,
         the types inferred from it, and a test.
       - >-
-        One file lands in `@stack88/contracts`, describing `GET /v1/blog-posts` with that schema as
-        its response.
+        One file lands in `@stack88/contracts`, describing a paged `GET /v1/blog-posts` that returns
+        one page of that schema at a time.
     changes:
       - ['+', '`blog-post.schema.ts`, `.constants.ts`, `.types.ts`, `.schema.spec.ts`']
       - ['+', '`blog-posts.contract.ts`']
@@ -138,14 +138,14 @@ steps:
     body:
       - >-
         With `--table`, kit also writes a Drizzle table under `database/schema/`, the row type, and
-        a helper that turns a row into the response the schema describes. The service it writes
-        reads that table.
+        a mapper that turns a row into the response the schema describes. The service it writes
+        reads one page of that table.
       - >-
         The migration stays a manual step, printed with the other next steps:
         `pnpm --filter @my-app/api db:generate`.
     changes:
       - ['+', '`database/schema/blog-posts.ts`']
-      - ['+', '`blog-posts.types.ts`, `blog-posts.utils.ts`']
+      - ['+', '`blog-posts.types.ts`, `blog-posts.mapper.ts`']
       - ['~', '`blog-posts.service.ts` reads the table']
     cycle: 3800
     show: [packages, api, kit, schemas, contracts, domain, table]

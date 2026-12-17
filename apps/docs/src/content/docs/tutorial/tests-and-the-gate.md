@@ -26,7 +26,7 @@ Add a file that walks through the feature as a client would:
 ```ts title="apps/api/src/api/notes/notes.e2e.spec.ts"
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { ERROR_CODES, noteListSchema, noteSchema } from '@stack88/schemas';
+import { ERROR_CODES, notePageSchema, noteSchema } from '@stack88/schemas';
 
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
@@ -71,7 +71,7 @@ describe('Notes (e2e)', () => {
     const note = noteSchema.parse(created.json());
 
     const list = await api.adapter.inject({ method: 'GET', url: '/v1/notes', headers: { cookie } });
-    expect(noteListSchema.parse(list.json())).toEqual([note]);
+    expect(notePageSchema.parse(list.json())).toMatchObject({ items: [note], total: 1 });
 
     const removed = await api.adapter.inject({
       method: 'DELETE',
@@ -288,8 +288,9 @@ it, each a small step on the same pattern:
 
 - **Edit a note.** Add `updateNoteSchema = createNoteSchema.partial()` and a `PATCH /v1/notes/:id`
   descriptor, then follow the same path: service, controller, a mutation hook, a dialog.
-- **Paginate.** Add a `query` schema to `notesContract.list`, and render the list with
-  `@stack88/table`, which keeps server-side pages, sorting and search in the URL.
+- **Page through the list.** The endpoint already takes `?page=&pageSize=&sort=&q=`. Pass a
+  `query` from `listNotes`, and render the list with `@stack88/table`, which keeps server-side
+  pages, sorting and search in the URL, as the users admin page does.
 - **Another domain.** Run `pnpm kit generate api-domain` again. The generator and these pages are
   the whole recipe.
 
