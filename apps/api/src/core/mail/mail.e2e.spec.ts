@@ -52,7 +52,8 @@ describe('Auth emails (e2e)', () => {
     vi.spyOn(api.app.get(Mailer), 'send').mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          deliver = () => resolve({ messageId: '<held@example.com>' });
+          deliver = () =>
+            resolve({ messageId: '<held@example.com>', accepted: [EMAIL], attempts: 1 });
         }),
     );
 
