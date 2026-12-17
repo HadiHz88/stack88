@@ -148,10 +148,10 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     databaseHooks: { user: { create: { before: withNewUserName } } },
     // Keeps `userSchema.id` a `z.uuid()` for every app parsing this user.
     advanced: {
-      database: {
-        generateId: 'uuid',
-      },
+      database: { generateId: 'uuid' },
       ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
+      // Unset, better-auth awaits its emails, so a known address answers slower than an unknown.
+      ...(options.runInBackground ? { backgroundTasks: { handler: options.runInBackground } } : {}),
     },
     plugins: [
       adminPlugin,

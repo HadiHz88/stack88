@@ -11,6 +11,8 @@ export type TestApp = {
   app: NestNodeApplication;
   adapter: NodeAdapter;
   close: () => Promise<void>;
+  // Waits for the emails and other work auth queued after answering.
+  settle: () => Promise<void>;
 };
 
 export type TestUser = {

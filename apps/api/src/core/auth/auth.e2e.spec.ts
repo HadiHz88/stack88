@@ -179,6 +179,7 @@ describe('Auth (e2e)', () => {
     expect(signUpResponse.json<{ user: { emailVerified: boolean } }>().user.emailVerified).toBe(
       false,
     );
+    await api.settle();
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ to: email, subject: 'Confirm your stack88 email' }),
     );
@@ -194,6 +195,7 @@ describe('Auth (e2e)', () => {
   it('signs in with a mailed one-time code, and mails nothing to an unknown address', async () => {
     const email = 'mary@example.com';
     await signUp(api.adapter, { name: 'Mary Jackson', email, password: 'wind-tunnel-password' });
+    await api.settle();
     const send = spyOnMail();
 
     const unknown = await post('/api/auth/email-otp/send-verification-otp', {
@@ -201,6 +203,7 @@ describe('Auth (e2e)', () => {
       type: 'sign-in',
     });
     expect(unknown.statusCode).toBe(200);
+    await api.settle();
     expect(send).not.toHaveBeenCalled();
 
     const sent = await post('/api/auth/email-otp/send-verification-otp', {
@@ -208,6 +211,7 @@ describe('Auth (e2e)', () => {
       type: 'sign-in',
     });
     expect(sent.statusCode).toBe(200);
+    await api.settle();
 
     const wrong = await post('/api/auth/sign-in/email-otp', { email, otp: '000000' });
     expect(wrong.statusCode).toBe(400);
@@ -283,6 +287,7 @@ describe('Auth (e2e)', () => {
     const secondChallenge = sessionCookie((await signInWithPassword()).headers['set-cookie']);
     const sent = await post('/api/auth/two-factor/send-otp', {}, { cookie: secondChallenge });
     expect(sent.statusCode).toBe(200);
+    await api.settle();
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ to: katherine.email, subject: 'Your stack88 verification code' }),
     );

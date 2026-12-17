@@ -8,6 +8,7 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 
 import { AppModule } from '../app.module.js';
 import { configureApp, createHttpAdapter } from '../app.setup.js';
+import { AuthBackgroundTasksService } from '../core/auth/auth-background-tasks.service.js';
 import { relations } from '../database/relations.js';
 import type { TestApp, TestAppOptions } from './test-app.types.js';
 import {
@@ -33,7 +34,9 @@ export async function createTestApp({
   await configureApp(app);
   await app.init();
 
-  return { app, adapter, close: () => app.close() };
+  const tasks = app.get(AuthBackgroundTasksService);
+
+  return { app, adapter, close: () => app.close(), settle: () => tasks.settled() };
 }
 
 // The whole app with no service running: PGlite for Postgres, the memory cache, and a bucket in
