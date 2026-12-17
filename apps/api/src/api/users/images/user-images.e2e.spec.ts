@@ -128,4 +128,17 @@ describe('Profile images (e2e)', () => {
     const served = await api.adapter.inject({ method: 'GET', url: imageUrl.pathname });
     expect(served.statusCode).toBe(404);
   });
+
+  it('serves a full page of avatars without running into the rate limit', async () => {
+    const url =
+      '/v1/users/5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13/image/0b4cbe4e-3f0e-4b8a-9f43-1d2c3b4a5e6f.png';
+    const statuses = new Set<number>();
+
+    for (let request = 0; request < 150; request += 1) {
+      const served = await api.adapter.inject({ method: 'GET', url });
+      statuses.add(served.statusCode);
+    }
+
+    expect([...statuses]).toEqual([404]);
+  });
 });
