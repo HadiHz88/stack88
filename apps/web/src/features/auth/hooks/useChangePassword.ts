@@ -7,7 +7,6 @@ import { toast } from '@stack88/ui';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { CHANGE_PASSWORD_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { changePasswordFormSchema } from '$/features/auth/model/auth.schema';
 import type { ChangePasswordInput } from '$/features/auth/model/auth.types';
@@ -15,6 +14,7 @@ import {
   authErrorField,
   authErrorKey,
   authErrorMessage,
+  throwIfAuthError,
 } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
@@ -34,9 +34,7 @@ export function useChangePassword() {
         revokeOtherSessions: false,
       });
 
-      if (authError) {
-        throw new AuthRequestError(authError);
-      }
+      throwIfAuthError(authError);
     },
     onError: (mutationError) => {
       const field = authErrorField(mutationError, CHANGE_PASSWORD_ERROR_FIELDS);

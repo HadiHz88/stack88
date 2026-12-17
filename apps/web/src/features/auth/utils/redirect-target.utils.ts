@@ -1,6 +1,6 @@
 import { AUTH_HOME_REDIRECT, AUTH_SAME_ORIGIN_BASE } from '$/features/auth/model/auth.constants';
 import type { RedirectTarget } from '$/features/auth/model/auth.types';
-import { AUTH_ROUTE_PREFIXES } from '$/lib/query-client.constants';
+import { isAuthPath } from '$/lib/router.utils';
 
 export function parseRedirectTarget(redirect: string | undefined): RedirectTarget {
   if (redirect === undefined || !redirect.startsWith('/')) {
@@ -19,7 +19,7 @@ export function parseRedirectTarget(redirect: string | undefined): RedirectTarge
     return { ...AUTH_HOME_REDIRECT };
   }
 
-  if (AUTH_ROUTE_PREFIXES.some((path) => url.pathname.startsWith(path))) {
+  if (isAuthPath(url.pathname)) {
     return { ...AUTH_HOME_REDIRECT };
   }
 

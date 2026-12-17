@@ -6,13 +6,13 @@ import { useForm } from 'react-hook-form';
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { useCompleteSignIn } from '$/features/auth/hooks/useCompleteSignIn';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { signInFormSchema } from '$/features/auth/model/auth.schema';
 import type { SignInInput } from '$/features/auth/model/auth.types';
 import {
   authErrorCode,
   authErrorMessage,
   requiresTwoFactor,
+  throwIfAuthError,
 } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
@@ -29,9 +29,7 @@ export function useSignIn(redirect: string | undefined) {
     mutationFn: async (input: SignInInput) => {
       const { data, error: authError } = await authClient.signIn.email(input);
 
-      if (authError) {
-        throw new AuthRequestError(authError);
-      }
+      throwIfAuthError(authError);
 
       return data;
     },

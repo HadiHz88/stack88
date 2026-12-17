@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { RESET_PASSWORD_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import type { ResetPasswordInput } from '$/features/auth/model/auth.types';
@@ -12,6 +11,7 @@ import {
   authErrorField,
   authErrorKey,
   authErrorMessage,
+  throwIfAuthError,
 } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
@@ -26,9 +26,7 @@ export function useResetPassword(token: string) {
     mutationFn: async (input: ResetPasswordInput) => {
       const { error: authError } = await authClient.resetPassword(input);
 
-      if (authError) {
-        throw new AuthRequestError(authError);
-      }
+      throwIfAuthError(authError);
     },
     onError: (mutationError) => {
       const field = authErrorField(mutationError, RESET_PASSWORD_ERROR_FIELDS);

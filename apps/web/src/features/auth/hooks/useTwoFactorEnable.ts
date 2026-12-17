@@ -7,17 +7,17 @@ import { toast } from '@stack88/ui';
 import { authClient } from '$/features/auth/api/auth-client';
 import { useCodeVerification } from '$/features/auth/hooks/useCodeVerification';
 import { usePasswordConfirm } from '$/features/auth/hooks/usePasswordConfirm';
+import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
-import type { TwoFactorSetup } from '$/features/auth/model/auth.types';
+import type { TwoFactorEnableStep, TwoFactorSetup } from '$/features/auth/model/auth.types';
+import { TOTP_UNAVAILABLE_CODE } from '$/features/auth/model/two-factor.constants';
 import { throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
-
-type Step = 'password' | 'scan' | 'backupCodes';
 
 export function useTwoFactorEnable() {
   const { t } = useTranslation('auth');
   const queryClient = useQueryClient();
   const [isOpen, setOpen] = useState(false);
-  const [step, setStep] = useState<Step>('password');
+  const [step, setStep] = useState<TwoFactorEnableStep>('password');
   const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
 
   const password = usePasswordConfirm({
@@ -26,8 +26,8 @@ export function useTwoFactorEnable() {
       throwIfAuthError(error);
 
       // The API answers `method: 'otp'` only when authenticator apps are turned off.
-      if (data?.method !== 'totp') {
-        throw new Error('The API did not return an authenticator app setup');
+      if (data.method !== 'totp') {
+        throw new AuthRequestError({ code: TOTP_UNAVAILABLE_CODE });
       }
 
       return { totpURI: data.totpURI, backupCodes: data.backupCodes };

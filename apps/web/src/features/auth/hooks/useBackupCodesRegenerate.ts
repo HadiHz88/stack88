@@ -13,7 +13,7 @@ export function useBackupCodesRegenerate() {
       const { data, error } = await authClient.twoFactor.generateBackupCodes({ password: value });
       throwIfAuthError(error);
 
-      return data?.backupCodes ?? [];
+      return data.backupCodes;
     },
     onConfirmed: setCodes,
   });

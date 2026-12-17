@@ -1,4 +1,5 @@
 import type { AuthMessageKey, SignInPrimaryMethod } from './auth.types';
+import { TOTP_UNAVAILABLE_CODE } from './two-factor.constants';
 
 export const AUTH_PASSWORD_MIN_LENGTH = 8;
 export const AUTH_NAME_MIN_LENGTH = 2;
@@ -70,6 +71,7 @@ export const AUTH_ERROR_KEYS = {
   PASSKEY_NOT_FOUND: 'errors.passkeyFailed',
   FAILED_TO_VERIFY_REGISTRATION: 'errors.passkeyFailed',
   PREVIOUSLY_REGISTERED: 'errors.passkeyExists',
+  [TOTP_UNAVAILABLE_CODE]: 'errors.totpUnavailable',
 } as const satisfies Record<string, AuthMessageKey>;
 
 export const SIGN_UP_ERROR_FIELDS = {
