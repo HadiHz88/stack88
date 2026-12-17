@@ -2,10 +2,15 @@ const UPPER_SNAKE_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 const CONSTANTS_NAME_PATTERN = /^[A-Z][A-Z0-9_]*$/;
 
 const ROLE_FILE_PATTERN =
-  /[.](?:service|controller|module|guard|pipe|filter|interceptor|middleware|health-indicator|probe|factory|setup|api|queries|error)[.]ts$/;
+  /[.](?:service|controller|module|guard|pipe|filter|interceptor|middleware|health-indicator|probe|factory|setup|api|queries|error|mapper)[.]tsx?$/;
 
 const CLASS_ONLY_ROLE_PATTERN =
-  /[.](?:service|controller|module|guard|pipe|filter|interceptor|middleware|health-indicator|probe|error)[.]ts$/;
+  /[.](?:service|controller|module|guard|pipe|filter|interceptor|middleware|health-indicator|probe|error)[.]tsx?$/;
+
+const MAPPER_FILE_PATTERN = /[.]mapper[.]tsx?$/;
+const MAPPER_NAME_PATTERN = /^to[A-Z]/;
+const CONSTANTS_FILE_PATTERN = /[.]constants[.]tsx?$/;
+const TYPES_FILE_PATTERN = /[.]types[.]tsx?$/;
 
 const SPEC_FILE_PATTERN = /[.](?:spec|test)[.]tsx?$/;
 const ENV_ALLOWED_PATTERN = /(?:^|[/\\])(?:env[.]ts|vite[.]config[.]ts)$/;
@@ -116,7 +121,8 @@ const roleFilePurity = {
   meta: {
     type: 'problem',
     docs: {
-      description: 'Enforce strict declaration purity inside `*.constants.ts` and `*.types.ts`.',
+      description:
+        'Enforce strict declaration purity inside `*.constants.ts(x)` and `*.types.ts(x)`.',
     },
     messages: {
       constantsOnlyConst:
@@ -137,8 +143,8 @@ const roleFilePurity = {
       return {};
     }
 
-    const isConstantsFile = filename.endsWith('.constants.ts');
-    const isTypesFile = filename.endsWith('.types.ts');
+    const isConstantsFile = CONSTANTS_FILE_PATTERN.test(filename);
+    const isTypesFile = TYPES_FILE_PATTERN.test(filename);
 
     if (!isConstantsFile && !isTypesFile) {
       return {};
@@ -227,6 +233,7 @@ const noInlineDefsInRoleFiles = {
         'Extract `{{name}}` out of this role file into a sibling `*.constants.ts` file.',
       noInlineHelper:
         'Extract helper function `{{name}}` into a sibling `*.utils.ts` file or a dedicated class.',
+      mapperName: 'Name mapper `{{name}}` `to<Target>`, after the response it returns.',
     },
     schema: [],
   },
@@ -238,6 +245,7 @@ const noInlineDefsInRoleFiles = {
     }
 
     const isClassOnlyRole = CLASS_ONLY_ROLE_PATTERN.test(filename);
+    const isMapper = MAPPER_FILE_PATTERN.test(filename);
 
     return {
       Program(program) {
@@ -258,12 +266,12 @@ const noInlineDefsInRoleFiles = {
           }
 
           if (declaration.type === 'FunctionDeclaration') {
+            const name = declaration.id?.name ?? 'anonymous';
+
             if (!isExported || isClassOnlyRole) {
-              context.report({
-                node: statement,
-                messageId: 'noInlineHelper',
-                data: { name: declaration.id?.name ?? 'anonymous' },
-              });
+              context.report({ node: statement, messageId: 'noInlineHelper', data: { name } });
+            } else if (isMapper && !MAPPER_NAME_PATTERN.test(name)) {
+              context.report({ node: statement, messageId: 'mapperName', data: { name } });
             }
             continue;
           }
@@ -288,6 +296,12 @@ const noInlineDefsInRoleFiles = {
                   messageId: 'noInlineHelper',
                   data: { name },
                 });
+              } else if (
+                isFunctionInit(declarator.init) &&
+                isMapper &&
+                !MAPPER_NAME_PATTERN.test(name)
+              ) {
+                context.report({ node: declarator, messageId: 'mapperName', data: { name } });
               }
             }
           }

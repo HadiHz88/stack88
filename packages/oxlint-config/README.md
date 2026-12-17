@@ -4,8 +4,9 @@ Shared Oxlint presets and custom architecture lint rules (`plugins/architecture.
 `base.json` sets strict type-aware correctness, complexity/size caps (`max-lines: 150`,
 `max-lines-per-function: 60`, `complexity: 10`, `max-classes-per-file: 1`), `denyWarnings: true`,
 `reportUnusedDisableDirectives: "error"`, and the four custom `arch/*` rules (`no-wildcard-reexport`,
-`no-import-meta-env`, `role-file-purity`, `no-inline-defs-in-role-files`). The environment presets
-extend it:
+`no-import-meta-env`, `role-file-purity`, `no-inline-defs-in-role-files`). The role rules read the
+`*.<role>.ts` suffix from `AGENTS.md`, in `.ts` and `.tsx` files alike, and require a mapper's
+exports to be named `to<Target>`. The environment presets extend it:
 
 - `node.json` — `env.node`, `node/no-process-env`, `unicorn/no-process-exit`, kebab-case filenames;
   used by the API, `infra`, and `packages/i18n`.
