@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { TABLE_SEARCH_MAX_LENGTH } from '../model/table.constants.js';
 import type { TableSearch } from '../model/table.types.js';
 import { PeopleTable } from '../test/people-table.fixture.js';
 
@@ -50,6 +51,41 @@ describe('DataTable', () => {
     );
     expect(onSearchChange).toHaveBeenCalledOnce();
     expect(screen.getByRole('navigation', { name: 'Pages' })).toHaveTextContent('1–7 of 7');
+  });
+
+  it('keeps a space typed before the pause', async () => {
+    const { user, onSearchChange } = setup();
+    const searchbox = screen.getByRole('searchbox', { name: 'Search people' });
+
+    await user.type(searchbox, 'Person ');
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenCalledWith({ q: 'Person', page: undefined }),
+    );
+
+    expect(searchbox).toHaveValue('Person ');
+
+    await user.type(searchbox, '4');
+
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenLastCalledWith({ q: 'Person 4', page: undefined }),
+    );
+    expect(onSearchChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops the search at the longest one the URL keeps', async () => {
+    const { user, onSearchChange } = setup();
+    const searchbox = screen.getByRole('searchbox', { name: 'Search people' });
+
+    await user.click(searchbox);
+    await user.paste('a'.repeat(TABLE_SEARCH_MAX_LENGTH + 1));
+
+    expect(searchbox).toHaveValue('a'.repeat(TABLE_SEARCH_MAX_LENGTH));
+    await waitFor(() =>
+      expect(onSearchChange).toHaveBeenCalledWith({
+        q: 'a'.repeat(TABLE_SEARCH_MAX_LENGTH),
+        page: undefined,
+      }),
+    );
   });
 
   it('selects the rows on the page and clears them on a new page', async () => {

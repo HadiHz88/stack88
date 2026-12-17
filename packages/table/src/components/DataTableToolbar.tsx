@@ -5,6 +5,7 @@ import { SearchInput } from '@stack88/ui';
 
 import { useSearchDraft } from '../hooks/useSearchDraft.js';
 import { useTableLabels } from '../hooks/useTableLabels.js';
+import { TABLE_SEARCH_MAX_LENGTH } from '../model/table.constants.js';
 import type { ServerTable } from '../model/table.types.js';
 import { DataTableColumnsMenu } from './DataTableColumnsMenu.js';
 
@@ -32,6 +33,7 @@ export function DataTableToolbar<TData extends RowData>({
       <SearchInput
         aria-label={searchLabel}
         className="w-full sm:max-w-xs"
+        maxLength={TABLE_SEARCH_MAX_LENGTH}
         onChange={(event) => setDraft(event.target.value)}
         placeholder={searchLabel}
         value={draft}

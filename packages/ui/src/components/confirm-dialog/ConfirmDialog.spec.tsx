@@ -7,12 +7,14 @@ import { ConfirmDialog } from './ConfirmDialog.js';
 function renderDialog(overrides: {
   onConfirm?: () => void;
   onOpenChange?: (open: boolean) => void;
+  loading?: boolean;
 }) {
   return render(
     <ConfirmDialog
       cancelLabel="Cancel"
       confirmLabel="Ban user"
       description="They are signed out everywhere."
+      loading={overrides.loading}
       onConfirm={overrides.onConfirm ?? vi.fn<() => void>()}
       onOpenChange={overrides.onOpenChange ?? vi.fn<(open: boolean) => void>()}
       open
@@ -41,6 +43,26 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('stays open on Escape while its action is loading', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    renderDialog({ onOpenChange, loading: true });
+
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('closes on Escape once nothing is loading', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    renderDialog({ onOpenChange });
+
+    await user.keyboard('{Escape}');
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

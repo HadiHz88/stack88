@@ -50,6 +50,10 @@ tester.run('role-file-purity', plugin.rules['role-file-purity'], {
       code: "import type { DrizzleDb } from './database.types.js';\nexport type Foo = { db: DrizzleDb };",
       filename: 'apps/api/src/api/users/users.types.ts',
     },
+    {
+      code: "import type { ReactNode } from 'react';\nexport type Slot = { children: ReactNode };",
+      filename: 'apps/web/src/features/users/model/users.types.tsx',
+    },
   ],
   invalid: [
     {
@@ -77,6 +81,11 @@ tester.run('role-file-purity', plugin.rules['role-file-purity'], {
       filename: 'apps/api/src/api/users/users.types.ts',
       errors: [{ messageId: 'typesOnlyTypes' }],
     },
+    {
+      code: 'export const fallback = <span />;',
+      filename: 'apps/web/src/features/users/model/users.constants.tsx',
+      errors: [{ messageId: 'constantsUpperSnake' }],
+    },
   ],
 });
 
@@ -89,6 +98,14 @@ tester.run('no-inline-defs-in-role-files', plugin.rules['no-inline-defs-in-role-
     {
       code: 'export function createAuth() { return {}; }',
       filename: 'apps/api/src/lib/better-auth/better-auth.factory.ts',
+    },
+    {
+      code: 'export function toUser(user) { return { id: user.id }; }',
+      filename: 'apps/api/src/api/users/users.mapper.ts',
+    },
+    {
+      code: 'export const toManagedUser = (user) => ({ id: user.id });',
+      filename: 'apps/api/src/api/users/admin/users-admin.mapper.ts',
     },
   ],
   invalid: [
@@ -111,6 +128,31 @@ tester.run('no-inline-defs-in-role-files', plugin.rules['no-inline-defs-in-role-
       code: 'export function helper() { return 1; }\nexport class UsersService {}',
       filename: 'apps/api/src/api/users/users.service.ts',
       errors: [{ messageId: 'noInlineHelper' }],
+    },
+    {
+      code: 'function iso(date) { return date.toISOString(); }\nexport function toUser(user) { return iso(user.createdAt); }',
+      filename: 'apps/api/src/api/users/users.mapper.ts',
+      errors: [{ messageId: 'noInlineHelper' }],
+    },
+    {
+      code: 'type Row = { id: string };\nexport function toUser(row: Row) { return row; }',
+      filename: 'apps/api/src/api/users/users.mapper.ts',
+      errors: [{ messageId: 'noInlineType' }],
+    },
+    {
+      code: 'export function mapUser(user) { return user; }',
+      filename: 'apps/api/src/api/users/users.mapper.ts',
+      errors: [{ messageId: 'mapperName' }],
+    },
+    {
+      code: 'export const userResponse = (user) => user;',
+      filename: 'apps/api/src/api/users/users.mapper.ts',
+      errors: [{ messageId: 'mapperName' }],
+    },
+    {
+      code: 'const PAGE_SIZE = 20;\nexport function createSelectionColumn() { return PAGE_SIZE; }',
+      filename: 'packages/table/src/columns/selection-column.factory.tsx',
+      errors: [{ messageId: 'noInlineConstant' }],
     },
   ],
 });

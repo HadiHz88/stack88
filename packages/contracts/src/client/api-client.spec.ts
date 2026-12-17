@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { defineEndpoint } from '../endpoint.factory.js';
@@ -90,5 +90,35 @@ describe('createApiClient', () => {
     await expect(client.apiFetch('/v1/me', { schema: z.string() })).rejects.toMatchObject({
       error: 'InvalidResponse',
     });
+  });
+
+  // Checked by `tsc`: each `@ts-expect-error` fails the typecheck if its call compiles.
+  it('requires the options that carry a declared body or path params', () => {
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const item = z.object({ id: z.string() });
+    const createItem = defineEndpoint({
+      method: 'POST',
+      path: '/v1/items',
+      body: z.object({ name: z.string() }),
+      response: item,
+    });
+    const getItem = defineEndpoint({
+      method: 'GET',
+      path: '/v1/items/:id',
+      params: z.object({ id: z.string() }),
+      response: item,
+    });
+    const listItems = defineEndpoint({ method: 'GET', path: '/v1/items', response: z.array(item) });
+
+    expectTypeOf(client.callEndpoint<typeof createItem>).toBeCallableWith(createItem, {
+      body: { name: 'Ada' },
+    });
+    // @ts-expect-error the endpoint declares a body
+    expectTypeOf(client.callEndpoint<typeof createItem>).toBeCallableWith(createItem);
+    // @ts-expect-error the endpoint declares a body
+    expectTypeOf(client.callEndpoint<typeof createItem>).toBeCallableWith(createItem, {});
+    // @ts-expect-error the endpoint declares path params
+    expectTypeOf(client.callEndpoint<typeof getItem>).toBeCallableWith(getItem);
+    expectTypeOf(client.callEndpoint<typeof listItems>).toBeCallableWith(listItems);
   });
 });
