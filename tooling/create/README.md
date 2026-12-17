@@ -50,7 +50,9 @@ temporary directory, prints the report and deletes it.
 
 The transforms name exact files, keys and snippets, and fail with "The template changed" when one is
 missing instead of silently skipping it. `scaffold.transform.spec.ts` runs them against this
-checkout, so a template change that breaks a transform fails `pnpm test` in the same commit.
+checkout, so a template change that breaks a transform fails `pnpm test` in the same commit. Turbo
+never caches this package's tests (`turbo.json` here), since a change anywhere in the checkout can
+break them.
 
 The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own
 and cannot depend on a private workspace. A shared, published UI package is the upgrade path if they
