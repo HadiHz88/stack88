@@ -9,7 +9,7 @@ import { nextSteps } from '../project/next-steps.utils.js';
 import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
 import { writeEnvFiles } from '../setup/env.utils.js';
 import { commitStartingPoint, initRepository } from '../setup/git.utils.js';
-import { installDependencies } from '../setup/install.utils.js';
+import { installDependencies, refreshLockfile } from '../setup/install.utils.js';
 import type { SetupReport } from '../setup/setup.types.js';
 import {
   assertEmptyDirectory,
@@ -72,8 +72,12 @@ async function setUp(
   if (!setup.git) {
     return { envFiles, installed: setup.install, git: undefined };
   }
+  // Without the install, the lockfile still describes the template's workspace.
+  const lockfileInStep = async () => setup.install || (await refreshLockfile(root));
   const git = initialized
-    ? await task('Committing the starting point', () => commitStartingPoint(root, templateRef))
+    ? await task('Committing the starting point', () =>
+        commitStartingPoint(root, templateRef, lockfileInStep),
+      )
     : 'existing-repository';
 
   return { envFiles, installed: setup.install, git };

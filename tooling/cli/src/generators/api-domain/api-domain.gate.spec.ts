@@ -71,7 +71,8 @@ beforeAll(async () => {
 
   await copyWorkingTree(source.root, root);
   // The temp copy may sit on another volume, which pnpm gives its own empty store; reusing the
-  // source store keeps the install offline. Only the API's dependency tree and the root tools.
+  // source store keeps the install offline. The API's dependency tree and the root tools, plus what
+  // knip loads beside them: the apps that use the contracts, and the `kit` the root depends on.
   await pnpm([
     'install',
     '--offline',
@@ -79,6 +80,8 @@ beforeAll(async () => {
     `--store-dir=${await pnpm(['store', 'path'], source.root)}`,
     `--filter=${await rootPackageName(source.root)}`,
     `--filter=${source.scope}/api...`,
+    `--filter=...${source.scope}/contracts`,
+    `--filter=${source.scope}/cli`,
   ]);
 });
 
@@ -90,7 +93,7 @@ afterAll(async () => {
 });
 
 describe.skipIf(!hasApi)('kit generate api-domain', () => {
-  it('writes domains that pass build, typecheck, lint, tests, format and depcruise', async () => {
+  it('writes domains that pass build, typecheck, lint, tests, format, depcruise and knip', async () => {
     const written: string[] = [];
     for (const input of INPUTS) {
       const plan = await planApiDomain(workspace, input);
@@ -98,6 +101,7 @@ describe.skipIf(!hasApi)('kit generate api-domain', () => {
       written.push(...plan.map((change) => change.path));
     }
 
+    const directories = ['apps/api', 'packages/schemas', 'packages/contracts'];
     const filters = ['api', 'schemas', 'contracts'].map(
       (name) => `--filter=${source.scope}/${name}`,
     );
@@ -113,15 +117,8 @@ describe.skipIf(!hasApi)('kit generate api-domain', () => {
       ...filters,
     ]);
     await pnpm(['exec', 'prettier', '--check', ...written]);
-    await pnpm([
-      'exec',
-      'depcruise',
-      '--config',
-      '.dependency-cruiser.js',
-      'apps/api',
-      'packages/schemas',
-      'packages/contracts',
-    ]);
+    await pnpm(['exec', 'depcruise', '--config', '.dependency-cruiser.js', ...directories]);
+    await pnpm(['exec', 'knip', ...directories.flatMap((directory) => ['--workspace', directory])]);
 
     expect(written).toContain('apps/api/src/database/schema/blog-posts.ts');
   });

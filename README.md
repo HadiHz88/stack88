@@ -60,8 +60,8 @@ is the working guide for contributors and coding agents.
 - **pnpm 12** — the version in `packageManager`; Corepack or a global install both work.
 - **Docker**, for the backing services `apps/api` needs — Postgres, Redis and RustFS (S3-compatible
   storage). `compose.yaml` at the root defines them; `pnpm services:up` starts them, waits until they
-  answer and creates the bucket. Nothing else in the repo needs Docker, and the test suite needs none
-  of the services.
+  answer and creates the bucket. They listen on `127.0.0.1` only, not on your network. Nothing else
+  in the repo needs Docker, and the test suite needs none of the services.
 - **Rust (`rustup`)** only for the Tauri desktop build of `apps/web`; nothing else needs it.
 - **PostgreSQL 16+ and Redis 7+** only if you would rather run them yourself. Homebrew or any local
   server is fine — the API talks to `localhost:5432` and `localhost:6379` either way.
@@ -96,8 +96,9 @@ pnpm dev
 along with the containers, which is the fastest way back to a clean migration run.
 
 That gives you the API on `http://localhost:3000` (Scalar reference at `/docs`), the web app on
-`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` starts _every_
-workspace with a `dev` script, so filter down when you only want part of it.
+`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` builds the packages
+once, so every app finds their `dist/`, then starts _every_ workspace with a `dev` script; filter down
+when you only want part of it.
 
 ## Removing an app you don't need
 

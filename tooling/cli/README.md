@@ -53,9 +53,10 @@ here and in `tooling/create`.
 
 ## Tests
 
-- `pnpm --filter @stack88/cli test` — unit tests and snapshots of every generated file.
+- `pnpm --filter @stack88/cli test` — unit tests and snapshots of every generated file. Turbo never
+  caches them (`turbo.json` here): generators read the whole workspace, beyond this package's inputs.
   Update snapshots with `vitest run -u` when a template changes on purpose.
 - `pnpm test:gate` — copies the working tree to a temp directory, installs offline from the local
-  pnpm store, generates a table-backed and a plain domain, then runs build, typecheck, lint and
-  tests on `api`, `schemas` and `contracts`, plus Prettier and depcruise. It takes about a minute,
-  so it runs as its own CI job instead of inside `pnpm check`.
+  pnpm store, generates a table-backed and a plain domain, then runs build, typecheck, lint, tests,
+  depcruise and knip on `api`, `schemas` and `contracts`, plus Prettier on the generated files. It
+  takes about a minute, so it runs as its own CI job instead of inside `pnpm check`.
