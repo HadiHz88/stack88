@@ -104,7 +104,7 @@ pnpm --filter @stack88/api dev
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `NODE_ENV`                | `development` \| `test` \| `production`, defaults to `development`           |
 | `PORT`                    | defaults to `3000`                                                           |
-| `API_PUBLIC_URL`          | public origin of this API: auth callbacks and profile image URLs             |
+| `API_PUBLIC_URL`          | public origin of this API, no path: auth callbacks and profile image URLs    |
 | `DATABASE_URL`            | Postgres connection string                                                   |
 | `BETTER_AUTH_SECRET`      | at least 32 characters (`openssl rand -base64 32`)                           |
 | `TRUSTED_ORIGINS`         | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
