@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, dev]
+    branches: [main, master, dev]
   pull_request:
 
 permissions:
@@ -19,13 +19,15 @@ jobs:
     # own status and one failure does not hide the others. `test:gate` is the
     # slower generator check that stays out of `pnpm check`.
     name: ${{ matrix.task }}
-    # A pull request from dev or master would repeat the push run on the same commit, which already
-    # reports these checks there. Pull requests from forks always run, whatever their branch is named.
+    # A back-merge from master would repeat the push run on the same commit, which already reports
+    # these checks. A promotion from dev still runs: commits merged by a workflow's token, such as
+    # Dependabot's auto-merges, start no push run. Pull requests from forks always run.
     if: &not-a-repeat >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
-      !contains(fromJSON('["dev", "master"]'), github.head_ref)
+      github.head_ref != 'master'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -74,6 +76,7 @@ jobs:
     name: test:integration
     if: *not-a-repeat
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -110,6 +113,7 @@ jobs:
     name: docker:api
     if: *not-a-repeat
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
 
