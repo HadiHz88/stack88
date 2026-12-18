@@ -109,6 +109,8 @@ describe('scaffold', () => {
       /VITE_API_URL|services:up|docker:api/,
     );
     expect(await read('.github/workflows/ci.yml')).toContain('Build showcase');
+    const jobs = (await read('.github/workflows/ci.yml')).split('\njobs:\n')[1];
+    expect(jobs?.match(/^ {2}\w[\w-]*:$/gm)).toEqual(['  check:']);
     expect(await read('pnpm-workspace.yaml')).not.toContain('infra');
     expect(await json('.claude/launch.json')).toMatchObject({
       configurations: [{ name: 'showcase' }],

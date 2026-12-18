@@ -142,7 +142,7 @@ export function replaceOnce(
   return text.replace(snippet, replacement);
 }
 
-export function cut(text: string, snippet: string, path: string): string {
+export function cut(text: string, snippet: string | RegExp, path: string): string {
   return replaceOnce(text, snippet, '', path);
 }
 
