@@ -69,8 +69,4 @@ export const TEMPLATE_ONLY_GUIDE_EDITS = [
   ['`apps/showcase`, and `apps/docs`:', 'and `apps/showcase`:'],
   ['`~/*` in `apps/docs` and `@/*`', 'and `@/*`'],
   ['`$/*`,\n`@/*` and `~/*`, then', '`$/*`\nand `@/*`, then'],
-  [
-    '`apps/mobile`, `packages/{ui,contracts,schemas,table,i18n}`\n  and `tooling/create` run',
-    '`apps/mobile` and `packages/{ui,contracts,schemas,table,i18n}`\n  run',
-  ],
 ] as const;

@@ -245,12 +245,14 @@ leave them alone.
   `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
   flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
   Arabic plural forms (see `packages/i18n/README.md`).
-- **Two TypeScript lines.** `apps/web`, `apps/mobile`, `packages/{ui,contracts,schemas,table,i18n}`
-  and `tooling/create` run TypeScript `7.1.1-rc`; the root, `apps/api`, the Astro apps, `infra` and
-  `tooling/cli` stay on `~6.0.3`, because their tools do not take 7 yet: the Nest CLI refuses it,
-  Pulumi and `@astrojs/check` cap their peer below 7, and dependency-cruiser and `kit` load the
-  `typescript` package as a library. A workspace keeps the line it is on; check a new tool's
-  `typescript` peer range before adding it to a 7.x workspace.
+- **Two TypeScript lines.** The root, `apps/web`, `apps/mobile`,
+  `packages/{ui,contracts,schemas,table,i18n}` and `tooling/*` run TypeScript `~7.1.2`; `apps/api`,
+  the Astro apps and `infra` stay on `~6.0.3`, because their tools do not take 7 yet: the Nest CLI
+  and its schematics pin 6, and Pulumi and `@astrojs/check` cap their peer below 7. TypeScript 7
+  has no in-process compiler API: `import ts from 'typescript'` gives only the version, and code
+  that reads syntax trees goes through `typescript/sync` and `typescript/ast`, as `kit` does in
+  `tooling/cli/src/files/source-edit.utils.ts`. A workspace keeps the line it is on; check a new
+  tool's `typescript` peer range before adding it to a 7.x workspace.
 - **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route
   loaders), never deprecated `ensureQueryData`, `fetchQuery`, or `prefetchQuery`.
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.

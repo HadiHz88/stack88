@@ -57,8 +57,8 @@ Mirror `packages/schemas/package.json`:
 - Entry points are declared only through `exports` (no `main`/`types` fields). Add a subpath per
   extra entry, as `contracts` does for `./client` and `ui` for `./icons`.
 - `typescript`: the shared packages are on the 7.x line (see AGENTS.md › "Two TypeScript lines").
-  Copy the exact version string from `packages/schemas/package.json`; use the root's `~6.0.3` only
-  if a tool the package needs caps its `typescript` peer below 7.
+  Copy the exact version string from `packages/schemas/package.json`; use `apps/api`'s `~6.0.3`
+  only if a tool the package needs caps its `typescript` peer below 7.
 - React packages put `react`/`react-dom` in `peerDependencies` and in `devDependencies`, plus the
   test libraries `packages/table` uses.
 - If the package ships Tailwind classes, add `styles.css` containing `@source './dist';`, export
