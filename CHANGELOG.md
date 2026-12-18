@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.13.1](https://github.com/HadiHz88/stack88/compare/v0.13.0...v0.13.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* align agent guidance with the code and keep template-only text out of new projects ([#128](https://github.com/HadiHz88/stack88/issues/128)) ([b0803d5](https://github.com/HadiHz88/stack88/commit/b0803d5a47b593c40942952c3dcbb1aabad14411))
+* **api:** send auth emails after the reply, require an origin URL, hide the auth secret ([#131](https://github.com/HadiHz88/stack88/issues/131)) ([1a7a3e7](https://github.com/HadiHz88/stack88/commit/1a7a3e7622650eb7732504cb86791788ecb81c31))
+* **api:** trust only Nest's client IP, valid new names and avatar reads ([#126](https://github.com/HadiHz88/stack88/issues/126)) ([b98dd2f](https://github.com/HadiHz88/stack88/commit/b98dd2fc655643053d2b79ad2d10f2a7356bce50))
+* **packages:** table search and range, confirm dialog, endpoint options, plural parity, role lint ([#130](https://github.com/HadiHz88/stack88/issues/130)) ([b5d92b0](https://github.com/HadiHz88/stack88/commit/b5d92b06deacffd54307aa9058ed0c0170e744b1))
+* **web:** repair retry and desktop reset, unify auth errors, tidy users views ([#127](https://github.com/HadiHz88/stack88/issues/127)) ([47642c7](https://github.com/HadiHz88/stack88/commit/47642c7b542a99aca4a2f3c3c48fd6e0f79ee27a))
+
+
+### Code Refactoring
+
+* **api:** split users into use-case folders with mappers ([#125](https://github.com/HadiHz88/stack88/issues/125)) ([46589cd](https://github.com/HadiHz88/stack88/commit/46589cd1d7f6c8666ce4836f5d9e00eb2165f1db))
+* move to TypeScript 7.1.2 and port kit to its native API ([#132](https://github.com/HadiHz88/stack88/issues/132)) ([fb3c22c](https://github.com/HadiHz88/stack88/commit/fb3c22cb7c1f05fce449b33226a2b7f1819763ff))
+
 ## [0.13.0](https://github.com/HadiHz88/stack88/compare/v0.12.0...v0.13.0) (2026-12-14)
 
 
