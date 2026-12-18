@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The specs read the whole checkout, which this package's inputs do not cover.
+    "test": {
+      "cache": false
+    }
+  }
+}

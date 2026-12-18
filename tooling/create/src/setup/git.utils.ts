@@ -11,9 +11,16 @@ export async function initRepository(root: string): Promise<boolean> {
   return true;
 }
 
-export async function commitStartingPoint(root: string, templateRef: string): Promise<GitOutcome> {
+export async function commitStartingPoint(
+  root: string,
+  templateRef: string,
+  lockfileInStep: () => Promise<boolean>,
+): Promise<GitOutcome> {
   if (!(await succeeds('git', ['config', 'user.email'], root))) {
     return 'initialized';
+  }
+  if (!(await lockfileInStep())) {
+    return 'stale-lockfile';
   }
 
   await run('git', ['add', '--all'], root);

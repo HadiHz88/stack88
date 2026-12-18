@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { storedUserImageKey, userImageFileName, userImageUrl } from './users.utils.js';
+import { storedUserImageKey, userImageFileName, userImageUrl } from './user-images.utils.js';
 
 const BASE_URL = 'http://localhost:3000';
 const USER_ID = '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13';

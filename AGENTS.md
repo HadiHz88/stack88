@@ -4,6 +4,12 @@ The working guide for this repo, and the part that is not obvious from the code.
 setup, template usage, and tooling; each app and package README covers its own conventions — read
 the one you are about to touch.
 
+The skills in `.agents/skills/` come in two kinds. `add-api-domain`, `add-feature`, `add-i18n-keys`,
+`add-package`, `db-migration` and `git-workflow` are written for this repo. The rest are vendored
+from upstream (`skills-lock.json` names the source) and teach each library in general; where one
+disagrees with this guide (a deprecated TanStack Query call, a Nest pattern this repo replaced), this
+guide wins.
+
 ## Repository map
 
 ```text
@@ -24,7 +30,9 @@ tooling/create  `create-stack88`, the npm scaffolder; removed from the projects 
 ## Where code goes
 
 **`apps/api/src`** — `api/<domain>/` one folder per domain, split by responsibility with the role in
-the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …); `core/` framework
+the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …). A domain starts flat;
+once a second use case brings its own controller, each use case gets a folder (`users/images/`,
+`users/admin/`) beside the files they share, still under one Nest module per domain; `core/` framework
 concerns and Nest module bindings with no domain knowledge (`auth/`, `cache/`, `http/`, `i18n/`,
 `mail/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
 integrations, one folder per SDK (`better-auth/`, `observe/`, `swagger/`); `database/`
@@ -57,7 +65,9 @@ matching template in the same commit — `pnpm test:gate` fails until they agree
 dropped apps, desktop shell, rename), each naming the exact files and snippets it edits; `setup/`
 the optional `.env`, install and git steps; `template/` fetching. When a root config gains a line
 that names an app, teach `transforms/apps.transform.ts` to remove it; `scaffold.transform.spec.ts`
-runs the transforms on this checkout and fails when a snippet they cut is gone.
+runs the transforms on this checkout and fails when a snippet they cut is gone. Text in this guide
+or the root README about `apps/docs` or `tooling/create` needs a cut in
+`transforms/template-only.constants.ts`, or the same spec fails.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 
@@ -74,6 +84,8 @@ helpers, and classes into one file — extract them into sibling role-suffixed f
 - **`*.options.ts`** — Nest `forRootAsync`/`registerAsync` option builders and SDK/client option
   bags.
 - **`*.utils.ts`** — pure, stateless helper functions (or dedicated static helper classes).
+- **`*.mapper.ts`** — pure `to<Target>()` functions that turn a record into the response a contract
+  returns, parsed by the shared schema. Mapping never lives in a service or controller method.
 - **`*.error.ts`** — custom `Error` class (one class per file).
 - **`*.factory.ts`** — `create*()` factories only (never eager side-effect modules or imperative
   bootstraps — those use `*.setup.ts`).
@@ -233,6 +245,14 @@ leave them alone.
   `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
   flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
   Arabic plural forms (see `packages/i18n/README.md`).
+- **Two TypeScript lines.** The root, `apps/web`, `apps/mobile`,
+  `packages/{ui,contracts,schemas,table,i18n}` and `tooling/*` run TypeScript `~7.1.2`; `apps/api`,
+  the Astro apps and `infra` stay on `~6.0.3`, because their tools do not take 7 yet: the Nest CLI
+  and its schematics pin 6, and Pulumi and `@astrojs/check` cap their peer below 7. TypeScript 7
+  has no in-process compiler API: `import ts from 'typescript'` gives only the version, and code
+  that reads syntax trees goes through `typescript/sync` and `typescript/ast`, as `kit` does in
+  `tooling/cli/src/files/source-edit.utils.ts`. A workspace keeps the line it is on; check a new
+  tool's `typescript` peer range before adding it to a 7.x workspace.
 - **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route
   loaders), never deprecated `ensureQueryData`, `fetchQuery`, or `prefetchQuery`.
 - **pnpm shadows `clean`**: use `pnpm --filter <app> run clean`. The root `pnpm clean` is fine.
@@ -244,7 +264,7 @@ documented seam for the next step: no speculative abstractions, no layers with o
 dependency that saves five lines. When torn between two options, take the smaller one and write one
 sentence in the relevant README about the bigger one being the upgrade path. New dependencies:
 prefer none, then the smallest well-maintained one, and check its peer ranges tolerate this stack
-(Nest 12, Vite 8, Astro 7, TypeScript 6).
+(Nest 12, Vite 8, Astro 7, and the workspace's TypeScript line, see "Two TypeScript lines" above).
 
 ## Commits
 

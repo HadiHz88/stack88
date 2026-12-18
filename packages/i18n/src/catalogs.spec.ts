@@ -48,6 +48,15 @@ function flattenKeys(value: Record<string, unknown>, prefix = ''): string[] {
     .toSorted();
 }
 
+function readKeys(locale: string, file: string): string[] {
+  const json = JSON.parse(readFileSync(join(localesRoot, locale, file), 'utf8')) as Record<
+    string,
+    unknown
+  >;
+
+  return flattenKeys(json);
+}
+
 describe('i18n catalogs', () => {
   it('ships identical namespaces across every locale', () => {
     const [base, ...rest] = locales;
@@ -87,19 +96,24 @@ describe('i18n catalogs', () => {
     }
   });
 
+  // A key counts as plural once any locale gives it plural forms, so a locale that ships it as a
+  // plain string is caught too.
   it('gives every plural key the forms its locale uses', () => {
-    for (const locale of locales) {
-      const expected = pluralCategories(locale);
+    for (const file of readdirSync(join(localesRoot, locales[0] ?? ''))) {
+      const formsByLocale = new Map(
+        locales.map((locale) => [locale, pluralForms(readKeys(locale, file))]),
+      );
+      const pluralKeys = new Set([...formsByLocale.values()].flatMap((forms) => [...forms.keys()]));
 
-      for (const file of readdirSync(join(localesRoot, locale))) {
-        const json = JSON.parse(readFileSync(join(localesRoot, locale, file), 'utf8')) as Record<
-          string,
-          unknown
-        >;
+      for (const [locale, forms] of formsByLocale) {
+        const expected = pluralCategories(locale);
 
-        for (const [key, forms] of pluralForms(flattenKeys(json))) {
-          expect({ locale, key, forms: forms.filter((form) => expected.includes(form)) }).toEqual({
+        for (const key of pluralKeys) {
+          const found = (forms.get(key) ?? []).filter((form) => expected.includes(form));
+
+          expect({ locale, file, key, forms: found }).toEqual({
             locale,
+            file,
             key,
             forms: expected,
           });

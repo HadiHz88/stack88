@@ -4,9 +4,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { useCompleteSignIn } from '$/features/auth/hooks/useCompleteSignIn';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { SIGN_UP_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { signUpFormSchema } from '$/features/auth/model/auth.schema';
 import type { SignUpInput } from '$/features/auth/model/auth.types';
@@ -14,6 +13,7 @@ import {
   authErrorField,
   authErrorKey,
   authErrorMessage,
+  throwIfAuthError,
 } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
@@ -30,9 +30,7 @@ export function useSignUp(redirect: string | undefined) {
     mutationFn: async (input: SignUpInput) => {
       const { data, error: authError } = await authClient.signUp.email(input);
 
-      if (authError) {
-        throw new AuthRequestError(authError);
-      }
+      throwIfAuthError(authError);
 
       return data;
     },
@@ -58,7 +56,7 @@ export function useSignUp(redirect: string | undefined) {
     },
   });
 
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
 
   return {
     register: form.register,

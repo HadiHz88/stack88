@@ -5,7 +5,8 @@ import { CORS_ALLOWED_METHODS } from './app.constants.js';
 import { getRequestPath } from './core/http/request.utils.js';
 import { AUTH_BASE_PATH } from './lib/better-auth/better-auth.constants.js';
 
-// Disable CSP so Scalar at /docs can load its bundle; allow cross-origin embeds for signed storage assets.
+// CSP is off so Scalar at /docs can load its bundle; cross-origin resources let the web app embed
+// the avatars this API streams.
 export function createSecurityHeadersOptions(
   isProduction: boolean,
 ): Parameters<NestNodeApplication['useSecurityHeaders']>[0] {

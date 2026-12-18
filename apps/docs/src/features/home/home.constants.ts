@@ -34,11 +34,11 @@ export const SCHEMA_FLOW_SOURCES = [
 
 export const SCHEMA_FLOW_CONSUMERS = [
   { path: 'apps/api', note: 'home:contracts.api', file: 'notes.service.ts' },
-  { path: 'apps/web', note: 'home:contracts.web', file: 'NoteCard.tsx' },
+  { path: 'apps/web', note: 'home:contracts.web', file: 'NoteRow.tsx' },
   { path: 'apps/mobile', note: 'home:contracts.mobile', file: 'NoteRow.tsx' },
 ] as const satisfies readonly (FlowNode & { file: string })[];
 
-export const SCHEMA_DEMO_FILE = 'packages/schemas/src/notes/note.schema.ts';
+export const SCHEMA_DEMO_FILE = 'packages/schemas/src/note.schema.ts';
 
 export const CHECK_STEPS = [
   { script: 'format:check', note: 'home:gate.steps.format' },
@@ -55,19 +55,19 @@ export const LANGUAGE_SAMPLES = [
   {
     locale: 'en',
     sentence: 'Your project is ready.',
-    detail: 'Four apps, seven packages, every check green.',
+    detail: 'Four apps, nine packages, every check green.',
     action: 'Open',
   },
   {
     locale: 'fr',
     sentence: 'Votre projet est prêt.',
-    detail: 'Quatre applications, sept paquets, tout est au vert.',
+    detail: 'Quatre applications, neuf paquets, tout est au vert.',
     action: 'Ouvrir',
   },
   {
     locale: 'ar',
     sentence: 'مشروعك جاهز.',
-    detail: 'أربعة تطبيقات وسبع حزم، وجميع الفحوصات ناجحة.',
+    detail: 'أربعة تطبيقات وتسع حزم، وجميع الفحوصات ناجحة.',
     action: 'فتح',
   },
 ] as const satisfies readonly {

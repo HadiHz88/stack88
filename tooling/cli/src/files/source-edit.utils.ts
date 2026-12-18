@@ -1,60 +1,82 @@
-import ts from 'typescript';
+import {
+  isArrayLiteralExpression,
+  isCallExpression,
+  isClassDeclaration,
+  isDecorator,
+  isExportDeclaration,
+  isIdentifier,
+  isImportDeclaration,
+  isObjectLiteralExpression,
+  isPropertyAssignment,
+  isStringLiteral,
+  type ArrayLiteralExpression,
+  type Decorator,
+  type ExportDeclaration,
+  type SourceFile,
+} from 'typescript/ast';
+import { API, ScriptKind } from 'typescript/sync';
 
 import { CliError } from '../cli/cli.error.js';
 import type { ExportEdit, ModuleRegistration } from './source-edit.types.js';
 
-function parse(path: string, source: string): ts.SourceFile {
-  return ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+// TypeScript 7 parses in its native compiler process, so every read of the tree happens inside
+// `read`, before the process is closed.
+function parse<T>(path: string, source: string, read: (file: SourceFile) => T): T {
+  const api = new API();
+  try {
+    return read(api.createSourceFile(path, source, { scriptKind: ScriptKind.TS }).sourceFile);
+  } finally {
+    api.close();
+  }
 }
 
 function splice(source: string, at: number, text: string): string {
   return `${source.slice(0, at)}${text}${source.slice(at)}`;
 }
 
-function specifierOf(node: ts.ExportDeclaration): string | undefined {
+function specifierOf(node: ExportDeclaration): string | undefined {
   const { moduleSpecifier } = node;
 
-  return moduleSpecifier && ts.isStringLiteral(moduleSpecifier) ? moduleSpecifier.text : undefined;
+  return moduleSpecifier && isStringLiteral(moduleSpecifier) ? moduleSpecifier.text : undefined;
 }
 
 export function addSortedExport({ path, source, statement, specifier }: ExportEdit): string {
-  const file = parse(path, source);
-  const exports = file.statements.filter(ts.isExportDeclaration);
+  return parse(path, source, (file) => {
+    const exports = file.statements.filter(isExportDeclaration);
 
-  if (exports.some((node) => specifierOf(node) === specifier)) {
-    throw new CliError(`${path} already re-exports ${specifier}.`);
-  }
+    if (exports.some((node) => specifierOf(node) === specifier)) {
+      throw new CliError(`${path} already re-exports ${specifier}.`);
+    }
 
-  const next = exports.find((node) => (specifierOf(node) ?? '') > specifier);
-  if (next) {
-    return splice(source, next.getStart(file), `${statement}\n`);
-  }
+    const next = exports.find((node) => (specifierOf(node) ?? '') > specifier);
+    if (next) {
+      return splice(source, next.getStart(file), `${statement}\n`);
+    }
 
-  return `${source.trimEnd()}\n${statement}\n`;
+    return `${source.trimEnd()}\n${statement}\n`;
+  });
 }
 
-function importsArrayOf(decorator: ts.Decorator): ts.ArrayLiteralExpression | undefined {
+function importsArrayOf(decorator: Decorator): ArrayLiteralExpression | undefined {
   const call = decorator.expression;
-  if (!ts.isCallExpression(call) || !ts.isIdentifier(call.expression)) {
+  if (!isCallExpression(call) || !isIdentifier(call.expression)) {
     return undefined;
   }
   const [options] = call.arguments;
-  if (call.expression.text !== 'Module' || !options || !ts.isObjectLiteralExpression(options)) {
+  if (call.expression.text !== 'Module' || !options || !isObjectLiteralExpression(options)) {
     return undefined;
   }
 
   const imports = options.properties
-    .filter(ts.isPropertyAssignment)
-    .find((property) => ts.isIdentifier(property.name) && property.name.text === 'imports');
+    .filter(isPropertyAssignment)
+    .find((property) => isIdentifier(property.name) && property.name.text === 'imports');
 
-  return imports && ts.isArrayLiteralExpression(imports.initializer)
-    ? imports.initializer
-    : undefined;
+  return imports && isArrayLiteralExpression(imports.initializer) ? imports.initializer : undefined;
 }
 
-function findModuleImports(file: ts.SourceFile): ts.ArrayLiteralExpression | undefined {
-  for (const statement of file.statements.filter(ts.isClassDeclaration)) {
-    for (const decorator of ts.getDecorators(statement) ?? []) {
+function findModuleImports(file: SourceFile): ArrayLiteralExpression | undefined {
+  for (const statement of file.statements.filter(isClassDeclaration)) {
+    for (const decorator of statement.modifiers?.filter(isDecorator) ?? []) {
       const imports = importsArrayOf(decorator);
       if (imports) {
         return imports;
@@ -67,25 +89,29 @@ function findModuleImports(file: ts.SourceFile): ts.ArrayLiteralExpression | und
 
 export function registerNestModule(registration: ModuleRegistration): string {
   const { path, source, moduleName, importPath } = registration;
-  const file = parse(path, source);
-  const imports = findModuleImports(file);
 
-  if (!imports) {
-    throw new CliError(`${path} has no @Module({ imports: [...] }) to register ${moduleName} in.`);
-  }
-  if (imports.elements.some((element) => element.getText(file) === moduleName)) {
-    throw new CliError(`${path} already registers ${moduleName}.`);
-  }
+  return parse(path, source, (file) => {
+    const imports = findModuleImports(file);
 
-  const last = imports.elements.at(-1);
-  const withModule = last
-    ? splice(source, last.end, `, ${moduleName}`)
-    : splice(source, imports.elements.pos, moduleName);
-  const lastImport = file.statements.findLast(ts.isImportDeclaration);
+    if (!imports) {
+      throw new CliError(
+        `${path} has no @Module({ imports: [...] }) to register ${moduleName} in.`,
+      );
+    }
+    if (imports.elements.some((element) => element.getText(file) === moduleName)) {
+      throw new CliError(`${path} already registers ${moduleName}.`);
+    }
 
-  return splice(
-    withModule,
-    lastImport?.end ?? 0,
-    `\nimport { ${moduleName} } from '${importPath}';`,
-  );
+    const last = imports.elements.at(-1);
+    const withModule = last
+      ? splice(source, last.end, `, ${moduleName}`)
+      : splice(source, imports.elements.pos, moduleName);
+    const lastImport = file.statements.findLast(isImportDeclaration);
+
+    return splice(
+      withModule,
+      lastImport?.end ?? 0,
+      `\nimport { ${moduleName} } from '${importPath}';`,
+    );
+  });
 }

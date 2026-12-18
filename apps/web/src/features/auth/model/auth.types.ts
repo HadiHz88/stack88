@@ -52,6 +52,8 @@ export type MagicLinkCallbacks = {
 
 export type TwoFactorMethod = 'totp' | 'otp' | 'backup';
 
+export type TwoFactorEnableStep = 'password' | 'scan' | 'backupCodes';
+
 export type TwoFactorInput = {
   code: string;
   trustDevice: boolean;

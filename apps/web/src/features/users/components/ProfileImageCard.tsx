@@ -7,7 +7,7 @@ import { useProfileImage } from '$/features/users/hooks/useProfileImage';
 import { USER_IMAGE_ACCEPT } from '$/features/users/model/users.constants';
 
 export function ProfileImageCard() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('users');
   const vm = useProfileImage();
 
   return (

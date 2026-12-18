@@ -1,4 +1,4 @@
-export type GitOutcome = 'committed' | 'initialized' | 'existing-repository';
+export type GitOutcome = 'committed' | 'initialized' | 'stale-lockfile' | 'existing-repository';
 
 export type SetupReport = {
   readonly envFiles: readonly string[];

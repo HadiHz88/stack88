@@ -1,9 +1,8 @@
 # @stack88/mobile
 
-Expo 57 + React Native app wired to the same backend, Better Auth session layer (`@better-auth/expo`
-
-- `expo-secure-store`), REST contracts (`@stack88/contracts`), Zod schemas
-  (`@stack88/schemas`), and shared translations (`@stack88/i18n`) as `apps/web`.
+Expo 57 + React Native app wired to the same backend as `apps/web`: a Better Auth session
+(`@better-auth/expo` with `expo-secure-store`), REST contracts (`@stack88/contracts`), Zod schemas
+(`@stack88/schemas`) and shared translations (`@stack88/i18n`).
 
 There is no `build` script — a native binary build is an EAS concern, and EAS is deferred until an
 Expo account is configured, so the root `pnpm build` skips this workspace.
@@ -37,16 +36,22 @@ index.ts                           registerRootComponent(App)
 App.tsx                            session gate between AuthScreen and ProfileScreen
 src/
   lib/
-    env.ts                         Zod-validated EXPO_PUBLIC_API_URL
-    i18n.ts                        i18next + react-i18next over @stack88/i18n (en/fr/ar)
-    api-client.ts                  contract-typed fetch client forwarding Better Auth cookies + Accept-Language
+    env.ts                         Zod-validated EXPO_PUBLIC_API_URL (schema in env.schema.ts)
+    i18n/i18n.ts                   i18next + react-i18next over @stack88/i18n (en/fr/ar)
+    auth-client.ts                 Better Auth React client with expoClient(SecureStore)
+    api-client.ts                  contract-typed client (@stack88/contracts/client) passing the session cookie + Accept-Language
+  shared/
+    components/LocaleSwitcher.tsx  language picker
+    styles/theme.constants.ts      colour tokens
   features/
     auth/
-      api/auth-client.ts           Better Auth React client with expoClient(SecureStore)
+      api/auth.api.ts              password sign-in and sign-up through authClient
+      hooks/useAuthForm.ts         form state for AuthScreen
       screens/AuthScreen.tsx       sign-in / sign-up screen with locale switcher
     users/
       api/users.api.ts             getMe() via usersContract.me
-      screens/ProfileScreen.tsx    fetches GET /v1/users/me, displays profile + sign-out
+      hooks/useProfile.ts          loads the signed-in user for ProfileScreen
+      screens/ProfileScreen.tsx    displays the profile and signs out
 ```
 
 ## Intentionally deferred

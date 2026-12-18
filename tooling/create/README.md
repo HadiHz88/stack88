@@ -25,8 +25,10 @@ temporary directory, prints the report and deletes it.
    release-please config and manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`,
    `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
    with the knip entry, the root `version` and the root README's `<!-- template-only -->` block
-   (badges and the pitch): they describe this repository, not the new one. Dependabot and the PR
-   title check stay: they serve any project.
+   (badges and the pitch): they describe this repository, not the new one. Its "Using this
+   template" section goes too, and so does every line of the README and `AGENTS.md` about
+   `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
+   `template-only.constants.ts`. Dependabot and the PR title check stay: they serve any project.
 3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
@@ -38,8 +40,11 @@ temporary directory, prints the report and deletes it.
    name, in every text file; changed files are reformatted because the line widths moved.
 6. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
    `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
-   `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. The
-   install runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
+   `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
+   commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
+   `pnpm install --lockfile-only` first, and if that fails it leaves the repository without a
+   commit rather than commit a lockfile the first `--frozen-lockfile` install rejects. The install
+   runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
    installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
    lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not
    shown; its error message is, when the install fails.
@@ -48,7 +53,9 @@ temporary directory, prints the report and deletes it.
 
 The transforms name exact files, keys and snippets, and fail with "The template changed" when one is
 missing instead of silently skipping it. `scaffold.transform.spec.ts` runs them against this
-checkout, so a template change that breaks a transform fails `pnpm test` in the same commit.
+checkout, so a template change that breaks a transform fails `pnpm test` in the same commit. Turbo
+never caches this package's tests (`turbo.json` here), since a change anywhere in the checkout can
+break them.
 
 The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own
 and cannot depend on a private workspace. A shared, published UI package is the upgrade path if they
@@ -71,7 +78,9 @@ commits that only touch `apps/docs` (`exclude-paths`), since the scaffolder remo
 site still deploys from `master`, but its changes move neither the version nor the changelog.
 Merging that pull request tags the commit `vx.y.z`, which is what the scaffolder downloads, creates
 the GitHub Release with the same notes, and publishes this package through npm trusted publishing
-with provenance, with no npm token in the repository.
+with provenance, with no npm token in the repository. The install, checks and `pnpm pack` run in
+one job and hand the tarball to the publish job, the only one allowed to mint the OIDC token, so no
+dependency's install script ever runs next to it.
 
 Squash merges make the pull request title the commit release-please reads, which is why
 `pr-title.yml` checks it. Pull requests opened with the workflow's token do not start other

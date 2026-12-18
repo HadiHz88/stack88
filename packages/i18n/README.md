@@ -10,7 +10,7 @@ locales/
   en/
     common.json   shared UI chrome, labels, and generic errors
     auth.json     sign-in, sign-up, password reset, and signed-in copy
-    users.json    the profile form and the admin users screen
+    users.json    the user record: profile, profile image, roles and the admin users screen
     emails.json   transactional email copy (single-brace `{var}` placeholders)
     errors.json   API error messages: `codes.<ERROR_CODE>` and `validation.<zod issue code>`
   fr/ ar/         the same five files
@@ -26,7 +26,9 @@ locale ships identical namespaces and nested keys.
 Counted strings use i18next's plural suffixes, and each locale ships the forms its own plural rules
 need: `_one` and `_other` in English and French, all six (`_zero`, `_one`, `_two`, `_few`, `_many`,
 `_other`) in Arabic. The catalog test compares keys with the suffix removed and checks every plural
-key against `Intl.PluralRules` for its locale, so a missing Arabic form fails it.
+key against `Intl.PluralRules` for its locale, so a missing Arabic form fails it. A key that is
+plural in any locale must be plural in all of them: a plain Arabic string beside English `_one` and
+`_other` fails too.
 
 `localeDirection(locale)` returns `'rtl'` for Arabic and `'ltr'` otherwise; the web app writes it to
 `<html dir>`, and the API to that of every email. In Arabic copy, write a numeric range with a

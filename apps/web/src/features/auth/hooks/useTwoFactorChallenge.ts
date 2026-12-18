@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { useCompleteSignIn } from '$/features/auth/hooks/useCompleteSignIn';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
 import { useResendCode } from '$/features/auth/hooks/useResendCode';
 import { CODE_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { twoFactorFormSchema } from '$/features/auth/model/auth.schema';
@@ -60,7 +60,7 @@ export function useTwoFactorChallenge(redirect: string | undefined) {
   });
 
   const { resend, isResending } = useResendCode(sendTwoFactorCode);
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
   const trustDevice = useWatch({ control: form.control, name: 'trustDevice' });
   const error = verifyMutation.error;
 

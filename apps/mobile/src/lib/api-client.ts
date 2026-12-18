@@ -1,5 +1,5 @@
 import type { EndpointContract, EndpointResponse } from '@stack88/contracts';
-import { createApiClient, type CallEndpointOptions } from '@stack88/contracts/client';
+import { createApiClient, type CallEndpointArgs } from '@stack88/contracts/client';
 
 import { env } from './env';
 import { getLocale } from './i18n/i18n';
@@ -13,21 +13,16 @@ const mobileClient = createApiClient({
 
 export function callEndpoint<T extends EndpointContract>(
   endpoint: T,
-  options?: CallEndpointOptions<T> & { cookie?: string },
+  ...args: CallEndpointArgs<T, { cookie?: string }>
 ): Promise<EndpointResponse<T>> {
-  if (!options) {
-    return mobileClient.callEndpoint(endpoint);
+  const [options] = args;
+
+  if (options?.cookie === undefined) {
+    return mobileClient.callEndpoint(endpoint, ...args);
   }
 
-  const mergedHeaders = {
-    ...options.headers,
-    ...(options.cookie ? { cookie: options.cookie } : {}),
-  };
-
-  const nextOptions: CallEndpointOptions<T> = {
+  return mobileClient.callEndpoint(endpoint, {
     ...options,
-    headers: Object.keys(mergedHeaders).length > 0 ? mergedHeaders : undefined,
-  };
-
-  return mobileClient.callEndpoint(endpoint, nextOptions);
+    headers: { ...options.headers, cookie: options.cookie },
+  });
 }

@@ -9,6 +9,8 @@ export const PROGRESS_BAR_WIDTH = 28;
 export const GIT_OUTCOMES = {
   committed: 'Initialized git and committed the starting point.',
   initialized: 'Initialized git. Set user.name and user.email, then make the first commit.',
+  'stale-lockfile':
+    'Initialized git without a commit: pnpm could not update the lockfile. Run pnpm install, then make the first commit.',
   'existing-repository': 'Left the existing git repository alone.',
 } as const;
 

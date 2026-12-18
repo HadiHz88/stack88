@@ -8,7 +8,9 @@ export function RouteNotFoundFallback() {
 
   return (
     <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <Text variant="title">{t('errors.notFoundTitle')}</Text>
+      <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
+        {t('errors.notFoundTitle')}
+      </Text>
       <Text tone="muted" variant="body">
         {t('errors.notFoundBody')}
       </Text>

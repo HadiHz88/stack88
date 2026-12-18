@@ -18,7 +18,15 @@ export function ConfirmDialog({
   loading = false,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog.Root onOpenChange={(next) => onOpenChange(next)} open={open}>
+    <AlertDialog.Root
+      // Escape would otherwise close it mid-action, while both buttons are disabled.
+      onOpenChange={(next) => {
+        if (next || !loading) {
+          onOpenChange(next);
+        }
+      }}
+      open={open}
+    >
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={styles.backdrop()} />
         <AlertDialog.Popup className={styles.popup()}>

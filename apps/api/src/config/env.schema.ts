@@ -50,6 +50,18 @@ const originEntrySchema = z.string().transform((entry, ctx) => {
   return z.NEVER;
 });
 
+const publicOriginSchema = z.url({ protocol: /^https?$/ }).transform((value, ctx) => {
+  const url = new URL(value);
+  if (url.pathname !== '/' || url.search || url.hash) {
+    ctx.addIssue({
+      code: 'custom',
+      message: `"${value}" must be an origin with no path: the API serves every route from its root`,
+    });
+    return z.NEVER;
+  }
+  return url.origin;
+});
+
 const trustedOriginsSchema = z
   .string()
   .transform((value) =>
@@ -73,7 +85,7 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
-    API_PUBLIC_URL: z.url(),
+    API_PUBLIC_URL: publicOriginSchema,
     DATABASE_URL: z.url({
       protocol: /^postgres(?:ql)?$/,
       error: 'DATABASE_URL must be a postgres:// or postgresql:// URL',

@@ -39,7 +39,7 @@ infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
-  i18n/             Shared JSON translation catalogs (`en`, `fr`) and typed helpers for product apps
+  i18n/             Shared JSON translation catalogs (`en`, `fr`, `ar`) and typed helpers for product apps
   ui/               Base UI + Tailwind v4 web primitives (`@stack88/ui`); built to `dist/`
   table/            TanStack Table behaviour over ui: URL state, server pagination; built to `dist/`
   utils/            reserved boundary for framework-independent helpers
@@ -60,43 +60,45 @@ is the working guide for contributors and coding agents.
 - **pnpm 12** — the version in `packageManager`; Corepack or a global install both work.
 - **Docker**, for the backing services `apps/api` needs — Postgres, Redis and RustFS (S3-compatible
   storage). `compose.yaml` at the root defines them; `pnpm services:up` starts them, waits until they
-  answer and creates the bucket. Nothing else in the repo needs Docker, and the test suite needs none
-  of the services.
+  answer and creates the bucket. They listen on `127.0.0.1` only, not on your network. Nothing else
+  in the repo needs Docker, and the test suite needs none of the services.
 - **Rust (`rustup`)** only for the Tauri desktop build of `apps/web`; nothing else needs it.
 - **PostgreSQL 16+ and Redis 7+** only if you would rather run them yourself. Homebrew or any local
   server is fine — the API talks to `localhost:5432` and `localhost:6379` either way.
 
 ## Using this template
 
-1. Scaffold the project. The scaffolder asks which apps to keep, the name and the scope, then
-   renames everything, removes what you dropped, and offers to write `.env` files, install and make
-   the first commit:
+Scaffold the project. The scaffolder asks which apps to keep, the name and the scope, then renames
+everything, removes what you dropped, and offers to write `.env` files, install and make the first
+commit:
 
-   ```sh
-   pnpm create stack88 my-app
-   ```
+```sh
+pnpm create stack88 my-app
+```
 
-   Every question has a flag (`pnpm create stack88 --help`); `--dry-run` shows the result
-   without writing anything. Made the repository with GitHub's "Use this template" instead? Run
-   `pnpm dlx create-stack88 --here` inside the clone.
+Every question has a flag (`pnpm create stack88 --help`); `--dry-run` shows the result without
+writing anything. Made the repository with GitHub's "Use this template" instead? Run
+`pnpm dlx create-stack88 --here` inside the clone.
 
-2. Start Postgres/Redis, migrate, and boot:
+## Getting started
 
-   ```sh
-   pnpm services:up                         # Postgres, Redis and RustFS, ready when it returns
-   pnpm --filter @my-app/api db:migrate
-   pnpm dev
-   ```
+Install with `pnpm install` and copy each app's `.env.example` to `.env`, setting
+`BETTER_AUTH_SECRET` in the API's (skip what the scaffolder already did). Then start the services,
+migrate, and boot:
 
-   If you are working directly in `stack88`, install, copy each app's `.env.example` to
-   `.env` (set `BETTER_AUTH_SECRET` in the API's), and use `@stack88` in place of `@my-app`.
+```sh
+pnpm services:up                         # Postgres, Redis and RustFS, ready when it returns
+pnpm --filter @stack88/api db:migrate
+pnpm dev
+```
 
 `pnpm services:down` stops them and keeps the data; `pnpm services:reset` throws the database away
 along with the containers, which is the fastest way back to a clean migration run.
 
 That gives you the API on `http://localhost:3000` (Scalar reference at `/docs`), the web app on
-`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` starts _every_
-workspace with a `dev` script, so filter down when you only want part of it.
+`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` builds the packages
+once, so every app finds their `dist/`, then starts _every_ workspace with a `dev` script; filter down
+when you only want part of it.
 
 ## Removing an app you don't need
 
@@ -123,10 +125,10 @@ Run these from the repo root.
 | `pnpm services:up`                  | Postgres, Redis and RustFS in Docker, returning once healthy and the bucket exists |
 | `pnpm services:down`                | stops them, keeping the database volume                                            |
 | `pnpm services:reset`               | stops them and drops the database volume                                           |
-| `pnpm services:logs`                | follows both containers' logs                                                      |
+| `pnpm services:logs`                | follows the Postgres, Redis and RustFS logs                                        |
 | `pnpm build`                        | builds in dependency order, packages before apps                                   |
 | `pnpm lint`                         | oxlint in each workspace (`--type-aware` on TypeScript workspaces)                 |
-| `pnpm typecheck`                    | `tsc --noEmit` (`astro check` in the showcase)                                     |
+| `pnpm typecheck`                    | `tsc --noEmit`; `astro check` in `apps/showcase` and `apps/docs`                   |
 | `pnpm test`                         | Vitest 5, unit and in-process e2e tests — no database, no network                  |
 | `pnpm test:integration`             | the API against the services `pnpm services:up` starts (Postgres, Redis, RustFS)   |
 | `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                  |

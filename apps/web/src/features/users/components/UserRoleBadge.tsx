@@ -7,7 +7,7 @@ type Props = {
   role: string | null | undefined;
 };
 
-export function AdminRoleBadge({ role }: Props) {
+export function UserRoleBadge({ role }: Props) {
   const { t } = useTranslation('users');
   const isAdmin = role === ADMIN_ROLE;
 

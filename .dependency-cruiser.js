@@ -171,6 +171,15 @@ module.exports = {
       to: { path: '^apps/api/src/api/', pathNot: '^apps/api/src/api/$1/' },
     },
     {
+      name: 'api-domains-do-not-read-the-auth-secret',
+      comment:
+        'The better-auth slice carries BETTER_AUTH_SECRET; a domain reads the narrow slice it ' +
+        'needs, such as auth-methods.config.ts.',
+      severity: 'error',
+      from: { path: '^apps/api/src/api/' },
+      to: { path: '^apps/api/src/config/configs/better-auth[.]config[.]ts$' },
+    },
+    {
       name: 'api-controllers-do-not-import-database',
       comment: 'Controllers delegate data access to services, never Drizzle directly.',
       severity: 'error',

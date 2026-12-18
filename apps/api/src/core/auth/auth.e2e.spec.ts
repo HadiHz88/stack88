@@ -1,9 +1,13 @@
 import { createHmac } from 'node:crypto';
+import { getDrizzleToken } from '@nestjs/drizzle';
 import { Mailer, type MailSendOptions } from '@nestjs/mail';
+import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import { userSchema } from '@stack88/schemas';
 
+import type { DrizzleDb } from '../../database/database.types.js';
+import { sessions } from '../../database/schema/index.js';
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp, TestUser } from '../../test/test-app.types.js';
 import { sessionCookie, signUp } from '../../test/test-auth.utils.js';
@@ -79,6 +83,46 @@ describe('Auth (e2e)', () => {
     expect(magicLink.statusCode).toBe(404);
   });
 
+  it('records the address the connection came from, not one the client claims', async () => {
+    const signIn = await post(
+      '/api/auth/sign-in/email',
+      { email: ada.email, password: ada.password },
+      { 'x-forwarded-for': '203.0.113.9', 'x-auth-client-ip': '198.51.100.7' },
+    );
+    const { token } = signIn.json<{ token: string }>();
+
+    const db = api.app.get<DrizzleDb>(getDrizzleToken());
+    const [session] = await db
+      .select({ ipAddress: sessions.ipAddress })
+      .from(sessions)
+      .where(eq(sessions.token, token));
+
+    expect(signIn.statusCode).toBe(200);
+    expect(session?.ipAddress).toBe('127.0.0.1');
+  });
+
+  it('keeps every new name within what the user schema accepts', async () => {
+    const blank = await post('/api/auth/sign-up/email', {
+      name: '   ',
+      email: 'blank-name@example.com',
+      password: 'orbital-mechanics-password',
+    });
+    const long = await post('/api/auth/sign-up/email', {
+      name: 'a'.repeat(121),
+      email: 'long-name@example.com',
+      password: 'fortran-routines-password',
+    });
+    const me = await api.adapter.inject({
+      method: 'GET',
+      url: '/v1/users/me',
+      headers: { cookie: sessionCookie(blank.headers['set-cookie']) },
+    });
+
+    expect(blank.statusCode).toBe(200);
+    expect(userSchema.parse(me.json()).name).toBe('blank-name');
+    expect(long.statusCode).toBe(400);
+  });
+
   it('signs the mobile app in from its trusted URL scheme', async () => {
     const signIn = await api.adapter.inject({
       method: 'POST',
@@ -135,6 +179,7 @@ describe('Auth (e2e)', () => {
     expect(signUpResponse.json<{ user: { emailVerified: boolean } }>().user.emailVerified).toBe(
       false,
     );
+    await api.settle();
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ to: email, subject: 'Confirm your stack88 email' }),
     );
@@ -150,6 +195,7 @@ describe('Auth (e2e)', () => {
   it('signs in with a mailed one-time code, and mails nothing to an unknown address', async () => {
     const email = 'mary@example.com';
     await signUp(api.adapter, { name: 'Mary Jackson', email, password: 'wind-tunnel-password' });
+    await api.settle();
     const send = spyOnMail();
 
     const unknown = await post('/api/auth/email-otp/send-verification-otp', {
@@ -157,6 +203,7 @@ describe('Auth (e2e)', () => {
       type: 'sign-in',
     });
     expect(unknown.statusCode).toBe(200);
+    await api.settle();
     expect(send).not.toHaveBeenCalled();
 
     const sent = await post('/api/auth/email-otp/send-verification-otp', {
@@ -164,6 +211,7 @@ describe('Auth (e2e)', () => {
       type: 'sign-in',
     });
     expect(sent.statusCode).toBe(200);
+    await api.settle();
 
     const wrong = await post('/api/auth/sign-in/email-otp', { email, otp: '000000' });
     expect(wrong.statusCode).toBe(400);
@@ -239,6 +287,7 @@ describe('Auth (e2e)', () => {
     const secondChallenge = sessionCookie((await signInWithPassword()).headers['set-cookie']);
     const sent = await post('/api/auth/two-factor/send-otp', {}, { cookie: secondChallenge });
     expect(sent.statusCode).toBe(200);
+    await api.settle();
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ to: katherine.email, subject: 'Your stack88 verification code' }),
     );

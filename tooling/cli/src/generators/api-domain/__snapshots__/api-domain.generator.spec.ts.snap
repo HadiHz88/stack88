@@ -220,6 +220,19 @@ export class BlogPostsController {
   }
 }
 ",
+  "apps/api/src/api/blog-posts/blog-posts.mapper.ts": "import { blogPostSchema, type BlogPost } from '@stack88/schemas';
+
+import type { BlogPostRow } from './blog-posts.types.js';
+
+export function toBlogPost(row: BlogPostRow): BlogPost {
+  return blogPostSchema.parse({
+    id: row.id,
+    name: row.name,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  });
+}
+",
   "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
 
 import { BlogPostsController } from './blog-posts.controller.js';
@@ -317,7 +330,7 @@ import {
   toPage,
 } from '../../database/pagination.utils.js';
 import { blogPosts } from '../../database/schema/blog-posts.js';
-import { toBlogPostResponse } from './blog-posts.utils.js';
+import { toBlogPost } from './blog-posts.mapper.js';
 
 @Injectable()
 export class BlogPostsService {
@@ -339,7 +352,7 @@ export class BlogPostsService {
     ]);
 
     return toPage(
-      rows.map((row) => toBlogPostResponse(row)),
+      rows.map((row) => toBlogPost(row)),
       total,
       query,
     );
@@ -349,19 +362,6 @@ export class BlogPostsService {
   "apps/api/src/api/blog-posts/blog-posts.types.ts": "import type { blogPosts } from '../../database/schema/blog-posts.js';
 
 export type BlogPostRow = typeof blogPosts.$inferSelect;
-",
-  "apps/api/src/api/blog-posts/blog-posts.utils.ts": "import { blogPostSchema, type BlogPost } from '@stack88/schemas';
-
-import type { BlogPostRow } from './blog-posts.types.js';
-
-export function toBlogPostResponse(row: BlogPostRow): BlogPost {
-  return blogPostSchema.parse({
-    id: row.id,
-    name: row.name,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  });
-}
 ",
   "apps/api/src/database/schema/blog-posts.ts": "import { pgTable, text } from 'drizzle-orm/pg-core';
 

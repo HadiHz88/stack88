@@ -3,10 +3,11 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
-import { useFieldErrors } from '$/features/auth/hooks/useFieldErrors';
-import { AuthRequestError } from '$/features/auth/model/auth-request.error';
+import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
-import { authErrorMessage } from '$/features/auth/utils/auth-errors.utils';
+import { authErrorMessage, throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
+import { env } from '$/lib/env';
+import { webPageUrl } from '$/lib/web-url.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useForgotPassword() {
@@ -20,16 +21,14 @@ export function useForgotPassword() {
     mutationFn: async (email: string) => {
       const { error: authError } = await authClient.requestPasswordReset({
         email,
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: webPageUrl('/reset-password', env.VITE_WEB_URL, window.location.origin),
       });
 
-      if (authError) {
-        throw new AuthRequestError(authError);
-      }
+      throwIfAuthError(authError);
     },
   });
 
-  const fieldError = useFieldErrors(form);
+  const fieldError = useAuthFieldErrors(form);
 
   return {
     register: form.register,

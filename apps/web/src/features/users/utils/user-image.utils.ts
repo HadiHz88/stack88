@@ -30,7 +30,7 @@ export function toUserImageUploadRequest(
 export function userImageErrorMessage(
   cause: Error,
   action: 'upload' | 'remove',
-  t: TFunction,
+  t: TFunction<'users'>,
   size: string,
 ): string {
   if (cause instanceof UserImageFileError) {

@@ -3,10 +3,17 @@ import type { AuthConfig, AuthMethod } from '@stack88/schemas';
 import { SIGN_IN_PRIMARY_METHODS } from '$/features/auth/model/auth.constants';
 import type { AuthMethodFlags } from '$/features/auth/model/auth.types';
 
-export function authMethodFlags(config: AuthConfig, desktop: boolean): AuthMethodFlags {
+export function isAuthMethodAvailable(
+  config: AuthConfig,
+  method: AuthMethod,
+  desktop: boolean,
+): boolean {
   // A magic link opens the system browser, which would sign in there instead of the desktop app.
-  const has = (method: AuthMethod) =>
-    config.methods.includes(method) && !(desktop && method === 'magic-link');
+  return config.methods.includes(method) && !(desktop && method === 'magic-link');
+}
+
+export function authMethodFlags(config: AuthConfig, desktop: boolean): AuthMethodFlags {
+  const has = (method: AuthMethod) => isAuthMethodAvailable(config, method, desktop);
 
   return {
     password: has('password'),

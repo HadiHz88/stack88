@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { createSelectionColumn, createServerColumnHelper } from '@stack88/table';
 
-import { AdminRoleBadge } from '$/features/users/components/AdminRoleBadge';
 import { AdminUserActions } from '$/features/users/components/AdminUserActions';
 import { AdminUserIdentity } from '$/features/users/components/AdminUserIdentity';
+import { UserRoleBadge } from '$/features/users/components/UserRoleBadge';
 import type { AdminUser } from '$/features/users/model/admin-users.types';
 import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
@@ -40,7 +40,7 @@ export function useAdminUserColumns(options: Options) {
     column.accessor('role', {
       header: t('admin.columns.role'),
       meta: { className: 'max-sm:hidden' },
-      cell: ({ row }) => <AdminRoleBadge role={row.original.role} />,
+      cell: ({ row }) => <UserRoleBadge role={row.original.role} />,
     }),
     column.accessor('createdAt', {
       header: t('admin.columns.joined'),

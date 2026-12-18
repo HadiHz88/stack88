@@ -1,7 +1,7 @@
-const SECRET_GROUP = /.{1,4}/g;
+import { TOTP_SECRET_GROUP } from '$/features/auth/model/two-factor.constants';
 
 export function totpSecretFromUri(uri: string): string {
   const secret = URL.parse(uri)?.searchParams.get('secret') ?? '';
 
-  return (secret.match(SECRET_GROUP) ?? []).join(' ');
+  return (secret.match(TOTP_SECRET_GROUP) ?? []).join(' ');
 }

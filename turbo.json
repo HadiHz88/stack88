@@ -11,7 +11,14 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["VITE_API_URL", "VITE_STORAGE_URL", "EXPO_PUBLIC_API_URL"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": [
+        "VITE_API_URL",
+        "VITE_STORAGE_URL",
+        "VITE_WEB_URL",
+        "TAURI_ENV_PLATFORM",
+        "EXPO_PUBLIC_API_URL"
+      ],
       "outputs": [
         "dist/**",
         ".astro/**",
@@ -21,6 +28,7 @@
       ]
     },
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

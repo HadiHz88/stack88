@@ -39,7 +39,7 @@ export function AdminUsersCard({ search, onSearchChange, currentUserId }: Props)
       <DataTable
         empty={t('admin.empty')}
         filters={<AdminRoleFilter onChange={vm.setRoleFilter} value={vm.roleFilter} />}
-        isFetching={vm.isFetching}
+        isFetching={vm.isShowingPreviousPage}
         searchLabel={t('admin.searchPlaceholder')}
         selectionActions={(users) => (
           <AdminBulkActions

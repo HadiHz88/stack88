@@ -5,5 +5,6 @@ export type {
   ApiClientConfig,
   ApiErrorInit,
   ApiFetchOptions,
+  CallEndpointArgs,
   CallEndpointOptions,
 } from './client/api.types.js';

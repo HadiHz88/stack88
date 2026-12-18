@@ -25,11 +25,11 @@ writes nothing.
 `<name>` is the plural, kebab-case domain (`blog-posts`). The entity defaults to its singular
 (`blog-post`); naive singularization gets most English words right, and `--entity` covers the rest.
 
-| Writes                                                                         | With `--table` also                                              |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| `packages/schemas/src/<entity>.{constants,schema,types}.ts` + schema spec      | `apps/api/src/database/schema/<name>.ts`                         |
-| `packages/contracts/src/<name>.contract.ts` (paged `GET /v1/<name>`)           | `<name>.types.ts` (row type), `<name>.utils.ts` (row → response) |
-| `apps/api/src/api/<name>/<name>.{module,controller,service}.ts` + service spec | a service that pages, sorts and searches the table               |
+| Writes                                                                         | With `--table` also                                               |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `packages/schemas/src/<entity>.{constants,schema,types}.ts` + schema spec      | `apps/api/src/database/schema/<name>.ts`                          |
+| `packages/contracts/src/<name>.contract.ts` (paged `GET /v1/<name>`)           | `<name>.types.ts` (row type), `<name>.mapper.ts` (row → response) |
+| `apps/api/src/api/<name>/<name>.{module,controller,service}.ts` + service spec | a service that pages, sorts and searches the table                |
 
 It updates `packages/schemas/src/index.ts`, `packages/contracts/src/index.ts`,
 `apps/api/src/app.module.ts`, and with `--table` `apps/api/src/database/schema/index.ts`. It refuses
@@ -53,9 +53,10 @@ here and in `tooling/create`.
 
 ## Tests
 
-- `pnpm --filter @stack88/cli test` — unit tests and snapshots of every generated file.
+- `pnpm --filter @stack88/cli test` — unit tests and snapshots of every generated file. Turbo never
+  caches them (`turbo.json` here): generators read the whole workspace, beyond this package's inputs.
   Update snapshots with `vitest run -u` when a template changes on purpose.
 - `pnpm test:gate` — copies the working tree to a temp directory, installs offline from the local
-  pnpm store, generates a table-backed and a plain domain, then runs build, typecheck, lint and
-  tests on `api`, `schemas` and `contracts`, plus Prettier and depcruise. It takes about a minute,
-  so it runs as its own CI job instead of inside `pnpm check`.
+  pnpm store, generates a table-backed and a plain domain, then runs build, typecheck, lint, tests,
+  depcruise and knip on `api`, `schemas` and `contracts`, plus Prettier on the generated files. It
+  takes about a minute, so it runs as its own CI job instead of inside `pnpm check`.

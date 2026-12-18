@@ -50,10 +50,10 @@ export type BetterAuthFactoryOptions = {
   db: DrizzleDb;
   secondaryStorage?: SecondaryStorage;
   mail?: AuthMailSender;
+  runInBackground?: (task: Promise<unknown>) => void;
   secret: string;
   baseURL: string;
   trustedOrigins: readonly string[];
-  trustedProxies?: readonly string[];
   methods: readonly AuthMethod[];
   emailVerification: EmailVerificationMode;
   passkey: PasskeyFactoryOptions;

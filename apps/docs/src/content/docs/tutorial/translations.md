@@ -11,8 +11,8 @@ read the same catalogs, so the copy for notes is written once, here, before eith
 ## A namespace for the feature
 
 The catalogs are split into namespaces, one JSON file per namespace per locale: `common`, `auth`,
-`emails` and `errors`. A feature with a dozen strings of its own gets its own namespace rather than
-a corner of `common`. Create `notes.json` in each of the three locale folders.
+`users`, `emails` and `errors`. A feature with a dozen strings of its own gets its own namespace
+rather than a corner of `common`. Create `notes.json` in each of the three locale folders.
 
 ### English
 
@@ -166,23 +166,26 @@ Each app imports the catalogs it uses by name. Add `notes` in the web app:
 import arAuth from '@stack88/i18n/locales/ar/auth.json';
 import arCommon from '@stack88/i18n/locales/ar/common.json';
 import arNotes from '@stack88/i18n/locales/ar/notes.json';
+import arUsers from '@stack88/i18n/locales/ar/users.json';
 import enAuth from '@stack88/i18n/locales/en/auth.json';
 import enCommon from '@stack88/i18n/locales/en/common.json';
 import enNotes from '@stack88/i18n/locales/en/notes.json';
+import enUsers from '@stack88/i18n/locales/en/users.json';
 import frAuth from '@stack88/i18n/locales/fr/auth.json';
 import frCommon from '@stack88/i18n/locales/fr/common.json';
 import frNotes from '@stack88/i18n/locales/fr/notes.json';
+import frUsers from '@stack88/i18n/locales/fr/users.json';
 
 export const LOCALE_STORAGE_KEY = 'stack88:locale';
 export const I18N_DEFAULT_NS = 'common' as const;
-export const I18N_NAMESPACES = ['common', 'auth', 'notes'] as const;
+export const I18N_NAMESPACES = ['common', 'auth', 'users', 'notes'] as const;
 export const I18N_INTERPOLATION_PREFIX = '{';
 export const I18N_INTERPOLATION_SUFFIX = '}';
 
 export const I18N_RESOURCES = {
-  en: { common: enCommon, auth: enAuth, notes: enNotes },
-  fr: { common: frCommon, auth: frAuth, notes: frNotes },
-  ar: { common: arCommon, auth: arAuth, notes: arNotes },
+  en: { common: enCommon, auth: enAuth, users: enUsers, notes: enNotes },
+  fr: { common: frCommon, auth: frAuth, users: frUsers, notes: frNotes },
+  ar: { common: arCommon, auth: arAuth, users: arUsers, notes: arNotes },
 } as const;
 ```
 

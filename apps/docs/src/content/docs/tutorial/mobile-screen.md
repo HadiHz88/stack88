@@ -40,12 +40,12 @@ for each call:
 
 ```ts title="apps/mobile/src/features/notes/api/notes.api.ts"
 import { notesContract } from '@stack88/contracts';
-import type { CreateNoteInput, Note } from '@stack88/schemas';
+import type { CreateNoteInput, Note, NotePage } from '@stack88/schemas';
 
 import { callEndpoint } from '@/lib/api-client';
 import { authClient } from '@/lib/auth-client';
 
-export async function listNotes(signal?: AbortSignal): Promise<Note[]> {
+export async function listNotes(signal?: AbortSignal): Promise<NotePage> {
   const cookie = await authClient.getCookie();
   return callEndpoint(notesContract.list, { cookie, signal });
 }
@@ -63,7 +63,8 @@ export async function deleteNote(id: string): Promise<Note> {
 
 `callEndpoint` in `@/lib/api-client` wraps the same shared client as the web app. It adds the
 `cookie` option, sends `Accept-Language` for the current locale, and parses every response with
-the contract's schema.
+the contract's schema. As on the web, `listNotes` asks for no particular page and gets the first
+one, `{ items, total, page, pageSize }`.
 
 ## Validation messages
 
@@ -97,9 +98,9 @@ As on the web, each use case gets one hook, and the components only render what 
 
 ### The list
 
-`useNotes` loads the list once and cancels the request if the screen unmounts first. After that it
-keeps the list in step locally: a created note is prepended, a deleted one filtered out, with no
-refetch:
+`useNotes` loads the first page once and cancels the request if the screen unmounts first. After
+that it keeps the list in step locally: a created note is prepended, a deleted one filtered out,
+and the total follows, with no refetch:
 
 ```ts title="apps/mobile/src/features/notes/hooks/useNotes.ts"
 import { useEffect, useState } from 'react';
@@ -112,6 +113,7 @@ import { deleteNote, listNotes } from '@/features/notes/api/notes.api';
 export function useNotes() {
   const { t } = useTranslation('common');
   const [notes, setNotes] = useState<Note[]>([]);
+  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -121,7 +123,9 @@ export function useNotes() {
 
     async function loadNotes(): Promise<void> {
       try {
-        setNotes(await listNotes(controller.signal));
+        const page = await listNotes(controller.signal);
+        setNotes(page.items);
+        setTotal(page.total);
       } catch {
         if (!controller.signal.aborted) {
           setLoadFailed(true);
@@ -140,12 +144,18 @@ export function useNotes() {
     };
   }, []);
 
+  function add(note: Note): void {
+    setNotes((current) => [note, ...current]);
+    setTotal((current) => current + 1);
+  }
+
   async function remove(id: string): Promise<void> {
     setErrorMessage(null);
 
     try {
       await deleteNote(id);
       setNotes((current) => current.filter((note) => note.id !== id));
+      setTotal((current) => current - 1);
     } catch (reason: unknown) {
       setErrorMessage(reason instanceof Error ? reason.message : t('errors.unexpected'));
     }
@@ -153,10 +163,11 @@ export function useNotes() {
 
   return {
     notes,
+    total,
     isLoading,
     loadFailed,
     errorMessage,
-    add: (note: Note) => setNotes((current) => [note, ...current]),
+    add,
     remove,
   };
 }
@@ -426,7 +437,7 @@ export function NotesScreen() {
           keyExtractor={(note) => note.id}
           ListEmptyComponent={<Text style={notesScreenStyles.meta}>{t('empty')}</Text>}
           ListHeaderComponent={
-            <Text style={notesScreenStyles.meta}>{t('count', { count: vm.notes.length })}</Text>
+            <Text style={notesScreenStyles.meta}>{t('count', { count: vm.total })}</Text>
           }
           renderItem={({ item }) => <NoteRow note={item} onDelete={(id) => void vm.remove(id)} />}
         />

@@ -45,6 +45,16 @@ describe('parseEnv', () => {
     );
   });
 
+  // Image and auth URLs are built against the origin, so a path would be dropped from them.
+  it('takes API_PUBLIC_URL as an origin and refuses one with a path', () => {
+    expect(parseEnv({ ...valid, API_PUBLIC_URL: 'https://api.example.com/' }).API_PUBLIC_URL).toBe(
+      'https://api.example.com',
+    );
+    expect(() => parseEnv({ ...valid, API_PUBLIC_URL: 'https://example.com/api' })).toThrow(
+      /API_PUBLIC_URL/,
+    );
+  });
+
   it('parses TRUSTED_PROXIES and API_DOCS overrides', () => {
     const env = parseEnv({
       ...valid,

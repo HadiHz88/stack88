@@ -3,13 +3,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { AuthConfig } from '@stack88/schemas';
 
 import {
-  betterAuthConfig,
-  type BetterAuthConfig,
-} from '../../config/configs/better-auth.config.js';
+  authMethodsConfig,
+  type AuthMethodsConfig,
+} from '../../config/configs/auth-methods.config.js';
 
 @Injectable()
 export class AuthConfigService {
-  constructor(@Inject(betterAuthConfig.KEY) private readonly config: BetterAuthConfig) {}
+  constructor(@Inject(authMethodsConfig.KEY) private readonly config: AuthMethodsConfig) {}
 
   current(): AuthConfig {
     return {

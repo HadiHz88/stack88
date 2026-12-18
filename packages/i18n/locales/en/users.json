@@ -7,7 +7,28 @@
     "saved": "Profile updated.",
     "name": "Name",
     "email": "Email",
-    "nameMin": "Enter your name."
+    "nameMin": "Enter your name.",
+    "nameMax": "Use {max} characters or fewer.",
+    "cardTitle": "Your profile",
+    "memberSince": "Member since {date}",
+    "loadError": "Your profile could not be loaded.",
+    "image": {
+      "title": "Profile photo",
+      "hint": "PNG, JPEG, WebP or GIF, up to {size} MB.",
+      "upload": "Upload photo",
+      "replace": "Change photo",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "removing": "Removing…",
+      "saved": "Profile photo updated.",
+      "removed": "Profile photo removed.",
+      "errors": {
+        "type": "Choose a PNG, JPEG, WebP or GIF image.",
+        "size": "Choose an image of {size} MB or less.",
+        "upload": "The photo could not be uploaded. Try again.",
+        "remove": "The photo could not be removed. Try again."
+      }
+    }
   },
   "admin": {
     "title": "User management",

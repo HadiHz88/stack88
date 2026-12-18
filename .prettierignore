@@ -27,7 +27,15 @@ apps/*/project.inlang/cache/
 apps/*/project.inlang/.meta.json
 apps/*/project.inlang/README.md
 
-# Third-party agent skills and lockfile managed by `npx skills`.
-.agents/skills/
+# Third-party agent skills and lockfile managed by `npx skills`. The first-party skills (the ones
+# AGENTS.md lists as written for this repo) stay formatted; `.claude/skills` is a link to the same
+# folder.
+.agents/skills/*
+!.agents/skills/add-api-domain/
+!.agents/skills/add-feature/
+!.agents/skills/add-i18n-keys/
+!.agents/skills/add-package/
+!.agents/skills/db-migration/
+!.agents/skills/git-workflow/
 .claude/skills/
 skills-lock.json

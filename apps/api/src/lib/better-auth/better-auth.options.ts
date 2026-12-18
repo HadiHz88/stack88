@@ -12,6 +12,7 @@ import * as schema from '../../database/schema/index.js';
 import {
   AUTH_APP_NAME,
   AUTH_BASE_PATH,
+  AUTH_CLIENT_IP_HEADER,
   AUTH_MAGIC_LINK_EXPIRES_IN_MINUTES,
   AUTH_MAGIC_LINK_EXPIRES_IN_SECONDS,
   AUTH_OTP_ALLOWED_ATTEMPTS,
@@ -22,9 +23,9 @@ import {
 import type { BetterAuthFactoryOptions } from './better-auth.types.js';
 import {
   disabledAuthPaths,
-  expandTrustedProxies,
   requestLocale,
   userRecordPaths,
+  withNewUserName,
 } from './better-auth.utils.js';
 
 function buildEmailAuthOptions({ mail, methods, emailVerification }: BetterAuthFactoryOptions) {
@@ -119,7 +120,6 @@ function buildTwoFactorPlugin({ mail }: BetterAuthFactoryOptions) {
 }
 
 export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
-  const trustedProxies = expandTrustedProxies(options.trustedProxies);
   const adminPlugin = admin();
 
   return {
@@ -145,12 +145,13 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     verification: {
       storeInDatabase: true,
     },
+    databaseHooks: { user: { create: { before: withNewUserName } } },
     // Keeps `userSchema.id` a `z.uuid()` for every app parsing this user.
     advanced: {
-      database: {
-        generateId: 'uuid',
-      },
-      ...(trustedProxies.length > 0 ? { ipAddress: { trustedProxies } } : {}),
+      database: { generateId: 'uuid' },
+      ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
+      // Unset, better-auth awaits its emails, so a known address answers slower than an unknown.
+      ...(options.runInBackground ? { backgroundTasks: { handler: options.runInBackground } } : {}),
     },
     plugins: [
       adminPlugin,

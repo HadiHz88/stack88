@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
+import { TOTP_UNAVAILABLE_CODE } from '$/features/auth/model/two-factor.constants';
 import { i18n } from '$/lib/i18n/i18n';
 
 import { authErrorField, authErrorMessage } from './auth-errors.utils';
@@ -45,6 +46,19 @@ describe('authErrorMessage', () => {
         new AuthRequestError({ code: 'SOMETHING_NEW', message: 'Raw', status: 400 }),
       ),
     ).toBe('Raw');
+  });
+
+  it('never shows the developer text of an error that did not come from the server', () => {
+    expect(authErrorMessage(new Error('The API did not return a setup'))).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+
+  it('explains that authenticator apps are off, in every language', () => {
+    const error = new AuthRequestError({ code: TOTP_UNAVAILABLE_CODE });
+
+    expect(authErrorMessage(error)).toBe('Authenticator apps are not available on this service.');
+    expect(authErrorMessage(error, 'ar')).toBe('تطبيقات المصادقة غير متاحة في هذه الخدمة.');
   });
 
   it('reports an unreachable server as a network error', () => {
