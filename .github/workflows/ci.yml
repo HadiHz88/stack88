@@ -103,3 +103,15 @@ jobs:
       - name: Stop services
         if: always()
         run: pnpm services:down
+
+  image:
+    # Deploys run this image and no other job builds it, so a moved file or a version bump that
+    # breaks the Dockerfile fails here instead of at deploy time.
+    name: docker:api
+    if: *not-a-repeat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the API image
+        run: docker build --file apps/api/Dockerfile --tag stack88-api .

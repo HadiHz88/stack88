@@ -198,7 +198,9 @@ code with `kit` into a temp copy of the repo and runs the gate on it; it stays o
 because it takes about a minute. A ninth, `test:integration`, runs `pnpm services:up`, applies the
 migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:integration`, the second test tier: `apps/api`
 against real Postgres, Redis and RustFS, for what PGlite and an in-memory disk cannot check, such as
-presigned upload signatures and the bucket's CORS rules. A pull request whose head is `dev` or `master` (a
+presigned upload signatures and the bucket's CORS rules. A tenth, `docker:api`, builds the API's
+production image from `apps/api/Dockerfile` without pushing it, so the image deploys run cannot
+break unnoticed. A pull request whose head is `dev` or `master` (a
 promotion or a back-merge) skips these jobs: the push run on the same commit already reports them,
 and GitHub counts the skipped ones as passed.
 
