@@ -105,7 +105,9 @@ describe('scaffold', () => {
     expect(await read('.prettierrc.json')).not.toContain('apps/web');
     expect(await read('turbo.json')).not.toMatch(/VITE_API_URL|EXPO_PUBLIC_API_URL|integration/);
     expect(await read('package.json')).not.toMatch(/services:|test:integration|infra/);
-    expect(await read('.github/workflows/ci.yml')).not.toMatch(/VITE_API_URL|services:up/);
+    expect(await read('.github/workflows/ci.yml')).not.toMatch(
+      /VITE_API_URL|services:up|docker:api/,
+    );
     expect(await read('.github/workflows/ci.yml')).toContain('Build showcase');
     expect(await read('pnpm-workspace.yaml')).not.toContain('infra');
     expect(await json('.claude/launch.json')).toMatchObject({
