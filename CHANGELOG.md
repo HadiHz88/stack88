@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.14.0](https://github.com/HadiHz88/stack88/compare/v0.13.1...v0.14.0) (2026-12-21)
+
+
+### Features
+
+* **create:** publish the scaffolder as @stack88/create ([#142](https://github.com/HadiHz88/stack88/issues/142)) ([9452ef4](https://github.com/HadiHz88/stack88/commit/9452ef47684a67abfa8d8dbcdf71168330f153ad))
+
+
+### Bug Fixes
+
+* **deps:** move picomatch and semver to their patched releases ([#139](https://github.com/HadiHz88/stack88/issues/139)) ([40c8102](https://github.com/HadiHz88/stack88/commit/40c81028f236728dc1c25e397a0bea42b13e3bd9))
+
 ## [0.13.1](https://github.com/HadiHz88/stack88/compare/v0.13.0...v0.13.1) (2026-12-18)
 
 
