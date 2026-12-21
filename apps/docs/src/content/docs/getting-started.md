@@ -16,7 +16,7 @@ order: 2
 ## Create a project
 
 ```sh
-pnpm create stack88 my-app
+pnpm create @stack88 my-app
 ```
 
 The scaffolder asks which apps to keep, the project name and its npm scope. It then downloads the
@@ -27,7 +27,7 @@ the first commit.
 Every question has a flag, so the same project can be created without prompts:
 
 ```sh
-pnpm create stack88 my-app --apps api,web --no-desktop -y --env --install --git
+pnpm create @stack88 my-app --apps api,web --no-desktop -y --env --install --git
 ```
 
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
@@ -36,7 +36,7 @@ If you created the repository with GitHub's **Use this template** button, run th
 the clone instead:
 
 ```sh
-pnpm dlx create-stack88 --here
+pnpm dlx @stack88/create --here
 ```
 
 ## Run it

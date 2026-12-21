@@ -59,7 +59,7 @@ Done when the squash commit is on `dev` and the topic branch is deleted.
    template. CI does not run on this pull request: the workflow token that opened it starts no other
    workflow.
 3. Merge it with `gh pr merge --squash`. `release.yml` tags `vx.y.z`, creates the GitHub Release and
-   publishes `create-stack88` to npm. Check the Release workflow run finished green.
+   publishes `@stack88/create` to npm. Check the Release workflow run finished green.
 4. Back-merge, so `dev` carries the new version and changelog:
    `gh pr create --base dev --head master --title "chore: sync master into dev"`, then
    `gh pr merge --merge`.

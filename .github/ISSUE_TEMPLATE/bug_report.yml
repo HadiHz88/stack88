@@ -20,7 +20,7 @@ body:
         - apps/showcase
         - packages/*
         - kit CLI (tooling/cli)
-        - create-stack88
+        - '@stack88/create'
         - CI or repository tooling
         - infra
     validations:
@@ -45,9 +45,9 @@ body:
     id: repro
     attributes:
       label: Steps to reproduce
-      description: The smallest sequence that shows it, starting from a fresh clone or `pnpm create stack88`.
+      description: The smallest sequence that shows it, starting from a fresh clone or `pnpm create @stack88`.
       placeholder: |
-        1. pnpm create stack88 my-app --apps api,web
+        1. pnpm create @stack88 my-app --apps api,web
         2. pnpm dev
         3. …
     validations:
