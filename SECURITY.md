@@ -9,7 +9,7 @@ advisory are prepared in that private thread.
 
 Please include:
 
-- what is affected: an app (`apps/api`, `apps/web`, …), a package, or the `create-stack88`
+- what is affected: an app (`apps/api`, `apps/web`, …), a package, or the `@stack88/create`
   scaffolder;
 - the steps or a minimal proof of concept that shows it;
 - the impact you expect, and the version or commit you tested.
@@ -22,7 +22,7 @@ not be named.
 - The template's own code and defaults on the latest release: authentication and sessions, the
   API's guards, validation, rate limiting and storage, the web and desktop clients, and the
   configuration a new project starts from.
-- `create-stack88`, the scaffolder published to npm.
+- `@stack88/create`, the scaffolder published to npm.
 
 A vulnerability in a dependency belongs with that project first; Dependabot brings the fixed version
 here once it is released. A project created from this template belongs to its authors, so report an

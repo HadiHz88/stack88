@@ -1,5 +1,5 @@
 {
-  "name": "create-stack88",
+  "name": "@stack88/create",
   "version": "0.13.1",
   "type": "module",
   "description": "Start a new project from the stack88 template: pick the apps, name it, and set it up.",
@@ -30,15 +30,15 @@
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "dependencies": {
-    "giget": "^3.3.1",
+    "giget": "^3.3.2",
     "ink": "^8.0.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "react": "^19.3.1"
   },
   "devDependencies": {
     "@stack88/oxlint-config": "workspace:*",
     "@stack88/ts-config": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"

@@ -35,43 +35,9 @@ export const API_ONLY_PATHS = ['compose.yaml', 'docker'] as const;
 export const CI_WORKFLOW = '.github/workflows/ci.yml';
 
 export const CI_SNIPPETS = {
-  api: `
-  integration:
-    # The API against the Postgres, Redis and RustFS that \`pnpm services:up\` runs: what PGlite and
-    # the in-memory disk of the \`test\` job cannot check, such as presigned uploads and bucket CORS.
-    name: test:integration
-    if: *not-a-repeat
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install
-        run: pnpm install --frozen-lockfile
-
-      - name: Start services
-        run: pnpm services:up
-
-      # The suite migrates a database of its own; this runs the production migrator that deploys
-      # use, \`dist/database/migrate.js\`, which no test imports.
-      - name: Migrate with the production migrator
-        run: |
-          pnpm exec turbo run build --filter=@stack88/api
-          pnpm --filter @stack88/api db:migrate:prod
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/stack88_db
-
-      - name: test:integration
-        run: pnpm test:integration
-
-      - name: Stop services
-        if: always()
-        run: pnpm services:down
-`,
+  // The API's jobs close the workflow, so the cut runs to the end of the file and does not depend on
+  // their steps, which Dependabot rewrites when it bumps an action.
+  api: /\n {2}integration:\n[\s\S]*$/,
   web: `        env:
           # Placeholders for the web build: the bundle is only compiled here, never served.
           VITE_API_URL: http://localhost:3000

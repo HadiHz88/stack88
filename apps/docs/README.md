@@ -11,7 +11,7 @@ One difference runs through every file: the path alias is `~/*`, not `$/*`. depe
 resolves all apps through one `tsconfig.depcruise.json`, and this app's files share their names
 with the showcase's, so one alias for both would resolve its imports into the showcase.
 
-`create-stack88` deletes this workspace, and every root config line that names it, from the projects
+`@stack88/create` deletes this workspace, and every root config line that names it, from the projects
 it creates (`tooling/create/src/transforms/template-only.transform.ts`).
 
 ```sh

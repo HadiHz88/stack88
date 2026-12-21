@@ -1,7 +1,7 @@
 import type { BrandLogo, FlowNode, TreeFolder } from '~/features/home/home.types';
 import type { Locale, MessageKey } from '~/i18n/i18n.types';
 
-export const CREATE_COMMAND = 'pnpm create stack88 my-app';
+export const CREATE_COMMAND = 'pnpm create @stack88 my-app';
 
 export const PROJECT_TREE = [
   {

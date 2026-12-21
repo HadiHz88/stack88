@@ -42,7 +42,7 @@ export const TEMPLATE_ONLY_README_EDITS = [
     '',
   ],
   [
-    '  create/           `create-stack88` (npm): scaffolds a new project from a tagged release\n',
+    '  create/           `@stack88/create` (npm): scaffolds a new project from a tagged release\n',
     '',
   ],
   [' and `apps/docs`', ''],
@@ -61,7 +61,7 @@ export const TEMPLATE_ONLY_GUIDE_EDITS = [
     '',
   ],
   [
-    'tooling/create  `create-stack88`, the npm scaffolder; removed from the projects it creates\n',
+    'tooling/create  `@stack88/create`, the npm scaffolder; removed from the projects it creates\n',
     '',
   ],
   [' `apps/docs/src` follows the same layout.', ''],

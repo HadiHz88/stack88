@@ -69,7 +69,9 @@ describe('scaffold', () => {
     const readme = await read('README.md');
 
     for (const text of [guide, readme]) {
-      expect(text).not.toMatch(/apps\/docs|tooling\/create|create-stack88|~\/\*|template-only/);
+      expect(text).not.toMatch(
+        /apps\/docs|tooling\/create|create-stack88|@acme\/create|create @acme|~\/\*|template-only/,
+      );
     }
     expect(guide).not.toMatch(/template usage|git-workflow/);
     expect(guide).toContain('serves in every locale.\n');
@@ -105,8 +107,12 @@ describe('scaffold', () => {
     expect(await read('.prettierrc.json')).not.toContain('apps/web');
     expect(await read('turbo.json')).not.toMatch(/VITE_API_URL|EXPO_PUBLIC_API_URL|integration/);
     expect(await read('package.json')).not.toMatch(/services:|test:integration|infra/);
-    expect(await read('.github/workflows/ci.yml')).not.toMatch(/VITE_API_URL|services:up/);
+    expect(await read('.github/workflows/ci.yml')).not.toMatch(
+      /VITE_API_URL|services:up|docker:api/,
+    );
     expect(await read('.github/workflows/ci.yml')).toContain('Build showcase');
+    const jobs = (await read('.github/workflows/ci.yml')).split('\njobs:\n')[1];
+    expect(jobs?.match(/^ {2}\w[\w-]*:$/gm)).toEqual(['  check:']);
     expect(await read('pnpm-workspace.yaml')).not.toContain('infra');
     expect(await json('.claude/launch.json')).toMatchObject({
       configurations: [{ name: 'showcase' }],

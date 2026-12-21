@@ -11,10 +11,10 @@ lint rules, dependency boundaries and code generators keep them consistent as th
 whoever (or whatever) writes the code.
 
 ```sh
-pnpm create stack88 my-app
+pnpm create @stack88 my-app
 ```
 
-Or start from GitHub's **Use this template** button, then run `pnpm dlx create-stack88 --here` in
+Or start from GitHub's **Use this template** button, then run `pnpm dlx @stack88/create --here` in
 the clone. [Using this template](#using-this-template) walks through both.
 
 <!-- /template-only -->
@@ -48,7 +48,7 @@ packages/
   tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
 tooling/
   cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
-  create/           `create-stack88` (npm): scaffolds a new project from a tagged release
+  create/           `@stack88/create` (npm): scaffolds a new project from a tagged release
 ```
 
 Every app and package has its own README covering its layout and conventions. `AGENTS.md` at the root
@@ -73,12 +73,12 @@ everything, removes what you dropped, and offers to write `.env` files, install 
 commit:
 
 ```sh
-pnpm create stack88 my-app
+pnpm create @stack88 my-app
 ```
 
-Every question has a flag (`pnpm create stack88 --help`); `--dry-run` shows the result without
+Every question has a flag (`pnpm create @stack88 --help`); `--dry-run` shows the result without
 writing anything. Made the repository with GitHub's "Use this template" instead? Run
-`pnpm dlx create-stack88 --here` inside the clone.
+`pnpm dlx @stack88/create --here` inside the clone.
 
 ## Getting started
 
@@ -109,7 +109,7 @@ and clean up any cross-repo references for the app you dropped:
 - **`apps/web` or `apps/showcase`:** remove its path from `tsconfig.depcruise.json` (`paths["$/*"]`),
   its `tailwindStylesheet` override in `.prettierrc.json`, and its entry in `knip.json` (showcase)
   or `.github/workflows/ci.yml` (`VITE_API_URL` if dropping `web`).
-- **`apps/mobile`:** delete the folder, remove `expo-updates` from `knip.json`, and run
+- **`apps/mobile`:** delete the folder, remove its entry from `knip.json`, and run
   `pnpm install`.
 - **`infra`:** delete `infra/`, remove `- infra` from `pnpm-workspace.yaml`, and remove
   `@pulumi/pulumi` from `knip.json`.
@@ -190,17 +190,20 @@ The working apps and packages document their own conventions:
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs the seven steps of `pnpm check` as parallel matrix jobs on every
-push to `dev` or `master` and every pull request, on the Node version pinned in `.nvmrc`. Each job
-installs from the cached pnpm store; the `depcruise` job builds `packages/*` first because consumers
-resolve workspace packages through `dist/`. The runners have no database and no network access
-beyond install, which is why `pnpm test` uses in-memory stand-ins for them. An eighth job, `test:gate`, generates
+push to `main`, `master` or `dev` and every pull request, on the Node version pinned in `.nvmrc`.
+Each job installs from the cached pnpm store; the `depcruise` job builds `packages/*` first because
+consumers resolve workspace packages through `dist/`. These jobs start no database or other service,
+which is why `pnpm test` uses in-memory stand-ins for them. An eighth job, `test:gate`, generates
 code with `kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check`
 because it takes about a minute. A ninth, `test:integration`, runs `pnpm services:up`, applies the
-migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:integration`, the second test tier: `apps/api`
-against real Postgres, Redis and RustFS, for what PGlite and an in-memory disk cannot check, such as
-presigned upload signatures and the bucket's CORS rules. A pull request whose head is `dev` or `master` (a
-promotion or a back-merge) skips these jobs: the push run on the same commit already reports them,
-and GitHub counts the skipped ones as passed.
+migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:integration`, the
+second test tier: `apps/api` against real Postgres, Redis and RustFS, for what PGlite and an
+in-memory disk cannot check, such as presigned upload signatures and the bucket's CORS rules. A
+tenth, `docker:api`, builds the API's production image from `apps/api/Dockerfile` without pushing
+it, so the image deploys run cannot break unnoticed. Every job stops after ten minutes. A pull
+request whose head is `master` (a back-merge) skips these jobs, since the push run on the same commit
+already reports them and GitHub counts the skipped ones as passed. A promotion from `dev` runs them:
+a commit merged by a workflow's token, as Dependabot's auto-merges are, starts no push run.
 
 `.github/workflows/pr-title.yml` checks that a pull request title is a conventional commit, since
 the squash merge turns it into the commit on the target branch. `.github/dependabot.yml` opens
