@@ -17,19 +17,13 @@
   },
   "workspaces": {
     "apps/api": {
-      "entry": [
-        "src/main.ts!",
-        "src/database/migrate.ts!",
-        "src/lib/better-auth/better-auth.generator.ts!",
-        "src/**/*.spec.ts"
-      ]
+      "entry": ["src/lib/better-auth/better-auth.generator.ts!", "src/**/*.spec.ts"]
     },
     "apps/web": {
       "entry": ["src/routes/**/*.tsx!", "src/**/*.spec.{ts,tsx}"]
     },
     "apps/mobile": {
-      "entry": ["src/**/*.spec.{ts,tsx}"],
-      "ignoreDependencies": ["expo-updates"]
+      "entry": ["src/**/*.spec.{ts,tsx}"]
     },
     "apps/showcase": {
       "entry": ["src/**/*.spec.ts"]
