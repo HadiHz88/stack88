@@ -11,10 +11,10 @@ lint rules, dependency boundaries and code generators keep them consistent as th
 whoever (or whatever) writes the code.
 
 ```sh
-pnpm create stack88 my-app
+pnpm create @stack88 my-app
 ```
 
-Or start from GitHub's **Use this template** button, then run `pnpm dlx create-stack88 --here` in
+Or start from GitHub's **Use this template** button, then run `pnpm dlx @stack88/create --here` in
 the clone. [Using this template](#using-this-template) walks through both.
 
 <!-- /template-only -->
@@ -48,7 +48,7 @@ packages/
   tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
 tooling/
   cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
-  create/           `create-stack88` (npm): scaffolds a new project from a tagged release
+  create/           `@stack88/create` (npm): scaffolds a new project from a tagged release
 ```
 
 Every app and package has its own README covering its layout and conventions. `AGENTS.md` at the root
@@ -73,12 +73,12 @@ everything, removes what you dropped, and offers to write `.env` files, install 
 commit:
 
 ```sh
-pnpm create stack88 my-app
+pnpm create @stack88 my-app
 ```
 
-Every question has a flag (`pnpm create stack88 --help`); `--dry-run` shows the result without
+Every question has a flag (`pnpm create @stack88 --help`); `--dry-run` shows the result without
 writing anything. Made the repository with GitHub's "Use this template" instead? Run
-`pnpm dlx create-stack88 --here` inside the clone.
+`pnpm dlx @stack88/create --here` inside the clone.
 
 ## Getting started
 

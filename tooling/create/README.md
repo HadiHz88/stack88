@@ -1,14 +1,14 @@
-# create-stack88
+# @stack88/create
 
 The scaffolder for this template, published to npm. It downloads the template at the tag that
 matches its own version, removes the apps you do not want, renames the workspace, and optionally
 writes `.env` files, installs and commits. It never ships inside the projects it creates.
 
 ```sh
-pnpm create stack88                                  # asks for the name, creates ./<name>
-pnpm create stack88 acme-app                         # names it after the directory, asks the rest
-pnpm create stack88 acme-app --apps api,web -y --install --git --env
-pnpm create stack88 --here                           # in a copy made with "Use this template"
+pnpm create @stack88                                 # asks for the name, creates ./<name>
+pnpm create @stack88 acme-app                        # names it after the directory, asks the rest
+pnpm create @stack88 acme-app --apps api,web -y --install --git --env
+pnpm create @stack88 --here                          # in a copy made with "Use this template"
 ```
 
 Every prompt has a flag (`--help` lists them). With `-y`, or without a terminal, it never prompts:

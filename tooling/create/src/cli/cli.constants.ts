@@ -1,4 +1,4 @@
-export const USAGE = `Usage: create-stack88 [directory] [options]
+export const USAGE = `Usage: pnpm create @stack88 [directory] [options]
 
 Starts a project from the stack88 template. Anything not passed as a flag is asked for;
 with -y (or without a terminal) the defaults below are used instead. Without a directory it

@@ -106,7 +106,7 @@ export async function createProject(args: CreateArgs, interactive: boolean): Pro
   const prompting = interactive && !args.yes;
   const cwd = process.cwd();
   const version = await ownVersion();
-  print(<Header title="create-stack88" detail={`v${version}`} />);
+  print(<Header title="@stack88/create" detail={`v${version}`} />);
   const decision = await decide(args, prompting, cwd, version).finally(releaseInput);
   const { target, project, setup, source } = decision;
 

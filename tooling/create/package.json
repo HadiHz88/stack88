@@ -1,5 +1,5 @@
 {
-  "name": "create-stack88",
+  "name": "@stack88/create",
   "version": "0.13.1",
   "type": "module",
   "description": "Start a new project from the stack88 template: pick the apps, name it, and set it up.",

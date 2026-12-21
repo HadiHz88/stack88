@@ -20,7 +20,7 @@ body:
         - apps/showcase
         - packages/*
         - kit CLI (tooling/cli)
-        - create-stack88
+        - '@stack88/create'
         - CI or repository tooling
         - infra
         - Something new

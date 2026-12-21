@@ -69,7 +69,9 @@ describe('scaffold', () => {
     const readme = await read('README.md');
 
     for (const text of [guide, readme]) {
-      expect(text).not.toMatch(/apps\/docs|tooling\/create|create-stack88|~\/\*|template-only/);
+      expect(text).not.toMatch(
+        /apps\/docs|tooling\/create|create-stack88|@acme\/create|create @acme|~\/\*|template-only/,
+      );
     }
     expect(guide).not.toMatch(/template usage|git-workflow/);
     expect(guide).toContain('serves in every locale.\n');
