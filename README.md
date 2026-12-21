@@ -109,7 +109,7 @@ and clean up any cross-repo references for the app you dropped:
 - **`apps/web` or `apps/showcase`:** remove its path from `tsconfig.depcruise.json` (`paths["$/*"]`),
   its `tailwindStylesheet` override in `.prettierrc.json`, and its entry in `knip.json` (showcase)
   or `.github/workflows/ci.yml` (`VITE_API_URL` if dropping `web`).
-- **`apps/mobile`:** delete the folder, remove `expo-updates` from `knip.json`, and run
+- **`apps/mobile`:** delete the folder, remove its entry from `knip.json`, and run
   `pnpm install`.
 - **`infra`:** delete `infra/`, remove `- infra` from `pnpm-workspace.yaml`, and remove
   `@pulumi/pulumi` from `knip.json`.

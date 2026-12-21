@@ -13,14 +13,14 @@
     "clean": "rm -rf dist .astro src/.generated project.inlang/cache"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
-    "astro": "^7.4.14",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
     "astro-localized-routes": "^0.4.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@inlang/paraglide-js": "3.5.0",
-    "@inlang/plugin-i18next": "6.5.6",
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/plugin-i18next": "6.5.7",
     "@stack88/oxlint-config": "workspace:*",
     "@stack88/tailwind-config": "workspace:*",
     "@stack88/ts-config": "workspace:*",
