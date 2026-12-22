@@ -51,6 +51,8 @@ export const postsContract = {
 } as const;
 ```
 
+- A `POST` answers `201` and everything else `200`. For any other status, add `status` to the
+  contract (`status: 200` on a `POST` that creates nothing).
 - Re-export explicitly from `packages/contracts/src/index.ts`.
 - Rebuild shared packages before typechecking apps:
   `pnpm --filter @stack88/schemas --filter @stack88/contracts build`
@@ -64,16 +66,15 @@ Create small, single-responsibility files (ESM `.js` extensions on all relative 
 - `<domain>.service.ts` — injects `@InjectDrizzle() private readonly db: DrizzleDb` (from `../../database/database.types.js`) and any config slice via `ConfigModule.forFeature(fooConfig)` + `FooConfig` (never import `config/env.ts`).
 - `<domain>.controller.ts` — delegates all DB work to the service; never imports `database/` or `drizzle-orm`.
   - Auth decorators come from `../../core/auth/auth.decorators.js` (`Session`, `AllowAnonymous`) — never `@thallesp/nestjs-better-auth` or `better-auth`.
+  - `@Endpoint(contract, { summary, response })` from `../../core/http/endpoint.decorators.js` serves the contract's method, path, version and status, documents its response, and fails typecheck when the handler returns another shape. Leave the handler's return type off, and keep `@Controller()` without a path: the contract path is complete. A route with no contract, such as a file stream, stays a plain `@Get('<domain>/…')` with its full path after the version.
   - Validate request payloads on the parameter decorator so Nest 12 validation and Swagger share one declaration:
 
 ```ts
-@Post()
-@ApiOperation({ summary: 'Create a post' })
-@ApiOkResponse({ description: 'Created post.', standardSchema: postsContract.create.response })
+@Endpoint(postsContract.create, { summary: 'Create a post', response: 'The new post.' })
 create(
   @Session() session: AuthSession,
   @Body({ schema: postsContract.create.body }) body: CreatePostInput,
-): Promise<Post> {
+) {
   return this.postsService.create(session.user.id, body);
 }
 ```

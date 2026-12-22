@@ -22,7 +22,7 @@ src/
     auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
     cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
-    http/                  x-request-id middleware (applyRequestId) and getRequestPath
+    http/                  @Endpoint (routes from contracts), x-request-id middleware and getRequestPath
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
     locks/                 AppLocksModule (@nestjs/locks) + LocksStoreService, the locks in Postgres
@@ -144,6 +144,13 @@ pnpm --filter @stack88/api dev
   address and all clients share one rate limit.
   `express` remains a direct dependency only because `@thallesp/nestjs-better-auth` requires it for
   its body parser middleware.
+- **Routes from contracts:** `@Endpoint(usersContract.me, { summary, response })` (`core/http`) gives
+  a handler the method, path, version and status of its contract, documents the response schema, and
+  fails typecheck when the handler returns another shape. The contract path is complete, so the
+  class takes `@Controller()` with no path; `arch/endpoint-owns-route` rejects a prefix, and a
+  second `@Get` or `@HttpCode` on the handler. The type check does not see extra fields, so a
+  mapper's `parse` is still what keeps a private column out of a response. A route with no contract,
+  such as an image stream, stays a plain `@Get` with its full path.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
   (`VersioningType.URI`), while `/health`, `/health/live`, `/api/auth/*`, and `/docs`
   stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated)
@@ -507,7 +514,7 @@ them to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, wi
 ## API documentation
 
 `@nestjs/swagger` generates the OpenAPI 3.0 document from the same Standard Schema declarations the
-controllers use, merges better-auth's OpenAPI fragment, exposes the JSON at `/docs-json`, and serves
+controllers use and the response schemas `@Endpoint` reads from the contracts, merges better-auth's OpenAPI fragment, exposes the JSON at `/docs-json`, and serves
 a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at
 `/docs`. Disabled in production unless `API_DOCS=true`.
 
