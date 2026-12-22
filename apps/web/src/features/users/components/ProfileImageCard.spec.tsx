@@ -167,7 +167,12 @@ describe('ProfileImageCard', () => {
   it('shows the API’s message, and a generic one when the upload itself fails', async () => {
     const { picker } = renderCard();
     createImageUploadMock.mockRejectedValueOnce(
-      new ApiError({ status: 400, error: 'Bad Request', message: 'The request is invalid.' }),
+      new ApiError({
+        status: 400,
+        error: 'Bad Request',
+        message: 'The request is invalid.',
+        sentByApi: true,
+      }),
     );
 
     await userEvent.upload(picker, imageFile('image/png', 1024));
