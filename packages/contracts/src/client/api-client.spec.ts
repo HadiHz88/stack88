@@ -8,7 +8,26 @@ import { ApiError } from './api.error.js';
 describe('createApiClient', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
+
+  // Answers only once its signal aborts, as `fetch` does for a server that never replies.
+  const hangingFetch = () =>
+    vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          const signal = init?.signal;
+          const fail = (): void => {
+            reject(signal?.reason ?? new Error('aborted'));
+          };
+
+          if (signal?.aborted) {
+            fail();
+          } else {
+            signal?.addEventListener('abort', fail);
+          }
+        }),
+    );
 
   it('sends locale and custom headers and validates the response', async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
@@ -92,6 +111,121 @@ describe('createApiClient', () => {
     });
   });
 
+  it('reports a body that stops arriving as a network failure', async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(new TypeError('terminated'));
+      },
+    });
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(new Response(body)));
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+
+    await expect(client.apiFetch('/v1/me', { schema: z.string() })).rejects.toMatchObject({
+      status: 0,
+      error: 'NetworkError',
+    });
+  });
+
+  it('awaits headers that are read asynchronously', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json('ok'));
+    vi.stubGlobal('fetch', fetchMock);
+    const client = createApiClient({
+      baseUrl: 'https://api.example.com',
+      getHeaders: () => Promise.resolve({ cookie: 'sid=abc' }),
+    });
+
+    await client.apiFetch('/v1/me', { schema: z.string() });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.example.com/v1/me',
+      expect.objectContaining({ headers: { cookie: 'sid=abc' } }),
+    );
+  });
+
+  it('gives up on a call that outlasts the timeout, and says so', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', hangingFetch());
+    const client = createApiClient({ baseUrl: 'https://api.example.com', timeoutMs: 500 });
+
+    const call = expect(client.apiFetch('/v1/me', { schema: z.string() })).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 0,
+      error: 'Timeout',
+    });
+    await vi.advanceTimersByTimeAsync(500);
+
+    await call;
+  });
+
+  it('times out after 30 seconds unless told otherwise', async () => {
+    vi.useFakeTimers();
+    const fetchMock = hangingFetch();
+    vi.stubGlobal('fetch', fetchMock);
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+
+    const call = expect(client.apiFetch('/v1/me', { schema: z.string() })).rejects.toMatchObject({
+      error: 'Timeout',
+    });
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+
+    await call;
+  });
+
+  it('leaves no timer behind once the API has answered', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(Response.json('ok')));
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+
+    await client.apiFetch('/v1/me', { schema: z.string() });
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("rethrows the caller's abort as it is, not as an ApiError", async () => {
+    const fetchMock = hangingFetch();
+    vi.stubGlobal('fetch', fetchMock);
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const controller = new AbortController();
+    const reason = new Error('left the page');
+
+    const call = client.apiFetch('/v1/me', { schema: z.string(), signal: controller.signal });
+    await vi.waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    controller.abort(reason);
+
+    await expect(call).rejects.toBe(reason);
+  });
+
+  it('rethrows an abort that came before the call', async () => {
+    vi.stubGlobal('fetch', hangingFetch());
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const reason = new Error('left the page');
+
+    await expect(
+      client.apiFetch('/v1/me', { schema: z.string(), signal: AbortSignal.abort(reason) }),
+    ).rejects.toBe(reason);
+  });
+
+  it('refuses a query value it cannot put in the URL instead of dropping it', () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const listUsers = defineEndpoint({
+      method: 'GET',
+      path: '/v1/users',
+      query: z.object({ role: z.array(z.string()).optional() }),
+      response: z.array(z.string()),
+    });
+
+    expect(() => client.callEndpoint(listUsers, { query: { role: ['admin', 'user'] } })).toThrow(
+      'Query parameter "role" for "/v1/users" must be a string, a number or a boolean',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   // Checked by `tsc`: each `@ts-expect-error` fails the typecheck if its call compiles.
   it('requires the options that carry a declared body or path params', () => {
     const client = createApiClient({ baseUrl: 'https://api.example.com' });
@@ -120,5 +254,32 @@ describe('createApiClient', () => {
     // @ts-expect-error the endpoint declares path params
     expectTypeOf(client.callEndpoint<typeof getItem>).toBeCallableWith(getItem);
     expectTypeOf(client.callEndpoint<typeof listItems>).toBeCallableWith(listItems);
+  });
+
+  it('requires a query whose schema has a field with no default', () => {
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const items = z.array(z.object({ id: z.string() }));
+    const searchItems = defineEndpoint({
+      method: 'GET',
+      path: '/v1/items/search',
+      query: z.object({ q: z.string(), page: z.coerce.number().default(1) }),
+      response: items,
+    });
+    const listItems = defineEndpoint({
+      method: 'GET',
+      path: '/v1/items',
+      query: z.object({ q: z.string().optional(), page: z.coerce.number().default(1) }),
+      response: items,
+    });
+
+    expectTypeOf(client.callEndpoint<typeof searchItems>).toBeCallableWith(searchItems, {
+      query: { q: 'ada' },
+    });
+    // @ts-expect-error the query has a required field
+    expectTypeOf(client.callEndpoint<typeof searchItems>).toBeCallableWith(searchItems);
+    // @ts-expect-error the query has a required field
+    expectTypeOf(client.callEndpoint<typeof searchItems>).toBeCallableWith(searchItems, {});
+    expectTypeOf(client.callEndpoint<typeof listItems>).toBeCallableWith(listItems);
+    expectTypeOf(client.callEndpoint<typeof listItems>).toBeCallableWith(listItems, {});
   });
 });
