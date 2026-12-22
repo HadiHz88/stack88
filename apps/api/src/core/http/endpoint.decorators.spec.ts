@@ -20,6 +20,7 @@ const itemsContract = {
     response: item,
   }),
   create: defineEndpoint({ method: 'POST', path: '/v2/items', response: item }),
+  search: defineEndpoint({ method: 'POST', path: '/v1/items/search', status: 200, response: item }),
   ping: defineEndpoint({ method: 'GET', path: '/ping', response: item }),
   wrong: defineEndpoint({ method: 'PUT', path: '/v1/items/wrong', response: item }),
   wrongAsync: defineEndpoint({ method: 'PATCH', path: '/v1/items/wrong', response: item }),
@@ -35,6 +36,11 @@ class ItemsController {
   @Endpoint(itemsContract.create, docs)
   create() {
     return Promise.resolve({ id: 'new' });
+  }
+
+  @Endpoint(itemsContract.search, docs)
+  search() {
+    return { id: 'found' };
   }
 
   @Endpoint(itemsContract.ping, docs)
@@ -72,6 +78,7 @@ describe('@Endpoint()', () => {
   it.each([
     ['GET', '/v1/items/a', 200, { id: 'a' }],
     ['POST', '/v2/items', 201, { id: 'new' }],
+    ['POST', '/v1/items/search', 200, { id: 'found' }],
     ['GET', '/ping', 200, { id: 'pong' }],
   ] as const)('serves %s %s, as its contract says', async (method, url, status, body) => {
     const response = await adapter.inject({ method, url });

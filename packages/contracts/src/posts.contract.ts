@@ -35,6 +35,7 @@ export const postsContract = {
   createCoverUpload: defineEndpoint({
     method: 'POST',
     path: '/v1/posts/covers/upload',
+    status: 200,
     body: postCoverUploadRequestSchema,
     response: postCoverUploadSchema,
   }),

@@ -18,7 +18,8 @@ export function Endpoint<TContract extends EndpointContract>(
   docs: EndpointDocs,
 ): EndpointDecorator<EndpointResponse<TContract>> {
   const { version, path } = splitVersion(contract.path);
-  const status = contract.method === 'POST' ? HttpStatus.CREATED : HttpStatus.OK;
+  const status =
+    contract.status ?? (contract.method === 'POST' ? HttpStatus.CREATED : HttpStatus.OK);
 
   return applyDecorators(
     RequestMapping({ method: RequestMethod[contract.method], path }),
