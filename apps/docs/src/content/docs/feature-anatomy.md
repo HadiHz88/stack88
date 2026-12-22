@@ -28,7 +28,7 @@ packages/
     post.schema.ts           what a post is, and what a client may send
     category.schema.ts
   contracts/src/
-    posts.contract.ts        six endpoints
+    posts.contract.ts        seven endpoints
     categories.contract.ts
   i18n/locales/
     <locale>/posts.json      the copy, in three languages
@@ -39,7 +39,8 @@ apps/api/src/
       categories.ts
     constraints.utils.ts     which constraint a failed write broke
   api/
-    posts/                   controller, service, mapper, filter, access rules, job
+    posts/                   controller, services, mapper, filter, access rules, job
+      covers/                the cover image: signed uploads, serving, clean-up
     categories/
 apps/web/src/
   features/
@@ -81,7 +82,7 @@ answers `400` to a sort key it does not know.
 On the API side, one private method pages both the public list and the author's own. Each caller
 gives it a scope, and the pagination helpers do the rest:
 
-```ts title="apps/api/src/api/posts/posts.service.ts"
+```ts title="apps/api/src/api/posts/posts-list.service.ts"
 listPublished(query: PostListQuery): Promise<PostPage> {
   return this.page(query, (table) => eq(table.status, POST_PUBLISHED));
 }
@@ -99,7 +100,12 @@ it over as `tx`:
 const id = await this.write(async (tx) => {
   const [created] = await tx
     .insert(posts)
-    .values({ ...fields, authorId, slug: toSlug(fields.title) })
+    .values({
+      ...toPostColumns(fields, fields.status),
+      ...coverColumns,
+      authorId,
+      slug: toSlug(fields.title),
+    })
     .returning({ id: posts.id });
 
   if (created === undefined) {
@@ -169,6 +175,46 @@ posts that came due while the API was down go out on the next run.
 A scheduled post is a draft with a date rather than a third status, so everything above about who
 may see a draft already holds for it. The editor does not offer the date yet; the API takes it.
 
+## A cover image
+
+The file never passes through the API's JSON routes. The browser asks for a signed upload, sends the
+file straight to the bucket, and saves the post with the key it was given:
+
+```ts title="packages/schemas/src/post.schema.ts"
+export const postCoverInputSchema = z.object({
+  key: imageKeySchema,
+  alt: z.string().trim().max(POST_COVER_ALT_MAX_LENGTH),
+});
+```
+
+Profile images work the same way, and neither domain may import the other. What they share, signing,
+checking and serving a file and sweeping the unused ones, sits one layer down in `core/storage` as
+`ImageUploadsService`, which knows nothing about posts or users.
+
+A post that is still being written has no id, so the key belongs to whoever uploaded the file. The
+API refuses a new key from someone else's folder, but always takes the one the post already has:
+
+```ts title="apps/api/src/api/posts/covers/post-covers.service.ts"
+if (cover.key === currentKey) {
+  return { coverAlt: cover.alt };
+}
+
+await this.checkUpload(cover.key, editorId);
+```
+
+Without that first check, an admin who fixes a typo in someone's post would be refused for a cover
+its author uploaded.
+
+A replaced file is deleted only once the database has the change, and a delete that fails is logged
+rather than failing the request. A nightly job deletes what is left, such as an upload whose post was
+never saved.
+
+A draft's cover opens for anyone who has its URL, since an `<img>` cannot send the desktop app's
+token. The file name is random and only the author is given it. If your drafts hold images that must
+stay private, serve them another way.
+
+`alt` is required but may be empty, which says the image is decorative.
+
 ## Links that keep working
 
 A post's slug is made from its title once, when it is created. Editing the title leaves the slug
@@ -183,12 +229,14 @@ post, and the categories page sits under Posts too.
 
 ## What the tests cover
 
-| Test                 | Proves                                                                      |
-| -------------------- | --------------------------------------------------------------------------- |
-| `post.schema.spec`   | limits, defaults, and that an update never resets a field you left out      |
-| `posts.service.spec` | a refused edit or delete never reaches the database                         |
-| `posts.e2e.spec`     | the endpoints over real migrations: drafts, filters, conflicts, permissions |
-| `PostForm.spec`      | the form a person fills in, including a taken title                         |
+| Test                   | Proves                                                                      |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `post.schema.spec`     | limits, defaults, and that an update never resets a field you left out      |
+| `posts.service.spec`   | a refused edit or delete never reaches the database                         |
+| `posts.e2e.spec`       | the endpoints over real migrations: drafts, filters, conflicts, permissions |
+| `post-covers.e2e.spec` | whose upload a post may use, and which files are deleted when               |
+| `PostForm.spec`        | the form a person fills in, including a taken title                         |
+| `PostCoverField.spec`  | choosing, replacing and removing a cover, and a file that is refused        |
 
 [Tests and the gate](/docs/tutorial/tests-and-the-gate/) explains the tiers.
 

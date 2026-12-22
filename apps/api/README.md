@@ -27,7 +27,7 @@ src/
     interceptors/          RequestLoggingInterceptor (structured log params)
     mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
     pipes/                 createValidationPipe: @nestjs/i18n's I18nStandardSchemaValidationPipe, localized issues
-    storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod)
+    storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod) + ImageUploadsService
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (password, email codes, magic links, 2FA, passkeys, admin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
@@ -347,6 +347,8 @@ Sign out and back in so the session carries the new role.
 | `GET /v1/posts/mine`           | the author, filtered by `status`       |
 | `POST /v1/posts`               | any signed-in user                     |
 | `PATCH`/`DELETE /v1/posts/:id` | the author, or an admin once published |
+| `POST /v1/posts/covers/upload` | any signed-in user                     |
+| `GET /v1/posts/covers/…`       | anyone with the URL                    |
 | `GET /v1/categories`           | anyone                                 |
 | the other category routes      | admins                                 |
 
@@ -366,6 +368,22 @@ Sign out and back in so the session carries the new role.
   the due ones every minute in one `UPDATE`, so several instances can run it at once. A scheduled
   post is still a draft, not a third status, so every rule about drafts holds until then. The web
   form does not offer the date yet.
+- **Cover images:** uploaded like a profile image (see below), then saved with the post. A new post
+  has no id yet, so the key is in the uploader's folder, `covers/<userId>/<uuid>.<ext>`, and goes in
+  `cover: { key, alt }` on create or update. Leaving `cover` out keeps it, `null` removes it.
+  - **Whose key:** a new key must be in the caller's folder, or the answer is 403. The key the post
+    already has is always accepted, so an admin can edit a post without breaking a cover its author
+    uploaded. A key with no file, or one another post uses, answers 400 `COVER_NOT_FOUND`.
+  - **Draft covers are not checked:** the URL opens for anyone who has it, as with profile images,
+    because an `<img>` cannot send the desktop app's bearer token. Only the author is ever given a
+    draft's URL. Someone who saw the post while it was published can still open its cover after it
+    goes back to a draft; removing or replacing the cover deletes the file.
+  - **`alt` is required, and may be empty:** empty means the image is decorative.
+  - **Cleaning up:** the old file goes once the database has the change. `post-covers.job.ts` deletes
+    covers over a day old that no post points at, every day at 03:00 UTC: uploads never saved, and
+    those of an account that was deleted.
+  - **One size:** the API serves the file as uploaded, up to `POST_COVER_MAX_BYTES`, in lists too. An
+    image CDN in front of the route is the upgrade path once that costs too much.
 - **Stable slugs:** `toSlug` (`database/slug.utils.ts`) makes one from the title or name on creation
   and keeps Arabic and other scripts. Later edits leave it alone, so links keep working.
 - **Build before `db:generate`:** `schema/posts.ts` reads the post statuses from `@stack88/schemas`,
@@ -373,6 +391,10 @@ Sign out and back in so the session carries the new role.
 - **Lists leave the body out:** `postSummarySchema` is the list item, `postSchema` the whole post.
 
 ## Profile images
+
+`ImageUploadsService` (`core/storage`) signs an upload, checks the file that arrived, serves it and
+deletes the ones nothing points at. It knows no domain: `users/images` gives it a folder, a size cap
+and the keys in use.
 
 The client never names a storage key or sends a file through a JSON route:
 
