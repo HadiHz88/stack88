@@ -1,7 +1,7 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 
 // Holds what better-auth hands off after answering, such as its emails, so a reply never waits
-// for the mail server and a shutdown still delivers what was queued.
+// for them to be saved and a shutdown does.
 @Injectable()
 export class AuthBackgroundTasksService implements OnApplicationShutdown {
   private readonly pending = new Set<Promise<unknown>>();

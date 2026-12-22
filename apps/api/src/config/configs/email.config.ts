@@ -5,6 +5,7 @@ import { env } from '../env.js';
 export const emailConfig = registerAs('email', () => ({
   provider: env.EMAIL_PROVIDER,
   from: env.EMAIL_FROM,
+  outboxSecret: env.BETTER_AUTH_SECRET,
   resend: {
     apiKey: env.RESEND_API_KEY,
   },

@@ -25,7 +25,9 @@ src/
     http/                  x-request-id middleware (applyRequestId) and getRequestPath
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
-    mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
+    locks/                 AppLocksModule (@nestjs/locks) + LocksStoreService, the locks in Postgres
+    mail/                  AppMailModule (@nestjs/mail) + MailService, MailOutboxService; React Email templates in templates/
+    outbox/                AppOutboxModule (@nestjs/outbox) on its Postgres store, purge of old dead letters
     pipes/                 createValidationPipe: @nestjs/i18n's I18nStandardSchemaValidationPipe, localized issues
     storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod) + ImageUploadsService
   lib/                     third-party SDK integration wrappers
@@ -162,9 +164,9 @@ pnpm --filter @stack88/api dev
   Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
   `Authorization: Bearer`), and
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
-  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Those emails go out after the
+  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Those emails are saved after the
   reply, through `AuthBackgroundTasksService` (`core/auth`), so a known address answers as fast as
-  an unknown one; a shutdown waits for the ones still queued. Every route is private by
+  an unknown one, and sent from the outbox (see Emails). Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
 - **Object storage is S3 everywhere:** `S3Disk` presigns uploads and downloads against
   `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
@@ -439,12 +441,31 @@ profile edit, so sessions cached in Redis see the new image (see Users).
 | Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
 | Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |
 | Scheduling    | `@nestjs/schedule`      | cron jobs inside the API process            | same, on every instance (see below)     |
+| Outbox        | `@nestjs/outbox`        | `PostgresOutboxStore`, relay in the process | same, instances share the work          |
+| Locks         | `@nestjs/locks`         | `LocksStoreService`, a Postgres table       | same                                    |
 
 ## Emails
 
-`MailService` renders each email with [React Email](https://react.email) and hands the HTML and its
-plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, with
+`MailService` renders each email with [React Email](https://react.email) and `MailOutboxService`
+saves the HTML and its plain-text version to the outbox. Its relay, inside every API process, hands
+them to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, with
 `EMAIL_PROVIDER=resend`, `ResendTransport`.
+
+- **Delivery:** a saved email goes out at once, and again with growing waits while the provider is
+  down, whether or not the API restarts in between. When an instance dies while sending, another
+  takes the email over about 30 seconds later. The one gap left is a crash in the moment between
+  the reply and the save.
+- **Sent twice?** An email can reach the provider twice, always with the same idempotency key, which
+  Resend drops for 24 hours.
+- **Giving up:** an email whose code or link has expired, or that the provider refuses for good,
+  moves to `nest_outbox.dead_letters` with the reason, and is deleted after 30 days.
+  `OutboxDeadLetters` (`@nestjs/outbox`) lists and requeues them.
+- **Sealed:** queued emails are encrypted with a key derived from `BETTER_AUTH_SECRET`, since they
+  carry codes and links the auth tables only keep hashed. Emails still queued when the secret
+  changes cannot be opened and become dead letters.
+- **Tables:** the outbox keeps its own schema, `nest_outbox`, outside Drizzle's. The API creates it at
+  startup in development, and `db:migrate:prod` in production, where the database user needs the
+  `CREATE` privilege on the database.
 
 - **Language:** each email is written in the best match of the request's `Accept-Language`. The web
   and mobile auth clients send the language the person picked, so an email follows the app, not
@@ -467,12 +488,15 @@ plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTra
 | Job                         | When             | What it does                                       |
 | --------------------------- | ---------------- | -------------------------------------------------- |
 | `user-images:delete-unused` | 03:00 UTC, daily | deletes uploads nobody confirmed for a day or more |
+| `outbox:purge-dead-letters` | 04:00 UTC, daily | deletes failed outbox messages after 30 days       |
 
-- **Every instance runs every job**, at the same second. So a job must be safe to run twice at once:
-  one conditional `UPDATE`, or a delete that does not mind the row or file being gone. One that is
-  not, such as sending a mail per row, needs `@OnOneInstance()` from
-  [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks), with a lock store the instances
-  share.
+- **Every instance ticks at the same second.** `@OnOneInstance({ key })` from
+  [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks) under `@Cron()` lets one of them run
+  the job and the others skip it; if that one dies, another takes over within 30 seconds. Use it
+  unless the job is a single cheap statement. Always pass `key`: the default is the class and method
+  name, so a rename would run the job twice during a deploy.
+- **Still write a job so that running it twice does no harm.** A lock can be lost mid-run, for example
+  when the database is out of reach for longer than its 30 seconds.
 - **Nothing is queued or retried.** A run the API was down for is skipped, and a failed one is logged.
   Write a job to pick up whatever is due now, not what became due since its last run, and the next
   run catches up.

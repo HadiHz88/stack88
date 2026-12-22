@@ -1,13 +1,12 @@
-import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { AcceptLanguageLocaleResolver, I18nService } from '@nestjs/i18n';
-import { Mailer } from '@nestjs/mail';
 import { createElement, type ReactElement } from 'react';
 import { render, toPlainText } from 'react-email';
 
 import { DEFAULT_LOCALE, matchLocale, type Locale } from '@stack88/i18n';
 
-import { ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
+import { MailOutboxService } from './mail-outbox.service.js';
+import { MINUTE_MS, ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
 import type {
   MagicLinkMailInput,
   MailLayoutText,
@@ -22,7 +21,7 @@ export class MailService {
   private readonly acceptLanguage = new AcceptLanguageLocaleResolver();
 
   constructor(
-    private readonly mailer: Mailer,
+    private readonly outbox: MailOutboxService,
     private readonly i18n: I18nService,
   ) {}
 
@@ -34,7 +33,7 @@ export class MailService {
       : this.i18n.t('emails.layout.greeting', { locale });
 
     await this.send(
-      input.to,
+      input,
       locale,
       this.i18n.t('emails.resetPassword.subject', { locale, args: { appName: layout.appName } }),
       createElement(LinkEmail, {
@@ -58,7 +57,7 @@ export class MailService {
     const layout = this.layout(locale);
 
     await this.send(
-      input.to,
+      input,
       locale,
       this.i18n.t(`emails.oneTimeCode.${template}.subject`, {
         locale,
@@ -86,7 +85,7 @@ export class MailService {
     const args = { appName: layout.appName };
 
     await this.send(
-      input.to,
+      input,
       locale,
       this.i18n.t('emails.magicLink.subject', { locale, args }),
       createElement(LinkEmail, {
@@ -117,23 +116,15 @@ export class MailService {
   }
 
   private async send(
-    to: string,
+    { to, expiresInMinutes }: { to: string; expiresInMinutes: number },
     locale: Locale,
     subject: string,
     email: ReactElement,
   ): Promise<void> {
+    const expiresAt = new Date(Date.now() + expiresInMinutes * MINUTE_MS).toISOString();
     const html = await render(email);
 
-    // One key per mail: the mailer retries a failed send, and Resend refuses a key it already
-    // delivered, so a request that timed out after Resend accepted it is not sent twice.
-    await this.mailer.send({
-      to,
-      locale,
-      subject,
-      html,
-      text: toPlainText(html),
-      idempotencyKey: randomUUID(),
-    });
+    await this.outbox.queue({ to, locale, subject, html, text: toPlainText(html), expiresAt });
   }
 
   private resolveLocale(acceptLanguage?: string): Locale {

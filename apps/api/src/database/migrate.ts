@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fromPg, PostgresOutboxStore } from '@nestjs/outbox/postgres';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
@@ -29,6 +30,8 @@ async function runMigrations(): Promise<void> {
   try {
     const db = drizzle({ client: pool });
     await migrate(db, { migrationsFolder: resolve(import.meta.dirname, '../../drizzle') });
+    // The outbox keeps its own schema, and in production the API refuses to start while it is behind.
+    await new PostgresOutboxStore({ executor: fromPg(pool) }).migrate();
   } finally {
     await pool.end();
   }

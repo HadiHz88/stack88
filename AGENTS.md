@@ -34,7 +34,7 @@ the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …).
 once a second use case brings its own controller, each use case gets a folder (`users/images/`,
 `users/admin/`) beside the files they share, still under one Nest module per domain; `core/` framework
 concerns and Nest module bindings with no domain knowledge (`auth/`, `cache/`, `http/`, `i18n/`,
-`mail/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
+`locks/`, `mail/`, `outbox/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
 integrations, one folder per SDK (`better-auth/`, `observe/`, `swagger/`); `database/`
 `DatabaseModule`, the Drizzle factory, relations, schema (`schema/columns.ts`, `schema/users.ts`,
 `schema/auth.ts`, `schema/index.ts`), and standalone migrator; `config/` the validated environment
@@ -215,8 +215,11 @@ leave them alone.
   `z.nativeEnum`.
 - **Use official NestJS modules where Nest ships the port.** Database (`@nestjs/drizzle`), cache
   (`@nestjs/cache-manager`), mail (`@nestjs/mail`), object storage (`@nestjs/storage`), i18n
-  (`@nestjs/i18n`), health probes (`@nestjs/terminus`), and rate limiting (`@nestjs/throttler`) are
-  wired in `AppModule` / `core/*` with zero-credential defaults for local development.
+  (`@nestjs/i18n`), health probes (`@nestjs/terminus`), rate limiting (`@nestjs/throttler`), cron
+  jobs (`@nestjs/schedule`), the outbox (`@nestjs/outbox`) and locks (`@nestjs/locks`) are wired in
+  `AppModule` / `core/*` with zero-credential defaults for local development.
+- **Emails go through `MailService`, never `Mailer`.** It saves each one to the outbox, encrypted, so
+  a crash or a provider outage does not lose it.
 - **Environment access goes through the app's own `env.ts`** (`apps/api/src/config/env.ts`,
   `apps/web/src/lib/env.ts`, `apps/mobile/src/lib/env.ts`). All validate with Zod at import time so
   a bad variable stops the process at startup. `node/no-process-env` and `arch/no-import-meta-env`
