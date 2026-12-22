@@ -189,7 +189,13 @@ describe('PostCoverField', () => {
     const message = 'The cover image is no longer available. Upload it again.';
     save = () =>
       Promise.reject(
-        new ApiError({ status: 400, error: 'Bad Request', errorCode: 'COVER_NOT_FOUND', message }),
+        new ApiError({
+          status: 400,
+          error: 'Bad Request',
+          errorCode: 'COVER_NOT_FOUND',
+          message,
+          sentByApi: true,
+        }),
       );
     const { user, picker } = renderForm();
 

@@ -35,9 +35,10 @@ since leaving it out of the URL would return unfiltered results. Sending a list 
 from SecureStore there), and `timeoutMs`, 30 seconds by default.
 
 `ApiError` carries the envelope the API sends. Branch on `errorCode` (stable, from `ERROR_CODES`)
-and show `message` as is: the API writes it in the `Accept-Language` the client sent, which
-`createApiClient` sets from `getLocale`. Never match on `message`. Copy the API cannot send, such
-as network failures, stays in the app's own catalog.
+and show `message` when `sentByApi` is true: the API wrote it in the `Accept-Language` the client
+sent, which `createApiClient` sets from `getLocale`. Never match on `message`. When `sentByApi` is
+false the message is the client's own English, for a network failure, a timeout or an answer it
+could not read: show copy from the app's own catalog instead.
 
 A call that never reached the API has `status` 0: `error` is `Timeout` when it outlasted
 `timeoutMs` and `NetworkError` otherwise. A call stopped through its own `signal` rejects with that

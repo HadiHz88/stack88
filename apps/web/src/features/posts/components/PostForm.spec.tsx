@@ -269,6 +269,7 @@ describe('PostForm', () => {
           error: 'Conflict',
           errorCode: 'NAME_TAKEN',
           message: 'This name is already taken.',
+          sentByApi: true,
         }),
       );
     renderForm(POST);

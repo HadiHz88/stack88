@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next';
 
-import { ApiError } from '@stack88/contracts/client';
 import {
   POST_BODY_MAX_LENGTH,
   POST_COVER_ALT_MAX_LENGTH,
@@ -10,6 +9,7 @@ import type { ComboboxOption } from '@stack88/ui';
 
 import { POST_VALIDATION_KEYS } from '$/features/posts/model/posts.constants';
 import type { PostFormCategory, PostValidationKey } from '$/features/posts/model/posts.types';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
 import { ImageFileError } from '$/shared/utils/image-file.error';
 
 const VALIDATION_KEYS: ReadonlySet<string> = new Set<PostValidationKey>(
@@ -47,7 +47,7 @@ export function coverUploadErrorMessage(t: TFunction<'posts'>, cause: Error, siz
       : t('form.cover.errors.size', { size });
   }
 
-  return cause instanceof ApiError ? cause.message : t('form.cover.errors.upload');
+  return apiErrorMessage(cause, t('form.cover.errors.upload'));
 }
 
 export function toCategoryOption({ id, name }: PostFormCategory): ComboboxOption {
