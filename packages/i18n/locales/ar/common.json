@@ -11,6 +11,8 @@
   "mainNavigation": "التنقل الرئيسي",
   "breadcrumb": "مسار التنقل",
   "accountMenu": "قائمة الحساب",
+  "notifications": "الإشعارات",
+  "closeNotification": "إغلاق الإشعار",
   "backHome": "العودة إلى الرئيسية",
   "showPassword": "إظهار كلمة المرور",
   "cancel": "إلغاء",

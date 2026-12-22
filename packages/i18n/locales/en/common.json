@@ -11,6 +11,8 @@
   "mainNavigation": "Main navigation",
   "breadcrumb": "Breadcrumb",
   "accountMenu": "Account menu",
+  "notifications": "Notifications",
+  "closeNotification": "Close notification",
   "backHome": "Back home",
   "showPassword": "Show password",
   "cancel": "Cancel",

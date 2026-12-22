@@ -27,7 +27,7 @@ export const CATALOG_SECTIONS = [
     id: 'feedback',
     title: 'Feedback',
     description:
-      'Callouts explain a state inline, badges label a record, toasts confirm an action that finished elsewhere.',
+      'Callouts explain a state inline, badges label a record, toasts confirm an action that finished elsewhere and can offer to undo it.',
   },
   {
     id: 'icons',

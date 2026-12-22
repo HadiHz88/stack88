@@ -184,6 +184,11 @@ button showing `asc`, `desc` or `false`), `Checkbox` (with `indeterminate`), `Se
 `Pagination` (a summary, previous and next, and a slot for extra controls). None of them hold table
 state: `@stack88/table` wires them to TanStack Table and the URL.
 
+`Toaster` renders what `toast()` sends, once, at the root of the app. It takes its words as props
+(`label` for the region, `closeLabel` for each toast's close button), and every toast can be closed by
+hand. A toast also takes a `description` and an `action`, such as Undo; keep anything the user must
+answer in a dialog, since a toast leaves on its own.
+
 ## Visual language
 
 Things you press are raised: buttons sit on a hard `shadow-ledge` and drop onto it (`active:
