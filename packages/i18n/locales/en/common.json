@@ -9,6 +9,7 @@
   "design": "Design",
   "devOnly": "dev",
   "mainNavigation": "Main navigation",
+  "breadcrumb": "Breadcrumb",
   "accountMenu": "Account menu",
   "backHome": "Back home",
   "showPassword": "Show password",

@@ -105,8 +105,8 @@ describe('PostsCard', () => {
     const user = userEvent.setup();
     const { onSearchChange } = renderCard({ scope: 'mine', status: 'draft' });
 
-    await user.click(await screen.findByRole('button', { name: 'Category' }));
-    await user.click(await screen.findByRole('menuitemradio', { name: 'News' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Category' }));
+    await user.click(await screen.findByRole('option', { name: 'News' }));
     expect(onSearchChange).toHaveBeenLastCalledWith({ category: 'news', page: undefined });
 
     await user.keyboard('{Escape}');
@@ -116,6 +116,29 @@ describe('PostsCard', () => {
       status: undefined,
       page: undefined,
     });
+  });
+
+  it('names the category of a shared link, even one the search does not return', async () => {
+    callEndpointMock.mockImplementation(({ path }) =>
+      Promise.resolve(
+        path === '/v1/categories'
+          ? { items: [], total: 0, page: 1, pageSize: 20 }
+          : { items: posts, total: posts.length, page: 1, pageSize: 20 },
+      ),
+    );
+    renderCard({ category: 'news' });
+
+    expect(await screen.findByRole('combobox', { name: 'Category' })).toHaveTextContent('News');
+  });
+
+  it('searches every category on the API, not only the first page', async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(await screen.findByRole('combobox', { name: 'Category' }));
+    await user.keyboard('zebra');
+
+    await vi.waitFor(() => expect(queriesTo('/v1/categories')).toContainEqual({ q: 'zebra' }));
   });
 
   it('tells an empty list from filters that match nothing', async () => {

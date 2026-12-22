@@ -39,13 +39,13 @@ export const CATALOG_SECTIONS = [
     id: 'navigation',
     title: 'Navigation',
     description:
-      'The marker under the current item slides when another one becomes current, and stays put when the page resizes or the language changes. A bar holds links between pages, tabs switch panels inside one.',
+      'The marker under the current item slides when another one becomes current, and stays put when the page resizes or the language changes. A bar holds links between pages, breadcrumbs show where a page sits, tabs switch panels inside one.',
   },
   {
     id: 'menus',
     title: 'Menus',
     description:
-      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice.',
+      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice. A filter with a short list is a menu; a long one opens on a search box.',
   },
   {
     id: 'dialogs',

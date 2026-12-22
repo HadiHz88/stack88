@@ -178,6 +178,9 @@ Arabic slug.
 The pages sit behind a segment, `/posts/view/<slug>` and `/posts/edit/<slug>`. Without it, a post
 titled "New" would be hidden by `/posts/new`.
 
+Each page shows where it sits: the editor's breadcrumbs read Home, Posts, the post's title, Edit
+post, and the categories page sits under Posts too.
+
 ## What the tests cover
 
 | Test                 | Proves                                                                      |
@@ -191,9 +194,9 @@ titled "New" would be hidden by `/posts/new`.
 
 ## What it leaves out
 
-Comments, cover images and rich text are missing on purpose: each would add code without showing a
-new convention. The category filter above the list is a menu of the first 100
-categories, while the editor searches all of them.
+Comments and rich text are missing on purpose: each would add code without showing a new
+convention. Both the filter above the list and the editor search categories on the API, so neither
+stops at the first page.
 
 To build your own, start with [Code generators](/docs/generators/), and keep the
 [API README](https://github.com/HadiHz88/stack88/blob/master/apps/api/README.md) and the

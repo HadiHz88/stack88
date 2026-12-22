@@ -27,12 +27,15 @@
     "category": "Category"
   },
   "view": {
-    "back": "All posts",
     "byline": "By {name} · {date}",
     "noBody": "This post has no text yet.",
     "edit": "Edit",
     "remove": "Delete",
     "loadError": "Could not load this post."
+  },
+  "publishing": {
+    "on": "Post published.",
+    "off": "Post moved to drafts."
   },
   "remove": {
     "title": "Delete “{title}”?",

@@ -13,11 +13,12 @@ export function PostTitleCell({ post }: Props) {
   return (
     <div className="flex items-center gap-2">
       <Link
-        className={linkVariants({ className: 'block truncate' })}
+        className={linkVariants({ className: 'inline-block max-w-full truncate' })}
+        dir="auto"
         params={{ slug: post.slug }}
         to="/posts/view/$slug"
       >
-        <bdi>{post.title}</bdi>
+        {post.title}
       </Link>
       <PostStatusBadge status={post.status} />
     </div>

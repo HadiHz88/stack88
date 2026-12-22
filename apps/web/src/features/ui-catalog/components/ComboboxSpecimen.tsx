@@ -2,12 +2,10 @@ import { useState } from 'react';
 
 import { ComboboxField, type ComboboxOption } from '@stack88/ui';
 
-const TOPICS = ['Accessibility', 'Backend', 'Design', 'Frontend', 'Security', 'Testing'].map(
-  (label) => ({ value: label.toLowerCase(), label }),
-);
+import { TOPIC_OPTIONS } from '$/features/ui-catalog/model/ui-catalog.constants';
 
 export function ComboboxSpecimen() {
-  const [value, setValue] = useState<ComboboxOption[]>(TOPICS.slice(0, 2));
+  const [value, setValue] = useState<ComboboxOption[]>(TOPIC_OPTIONS.slice(0, 2));
 
   return (
     <ComboboxField
@@ -16,7 +14,7 @@ export function ComboboxSpecimen() {
       label="Topics"
       max={4}
       onValueChange={setValue}
-      options={TOPICS}
+      options={TOPIC_OPTIONS}
       placeholder="Search topics…"
       removeLabel={(label) => `Remove ${label}`}
       value={value}

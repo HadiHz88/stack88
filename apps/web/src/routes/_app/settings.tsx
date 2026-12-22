@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Tab, Tabs, TabsList, TabsPanel, Text } from '@stack88/ui';
+import { Tab, Tabs, TabsList, TabsPanel } from '@stack88/ui';
 import { ShieldCheckIcon, UserIcon } from '@stack88/ui/icons';
 
 import { SecuritySettings } from '$/features/auth/components/SecuritySettings';
@@ -12,6 +12,8 @@ import { meQueryOptions } from '$/features/users/queries/users.queries';
 import { i18n } from '$/lib/i18n/i18n';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
+import { PageBreadcrumbs } from '$/shared/components/layout/PageBreadcrumbs';
+import { PageHeader } from '$/shared/components/layout/PageHeader';
 
 export const Route = createFileRoute('/_app/settings')({
   validateSearch: settingsSearchSchema,
@@ -29,19 +31,17 @@ export const Route = createFileRoute('/_app/settings')({
 
 function SettingsPage() {
   const { t } = useTranslation('auth');
+  const { t: tCommon } = useTranslation();
   const { tab = 'profile' } = Route.useSearch();
   const navigate = Route.useNavigate();
 
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
-          {t('account.title')}
-        </Text>
-        <Text tone="muted" variant="body">
-          {t('account.subtitle')}
-        </Text>
-      </header>
+      <PageHeader
+        breadcrumbs={<PageBreadcrumbs current={tCommon('settings')} />}
+        description={t('account.subtitle')}
+        title={t('account.title')}
+      />
 
       <Tabs
         onValueChange={(next) =>

@@ -8,6 +8,13 @@ export { Avatar } from './components/avatar/Avatar.js';
 export type { AvatarProps } from './components/avatar/avatar.types.js';
 export { Badge } from './components/badge/Badge.js';
 export type { BadgeProps } from './components/badge/badge.types.js';
+export { BreadcrumbItem } from './components/breadcrumbs/BreadcrumbItem.js';
+export { Breadcrumbs } from './components/breadcrumbs/Breadcrumbs.js';
+export { breadcrumbLinkVariants } from './components/breadcrumbs/breadcrumbs.styles.js';
+export type {
+  BreadcrumbItemProps,
+  BreadcrumbsProps,
+} from './components/breadcrumbs/breadcrumbs.types.js';
 export { Button } from './components/button/Button.js';
 export { buttonVariants } from './components/button/button.styles.js';
 export type { ButtonProps } from './components/button/button.types.js';
@@ -33,6 +40,8 @@ export type {
   DialogCloseProps,
   DialogProps,
 } from './components/dialog/dialog.types.js';
+export { FilterCombobox } from './components/filter-combobox/FilterCombobox.js';
+export type { FilterComboboxProps } from './components/filter-combobox/filter-combobox.types.js';
 export { FilterMenu } from './components/filter-menu/FilterMenu.js';
 export type {
   FilterMenuOption,
