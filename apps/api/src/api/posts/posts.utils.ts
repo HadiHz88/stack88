@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import { ADMIN_ROLE, ERROR_CODES, POST_PUBLISHED } from '@stack88/schemas';
+import { ADMIN_ROLE, ERROR_CODES, POST_PUBLISHED, type PostStatus } from '@stack88/schemas';
 
 import type { SessionUser } from '../../core/auth/auth.types.js';
 import {
@@ -19,6 +19,17 @@ export function canViewPost(post: PostAccess, viewer: Viewer | undefined): boole
 
 export function canEditPost(post: PostAccess, viewer: Viewer): boolean {
   return post.authorId === viewer.id || viewer.role === ADMIN_ROLE;
+}
+
+// `status` is the one the post ends up with. A published post keeps no date, or turning it back into
+// a draft would publish it again. An undefined date leaves the column alone.
+export function toPostColumns<TFields extends { publishAt?: string | null | undefined }>(
+  { publishAt, ...fields }: TFields,
+  status: PostStatus,
+) {
+  const date = typeof publishAt === 'string' ? new Date(publishAt) : publishAt;
+
+  return { ...fields, publishAt: status === POST_PUBLISHED ? null : date };
 }
 
 export function toPostWriteError(error: unknown): unknown {

@@ -1,0 +1,90 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "05d9abea-7614-46c5-b71f-0e9fb54dc9ed",
+  "prevIds": [
+    "fe75386c-1cff-45b7-958f-8508fabf8cac"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "posts",
+        "publish_at"
+      ],
+      "writes": [
+        "s|col|public.posts.publish_at",
+        "n|col|public.posts.publish_at",
+        "e|col|public.posts.publish_at"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "posts",
+        "posts_publish_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.posts_publish_at_idx",
+        "n|idx|public.posts_publish_at_idx",
+        "e|idx|public.posts_publish_at_idx",
+        "n|rel|public.posts_publish_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.posts",
+        "n|sch|public",
+        "n|col|public.posts.publish_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "publish_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "posts",
+        "name": "posts_publish_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "publish_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "(\"publish_at\" is not null)",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

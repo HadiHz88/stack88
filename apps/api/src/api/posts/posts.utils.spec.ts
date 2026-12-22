@@ -7,7 +7,7 @@ import {
   POST_CATEGORY_CONSTRAINT,
   POST_SLUG_CONSTRAINT,
 } from '../../database/constraints.constants.js';
-import { canEditPost, canViewPost, toPostWriteError } from './posts.utils.js';
+import { canEditPost, canViewPost, toPostColumns, toPostWriteError } from './posts.utils.js';
 
 const author = { id: 'author', role: 'user' };
 const reader = { id: 'reader', role: 'user' };
@@ -35,6 +35,24 @@ describe('post access', () => {
       false,
       true,
     ]);
+  });
+});
+
+describe('toPostColumns', () => {
+  const publishAt = '2026-09-01T08:00:00.000Z';
+
+  it('sets, clears or leaves a draft’s date', () => {
+    expect(toPostColumns({ title: 'Hi', publishAt }, 'draft')).toEqual({
+      title: 'Hi',
+      publishAt: new Date(publishAt),
+    });
+    expect(toPostColumns({ publishAt: null }, 'draft').publishAt).toBeNull();
+    expect(toPostColumns({}, 'draft').publishAt).toBeUndefined();
+  });
+
+  it('drops the date of a published post', () => {
+    expect(toPostColumns({ publishAt }, 'published').publishAt).toBeNull();
+    expect(toPostColumns({}, 'published').publishAt).toBeNull();
   });
 });
 

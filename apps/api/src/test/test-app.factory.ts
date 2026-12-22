@@ -1,6 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { NestNodeApplication } from '@nestjs/platform-node';
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { InMemoryDisk, StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
@@ -33,6 +34,11 @@ export async function createTestApp({
   });
   await configureApp(app);
   await app.init();
+
+  // A test runs a job by hand with `fireOnTick()`; on the clock, one could start mid-test.
+  for (const job of app.get(SchedulerRegistry).getCronJobs().values()) {
+    void job.stop();
+  }
 
   const tasks = app.get(AuthBackgroundTasksService);
 

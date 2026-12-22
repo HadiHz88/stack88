@@ -1,5 +1,14 @@
-import { defineRelationsPart } from 'drizzle-orm';
-import { foreignKey, index, pgEnum, pgTable, primaryKey, text, uuid } from 'drizzle-orm/pg-core';
+import { defineRelationsPart, isNotNull } from 'drizzle-orm';
+import {
+  foreignKey,
+  index,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 import { POST_DRAFT, POST_STATUSES } from '@stack88/schemas';
 
@@ -21,11 +30,13 @@ export const posts = pgTable(
     slug: text('slug').notNull().unique(POST_SLUG_CONSTRAINT),
     body: text('body').default('').notNull(),
     status: postStatus('status').default(POST_DRAFT).notNull(),
+    publishAt: timestamp('publish_at', { withTimezone: true }),
     ...timestamps(),
   },
   (table) => [
     index('posts_author_id_idx').on(table.authorId),
     index('posts_status_created_at_idx').on(table.status, table.createdAt),
+    index('posts_publish_at_idx').on(table.publishAt).where(isNotNull(table.publishAt)),
   ],
 );
 

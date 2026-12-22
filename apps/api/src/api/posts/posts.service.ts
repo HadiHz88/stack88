@@ -26,7 +26,7 @@ import { categoryFilter } from './posts-filter.utils.js';
 import { POST_RELATIONS } from './posts.constants.js';
 import { toPost, toPostSummary } from './posts.mapper.js';
 import type { PostRow, PostsTable, PostTransaction } from './posts.types.js';
-import { canEditPost, canViewPost, toPostWriteError } from './posts.utils.js';
+import { canEditPost, canViewPost, toPostColumns, toPostWriteError } from './posts.utils.js';
 
 @Injectable()
 export class PostsService {
@@ -59,7 +59,7 @@ export class PostsService {
     const id = await this.write(async (tx) => {
       const [created] = await tx
         .insert(posts)
-        .values({ ...fields, authorId, slug: toSlug(fields.title) })
+        .values({ ...toPostColumns(fields, fields.status), authorId, slug: toSlug(fields.title) })
         .returning({ id: posts.id });
 
       if (created === undefined) {
@@ -79,13 +79,13 @@ export class PostsService {
     editor: SessionUser,
     { categoryIds, ...fields }: UpdatePostInput,
   ): Promise<Post> {
-    await this.findEditable(id, editor);
+    const row = await this.findEditable(id, editor);
     await this.write(async (tx) => {
       // Set by hand because Drizzle refuses an update without values, which a change of
       // categories alone would be.
       await tx
         .update(posts)
-        .set({ ...fields, updatedAt: new Date() })
+        .set({ ...toPostColumns(fields, fields.status ?? row.status), updatedAt: new Date() })
         .where(eq(posts.id, id));
 
       if (categoryIds !== undefined) {

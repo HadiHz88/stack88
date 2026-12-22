@@ -1,9 +1,12 @@
 export const EXAMPLE_REPORT_LINE = 'the posts example (--example keeps it)';
 
-export const EXAMPLE_MIGRATION = 'apps/api/drizzle/20261222100721_add_posts';
+export const EXAMPLE_MIGRATIONS = [
+  'apps/api/drizzle/20261222100721_add_posts',
+  'apps/api/drizzle/20261222152722_schedule_posts',
+] as const;
 
 export const EXAMPLE_PATHS = [
-  EXAMPLE_MIGRATION,
+  ...EXAMPLE_MIGRATIONS,
   'apps/api/src/api/categories',
   'apps/api/src/api/posts',
   'apps/api/src/database/constraints.constants.ts',

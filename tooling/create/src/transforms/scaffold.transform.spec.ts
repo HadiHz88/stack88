@@ -8,7 +8,7 @@ import { fetchTemplate } from '../template/template.utils.js';
 import {
   ERROR_CATALOGS,
   EXAMPLE_ERROR_CODES,
-  EXAMPLE_MIGRATION,
+  EXAMPLE_MIGRATIONS,
   EXAMPLE_PATHS,
   EXAMPLE_REPORT_LINE,
 } from './example.constants.js';
@@ -117,10 +117,12 @@ describe('scaffold', () => {
 
   // A later migration's snapshot would hold the example's tables and point back at a migration
   // that is gone. See "The posts example" in this package's README.
-  it('finds the example migration last, so removing it breaks no later one', async () => {
+  it('finds the example migrations last, so removing them breaks no later one', async () => {
     const migrations = await readdir(join(TEMPLATE, 'apps/api/drizzle'));
 
-    expect(migrations.toSorted().at(-1)).toBe(basename(EXAMPLE_MIGRATION));
+    expect(migrations.toSorted().slice(-EXAMPLE_MIGRATIONS.length)).toEqual(
+      EXAMPLE_MIGRATIONS.map((path) => basename(path)),
+    );
   });
 
   it('cuts what only the template repo needs from the agent guide and README', async () => {

@@ -362,6 +362,10 @@ Sign out and back in so the session carries the new role.
   `CATEGORY_NOT_FOUND`.
 - **404 before 403:** someone else's draft answers 404, admins included, because a 403 would confirm
   it exists. A published post that is not yours answers 403.
+- **Scheduled publishing:** a draft with a `publishAt` goes live by itself. `posts.job.ts` publishes
+  the due ones every minute in one `UPDATE`, so several instances can run it at once. A scheduled
+  post is still a draft, not a third status, so every rule about drafts holds until then. The web
+  form does not offer the date yet.
 - **Stable slugs:** `toSlug` (`database/slug.utils.ts`) makes one from the title or name on creation
   and keeps Arabic and other scripts. Later edits leave it alone, so links keep working.
 - **Build before `db:generate`:** `schema/posts.ts` reads the post statuses from `@stack88/schemas`,
@@ -392,9 +396,11 @@ profile edit, so sessions cached in Redis see the new image (see Users).
   rules in `docker/storage-cors.json` with its own web origins
   (`aws s3api put-bucket-cors --bucket <name> --cors-configuration file://docker/storage-cors.json`),
   and the web build needs the bucket's origin in `VITE_STORAGE_URL`.
-- **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind. A bucket
-  lifecycle rule on `avatars/`, or a sweep comparing the folder with `users.image`, is the
-  upgrade path if that matters.
+- **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind.
+  `user-images.job.ts` deletes the files under `avatars/` that are over a day old and that no
+  `users.image` points at. **Give each environment its own bucket:** in a shared one, each API would
+  delete the images only the other's database knows. The bucket's
+  key needs permission to list it, not only to read and write files.
 - **Larger files:** a single signed `PUT` suits images. Video or other large media would use
   `S3Disk.createMultipartUpload()` (`@nestjs/storage` 1.0): sign each part, then complete the
   upload, so a dropped connection retries one part rather than the whole file.
@@ -410,6 +416,7 @@ profile edit, so sessions cached in Redis see the new image (see Users).
 | i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@stack88/i18n`   | same, `missingKey: 'fallback'`          |
 | Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
 | Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |
+| Scheduling    | `@nestjs/schedule`      | cron jobs inside the API process            | same, on every instance (see below)     |
 
 ## Emails
 
@@ -429,6 +436,28 @@ plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTra
   `code`), and a `MailService` method that translates and renders it.
 - **JSX:** `.swcrc` switches SWC to the automatic JSX runtime; Nest's defaults compile `.tsx` to
   `React.createElement` without importing React.
+
+## Scheduled jobs
+
+`@nestjs/schedule` runs methods on a clock, inside the API process. A job lives with its domain in
+`<name>.job.ts`, a provider whose methods carry `@Cron()`:
+
+| Job                         | When             | What it does                                       |
+| --------------------------- | ---------------- | -------------------------------------------------- |
+| `user-images:delete-unused` | 03:00 UTC, daily | deletes uploads nobody confirmed for a day or more |
+
+- **Every instance runs every job**, at the same second. So a job must be safe to run twice at once:
+  one conditional `UPDATE`, or a delete that does not mind the row or file being gone. One that is
+  not, such as sending a mail per row, needs `@OnOneInstance()` from
+  [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks), with a lock store the instances
+  share.
+- **Nothing is queued or retried.** A run the API was down for is skipped, and a failed one is logged.
+  Write a job to pick up whatever is due now, not what became due since its last run, and the next
+  run catches up.
+- **`name`** is how a test or the `SchedulerRegistry` finds the job. **`waitForCompletion: true`**
+  skips a run while the last is still going, and makes a shutdown wait for it.
+- **In tests the clock is off:** `createTestApp` stops every job, and a test runs one with
+  `app.get(SchedulerRegistry).getCronJob(name).fireOnTick()`.
 
 ## API documentation
 

@@ -36,6 +36,7 @@ const DRAFT: PostSummary = {
   author: { id: 'author-1', name: 'Ada Lovelace' },
   categories: [NEWS],
   createdAt: '2026-01-01T00:00:00.000Z',
+  publishAt: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 

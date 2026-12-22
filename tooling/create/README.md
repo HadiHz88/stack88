@@ -61,17 +61,18 @@ from the files that register it, its error codes and its routes in the web app's
 (the `AppPosts` ones; another route prefix needs its own `dropRoutes` call). When the example gains a file, a line in a
 shared file or an error code, add it there; the scaffold spec looks for what was left behind.
 
-Its migration has to stay the newest one in `apps/api/drizzle/`. A later migration's snapshot would
-include the example's tables and name the example's migration as its parent, which a project
+Its migrations have to stay the newest ones in `apps/api/drizzle/`. A later migration's snapshot
+would include the example's tables and name the example's migration as its parent, which a project
 without the example does not have. So when the template's own schema changes:
 
-1. Delete the `<timestamp>_add_posts` folder and run the example's cuts out of
+1. Delete the folders `EXAMPLE_MIGRATIONS` lists and run the example's cuts out of
    `database/schema/index.ts` and `relations.ts`.
 2. Run `pnpm --filter @stack88/api db:generate --name <change>` for the template's change.
-3. Put the two files back, run `db:generate --name add_posts`, and update `EXAMPLE_MIGRATION`.
+3. Put the two files back, run `db:generate --name add_posts`, and list that one folder in
+   `EXAMPLE_MIGRATIONS`.
 
-The spec fails while the example's migration is not the last. A template checkout that already ran
-the old `add_posts` needs `pnpm services:reset`; created projects are not affected.
+The spec fails while the example's migrations are not the last. A template checkout that already ran
+the old ones needs `pnpm services:reset`; created projects are not affected.
 
 ## Keeping it in step with the template
 

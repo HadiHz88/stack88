@@ -1,5 +1,6 @@
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { StorageDisk } from '@nestjs/storage';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   ERROR_CODES,
@@ -17,6 +18,10 @@ import {
   WEB_JSON_HEADERS,
   WEB_ORIGIN,
 } from '../../../test/test.constants.js';
+import {
+  DELETE_UNUSED_USER_IMAGES_JOB,
+  USER_IMAGE_UNUSED_AFTER_MS,
+} from './user-images.constants.js';
 
 const png = Buffer.from(PNG_HEX, 'hex');
 
@@ -59,6 +64,10 @@ describe('Profile images (e2e)', () => {
       password: 'frequency-hopping-password',
     });
     return api.close;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('needs a session to sign an upload', async () => {
@@ -127,6 +136,23 @@ describe('Profile images (e2e)', () => {
 
     const served = await api.adapter.inject({ method: 'GET', url: imageUrl.pathname });
     expect(served.statusCode).toBe(404);
+  });
+
+  it('deletes an upload nobody confirmed, a day later', async () => {
+    const storage = api.app.get(StorageDisk);
+    const tick = () =>
+      api.app.get(SchedulerRegistry).getCronJob(DELETE_UNUSED_USER_IMAGES_JOB).fireOnTick();
+    const abandoned = await uploadPng();
+    const confirmed = await uploadPng();
+    expect((await confirm(confirmed)).statusCode).toBe(200);
+
+    await tick();
+    expect(await storage.exists(abandoned)).toBe(true);
+
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + USER_IMAGE_UNUSED_AFTER_MS + 1000 });
+    await tick();
+    expect(await storage.exists(abandoned)).toBe(false);
+    expect(await storage.exists(confirmed)).toBe(true);
   });
 
   it('serves a full page of avatars without running into the rate limit', async () => {

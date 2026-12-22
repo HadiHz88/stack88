@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthConfigModule } from './api/auth-config/auth-config.module.js';
@@ -32,6 +33,7 @@ import { observeImports } from './lib/observe/observe.setup.js';
     AppMailModule,
     AppStorageModule,
     ThrottlerModule.forRoot([{ ttl: DEFAULT_THROTTLE_TTL_MS, limit: DEFAULT_THROTTLE_LIMIT }]),
+    ScheduleModule.forRoot(),
     AppAuthModule,
     AuthConfigModule,
     HealthModule,

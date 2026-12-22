@@ -8,6 +8,7 @@ export function toPostSummary(row: PostSummaryRow): PostSummary {
     title: row.title,
     slug: row.slug,
     status: row.status,
+    publishAt: row.publishAt?.toISOString() ?? null,
     author: row.author,
     categories: row.categories,
     createdAt: row.createdAt.toISOString(),
