@@ -27,7 +27,6 @@
     "category": "Category"
   },
   "view": {
-    "back": "All posts",
     "byline": "By {name} · {date}",
     "noBody": "This post has no text yet.",
     "edit": "Edit",

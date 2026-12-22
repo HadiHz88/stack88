@@ -27,7 +27,6 @@
     "category": "Catégorie"
   },
   "view": {
-    "back": "Tous les articles",
     "byline": "Par {name} · {date}",
     "noBody": "Cet article n'a pas encore de texte.",
     "edit": "Modifier",
