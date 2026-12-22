@@ -9,6 +9,7 @@
   "design": "التصميم",
   "devOnly": "تطوير",
   "mainNavigation": "التنقل الرئيسي",
+  "breadcrumb": "مسار التنقل",
   "accountMenu": "قائمة الحساب",
   "backHome": "العودة إلى الرئيسية",
   "showPassword": "إظهار كلمة المرور",

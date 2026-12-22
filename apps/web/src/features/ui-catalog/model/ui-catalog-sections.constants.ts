@@ -39,7 +39,7 @@ export const CATALOG_SECTIONS = [
     id: 'navigation',
     title: 'Navigation',
     description:
-      'The marker under the current item slides when another one becomes current, and stays put when the page resizes or the language changes. A bar holds links between pages, tabs switch panels inside one.',
+      'The marker under the current item slides when another one becomes current, and stays put when the page resizes or the language changes. A bar holds links between pages, breadcrumbs show where a page sits, tabs switch panels inside one.',
   },
   {
     id: 'menus',

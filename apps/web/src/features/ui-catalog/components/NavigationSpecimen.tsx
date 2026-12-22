@@ -1,6 +1,9 @@
 import { useState } from 'react';
 
 import {
+  BreadcrumbItem,
+  breadcrumbLinkVariants,
+  Breadcrumbs,
   Card,
   NavBar,
   navBarItemVariants,
@@ -12,7 +15,10 @@ import {
 } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
-import { NAVIGATION_PAGES } from '$/features/ui-catalog/model/ui-catalog.constants';
+import {
+  NAVIGATION_PAGES,
+  NAVIGATION_TRAIL,
+} from '$/features/ui-catalog/model/ui-catalog.constants';
 
 type Page = (typeof NAVIGATION_PAGES)[number];
 
@@ -39,6 +45,18 @@ export function NavigationSpecimen() {
             </a>
           ))}
         </NavBar>
+      </SpecimenRow>
+      <SpecimenRow label="breadcrumbs">
+        <Breadcrumbs className="min-w-0" label="Breadcrumb">
+          {NAVIGATION_TRAIL.map((name) => (
+            <BreadcrumbItem key={name}>
+              <a className={breadcrumbLinkVariants()} href="#navigation">
+                {name}
+              </a>
+            </BreadcrumbItem>
+          ))}
+          <BreadcrumbItem current>Edit project</BreadcrumbItem>
+        </Breadcrumbs>
       </SpecimenRow>
       <SpecimenRow label="tabs">
         <Tabs className="w-full min-w-0" onValueChange={setTab} value={tab}>

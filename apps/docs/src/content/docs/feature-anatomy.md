@@ -156,6 +156,9 @@ Arabic slug.
 The pages sit behind a segment, `/posts/view/<slug>` and `/posts/edit/<slug>`. Without it, a post
 titled "New" would be hidden by `/posts/new`.
 
+Each page shows where it sits: the editor's breadcrumbs read Home, Posts, the post's title, Edit
+post, and the categories page sits under Posts too.
+
 ## What the tests cover
 
 | Test                 | Proves                                                                      |

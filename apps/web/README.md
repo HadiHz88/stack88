@@ -175,6 +175,9 @@ editor and a small admin screen over the API's posts and categories.
 
 - **Slugs behind a segment:** a title makes the slug, so a post called "New" at `/posts/$slug` would
   be hidden by `/posts/new`. `view/` and `edit/` keep the two apart.
+- **Trails:** `PostsBreadcrumbs` puts Posts under Home, for the editor and the categories page.
+  `PostBreadcrumbs` adds the post's title, read from the same query as the page; until it loads, or
+  when it does not exist, the trail does without it.
 - **One table, two endpoints:** `postsQueryOptions` picks `GET /v1/posts` or `/v1/posts/mine` from
   `scope` in the URL. Everything else about the table is the same (see Tables).
 - **Two features, one relation:** the editor and the filter need categories, and a feature never
@@ -229,6 +232,11 @@ Signed-out pages render inside `features/auth/components/AuthShell`: a column wi
 `ThemeToggle` and `LocaleSwitcher` above the form, and from `lg` up an `AuthAside` panel that
 lists what the kit ships (stack names in `model/auth-aside.constants.ts`, copy in `auth:aside`).
 Every page opens with `AuthHeading`, the page's only `h1`.
+
+Every page inside the shell opens with `shared/components/layout/PageHeader`: the breadcrumbs, the
+page's only `h1`, a line of description and its actions. `PageBreadcrumbs` starts the trail at Home and
+ends it with `current`, and a nested page passes the links between as `BreadcrumbItem` children, so each
+route spells out its own trail and the router checks every link in it.
 
 `/settings` splits its sections over two `Tabs`, with the open one in the URL. Both panels stay mounted,
 so a half-typed form survives a look at the other tab. Each panel stacks

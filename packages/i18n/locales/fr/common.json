@@ -9,6 +9,7 @@
   "design": "Design",
   "devOnly": "dev",
   "mainNavigation": "Navigation principale",
+  "breadcrumb": "Fil d'Ariane",
   "accountMenu": "Menu du compte",
   "backHome": "Retour à l'accueil",
   "showPassword": "Afficher le mot de passe",

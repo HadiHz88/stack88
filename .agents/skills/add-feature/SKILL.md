@@ -41,7 +41,7 @@ export function listPosts(signal?: AbortSignal): Promise<Post[]> {
 - `hooks/use<UseCase>.ts` — one per-use-case MVVM ViewModel hook per file: owns `react-hook-form` + `zodResolver`, `useQuery`/`useMutation`, `useSession()`, toast feedback (`toast` from `@stack88/ui`), and derived state so components stay thin Views with no prop drilling.
   For form field errors, call `useFieldErrors(form, toMessage)` from `$/shared/hooks/useFieldErrors` and return the messages per field (`fieldErrors: { name: fieldError('name') }`, see `features/users/hooks/useUpdateProfile.ts`). Never read `form.formState.errors` directly: the React Compiler caches it. Auth forms use `useAuthFieldErrors(form)`, which wraps it with the `auth` namespace's messages.
 - `components/<PascalCase>.tsx` — thin View component (one per file, named export) built from `@stack88/ui` primitives (`Button`, `Card`, `FormField`, `Input`, `Text`, `Callout`, `Badge`, `SegmentedControl`, `Spinner`, `Separator`). Use `useLocale()` from `$/shared/hooks/useLocale` (never `getLocale()`) during render so React Compiler stays reactive.
-- Route in `apps/web/src/routes/_app/<route>.tsx` (signed-in pages; `_auth/` for signed-out ones). A route only composes feature components: it sets `head: () => pageTitle(i18n.t('<key>'))`, prefetches in `loader` with `prefetchQueryQuietly(context.queryClient, ...)` (`queryClient.query` underneath, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and renders a page header plus the feature's components with no props (URL search state is the one exception the route owns and passes down, as in `admin.tsx`). Forms, queries and mutations live in the components' hooks, not in the route. `apps/web/src/routes/_app/settings.tsx` is the model:
+- Route in `apps/web/src/routes/_app/<route>.tsx` (signed-in pages; `_auth/` for signed-out ones). A route only composes feature components: it sets `head: () => pageTitle(i18n.t('<key>'))`, prefetches in `loader` with `prefetchQueryQuietly(context.queryClient, ...)` (`queryClient.query` underneath, never deprecated `ensureQueryData`/`fetchQuery`/`prefetchQuery`), and renders a `PageHeader` with its `PageBreadcrumbs` (`shared/components/layout/`) plus the feature's components with no props (URL search state is the one exception the route owns and passes down, as in `admin.tsx`). Forms, queries and mutations live in the components' hooks, not in the route. `apps/web/src/routes/_app/settings.tsx` is the model:
 
 ```tsx
 export const Route = createFileRoute('/_app/settings')({
@@ -52,14 +52,15 @@ export const Route = createFileRoute('/_app/settings')({
 
 function SettingsPage() {
   const { t } = useTranslation('auth');
+  const { t: tCommon } = useTranslation();
 
   return (
-    <div className="space-y-12">
-      <header className="space-y-2">
-        <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
-          {t('account.title')}
-        </Text>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        breadcrumbs={<PageBreadcrumbs current={tCommon('settings')} />}
+        description={t('account.subtitle')}
+        title={t('account.title')}
+      />
       <ProfileSettings />
       <SecuritySettings />
     </div>
