@@ -55,9 +55,10 @@ me(@Session() session: AuthSession) {
 }
 ```
 
-The handler has no return type because the contract already sets one: return anything else and the
-API stops compiling. The path is complete, so the class takes a bare `@Controller()`, and a lint
-rule rejects a prefix there.
+The handler has no return type because the contract already sets one: leave a field out or change
+its type, and the API stops compiling. An extra field does compile, and `toUser` is what drops it, by
+parsing the record with `userSchema`. The path is complete, so the class takes a bare
+`@Controller()`, and a lint rule rejects a prefix there.
 
 Request schemas go on the parameter, where the global validation pipe checks them.
 `@Body({ schema: usersContract.updateMe.body })` both validates the request and documents it, so

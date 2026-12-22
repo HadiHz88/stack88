@@ -514,9 +514,10 @@ them to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, wi
 ## API documentation
 
 `@nestjs/swagger` generates the OpenAPI 3.0 document from the same Standard Schema declarations the
-controllers use and the response schemas `@Endpoint` reads from the contracts, merges better-auth's OpenAPI fragment, exposes the JSON at `/docs-json`, and serves
-a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at
-`/docs`. Disabled in production unless `API_DOCS=true`.
+controllers use and the response schemas `@Endpoint` reads from the contracts, merges better-auth's
+OpenAPI fragment, exposes the JSON at `/docs-json`, and serves a Scalar reference UI
+(`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at `/docs`. Disabled in
+production unless `API_DOCS=true`.
 
 ## Testing
 
