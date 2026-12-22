@@ -52,6 +52,7 @@ import {
   Separator,
   Spinner,
   Text,
+  TextareaField,
   toast,
   Toaster,
 } from '@stack88/ui';
@@ -94,7 +95,8 @@ menu open on selection, so settings such as theme or language can be changed in 
 
 `FormField` takes an optional `action` node that sits inside the input's end edge. `PasswordField`
 uses it for a show/hide toggle; it takes a `revealLabel` (one label, with `aria-pressed` carrying
-the state) because the package holds no product copy. `linkVariants()` styles inline text links;
+the state) because the package holds no product copy. `TextareaField` is the multi-line one, with the
+same label, description and error. `linkVariants()` styles inline text links;
 pass it to the router's `Link` as `className`, with `size: 'sm'` for links under a field.
 
 ## Dialogs and tables

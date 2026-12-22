@@ -89,6 +89,8 @@ export type { SpinnerProps } from './components/spinner/spinner.types.js';
 export { TableSortButton } from './components/table/TableSortButton.js';
 export { tableSortButtonVariants, tableVariants } from './components/table/table.styles.js';
 export type { TableSortButtonProps, TableSortDirection } from './components/table/table.types.js';
+export { TextareaField } from './components/textarea-field/TextareaField.js';
+export type { TextareaFieldProps } from './components/textarea-field/textarea-field.types.js';
 export { Toaster } from './components/toaster/Toaster.js';
 export type { ToasterProps } from './components/toaster/toaster.types.js';
 export { Text } from './components/typography/Text.js';
