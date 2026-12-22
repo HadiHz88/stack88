@@ -30,6 +30,10 @@ Every question has a flag, so the same project can be created without prompts:
 pnpm create @stack88 my-app --apps api,web --no-desktop -y --env --install --git
 ```
 
+The template has a worked example, posts filed under categories, that shows a finished feature in
+this structure. New projects start without it; add `--example` to keep it, and read along with
+[Anatomy of a feature](/docs/feature-anatomy/).
+
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
 
 If you created the repository with GitHub's **Use this template** button, run the scaffolder inside
