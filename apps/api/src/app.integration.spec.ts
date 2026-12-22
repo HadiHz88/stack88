@@ -1,4 +1,5 @@
 import { readdir } from 'node:fs/promises';
+import { lockStoreContract } from '@nestjs/locks/testing';
 import { StorageDisk } from '@nestjs/storage';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
@@ -9,6 +10,7 @@ import { userImageUploadSchema, userSchema, type UserImageUpload } from '@stack8
 
 import { AUTH_CACHE_PREFIX } from './core/auth/auth.constants.js';
 import { CacheKvService } from './core/cache/cache-kv.service.js';
+import { LocksStoreService } from './core/locks/locks-store.service.js';
 import { createTestApp } from './test/test-app.factory.js';
 import type { TestApp } from './test/test-app.types.js';
 import { sessionCookie, sessionToken, signUp } from './test/test-auth.utils.js';
@@ -263,6 +265,16 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
       expect(removed.statusCode).toBe(200);
       expect(userSchema.parse(removed.json()).image).toBeNull();
       expect(await storage.exists(second.key)).toBe(false);
+    });
+  });
+
+  // PGlite runs one statement at a time, so only a server shows two instances racing for a lock.
+  // The store runs on the server's clock: the cases about expiry wait for real.
+  describe('locks', () => {
+    it.concurrent.each(
+      lockStoreContract(() => api.app.get(LocksStoreService), { concurrent: true }),
+    )('$name', async ({ run }) => {
+      await expect(run()).resolves.toBeUndefined();
     });
   });
 });

@@ -65,14 +65,16 @@ Its migrations have to stay the newest ones in `apps/api/drizzle/`. A later migr
 would include the example's tables and name the example's migration as its parent, which a project
 without the example does not have. So when the template's own schema changes:
 
-1. Delete the folders `EXAMPLE_MIGRATIONS` lists and run the example's cuts out of
-   `database/schema/index.ts` and `relations.ts`.
-2. Run `pnpm --filter @stack88/api db:generate --name <change>` for the template's change.
-3. Put the two files back, run `db:generate --name add_posts`, and list that one folder in
-   `EXAMPLE_MIGRATIONS`.
+1. Move the folders `EXAMPLE_MIGRATIONS` lists out of `apps/api/drizzle/` and cut the example's lines
+   out of `database/schema/index.ts` and `relations.ts`.
+2. Run `pnpm --filter @stack88/api db:generate --name <change>` for the template's change, and rename
+   its folder to a time just before the example's first migration.
+3. Put everything back. In the example's first `snapshot.json`, replace the id in `prevIds` with the
+   new snapshot's `id`, so the chain runs through it.
+4. `db:generate` must then find no changes, and `drizzle-kit check` no problems.
 
-The spec fails while the example's migrations are not the last. A template checkout that already ran
-the old ones needs `pnpm services:reset`; created projects are not affected.
+The spec fails while the example's migrations are not the last. A database that already ran them
+picks the new one up with `db:migrate`, since Drizzle applies whichever it has not seen.
 
 ## Keeping it in step with the template
 

@@ -5,6 +5,7 @@ import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
 import { signUp } from '../../test/test-auth.utils.js';
 import { WEB_JSON_HEADERS, WEB_ORIGIN } from '../../test/test.constants.js';
+import { MailOutboxService } from './mail-outbox.service.js';
 
 const EMAIL = 'ada@example.com';
 
@@ -45,15 +46,14 @@ describe('Auth emails (e2e)', () => {
     return (send.mock.lastCall as [MailSendOptions?] | undefined)?.[0];
   }
 
-  // A reply that waited for the mail server would tell who has an account: an unknown address
+  // A reply that waited for the email would tell who has an account: an unknown address
   // answers at once.
-  it('answers a reset request before the email goes out', async () => {
-    let deliver = () => {};
-    vi.spyOn(api.app.get(Mailer), 'send').mockImplementationOnce(
+  it('answers a reset request before the email is saved', async () => {
+    let save = () => {};
+    vi.spyOn(api.app.get(MailOutboxService), 'queue').mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          deliver = () =>
-            resolve({ messageId: '<held@example.com>', accepted: [EMAIL], attempts: 1 });
+          save = resolve;
         }),
     );
 
@@ -61,7 +61,7 @@ describe('Auth emails (e2e)', () => {
       resetRequest(EMAIL),
       new Promise<'still waiting'>((resolve) => setTimeout(resolve, 1_000, 'still waiting')),
     ]);
-    deliver();
+    save();
     await api.settle();
 
     expect(answer).not.toBe('still waiting');

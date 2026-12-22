@@ -1,33 +1,37 @@
 import { I18nModule } from '@nestjs/i18n';
-import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createI18nOptions } from '../i18n/i18n.options.js';
+import { MailOutboxService } from './mail-outbox.service.js';
 import { MailService } from './mail.service.js';
 
 const url = 'http://localhost:3000/api/auth/reset-password/abc?callbackURL=%2Freset&x=1';
 
 async function setup() {
-  const send = vi.fn<(message: MailSendOptions) => Promise<void>>(async () => {});
+  const queue = vi.fn<MailOutboxService['queue']>(async () => {});
   const moduleRef = await Test.createTestingModule({
     imports: [I18nModule.forRootAsync({ useFactory: () => createI18nOptions(false) })],
-    providers: [MailService, { provide: Mailer, useValue: { send } }],
+    providers: [MailService, { provide: MailOutboxService, useValue: { queue } }],
   }).compile();
 
   return {
     mail: moduleRef.get(MailService),
     sent: () => {
-      const message = send.mock.lastCall?.[0];
+      const message = queue.mock.lastCall?.[0];
       if (!message) {
-        throw new Error('No mail was sent');
+        throw new Error('No mail was queued');
       }
-      return { ...message, html: String(message.html), text: String(message.text) };
+      return message;
     },
   };
 }
 
 describe('MailService', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('writes in the best Accept-Language match and escapes the name', async () => {
     const { mail, sent } = await setup();
     const name = '<img src=x onerror="alert(1)">';
@@ -36,6 +40,7 @@ describe('MailService', () => {
       to: 'ada@example.com',
       name,
       url,
+      expiresInMinutes: 60,
       locale: 'de;q=1, fr-CA;q=0.8',
     });
 
@@ -52,22 +57,19 @@ describe('MailService', () => {
     expect(message.text).toContain(url);
   });
 
-  it('keys every mail, so a retried send is delivered once', async () => {
+  it('queues the mail with the moment its link stops working', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T10:00:00.000Z') });
     const { mail, sent } = await setup();
-    const input = { to: 'ada@example.com', url, expiresInMinutes: 5 };
 
-    await mail.sendMagicLink(input);
-    const first = sent().idempotencyKey;
-    await mail.sendMagicLink(input);
+    await mail.sendMagicLink({ to: 'ada@example.com', url, expiresInMinutes: 5 });
 
-    expect(first).toEqual(expect.any(String));
-    expect(sent().idempotencyKey).not.toBe(first);
+    expect(sent().expiresAt).toBe('2026-12-22T10:05:00.000Z');
   });
 
   it('greets without a name when there is none', async () => {
     const { mail, sent } = await setup();
 
-    await mail.sendResetPassword({ to: 'ada@example.com', name: ' ', url });
+    await mail.sendResetPassword({ to: 'ada@example.com', name: ' ', url, expiresInMinutes: 60 });
 
     expect(sent().locale).toBe('en');
     expect(sent().text).toMatch(/^Hello,$/m);

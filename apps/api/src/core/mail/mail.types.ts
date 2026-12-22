@@ -1,11 +1,17 @@
 import type { ReactNode } from 'react';
+import type { z } from 'zod';
 
 import type { Locale } from '@stack88/i18n';
+
+import type { queuedMailSchema } from './mail-outbox.schema.js';
+
+export type QueuedMail = z.infer<typeof queuedMailSchema>;
 
 export type ResetPasswordMailInput = {
   to: string;
   name: string;
   url: string;
+  expiresInMinutes: number;
   locale?: string;
 };
 
