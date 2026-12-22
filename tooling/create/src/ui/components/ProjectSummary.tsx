@@ -29,6 +29,11 @@ export function ProjectSummary({ target, project, setup, template }: ProjectSumm
           {'  '}desktop shell {project.desktop ? 'kept' : 'dropped'}
         </Text>
       ) : null}
+      {project.apps.includes('api') ? (
+        <Text>
+          {'  '}posts example {project.example ? 'included' : 'left out'}
+        </Text>
+      ) : null}
       <Text>
         {'  '}then {steps.filter(Boolean).join(', ') || 'nothing else'}
       </Text>

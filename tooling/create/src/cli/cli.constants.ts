@@ -9,6 +9,7 @@ Options:
   --scope <@scope>       npm scope for the workspaces (default: @<name>)
   --apps <list>          Apps to keep, comma-separated: api,web,mobile,showcase,infra (default: all)
   --no-desktop           Drop the Tauri desktop shell from apps/web
+  --example              Keep the posts example, a finished feature to read (needs the API)
   --env                  Write .env files from each app's .env.example, with a fresh auth secret
   --install              Run pnpm install
   --git                  Run git init and commit the starting point
