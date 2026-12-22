@@ -192,6 +192,11 @@ editor and a small admin screen over the API's posts and categories.
   any other failure shows above the footer.
 - **One switch to publish:** `PostPublishSwitch` patches the status alone. Only the author gets it: an
   admin who unpublished someone else's post could no longer open it.
+- **The cover is uploaded when it is chosen:** `usePostCoverField` sends the file straight to the
+  bucket and previews it from the API; saving the post sends only its key and description. The save
+  button waits for a running upload, which `usePostForm` sees through its mutation key. A new image
+  clears the description, and an empty description marks the image as decorative. The frame is 16:9
+  before the image loads, so nothing moves.
 - **Permissions twice:** `canEditPost` only hides the buttons. The API decides, and answers 404 for
   someone else's draft, admins included.
 

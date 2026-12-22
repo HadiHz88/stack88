@@ -93,6 +93,17 @@ describe('PostsCard', () => {
     expect(screen.queryByRole('button', { name: 'Status' })).not.toBeInTheDocument();
   });
 
+  it('shows a small cover beside the posts that have one', async () => {
+    const url = 'http://localhost:3000/v1/posts/covers/ada/lab.png';
+    posts = [{ ...DRAFT, cover: { key: 'k', url, alt: 'A lab' } }];
+    renderCard();
+
+    // Empty alt: the title beside it already names the post.
+    const thumbnail = await screen.findByRole('presentation');
+    expect(thumbnail).toHaveAttribute('src', url);
+    expect(thumbnail).toHaveAttribute('loading', 'lazy');
+  });
+
   it('asks for your own posts, with their status, in the other scope', async () => {
     renderCard({ scope: 'mine', status: 'draft' });
 

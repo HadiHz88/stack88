@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge, Callout, Card, linkVariants, Text } from '@stack88/ui';
 
 import { PostActions } from '$/features/posts/components/PostActions';
+import { PostCoverImage } from '$/features/posts/components/PostCoverImage';
 import { PostPublishSwitch } from '$/features/posts/components/PostPublishSwitch';
 import { PostStatusBadge } from '$/features/posts/components/PostStatusBadge';
 import type { PostViewer } from '$/features/posts/model/posts.types';
@@ -72,6 +73,7 @@ export function PostArticle({ slug, viewer }: Props) {
           {isPostAuthor(post, viewer) ? <PostPublishSwitch post={post} /> : null}
         </div>
       </header>
+      {post.cover === null ? null : <PostCoverImage alt={post.cover.alt} url={post.cover.url} />}
       {post.body === '' ? (
         <Text tone="muted">{t('view.noBody')}</Text>
       ) : (

@@ -21,6 +21,15 @@ export function PostTitleCell({ post }: Props) {
         {post.title}
       </Link>
       <PostStatusBadge status={post.status} />
+      {post.cover === null ? null : (
+        <img
+          alt=""
+          className="ms-auto aspect-video h-9 shrink-0 rounded-sm bg-surface-subtle object-cover max-sm:hidden"
+          decoding="async"
+          loading="lazy"
+          src={post.cover.url}
+        />
+      )}
     </div>
   );
 }
