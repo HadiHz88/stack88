@@ -34,6 +34,7 @@ import {
   Callout,
   Card,
   Checkbox,
+  ComboboxField,
   ConfirmDialog,
   Dialog,
   FilterMenu,
@@ -98,6 +99,14 @@ uses it for a show/hide toggle; it takes a `revealLabel` (one label, with `aria-
 the state) because the package holds no product copy. `TextareaField` is the multi-line one, with the
 same label, description and error. `linkVariants()` styles inline text links;
 pass it to the router's `Link` as `className`, with `size: 'sm'` for links under a field.
+
+`ComboboxField` picks several options by typing, and shows each as a chip. It filters `options` by the
+text itself, so a fixed list needs nothing more. For a list on a server, pass `onSearchChange`, fetch
+there and hand the results back as `options`, with `loading` while they are on the way: what is
+already loaded narrows at once, and a chosen option stays a chip when the results no longer hold it.
+`emptyMessage` fills the popup when nothing matches, so it also carries "searching" and error copy.
+`max` greys out the rest once enough are picked. Picking one option only would be a second component
+over the same popup.
 
 ## Dialogs and tables
 

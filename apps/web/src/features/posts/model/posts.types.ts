@@ -15,6 +15,8 @@ export type PostsScope = z.infer<typeof postsScopeSchema>;
 
 export type PostFormValues = z.infer<typeof postFormSchema>;
 
+export type PostFormCategory = PostFormValues['categories'][number];
+
 export type PostsListQuery = EndpointQuery<typeof postsContract.list>;
 
 export type MyPostsListQuery = EndpointQuery<typeof postsContract.listMine>;

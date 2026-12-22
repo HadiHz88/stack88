@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import {
+  categorySummarySchema,
   POST_BODY_MAX_LENGTH,
   POST_CATEGORIES_MAX,
   POST_DEFAULT_SORT,
@@ -35,5 +36,7 @@ export const postFormSchema = z.object({
     .regex(SLUGGABLE_PATTERN, { error: POST_VALIDATION_KEYS.TITLE_LETTERS }),
   body: z.string().trim().max(POST_BODY_MAX_LENGTH, { error: POST_VALIDATION_KEYS.BODY_MAX }),
   status: postStatusSchema,
-  categoryIds: z.array(z.uuid()).max(POST_CATEGORIES_MAX),
+  categories: z
+    .array(categorySummarySchema.pick({ id: true, name: true }))
+    .max(POST_CATEGORIES_MAX),
 });

@@ -5,7 +5,7 @@ import { Text } from '@stack88/ui';
 
 import { PostEditor } from '$/features/posts/components/PostEditor';
 import {
-  postCategoriesQueryOptions,
+  categorySearchQueryOptions,
   postQueryOptions,
 } from '$/features/posts/queries/posts.queries';
 import { i18n } from '$/lib/i18n/i18n';
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/_app/posts/edit/$slug')({
   loader: ({ context, params }) =>
     Promise.all([
       prefetchQueryQuietly(context.queryClient, postQueryOptions(params.slug)),
-      prefetchQueryQuietly(context.queryClient, postCategoriesQueryOptions),
+      prefetchQueryQuietly(context.queryClient, categorySearchQueryOptions('')),
     ]),
   component: EditPostPage,
 });

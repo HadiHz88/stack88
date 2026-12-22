@@ -1,5 +1,6 @@
 import { Button, Card, FormField, Input, PasswordField, TextareaField } from '@stack88/ui';
 
+import { ComboboxSpecimen } from '$/features/ui-catalog/components/ComboboxSpecimen';
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 
 export function FormSpecimen() {
@@ -21,6 +22,7 @@ export function FormSpecimen() {
             revealLabel="Show password"
           />
           <TextareaField label="Bio" placeholder="A line or two about you" rows={3} />
+          <ComboboxSpecimen />
           <Button type="submit">Save changes</Button>
         </div>
       </Card>

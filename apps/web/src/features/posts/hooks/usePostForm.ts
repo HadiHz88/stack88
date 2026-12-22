@@ -14,7 +14,7 @@ import { postFormSchema } from '$/features/posts/model/posts.schema';
 import type { PostFormValues } from '$/features/posts/model/posts.types';
 import { postQueryOptions } from '$/features/posts/queries/posts.queries';
 import { postFieldErrorMessage } from '$/features/posts/utils/post-form.utils';
-import { toPostFormValues } from '$/features/posts/utils/posts.utils';
+import { toPostFormValues, toPostInput } from '$/features/posts/utils/posts.utils';
 import { useFieldErrors } from '$/shared/hooks/useFieldErrors';
 import { useLocale } from '$/shared/hooks/useLocale';
 import { apiErrorMessage } from '$/shared/utils/error.utils';
@@ -36,7 +36,7 @@ export function usePostForm(post: Post | null) {
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: (values: PostFormValues) =>
-      post === null ? createPost(values) : updatePost(post.id, values),
+      post === null ? createPost(toPostInput(values)) : updatePost(post.id, toPostInput(values)),
     onSuccess: async (saved) => {
       queryClient.setQueryData(postQueryOptions(saved.slug).queryKey, saved);
       await queryClient.invalidateQueries({ queryKey: POSTS_QUERY_KEYS.LIST });

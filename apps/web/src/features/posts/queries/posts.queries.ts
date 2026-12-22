@@ -5,6 +5,7 @@ import {
   listMyPosts,
   listPostCategories,
   listPosts,
+  searchPostCategories,
 } from '$/features/posts/api/posts.api';
 import { POSTS_QUERY_KEYS, POSTS_SCOPE_MINE } from '$/features/posts/model/posts.constants';
 import type { PostsSearch } from '$/features/posts/model/posts.types';
@@ -34,3 +35,11 @@ export const postCategoriesQueryOptions = queryOptions({
   queryKey: POSTS_QUERY_KEYS.CATEGORIES,
   queryFn: ({ signal }) => listPostCategories(signal),
 });
+
+export function categorySearchQueryOptions(search: string) {
+  return queryOptions({
+    queryKey: [...POSTS_QUERY_KEYS.CATEGORY_SEARCH, search],
+    queryFn: ({ signal }) => searchPostCategories(search, signal),
+    placeholderData: keepPreviousData,
+  });
+}

@@ -1,4 +1,10 @@
-import { ADMIN_ROLE, POST_DRAFT, type Post, type PostSummary } from '@stack88/schemas';
+import {
+  ADMIN_ROLE,
+  POST_DRAFT,
+  type CreatePostInput,
+  type Post,
+  type PostSummary,
+} from '@stack88/schemas';
 
 import { postsSortSchema } from '$/features/posts/model/posts.schema';
 import type {
@@ -28,6 +34,11 @@ export function toPostFormValues(post: Post | null): PostFormValues {
     title: post?.title ?? '',
     body: post?.body ?? '',
     status: post?.status ?? POST_DRAFT,
-    categoryIds: post?.categories.map((category) => category.id) ?? [],
+    categories: post?.categories.map(({ id, name }) => ({ id, name })) ?? [],
   };
+}
+
+// The form keeps names for the chips; the API takes ids.
+export function toPostInput({ categories, ...values }: PostFormValues): CreatePostInput {
+  return { ...values, categoryIds: categories.map((category) => category.id) };
 }

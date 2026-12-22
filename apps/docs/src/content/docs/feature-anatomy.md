@@ -170,8 +170,8 @@ titled "New" would be hidden by `/posts/new`.
 ## What it leaves out
 
 Comments, cover images, rich text and scheduled publishing are missing on purpose: each would add
-code without showing a new convention. The category picker lists the first 100 categories, and a
-searchable one is the next step for a project with more.
+code without showing a new convention. The category filter above the list is a menu of the first 100
+categories, while the editor searches all of them.
 
 To build your own, start with [Code generators](/docs/generators/), and keep the
 [API README](https://github.com/HadiHz88/stack88/blob/master/apps/api/README.md) and the

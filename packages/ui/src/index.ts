@@ -17,6 +17,8 @@ export { Card } from './components/card/Card.js';
 export type { CardProps } from './components/card/card.types.js';
 export { Checkbox } from './components/checkbox/Checkbox.js';
 export type { CheckboxProps } from './components/checkbox/checkbox.types.js';
+export { ComboboxField } from './components/combobox/ComboboxField.js';
+export type { ComboboxFieldProps, ComboboxOption } from './components/combobox/combobox.types.js';
 export { ConfirmDialog } from './components/confirm-dialog/ConfirmDialog.js';
 export type {
   ConfirmDialogProps,
