@@ -151,3 +151,5 @@ export const SHARE_ACCESS_OPTIONS = [
   { value: 'link', label: 'Anyone with the link', description: 'They can read but not edit.' },
   { value: 'team', label: 'Your team', description: 'Every member can read and edit.' },
 ] as const;
+
+export const NAVIGATION_PAGES = ['Overview', 'Members', 'Billing', 'Audit log'] as const;

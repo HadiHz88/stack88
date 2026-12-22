@@ -13,6 +13,7 @@ import { FeedbackSpecimen } from '$/features/ui-catalog/components/FeedbackSpeci
 import { FormSpecimen } from '$/features/ui-catalog/components/FormSpecimen';
 import { IconSpecimen } from '$/features/ui-catalog/components/IconSpecimen';
 import { MenuSpecimen } from '$/features/ui-catalog/components/MenuSpecimen';
+import { NavigationSpecimen } from '$/features/ui-catalog/components/NavigationSpecimen';
 import { SurfaceSpecimen } from '$/features/ui-catalog/components/SurfaceSpecimen';
 import { TableSpecimen } from '$/features/ui-catalog/components/TableSpecimen';
 import { ToggleSpecimen } from '$/features/ui-catalog/components/ToggleSpecimen';
@@ -27,6 +28,7 @@ const SPECIMENS: Record<CatalogSectionId, ReactNode> = {
   fields: <FormSpecimen />,
   feedback: <FeedbackSpecimen />,
   icons: <IconSpecimen />,
+  navigation: <NavigationSpecimen />,
   menus: <MenuSpecimen />,
   dialogs: <DialogSpecimen />,
   tables: <TableSpecimen />,

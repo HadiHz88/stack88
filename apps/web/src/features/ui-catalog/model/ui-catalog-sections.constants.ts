@@ -36,6 +36,12 @@ export const CATALOG_SECTIONS = [
       'Phosphor, re-exported from @stack88/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
   },
   {
+    id: 'navigation',
+    title: 'Navigation',
+    description:
+      'The marker under the current item slides when another one becomes current, and stays put when the page resizes or the language changes. A bar holds links between pages, tabs switch panels inside one.',
+  },
+  {
     id: 'menus',
     title: 'Menus',
     description:

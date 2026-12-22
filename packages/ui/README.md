@@ -45,6 +45,7 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  NavBar,
   NumberField,
   OtpField,
   Pagination,
@@ -59,6 +60,10 @@ import {
   Spinner,
   Switch,
   SwitchField,
+  Tab,
+  Tabs,
+  TabsList,
+  TabsPanel,
   Text,
   TextareaField,
   toast,
@@ -98,6 +103,21 @@ menu open on selection, so settings such as theme or language can be changed in 
 `tone="danger"` marks destructive items.
 
 `Avatar` shows initials until `src` loads, and always carries `name` as its accessible label.
+
+## Navigation and tabs
+
+`NavBar` is a `nav` of links with a raised marker behind the current one. It takes a `label` and any
+links as children: pass `navBarItemVariants()` to the router's `Link` as `className`, and make sure
+the current link carries `aria-current="page"` (TanStack Router sets it).
+
+`Tabs`, `TabsList`, `Tab` and `TabsPanel` switch panels inside one page. `keepMounted` on a panel
+keeps what was typed in it, and `activateOnFocus` on the list opens a tab as the arrow keys reach
+it: use it when a panel shows at once, not when it has to load. A long list scrolls sideways on a
+narrow screen. Links between pages belong in a `NavBar`, never in tabs.
+
+Both, and `SegmentedControl`, share `SlidingIndicator`, which is internal to the package. It slides
+when another item becomes active and moves at once when the same item moves: a resize, a late font,
+another language or a flipped direction. With no active item it hides.
 
 ## Fields and links
 
