@@ -168,3 +168,5 @@ export const TOPIC_OPTIONS = [
   { value: 'security', label: 'Security' },
   { value: 'testing', label: 'Testing' },
 ] as const;
+
+export const TOAST_LOADING_MS = 1500;

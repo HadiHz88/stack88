@@ -11,6 +11,8 @@
   "mainNavigation": "Navigation principale",
   "breadcrumb": "Fil d'Ariane",
   "accountMenu": "Menu du compte",
+  "notifications": "Notifications",
+  "closeNotification": "Fermer la notification",
   "backHome": "Retour à l'accueil",
   "showPassword": "Afficher le mot de passe",
   "cancel": "Annuler",
