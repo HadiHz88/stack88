@@ -108,7 +108,7 @@ Take role names from `@stack88/schemas`, never string literals. The guard only h
 
 Same slice structure, with:
 
-- `api/<domain>.api.ts` — passes the session cookie from `authClient.getCookie()` to `callEndpoint` from `@/lib/api-client`.
+- `api/<domain>.api.ts` — calls `callEndpoint` from `@/lib/api-client`, which sends the session cookie from `authClient.getCookie()` on every call.
 - `screens/<PascalCase>Screen.tsx` + sibling `<kebab-case>-screen.styles.ts` (`StyleSheet.create(...)` using `@/shared/styles/theme.constants`).
 
 ## 3. Rules & boundaries

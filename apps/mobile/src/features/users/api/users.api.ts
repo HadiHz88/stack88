@@ -2,9 +2,7 @@ import { usersContract } from '@stack88/contracts';
 import type { User } from '@stack88/schemas';
 
 import { callEndpoint } from '@/lib/api-client';
-import { authClient } from '@/lib/auth-client';
 
-export async function getMe(signal?: AbortSignal): Promise<User> {
-  const cookie = await authClient.getCookie();
-  return callEndpoint(usersContract.me, { cookie, signal });
+export function getMe(signal?: AbortSignal): Promise<User> {
+  return callEndpoint(usersContract.me, { signal });
 }

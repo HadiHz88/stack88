@@ -35,36 +35,32 @@ never imports `api/`, `hooks/`, `components/` or `screens/`.
 ## Calling the API
 
 The browser sends the session cookie on its own; a native app does not. Better Auth's Expo client
-keeps the session in SecureStore, and `authClient.getCookie()` reads it back as a `Cookie` header
-for each call:
+keeps the session in SecureStore, and `callEndpoint` in `@/lib/api-client` reads it back with
+`authClient.getCookie()` and sends it as a `Cookie` header on every call. The feature's API file
+only names the contract:
 
 ```ts title="apps/mobile/src/features/notes/api/notes.api.ts"
 import { notesContract } from '@stack88/contracts';
 import type { CreateNoteInput, Note, NotePage } from '@stack88/schemas';
 
 import { callEndpoint } from '@/lib/api-client';
-import { authClient } from '@/lib/auth-client';
 
-export async function listNotes(signal?: AbortSignal): Promise<NotePage> {
-  const cookie = await authClient.getCookie();
-  return callEndpoint(notesContract.list, { cookie, signal });
+export function listNotes(signal?: AbortSignal): Promise<NotePage> {
+  return callEndpoint(notesContract.list, { signal });
 }
 
-export async function createNote(body: CreateNoteInput): Promise<Note> {
-  const cookie = await authClient.getCookie();
-  return callEndpoint(notesContract.create, { body, cookie });
+export function createNote(body: CreateNoteInput): Promise<Note> {
+  return callEndpoint(notesContract.create, { body });
 }
 
-export async function deleteNote(id: string): Promise<Note> {
-  const cookie = await authClient.getCookie();
-  return callEndpoint(notesContract.remove, { params: { id }, cookie });
+export function deleteNote(id: string): Promise<Note> {
+  return callEndpoint(notesContract.remove, { params: { id } });
 }
 ```
 
-`callEndpoint` in `@/lib/api-client` wraps the same shared client as the web app. It adds the
-`cookie` option, sends `Accept-Language` for the current locale, and parses every response with
-the contract's schema. As on the web, `listNotes` asks for no particular page and gets the first
-one, `{ items, total, page, pageSize }`.
+It is the same shared client as the web app's. Besides the cookie, it sends `Accept-Language` for
+the current locale and parses every response with the contract's schema. As on the web, `listNotes`
+asks for no particular page and gets the first one, `{ items, total, page, pageSize }`.
 
 ## Validation messages
 
