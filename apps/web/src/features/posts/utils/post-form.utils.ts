@@ -1,13 +1,10 @@
 import type { TFunction } from 'i18next';
 
-import {
-  POST_BODY_MAX_LENGTH,
-  POST_TITLE_MAX_LENGTH,
-  type CategorySummary,
-} from '@stack88/schemas';
+import { POST_BODY_MAX_LENGTH, POST_TITLE_MAX_LENGTH } from '@stack88/schemas';
+import type { ComboboxOption } from '@stack88/ui';
 
 import { POST_VALIDATION_KEYS } from '$/features/posts/model/posts.constants';
-import type { PostValidationKey } from '$/features/posts/model/posts.types';
+import type { PostFormCategory, PostValidationKey } from '$/features/posts/model/posts.types';
 
 const VALIDATION_KEYS: ReadonlySet<string> = new Set<PostValidationKey>(
   Object.values(POST_VALIDATION_KEYS),
@@ -33,18 +30,10 @@ export function postFieldErrorMessage(
   return t(message, { max: new Intl.NumberFormat(locale).format(max) });
 }
 
-// The API lists one page of categories; the post's own stay on offer even when they are not on it.
-export function categoryOptions(
-  listed: readonly CategorySummary[],
-  current: readonly CategorySummary[],
-): CategorySummary[] {
-  const ids = new Set(listed.map((category) => category.id));
-
-  return [...listed, ...current.filter((category) => !ids.has(category.id))];
+export function toCategoryOption({ id, name }: PostFormCategory): ComboboxOption {
+  return { value: id, label: name };
 }
 
-export function toggleCategory(ids: readonly string[], id: string, isChecked: boolean): string[] {
-  const others = ids.filter((other) => other !== id);
-
-  return isChecked ? [...others, id] : others;
+export function toFormCategory({ value, label }: ComboboxOption): PostFormCategory {
+  return { id: value, name: label };
 }

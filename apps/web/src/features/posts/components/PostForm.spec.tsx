@@ -12,7 +12,7 @@ import { i18n } from '$/lib/i18n/i18n';
 import { PostForm } from './PostForm';
 
 type Endpoint = { method: string; path: string };
-type CallOptions = { params?: unknown; body?: unknown };
+type CallOptions = { params?: unknown; query?: { q?: string }; body?: unknown };
 
 const callEndpointMock = vi.fn<(endpoint: Endpoint, options?: CallOptions) => Promise<unknown>>();
 const navigateMock = vi.fn<(options: unknown) => Promise<void>>();
@@ -40,6 +40,18 @@ const POST: Post = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
+// Only a search reaches the last one, as if it sat past the first page.
+function categoryPage(q: string) {
+  const items =
+    q === '' ? CATEGORIES.slice(0, 5) : CATEGORIES.filter(({ name }) => name.includes(q));
+
+  return { items, total: items.length, page: 1, pageSize: 20 };
+}
+
+function categoriesInput() {
+  return screen.getByRole('combobox', { name: 'Categories' });
+}
+
 function writes() {
   return callEndpointMock.mock.calls
     .filter(([endpoint]) => endpoint.method !== 'GET')
@@ -66,10 +78,8 @@ beforeEach(() => {
   save = () => Promise.resolve(POST);
   navigateMock.mockReset();
   callEndpointMock.mockReset();
-  callEndpointMock.mockImplementation(({ method }) =>
-    method === 'GET'
-      ? Promise.resolve({ items: CATEGORIES, total: 6, page: 1, pageSize: 100 })
-      : save(),
+  callEndpointMock.mockImplementation(({ method }, options) =>
+    method === 'GET' ? Promise.resolve(categoryPage(options?.query?.q ?? '')) : save(),
   );
 });
 
@@ -92,7 +102,9 @@ describe('PostForm', () => {
 
     await user.type(screen.getByLabelText('Title'), 'Hello world');
     await user.type(screen.getByLabelText('Text'), 'First line');
-    await user.click(await screen.findByRole('checkbox', { name: 'Topic 2' }));
+    await user.click(categoriesInput());
+    await user.click(await screen.findByRole('option', { name: 'Topic 2' }));
+    await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Published' }));
     await user.click(screen.getByRole('button', { name: 'Save post' }));
 
@@ -121,7 +133,7 @@ describe('PostForm', () => {
     const user = userEvent.setup();
     renderForm(POST);
 
-    await user.click(await screen.findByRole('checkbox', { name: 'Topic 0', checked: true }));
+    await user.click(screen.getByRole('button', { name: 'Remove Topic 0' }));
     await user.click(screen.getByRole('button', { name: 'Save post' }));
 
     await vi.waitFor(() =>
@@ -142,14 +154,43 @@ describe('PostForm', () => {
     );
   });
 
-  it('stops at five categories', async () => {
-    renderForm({ ...POST, categories: CATEGORIES.slice(0, 5) });
+  it('finds a category the first page leaves out by asking the API', async () => {
+    const user = userEvent.setup();
+    renderForm(null);
 
-    expect(await screen.findByRole('checkbox', { name: 'Topic 5' })).toHaveAttribute(
+    await user.type(categoriesInput(), 'Topic 5');
+    expect(await screen.findByText('Searching…')).toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: 'Topic 5' }));
+
+    expect(screen.getByRole('button', { name: 'Remove Topic 5' })).toBeInTheDocument();
+    expect(
+      callEndpointMock.mock.calls
+        .filter(([endpoint]) => endpoint.method === 'GET')
+        .map(([, options]) => options?.query?.q)
+        .slice(0, 2),
+    ).toEqual(['', 'Topic 5']);
+  });
+
+  it('says when no category matches', async () => {
+    const user = userEvent.setup();
+    renderForm(null);
+
+    await user.type(categoriesInput(), 'zzz');
+
+    expect(await screen.findByText('No categories match your search.')).toBeInTheDocument();
+  });
+
+  it('stops at five categories', async () => {
+    const user = userEvent.setup();
+    renderForm({ ...POST, categories: CATEGORIES.slice(1) });
+
+    await user.click(categoriesInput());
+
+    expect(await screen.findByRole('option', { name: 'Topic 0' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    expect(screen.getByRole('checkbox', { name: 'Topic 4' })).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('option', { name: 'Topic 4' })).not.toHaveAttribute('aria-disabled');
   });
 
   it('puts a taken title on its field', async () => {

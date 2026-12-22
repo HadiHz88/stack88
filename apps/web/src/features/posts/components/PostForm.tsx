@@ -31,7 +31,7 @@ export function PostForm({ post }: Props) {
           label={t('form.body')}
           rows={POST_BODY_ROWS}
         />
-        <PostCategoriesField control={control} current={post?.categories ?? []} />
+        <PostCategoriesField control={control} />
         {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-3">

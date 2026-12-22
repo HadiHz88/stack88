@@ -34,6 +34,10 @@ export function deletePost(id: string): Promise<Post> {
   return callEndpoint(postsContract.remove, { params: { id } });
 }
 
+export function searchPostCategories(q: string, signal?: AbortSignal): Promise<CategoryPage> {
+  return callEndpoint(categoriesContract.list, { query: { q }, signal });
+}
+
 export function listPostCategories(signal?: AbortSignal): Promise<CategoryPage> {
   return callEndpoint(categoriesContract.list, { query: { pageSize: PAGE_SIZE_MAX }, signal });
 }

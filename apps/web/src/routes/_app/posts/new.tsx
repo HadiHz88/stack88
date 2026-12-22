@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@stack88/ui';
 
 import { PostForm } from '$/features/posts/components/PostForm';
-import { postCategoriesQueryOptions } from '$/features/posts/queries/posts.queries';
+import { categorySearchQueryOptions } from '$/features/posts/queries/posts.queries';
 import { i18n } from '$/lib/i18n/i18n';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_app/posts/new')({
   head: () => pageTitle(i18n.t('form.newTitle', { ns: 'posts' })),
-  loader: ({ context }) => prefetchQueryQuietly(context.queryClient, postCategoriesQueryOptions),
+  loader: ({ context }) =>
+    prefetchQueryQuietly(context.queryClient, categorySearchQueryOptions('')),
   component: NewPostPage,
 });
 
