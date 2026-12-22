@@ -41,6 +41,8 @@ src/
       columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
       users.ts             users domain table (including the role/ban columns better-auth reads)
       auth.ts              Better Auth plumbing tables (sessions, accounts, verifications, two_factors, passkeys)
+      posts.ts             the example's posts, their join table and relations
+      categories.ts        the example's categories
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
     auth-config/           GET /v1/auth/config: the enabled sign-in methods and email verification mode
@@ -48,6 +50,8 @@ src/
     users/                 the user record and GET/PATCH /v1/users/me (see Users)
       images/              the profile image routes (see Profile images)
       admin/               listing, roles and bans, for admins only
+    posts/                 the example domain: drafts, ownership and categories (see Posts)
+    categories/            the categories posts are filed under, managed by admins
   test/                    createTestApp / createInMemoryTestApp, shared test constants and sign-up helper
   app.e2e.spec.ts          cross-cutting HTTP behaviour (security headers, request id, CSRF)
   app.integration.spec.ts  the app against the compose.yaml services (pnpm test:integration)
@@ -330,6 +334,39 @@ docker compose exec postgres psql -U postgres -d stack88_db \
 ```
 
 Sign out and back in so the session carries the new role.
+
+## Posts
+
+`api/posts` and `api/categories` are the worked example: two small domains that show the patterns
+`users` has no use for.
+
+| Route                          | Who                                    |
+| ------------------------------ | -------------------------------------- |
+| `GET /v1/posts`                | anyone; published posts only           |
+| `GET /v1/posts/by-slug/:slug`  | anyone; a draft only for its author    |
+| `GET /v1/posts/mine`           | the author, filtered by `status`       |
+| `POST /v1/posts`               | any signed-in user                     |
+| `PATCH`/`DELETE /v1/posts/:id` | the author, or an admin once published |
+| `GET /v1/categories`           | anyone                                 |
+| the other category routes      | admins                                 |
+
+- **Two domains, one relation:** posts need categories, and a domain never imports a sibling. They
+  meet in `database/schema`, where `posts.ts` holds the `post_categories` join table and the
+  many-to-many relation.
+- **Filtering by a relation:** `?category=<slug>` uses `exists`, not a join, which would repeat a
+  post per matching row and throw off the page and the total.
+- **One transaction per write:** a post and its categories are saved together or not at all.
+- **Constraints decide:** nothing checks first whether a title is free or a category exists, since
+  another request could change the answer. The write runs, and `violatedConstraint`
+  (`database/constraints.utils.ts`) turns the constraint it broke into a 409 `NAME_TAKEN` or a 400
+  `CATEGORY_NOT_FOUND`.
+- **404 before 403:** someone else's draft answers 404, admins included, because a 403 would confirm
+  it exists. A published post that is not yours answers 403.
+- **Stable slugs:** `toSlug` (`database/slug.utils.ts`) makes one from the title or name on creation
+  and keeps Arabic and other scripts. Later edits leave it alone, so links keep working.
+- **Build before `db:generate`:** `schema/posts.ts` reads the post statuses from `@stack88/schemas`,
+  so the table and the contract share one list, and drizzle-kit needs that package's `dist/`.
+- **Lists leave the body out:** `postSummarySchema` is the list item, `postSchema` the whole post.
 
 ## Profile images
 

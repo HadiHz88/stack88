@@ -65,7 +65,7 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
       "export { newsContract } from './news.contract.js';",
     );
     expect(updated(plan, 'apps/api/src/app.module.ts')).toMatch(
-      /import \{ NewsModule \} from '\.\/api\/news\/news\.module\.js';[\s\S]*UsersModule,\n\s+NewsModule,/,
+      /import \{ NewsModule \} from '\.\/api\/news\/news\.module\.js';[\s\S]*UsersModule,[\s\S]*\n\s+NewsModule,\n\s+\],/,
     );
   });
 
