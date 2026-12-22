@@ -1,12 +1,12 @@
 import {
   bulkResultSchema,
+  imageUploadSchema,
   managedUserListQuerySchema,
   managedUserPageSchema,
   setUsersRoleSchema,
   updateProfileSchema,
   userImageUpdateSchema,
   userImageUploadRequestSchema,
-  userImageUploadSchema,
   userSchema,
   usersSelectionSchema,
 } from '@stack88/schemas';
@@ -53,7 +53,7 @@ export const usersContract = {
     method: 'POST',
     path: '/v1/users/me/image/upload',
     body: userImageUploadRequestSchema,
-    response: userImageUploadSchema,
+    response: imageUploadSchema,
   }),
   updateImage: defineEndpoint({
     method: 'PUT',

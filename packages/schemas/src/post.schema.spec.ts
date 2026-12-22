@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PAGE_SIZE_DEFAULT } from './page.constants.js';
-import { POST_CATEGORIES_MAX } from './post.constants.js';
+import { POST_CATEGORIES_MAX, POST_COVER_ALT_MAX_LENGTH } from './post.constants.js';
 import {
   createPostSchema,
   myPostListQuerySchema,
@@ -19,6 +19,11 @@ const validPost = {
   slug: 'hello-world',
   status: 'published',
   publishAt: null,
+  cover: {
+    key: 'covers/ada/lab.png',
+    url: 'http://localhost:3000/v1/posts/covers/ada/lab.png',
+    alt: 'A lab',
+  },
   body: 'The first post.',
   author: { id, name: 'Ada Lovelace', image: null },
   categories: [{ id, name: 'Engineering', slug: 'engineering' }],
@@ -84,6 +89,17 @@ describe('createPostSchema', () => {
 
   it('rejects a title without a letter or a digit', () => {
     expect(() => createPostSchema.parse({ title: '!!!' })).toThrow();
+  });
+
+  it('takes a cover with its alt text, which may be empty but not missing', () => {
+    const key = 'covers/ada/lab.png';
+    const parse = (cover: unknown) => createPostSchema.parse({ title: 'Hello', cover }).cover;
+
+    expect(parse({ key, alt: ' A lab ' })).toEqual({ key, alt: 'A lab' });
+    expect(parse({ key, alt: '' })).toEqual({ key, alt: '' });
+    expect(parse(null)).toBeNull();
+    expect(() => parse({ key })).toThrow();
+    expect(() => parse({ key, alt: 'a'.repeat(POST_COVER_ALT_MAX_LENGTH + 1) })).toThrow();
   });
 
   it('caps the number of categories', () => {

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,7 @@ const POST: Post = {
   categories: [],
   createdAt: '2026-01-01T00:00:00.000Z',
   publishAt: null,
+  cover: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
@@ -104,6 +105,19 @@ describe('PostArticle', () => {
 
     expect(await screen.findByRole('button', { name: 'Delete' })).toBeInTheDocument();
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
+  it('shows the cover with its description, and hides a decorative one from screen readers', async () => {
+    const url = 'http://localhost:3000/v1/posts/covers/ada/lab.png';
+    callEndpointMock.mockResolvedValue({ ...POST, cover: { key: 'k', url, alt: 'A lab' } });
+    renderArticle({ id: 'reader-1' });
+    expect(await screen.findByRole('img', { name: 'A lab' })).toHaveAttribute('src', url);
+    cleanup();
+
+    callEndpointMock.mockResolvedValue({ ...POST, cover: { key: 'k', url, alt: '' } });
+    renderArticle({ id: 'reader-1' });
+    expect(await screen.findByRole('presentation')).toHaveAttribute('src', url);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('deletes the post only after its author confirms, then leaves the page', async () => {

@@ -4,10 +4,12 @@ import {
   categorySummarySchema,
   POST_BODY_MAX_LENGTH,
   POST_CATEGORIES_MAX,
+  POST_COVER_ALT_MAX_LENGTH,
   POST_DEFAULT_SORT,
   POST_SORT_FIELDS,
   POST_TITLE_MAX_LENGTH,
   POST_TITLE_MIN_LENGTH,
+  postCoverSchema,
   postStatusSchema,
   SLUGGABLE_PATTERN,
   sortSchema,
@@ -36,6 +38,11 @@ export const postFormSchema = z.object({
     .regex(SLUGGABLE_PATTERN, { error: POST_VALIDATION_KEYS.TITLE_LETTERS }),
   body: z.string().trim().max(POST_BODY_MAX_LENGTH, { error: POST_VALIDATION_KEYS.BODY_MAX }),
   status: postStatusSchema,
+  cover: postCoverSchema.pick({ key: true, url: true }).nullable(),
+  coverAlt: z
+    .string()
+    .trim()
+    .max(POST_COVER_ALT_MAX_LENGTH, { error: POST_VALIDATION_KEYS.COVER_ALT_MAX }),
   categories: z
     .array(categorySummarySchema.pick({ id: true, name: true }))
     .max(POST_CATEGORIES_MAX),

@@ -5,6 +5,7 @@ import { ADMIN_ROLE, ERROR_CODES, POST_PUBLISHED, type PostStatus } from '@stack
 import type { SessionUser } from '../../core/auth/auth.types.js';
 import {
   POST_CATEGORY_CONSTRAINT,
+  POST_COVER_CONSTRAINT,
   POST_SLUG_CONSTRAINT,
 } from '../../database/constraints.constants.js';
 import { violatedConstraint } from '../../database/constraints.utils.js';
@@ -42,6 +43,14 @@ export function toPostWriteError(error: unknown): unknown {
   if (constraint === POST_CATEGORY_CONSTRAINT) {
     return new BadRequestException(undefined, {
       errorCode: ERROR_CODES.CATEGORY_NOT_FOUND,
+      cause: error,
+    });
+  }
+
+  // Another post already uses this upload, which would lose its cover when either one changes.
+  if (constraint === POST_COVER_CONSTRAINT) {
+    return new BadRequestException(undefined, {
+      errorCode: ERROR_CODES.COVER_NOT_FOUND,
       cause: error,
     });
   }

@@ -5,6 +5,7 @@ import { ERROR_CODES } from '@stack88/schemas';
 
 import {
   POST_CATEGORY_CONSTRAINT,
+  POST_COVER_CONSTRAINT,
   POST_SLUG_CONSTRAINT,
 } from '../../database/constraints.constants.js';
 import { canEditPost, canViewPost, toPostColumns, toPostWriteError } from './posts.utils.js';
@@ -59,14 +60,17 @@ describe('toPostColumns', () => {
 describe('toPostWriteError', () => {
   const violation = (constraint: string) => Object.assign(new Error('violation'), { constraint });
 
-  it('names the two violations a client can cause', () => {
+  it('names the violations a client can cause', () => {
     const taken = toPostWriteError(violation(POST_SLUG_CONSTRAINT));
     const missing = toPostWriteError(violation(POST_CATEGORY_CONSTRAINT));
+    const cover = toPostWriteError(violation(POST_COVER_CONSTRAINT));
 
     expect(taken).toBeInstanceOf(ConflictException);
     expect(taken).toMatchObject({ errorCode: ERROR_CODES.NAME_TAKEN });
     expect(missing).toBeInstanceOf(BadRequestException);
     expect(missing).toMatchObject({ errorCode: ERROR_CODES.CATEGORY_NOT_FOUND });
+    expect(cover).toBeInstanceOf(BadRequestException);
+    expect(cover).toMatchObject({ errorCode: ERROR_CODES.COVER_NOT_FOUND });
   });
 
   it('passes any other error through', () => {

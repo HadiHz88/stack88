@@ -38,6 +38,7 @@ const POST: Post = {
   categories: CATEGORIES.slice(0, 1),
   createdAt: '2026-01-01T00:00:00.000Z',
   publishAt: null,
+  cover: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
@@ -123,6 +124,7 @@ describe('PostForm', () => {
             title: 'Hello world',
             body: 'First line',
             status: 'published',
+            cover: null,
             categoryIds: [CATEGORIES[2]?.id],
           },
         },
@@ -147,6 +149,7 @@ describe('PostForm', () => {
               title: 'Hello world',
               body: 'First line',
               status: 'published',
+              cover: null,
               categoryIds: [],
             },
           },

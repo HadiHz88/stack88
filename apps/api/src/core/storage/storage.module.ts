@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { StorageModule as NestStorageModule } from '@nestjs/storage';
 
 import { storageConfig, type StorageConfig } from '../../config/configs/storage.config.js';
+import { ImageUploadsService } from './image-uploads.service.js';
 import { createStorageModuleOptions } from './storage.options.js';
 
 @Global()
@@ -14,6 +15,7 @@ import { createStorageModuleOptions } from './storage.options.js';
       useFactory: (config: StorageConfig) => createStorageModuleOptions(config),
     }),
   ],
-  exports: [NestStorageModule],
+  providers: [ImageUploadsService],
+  exports: [NestStorageModule, ImageUploadsService],
 })
 export class AppStorageModule {}

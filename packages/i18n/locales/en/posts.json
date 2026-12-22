@@ -50,6 +50,22 @@
     "notAllowed": "Only the author or an admin can edit this post.",
     "title": "Title",
     "body": "Text",
+    "cover": {
+      "label": "Cover image",
+      "hint": "PNG, JPEG, WebP or GIF, up to {size} MB. Shown cropped to 16:9.",
+      "upload": "Upload image",
+      "replace": "Change image",
+      "uploading": "Uploading…",
+      "remove": "Remove image",
+      "alt": "Alternative text",
+      "altHint": "Describe the image for people who cannot see it, or leave this empty if it is only decorative.",
+      "altMax": "Use {max} characters or fewer.",
+      "errors": {
+        "type": "Choose a PNG, JPEG, WebP or GIF image.",
+        "size": "Choose an image of {size} MB or less.",
+        "upload": "The image could not be uploaded. Try again."
+      }
+    },
     "categories": "Categories",
     "categoriesHint": "Up to {max}.",
     "categoriesPlaceholder": "Search categories…",

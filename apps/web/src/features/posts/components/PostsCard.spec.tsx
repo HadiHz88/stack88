@@ -37,6 +37,7 @@ const DRAFT: PostSummary = {
   categories: [NEWS],
   createdAt: '2026-01-01T00:00:00.000Z',
   publishAt: null,
+  cover: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
@@ -90,6 +91,17 @@ describe('PostsCard', () => {
     ]);
     expect(queriesTo('/v1/posts/mine')).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Status' })).not.toBeInTheDocument();
+  });
+
+  it('shows a small cover beside the posts that have one', async () => {
+    const url = 'http://localhost:3000/v1/posts/covers/ada/lab.png';
+    posts = [{ ...DRAFT, cover: { key: 'k', url, alt: 'A lab' } }];
+    renderCard();
+
+    // Empty alt: the title beside it already names the post.
+    const thumbnail = await screen.findByRole('presentation');
+    expect(thumbnail).toHaveAttribute('src', url);
+    expect(thumbnail).toHaveAttribute('loading', 'lazy');
   });
 
   it('asks for your own posts, with their status, in the other scope', async () => {

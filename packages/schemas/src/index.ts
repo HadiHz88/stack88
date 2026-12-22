@@ -35,6 +35,14 @@ export type {
 export { ERROR_CODES } from './error.constants.js';
 export { apiErrorSchema } from './error.schema.js';
 export type { ApiErrorBody, ErrorCode, ValidationError } from './error.types.js';
+export { IMAGE_CONTENT_TYPES, IMAGE_KEY_MAX_LENGTH } from './image-upload.constants.js';
+export {
+  imageContentTypeSchema,
+  imageKeySchema,
+  imageUploadRequestSchema,
+  imageUploadSchema,
+} from './image-upload.schema.js';
+export type { ImageContentType, ImageUpload, ImageUploadRequest } from './image-upload.types.js';
 export {
   ADMIN_ROLE,
   DEFAULT_USER_ROLE,
@@ -73,6 +81,8 @@ export type { Page, PageQuery, SortKey } from './page.types.js';
 export {
   POST_BODY_MAX_LENGTH,
   POST_CATEGORIES_MAX,
+  POST_COVER_ALT_MAX_LENGTH,
+  POST_COVER_MAX_BYTES,
   POST_DEFAULT_SORT,
   POST_DRAFT,
   POST_PUBLISHED,
@@ -85,6 +95,10 @@ export {
   createPostSchema,
   myPostListQuerySchema,
   postAuthorSchema,
+  postCoverInputSchema,
+  postCoverSchema,
+  postCoverUploadRequestSchema,
+  postCoverUploadSchema,
   postListQuerySchema,
   postPageSchema,
   postParamsSchema,
@@ -99,6 +113,9 @@ export type {
   MyPostListQuery,
   Post,
   PostAuthor,
+  PostCover,
+  PostCoverInput,
+  PostCoverUpload,
   PostListQuery,
   PostPage,
   PostParams,
@@ -108,23 +125,9 @@ export type {
   UpdatePostInput,
 } from './post.types.js';
 export { SLUGGABLE_PATTERN } from './slug.constants.js';
-export {
-  USER_IMAGE_CONTENT_TYPES,
-  USER_IMAGE_KEY_MAX_LENGTH,
-  USER_IMAGE_MAX_BYTES,
-} from './user-image.constants.js';
-export {
-  userImageContentTypeSchema,
-  userImageUpdateSchema,
-  userImageUploadRequestSchema,
-  userImageUploadSchema,
-} from './user-image.schema.js';
-export type {
-  UserImageContentType,
-  UserImageUpdate,
-  UserImageUpload,
-  UserImageUploadRequest,
-} from './user-image.types.js';
+export { USER_IMAGE_MAX_BYTES } from './user-image.constants.js';
+export { userImageUpdateSchema, userImageUploadRequestSchema } from './user-image.schema.js';
+export type { UserImageUpdate } from './user-image.types.js';
 export { USER_NAME_MAX_LENGTH, USER_NAME_MIN_LENGTH } from './user.constants.js';
 export { updateProfileSchema, userSchema } from './user.schema.js';
 export type { UpdateProfile, User } from './user.types.js';

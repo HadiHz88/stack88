@@ -35,11 +35,17 @@ export function canEditPost(post: Pick<PostSummary, 'author'>, viewer: PostViewe
 }
 
 export function toPostFormValues(post: Post | null): PostFormValues {
+  if (post === null) {
+    return { title: '', body: '', status: POST_DRAFT, cover: null, coverAlt: '', categories: [] };
+  }
+
   return {
-    title: post?.title ?? '',
-    body: post?.body ?? '',
-    status: post?.status ?? POST_DRAFT,
-    categories: post?.categories.map(({ id, name }) => ({ id, name })) ?? [],
+    title: post.title,
+    body: post.body,
+    status: post.status,
+    cover: post.cover,
+    coverAlt: post.cover?.alt ?? '',
+    categories: post.categories.map(({ id, name }) => ({ id, name })),
   };
 }
 
@@ -50,7 +56,17 @@ export function toCategoryFilterOption({
   return { value: slug, label: name };
 }
 
-// The form keeps names for the chips; the API takes ids.
-export function toPostInput({ categories, ...values }: PostFormValues): CreatePostInput {
-  return { ...values, categoryIds: categories.map((category) => category.id) };
+// The form keeps what it shows, names for the chips and a URL for the cover; the API takes ids and
+// the cover's key.
+export function toPostInput({
+  categories,
+  cover,
+  coverAlt,
+  ...values
+}: PostFormValues): CreatePostInput {
+  return {
+    ...values,
+    cover: cover === null ? null : { key: cover.key, alt: coverAlt },
+    categoryIds: categories.map((category) => category.id),
+  };
 }

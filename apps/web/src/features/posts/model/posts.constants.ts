@@ -4,6 +4,8 @@ export const POSTS_QUERY_KEYS = {
   CATEGORY_SEARCH: ['posts', 'category-search'] as const,
 } as const;
 
+export const POST_COVER_UPLOAD_MUTATION_KEY = ['posts', 'cover-upload'] as const;
+
 export const POSTS_SCOPE_PUBLISHED = 'published';
 export const POSTS_SCOPE_MINE = 'mine';
 export const POSTS_SCOPES = [POSTS_SCOPE_PUBLISHED, POSTS_SCOPE_MINE] as const;
@@ -17,4 +19,5 @@ export const POST_VALIDATION_KEYS = {
   TITLE_MAX: 'form.titleMax',
   TITLE_LETTERS: 'form.titleLetters',
   BODY_MAX: 'form.bodyMax',
+  COVER_ALT_MAX: 'form.cover.altMax',
 } as const;

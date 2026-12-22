@@ -47,8 +47,11 @@ One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `u
 - **`managed-user.*`** — the admin side of users: `managedUserSchema` (a user plus `banned`), the
   list query and page, `usersSelectionSchema` and `setUsersRoleSchema` for the bulk routes (at most
   `USER_BULK_MAX` ids), `bulkResultSchema` (`{ updated }`), and `ADMIN_ROLE` / `USER_ROLES`.
-- **`user-image.*`** — the profile image upload: the request (`contentType`, `contentLength` up to
-  `USER_IMAGE_MAX_BYTES`), the signed upload the API answers, and the `{ key }` that confirms it.
+- **`image-upload.*`** — what every image upload shares: `imageUploadRequestSchema(maxBytes)`
+  (`contentType` out of `IMAGE_CONTENT_TYPES`, `contentLength`) and `imageUploadSchema`, the signed
+  upload the API answers.
+- **`user-image.*`** — the profile image: its upload request, capped at `USER_IMAGE_MAX_BYTES`, and
+  the `{ key }` that confirms it.
 - **`auth-config.*`** — `authConfigSchema`, the answer of `GET /v1/auth/config` (the enabled sign-in
   methods out of `AUTH_METHODS` and the email verification mode), so clients draw the matching
   pages.

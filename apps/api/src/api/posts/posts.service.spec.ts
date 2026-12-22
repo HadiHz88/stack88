@@ -3,7 +3,9 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { appConfig } from '../../config/configs/app.config.js';
 import type { SessionUser } from '../../core/auth/auth.types.js';
+import { PostCoversService } from './covers/post-covers.service.js';
 import { PostsService } from './posts.service.js';
 import type { PostRow } from './posts.types.js';
 
@@ -18,6 +20,8 @@ const post: PostRow = {
   body: '',
   status: 'published',
   publishAt: null,
+  coverKey: null,
+  coverAlt: '',
   author: { id: authorId, name: 'Ada Lovelace', image: null },
   categories: [],
   createdAt: now,
@@ -38,14 +42,20 @@ describe('PostsService', () => {
   const findFirst = vi.fn<() => Promise<PostRow | undefined>>();
   const transaction = vi.fn<() => Promise<void>>();
   const remove = vi.fn<() => void>();
+  const toColumns = vi.fn<PostCoversService['toColumns']>();
+  const discard = vi.fn<PostCoversService['discard']>();
 
   beforeEach(async () => {
     findFirst.mockReset();
     transaction.mockReset();
     remove.mockReset();
+    toColumns.mockReset().mockResolvedValue({ coverKey: 'covers/new.png', coverAlt: '' });
+    discard.mockReset().mockResolvedValue();
     const moduleRef = await Test.createTestingModule({
       providers: [
         PostsService,
+        { provide: PostCoversService, useValue: { toColumns, discard } },
+        { provide: appConfig.KEY, useValue: { publicUrl: 'http://localhost:3000' } },
         {
           provide: getDrizzleToken(),
           useValue: { query: { posts: { findFirst } }, transaction, delete: remove },
@@ -67,7 +77,22 @@ describe('PostsService', () => {
       expected,
     );
     await expect(service.remove(post.id, stranger)).rejects.toBeInstanceOf(expected);
+    expect(toColumns).not.toHaveBeenCalled();
     expect(transaction).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('deletes a replaced cover once the post is saved, and keeps it when saving fails', async () => {
+    const author = { ...stranger, id: authorId };
+    const update = () => service.update(post.id, author, { cover: { key: 'new', alt: '' } });
+    findFirst.mockResolvedValue({ ...post, coverKey: 'covers/old.png' });
+
+    transaction.mockRejectedValueOnce(new Error('connection lost'));
+    await expect(update()).rejects.toThrow('connection lost');
+    expect(discard).not.toHaveBeenCalled();
+
+    transaction.mockResolvedValueOnce();
+    await update();
+    expect(discard).toHaveBeenCalledExactlyOnceWith('covers/old.png');
   });
 });
