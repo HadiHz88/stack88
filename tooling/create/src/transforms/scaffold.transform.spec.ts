@@ -90,7 +90,7 @@ describe('scaffold', () => {
     );
     const traces = await Promise.all(
       code.map(async (file) =>
-        /post_?categor|postRelations|AppPosts|to="\/posts|features\/(?:posts|categories)|posts\.json|\bt\('posts'\)|"posts":|postsContract|categoriesContract|(?:Posts|Categories)Module|slug|['"/](?:post|category)\.\w+\.js|NAME_TAKEN|CATEGORY_NOT_FOUND/i.test(
+        /post_?categor|postRelations|AppPosts|to="\/posts|features\/(?:posts|categories)|posts\.json|\bt\('posts'\)|"posts":|postsContract|categoriesContract|(?:Posts|Categories)Module|slug|['"/](?:post|category)\.\w+\.js|NAME_TAKEN|CATEGORY_NOT_FOUND|COVER_NOT_FOUND|post-?cover/i.test(
           await read(file),
         )
           ? [file]

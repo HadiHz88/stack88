@@ -25,13 +25,17 @@ import type {
 
 import { AllowAnonymous, Session } from '../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../core/auth/auth.types.js';
+import { PostsListService } from './posts-list.service.js';
 import { PostsService } from './posts.service.js';
 
 @Controller('posts')
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
 export class PostsController {
-  constructor(private readonly postsService: PostsService) {}
+  constructor(
+    private readonly postsService: PostsService,
+    private readonly postsList: PostsListService,
+  ) {}
 
   @Get()
   @AllowAnonymous()
@@ -41,7 +45,7 @@ export class PostsController {
     standardSchema: postsContract.list.response,
   })
   list(@Query({ schema: postsContract.list.query }) query: PostListQuery): Promise<PostPage> {
-    return this.postsService.listPublished(query);
+    return this.postsList.listPublished(query);
   }
 
   @Get('mine')
@@ -54,7 +58,7 @@ export class PostsController {
     @Session() session: AuthSession,
     @Query({ schema: postsContract.listMine.query }) query: MyPostListQuery,
   ): Promise<PostPage> {
-    return this.postsService.listMine(session.user.id, query);
+    return this.postsList.listMine(session.user.id, query);
   }
 
   @Get('by-slug/:slug')
@@ -78,7 +82,10 @@ export class PostsController {
     description: 'The new post.',
     standardSchema: postsContract.create.response,
   })
-  @ApiBadRequestResponse({ description: 'A field is invalid, or a category does not exist.' })
+  @ApiBadRequestResponse({
+    description: 'A field is invalid, a category does not exist, or the cover was not uploaded.',
+  })
+  @ApiForbiddenResponse({ description: 'The cover was uploaded by someone else.' })
   @ApiConflictResponse({ description: 'Another post already has this title.' })
   create(
     @Session() session: AuthSession,
@@ -93,8 +100,12 @@ export class PostsController {
     description: 'The edited post.',
     standardSchema: postsContract.update.response,
   })
-  @ApiBadRequestResponse({ description: 'A field is invalid, or a category does not exist.' })
-  @ApiForbiddenResponse({ description: 'The post is someone else’s.' })
+  @ApiBadRequestResponse({
+    description: 'A field is invalid, a category does not exist, or the cover was not uploaded.',
+  })
+  @ApiForbiddenResponse({
+    description: 'The post is someone else’s, or the new cover was uploaded by someone else.',
+  })
   @ApiNotFoundResponse({ description: 'No such post, or it is someone else’s draft.' })
   update(
     @Session() session: AuthSession,

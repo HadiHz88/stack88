@@ -4,6 +4,9 @@ import type {
   createPostSchema,
   myPostListQuerySchema,
   postAuthorSchema,
+  postCoverInputSchema,
+  postCoverSchema,
+  postCoverUploadSchema,
   postListQuerySchema,
   postPageSchema,
   postParamsSchema,
@@ -17,6 +20,12 @@ import type {
 export type PostStatus = z.infer<typeof postStatusSchema>;
 
 export type PostAuthor = z.infer<typeof postAuthorSchema>;
+
+export type PostCover = z.infer<typeof postCoverSchema>;
+
+export type PostCoverInput = z.infer<typeof postCoverInputSchema>;
+
+export type PostCoverUpload = z.infer<typeof postCoverUploadSchema>;
 
 export type PostSummary = z.infer<typeof postSummarySchema>;
 

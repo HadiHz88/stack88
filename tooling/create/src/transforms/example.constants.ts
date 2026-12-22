@@ -3,6 +3,7 @@ export const EXAMPLE_REPORT_LINE = 'the posts example (--example keeps it)';
 export const EXAMPLE_MIGRATIONS = [
   'apps/api/drizzle/20261222100721_add_posts',
   'apps/api/drizzle/20261222152722_schedule_posts',
+  'apps/api/drizzle/20261222154706_add_post_covers',
 ] as const;
 
 export const EXAMPLE_PATHS = [
@@ -79,6 +80,7 @@ export const EXAMPLE_SNIPPETS = {
   'packages/schemas/src/error.constants.ts': [
     "  NAME_TAKEN: 'NAME_TAKEN',\n",
     "  CATEGORY_NOT_FOUND: 'CATEGORY_NOT_FOUND',\n",
+    "  COVER_NOT_FOUND: 'COVER_NOT_FOUND',\n",
   ],
   'apps/api/README.md': [
     / {6}posts\.ts .*\n/,
@@ -93,7 +95,7 @@ export const EXAMPLE_SNIPPETS = {
 
 export const ROUTE_TREE = 'apps/web/src/routeTree.gen.ts';
 
-export const EXAMPLE_ERROR_CODES = ['NAME_TAKEN', 'CATEGORY_NOT_FOUND'] as const;
+export const EXAMPLE_ERROR_CODES = ['NAME_TAKEN', 'CATEGORY_NOT_FOUND', 'COVER_NOT_FOUND'] as const;
 
 export const ERROR_CATALOGS = [
   'packages/i18n/locales/ar/errors.json',

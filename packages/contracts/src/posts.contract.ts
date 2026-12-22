@@ -1,6 +1,8 @@
 import {
   createPostSchema,
   myPostListQuerySchema,
+  postCoverUploadRequestSchema,
+  postCoverUploadSchema,
   postListQuerySchema,
   postPageSchema,
   postParamsSchema,
@@ -29,6 +31,12 @@ export const postsContract = {
     path: '/v1/posts/by-slug/:slug',
     params: postSlugParamsSchema,
     response: postSchema,
+  }),
+  createCoverUpload: defineEndpoint({
+    method: 'POST',
+    path: '/v1/posts/covers/upload',
+    body: postCoverUploadRequestSchema,
+    response: postCoverUploadSchema,
   }),
   create: defineEndpoint({
     method: 'POST',

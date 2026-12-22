@@ -12,7 +12,11 @@ import {
 
 import { POST_DRAFT, POST_STATUSES } from '@stack88/schemas';
 
-import { POST_CATEGORY_CONSTRAINT, POST_SLUG_CONSTRAINT } from '../constraints.constants.js';
+import {
+  POST_CATEGORY_CONSTRAINT,
+  POST_COVER_CONSTRAINT,
+  POST_SLUG_CONSTRAINT,
+} from '../constraints.constants.js';
 import { categories } from './categories.js';
 import { timestamps, uuidPrimaryKey } from './columns.js';
 import { users } from './users.js';
@@ -31,6 +35,9 @@ export const posts = pgTable(
     body: text('body').default('').notNull(),
     status: postStatus('status').default(POST_DRAFT).notNull(),
     publishAt: timestamp('publish_at', { withTimezone: true }),
+    // Unique, so deleting one post's cover never takes another's with it.
+    coverKey: text('cover_key').unique(POST_COVER_CONSTRAINT),
+    coverAlt: text('cover_alt').default('').notNull(),
     ...timestamps(),
   },
   (table) => [
