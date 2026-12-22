@@ -31,7 +31,14 @@ const t = getMessages(locale);
         <CommandWell label={t['home:hero.command']()} />
       </div>
       <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <a class={buttonVariants({ variant: 'primary', size: 'lg' })} href={REPOSITORY_URL}>
+        <a
+          class={buttonVariants({
+            variant: 'primary',
+            size: 'lg',
+            class: 'h-auto min-h-12 shrink py-2.5 text-center whitespace-normal',
+          })}
+          href={REPOSITORY_URL}
+        >
           <GithubLogoIcon aria-hidden="true" className="size-5" weight="bold" />
           {t['home:hero.github']()}
         </a>

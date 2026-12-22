@@ -107,7 +107,7 @@
   }
 
   .prose :not(pre) > code {
-    @apply rounded-sm border border-line bg-surface-subtle px-1.5 py-px text-[0.85em] font-medium text-ink;
+    @apply rounded-sm border border-line bg-surface-subtle px-1.5 py-px text-[0.85em] font-medium wrap-break-word text-ink;
   }
 
   .prose a code {
