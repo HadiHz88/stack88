@@ -67,6 +67,9 @@ export type {
   MenuSeparatorProps,
   MenuTriggerProps,
 } from './components/menu/menu.types.js';
+export { NavBar } from './components/nav-bar/NavBar.js';
+export { navBarItemVariants } from './components/nav-bar/nav-bar.styles.js';
+export type { NavBarProps } from './components/nav-bar/nav-bar.types.js';
 export { NumberField } from './components/number-field/NumberField.js';
 export type { NumberFieldProps } from './components/number-field/number-field.types.js';
 export { OtpField } from './components/otp-field/OtpField.js';
@@ -108,6 +111,16 @@ export type { SwitchFieldProps, SwitchProps } from './components/switch/switch.t
 export { TableSortButton } from './components/table/TableSortButton.js';
 export { tableSortButtonVariants, tableVariants } from './components/table/table.styles.js';
 export type { TableSortButtonProps, TableSortDirection } from './components/table/table.types.js';
+export { Tab } from './components/tabs/Tab.js';
+export { Tabs } from './components/tabs/Tabs.js';
+export { TabsList } from './components/tabs/TabsList.js';
+export { TabsPanel } from './components/tabs/TabsPanel.js';
+export type {
+  TabProps,
+  TabsListProps,
+  TabsPanelProps,
+  TabsProps,
+} from './components/tabs/tabs.types.js';
 export { TextareaField } from './components/textarea-field/TextareaField.js';
 export type { TextareaFieldProps } from './components/textarea-field/textarea-field.types.js';
 export { Toaster } from './components/toaster/Toaster.js';

@@ -61,7 +61,7 @@ src/
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
     _app/index.tsx      `/` — prefetches `meQueryOptions`; `ProfileGreeting`, `ProfileCard`, `SignOutButton`
-    _app/settings.tsx   `/settings` — profile photo and name, password, two-step verification, passkeys, sessions
+    _app/settings.tsx   `/settings` — Profile tab (photo, name) and `?tab=security` (password, two-step, passkeys, sessions)
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _app/posts/         `/posts` — list, reader, editor and the admins' categories (see Posts)
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
@@ -221,7 +221,8 @@ recomputes a banner when the language changes instead of keeping the cached stri
 admins, and a Design link to `/ui` while `vite dev` runs), and an `account` slot. The route fills
 that slot with `features/auth/components/AccountMenu`, which holds settings, theme, language and
 sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
-the labels. Dev routes (`/ui`) sit outside `_app` and get `DevHeader` instead: the brand, a link
+the labels. The raised marker behind the current page is `NavBar`'s: it follows `aria-current`, which
+the router's `Link` sets, so a new `HeaderNavLink` needs nothing more. Dev routes (`/ui`) sit outside `_app` and get `DevHeader` instead: the brand, a link
 home, and the theme and language switches.
 
 Signed-out pages render inside `features/auth/components/AuthShell`: a column with the brand,
@@ -229,7 +230,9 @@ Signed-out pages render inside `features/auth/components/AuthShell`: a column wi
 lists what the kit ships (stack names in `model/auth-aside.constants.ts`, copy in `auth:aside`).
 Every page opens with `AuthHeading`, the page's only `h1`.
 
-`/settings` stacks `shared/components/layout/SettingsSection` rows: heading and description on the
+`/settings` splits its sections over two `Tabs`, with the open one in the URL. Both panels stay mounted,
+so a half-typed form survives a look at the other tab. Each panel stacks
+`shared/components/layout/SettingsSection` rows: heading and description on the
 left, the feature's card on the right (one column below `lg`). Forms render as `Card` with
 `render={<form />}` and a footer strip for the submit button. Actions that are hard to undo —
 banning a user, changing a role, signing out other devices — go through `ConfirmDialog`; the

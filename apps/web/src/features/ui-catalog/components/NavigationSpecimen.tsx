@@ -1,0 +1,66 @@
+import { useState } from 'react';
+
+import {
+  Card,
+  NavBar,
+  navBarItemVariants,
+  Tab,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  Text,
+} from '@stack88/ui';
+
+import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
+import { NAVIGATION_PAGES } from '$/features/ui-catalog/model/ui-catalog.constants';
+
+type Page = (typeof NAVIGATION_PAGES)[number];
+
+export function NavigationSpecimen() {
+  const [page, setPage] = useState<Page>('Overview');
+  const [tab, setTab] = useState<Page>('Overview');
+
+  return (
+    <Card>
+      <SpecimenRow label="nav bar">
+        <NavBar className="flex-wrap" label="Workspace">
+          {NAVIGATION_PAGES.map((name) => (
+            <a
+              aria-current={name === page ? 'page' : undefined}
+              className={navBarItemVariants()}
+              href="#navigation"
+              key={name}
+              onClick={(event) => {
+                event.preventDefault();
+                setPage(name);
+              }}
+            >
+              {name}
+            </a>
+          ))}
+        </NavBar>
+      </SpecimenRow>
+      <SpecimenRow label="tabs">
+        <Tabs className="w-full min-w-0" onValueChange={setTab} value={tab}>
+          <TabsList activateOnFocus aria-label="Workspace sections">
+            {NAVIGATION_PAGES.map((name) => (
+              <Tab key={name} value={name}>
+                {name}
+              </Tab>
+            ))}
+            <Tab disabled value="Export">
+              Export
+            </Tab>
+          </TabsList>
+          {NAVIGATION_PAGES.map((name) => (
+            <TabsPanel className="pt-4" key={name} value={name}>
+              <Text tone="muted" variant="body">
+                {name}
+              </Text>
+            </TabsPanel>
+          ))}
+        </Tabs>
+      </SpecimenRow>
+    </Card>
+  );
+}
