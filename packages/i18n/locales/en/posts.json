@@ -21,13 +21,15 @@
   "status": {
     "label": "Status",
     "draft": "Draft",
-    "published": "Published"
+    "published": "Published",
+    "scheduled": "Scheduled"
   },
   "filters": {
     "category": "Category"
   },
   "view": {
     "byline": "By {name} · {date}",
+    "scheduledFor": "Goes live on {date}",
     "noBody": "This post has no text yet.",
     "edit": "Edit",
     "remove": "Delete",
@@ -74,6 +76,24 @@
     "removeCategory": "Remove {name}",
     "noCategories": "There are no categories yet. An admin can add some.",
     "categoriesError": "Could not load categories.",
+    "status": {
+      "draft": {
+        "label": "Draft",
+        "hint": "Only you can see it."
+      },
+      "scheduled": {
+        "label": "Schedule for later",
+        "hint": "It goes live by itself at the time you choose."
+      },
+      "published": {
+        "label": "Published",
+        "hint": "Everyone can read it."
+      }
+    },
+    "publishAt": "Publish on",
+    "publishAtHint": "Your time zone: {zone}.",
+    "publishAtRequired": "Choose a date and time.",
+    "publishAtPast": "Choose a time in the future.",
     "submit": "Save post",
     "submitting": "Saving…",
     "created": "Post created.",

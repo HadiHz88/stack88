@@ -35,10 +35,10 @@ export function PostForm({ post }: Props) {
         />
         <PostCoverField form={form} />
         <PostCategoriesField control={form.control} />
+        <PostStatusField form={form} />
         {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-3">
-        <PostStatusField control={form.control} />
+      <div className="flex justify-end border-t border-line px-6 py-3">
         <Button disabled={isUploadingCover} loading={isPending} type="submit">
           {isPending ? t('form.submitting') : t('form.submit')}
         </Button>

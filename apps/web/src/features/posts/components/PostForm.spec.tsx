@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +107,7 @@ describe('PostForm', () => {
     await user.click(categoriesInput());
     await user.click(await screen.findByRole('option', { name: 'Topic 2' }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: 'Published' }));
+    await user.click(screen.getByRole('radio', { name: 'Published' }));
     await user.click(screen.getByRole('button', { name: 'Save post' }));
 
     await vi.waitFor(() =>
@@ -124,6 +124,7 @@ describe('PostForm', () => {
             title: 'Hello world',
             body: 'First line',
             status: 'published',
+            publishAt: null,
             cover: null,
             categoryIds: [CATEGORIES[2]?.id],
           },
@@ -149,12 +150,74 @@ describe('PostForm', () => {
               title: 'Hello world',
               body: 'First line',
               status: 'published',
+              publishAt: null,
               cover: null,
               categoryIds: [],
             },
           },
         ],
       ]),
+    );
+  });
+
+  it('offers the date only when the post is scheduled, and keeps it meanwhile', async () => {
+    const user = userEvent.setup();
+    renderForm(null);
+    const date = screen.getByLabelText('Publish on');
+    expect(date).toBeDisabled();
+
+    await user.click(screen.getByRole('radio', { name: 'Schedule for later' }));
+    expect(date).toBeEnabled();
+    fireEvent.change(date, { target: { value: '2099-01-05T09:30' } });
+
+    await user.click(screen.getByRole('radio', { name: 'Draft' }));
+    expect(date).toBeDisabled();
+    expect(date).toHaveValue('2099-01-05T09:30');
+
+    await user.type(screen.getByLabelText('Title'), 'Hello world');
+    await user.click(screen.getByRole('button', { name: 'Save post' }));
+    await vi.waitFor(() =>
+      expect(writes()).toMatchObject([['POST', { body: { status: 'draft', publishAt: null } }]]),
+    );
+  });
+
+  it('asks for a date to come before it schedules a post', async () => {
+    const user = userEvent.setup();
+    renderForm({ ...POST, status: 'draft' });
+
+    await user.click(screen.getByRole('radio', { name: 'Schedule for later' }));
+    await user.click(screen.getByRole('button', { name: 'Save post' }));
+    expect(await screen.findByText('Choose a date and time.')).toBeInTheDocument();
+    const date = screen.getByLabelText('Publish on');
+    expect(date).toHaveFocus();
+
+    fireEvent.change(date, { target: { value: '2020-01-05T09:30' } });
+    expect(await screen.findByText('Choose a time in the future.')).toBeInTheDocument();
+    expect(writes()).toEqual([]);
+
+    fireEvent.change(date, { target: { value: '2099-01-05T09:30' } });
+    await user.click(screen.getByRole('button', { name: 'Save post' }));
+    await vi.waitFor(() =>
+      expect(writes()).toMatchObject([
+        [
+          'PATCH',
+          { body: { status: 'draft', publishAt: new Date('2099-01-05T09:30').toISOString() } },
+        ],
+      ]),
+    );
+  });
+
+  it('opens a scheduled post on its date and sends the same one back', async () => {
+    const user = userEvent.setup();
+    const publishAt = '2099-01-05T08:30:00.000Z';
+    renderForm({ ...POST, status: 'draft', publishAt });
+
+    expect(screen.getByRole('radio', { name: 'Schedule for later' })).toBeChecked();
+    expect(screen.getByLabelText('Publish on')).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Save post' }));
+    await vi.waitFor(() =>
+      expect(writes()).toMatchObject([['PATCH', { body: { status: 'draft', publishAt } }]]),
     );
   });
 

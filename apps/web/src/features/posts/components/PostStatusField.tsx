@@ -1,30 +1,41 @@
-import { useController, type Control } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { POST_STATUSES, type PostStatus } from '@stack88/schemas';
-import { SegmentedControl, SegmentedControlItem } from '@stack88/ui';
+import { FormField, RadioCard, RadioGroup } from '@stack88/ui';
 
+import { usePostStatusField } from '$/features/posts/hooks/usePostStatusField';
+import { POST_FORM_STATUSES } from '$/features/posts/model/posts.constants';
 import type { PostFormValues } from '$/features/posts/model/posts.types';
 
 type Props = {
-  control: Control<PostFormValues>;
+  form: UseFormReturn<PostFormValues>;
 };
 
-export function PostStatusField({ control }: Props) {
+export function PostStatusField({ form }: Props) {
   const { t } = useTranslation('posts');
-  const { field } = useController({ control, name: 'status' });
+  const { status, onStatusChange, publishAtProps } = usePostStatusField(form);
 
   return (
-    <SegmentedControl<PostStatus>
-      aria-label={t('status.label')}
-      onValueChange={field.onChange}
-      value={field.value}
-    >
-      {POST_STATUSES.map((status) => (
-        <SegmentedControlItem key={status} size="md" value={status}>
-          {t(`status.${status}`)}
-        </SegmentedControlItem>
-      ))}
-    </SegmentedControl>
+    <fieldset className="flex min-w-0 flex-col gap-4">
+      <legend className="mb-1.5 text-sm font-medium text-ink">{t('status.label')}</legend>
+      <RadioGroup
+        aria-label={t('status.label')}
+        className="sm:grid-cols-3"
+        onValueChange={onStatusChange}
+        value={status}
+      >
+        {POST_FORM_STATUSES.map((value) => (
+          <RadioCard
+            description={t(`form.status.${value}.hint`)}
+            key={value}
+            label={t(`form.status.${value}.label`)}
+            value={value}
+          />
+        ))}
+      </RadioGroup>
+      <div className="max-w-xs">
+        <FormField {...publishAtProps} label={t('form.publishAt')} type="datetime-local" />
+      </div>
+    </fieldset>
   );
 }

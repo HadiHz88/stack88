@@ -20,7 +20,7 @@ export function PostTitleCell({ post }: Props) {
       >
         {post.title}
       </Link>
-      <PostStatusBadge status={post.status} />
+      <PostStatusBadge post={post} />
       {post.cover === null ? null : (
         <img
           alt=""

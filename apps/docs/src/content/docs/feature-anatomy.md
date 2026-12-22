@@ -173,7 +173,8 @@ post another instance has just published no longer matches. The job looks for wh
 posts that came due while the API was down go out on the next run.
 
 A scheduled post is a draft with a date rather than a third status, so everything above about who
-may see a draft already holds for it. The editor does not offer the date yet; the API takes it.
+may see a draft already holds for it. The editor shows three choices, Draft, Schedule for
+later and Published, and `toPostInput` turns the middle one into a draft with a `publishAt`.
 
 ## A cover image
 

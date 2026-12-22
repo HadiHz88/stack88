@@ -21,13 +21,15 @@
   "status": {
     "label": "Statut",
     "draft": "Brouillon",
-    "published": "Publié"
+    "published": "Publié",
+    "scheduled": "Programmé"
   },
   "filters": {
     "category": "Catégorie"
   },
   "view": {
     "byline": "Par {name} · {date}",
+    "scheduledFor": "Publication prévue le {date}",
     "noBody": "Cet article n'a pas encore de texte.",
     "edit": "Modifier",
     "remove": "Supprimer",
@@ -74,6 +76,24 @@
     "removeCategory": "Retirer {name}",
     "noCategories": "Il n'y a pas encore de catégorie. Un administrateur peut en ajouter.",
     "categoriesError": "Impossible de charger les catégories.",
+    "status": {
+      "draft": {
+        "label": "Brouillon",
+        "hint": "Vous seul pouvez le voir."
+      },
+      "scheduled": {
+        "label": "Programmer pour plus tard",
+        "hint": "Il sera publié automatiquement à l'heure choisie."
+      },
+      "published": {
+        "label": "Publié",
+        "hint": "Tout le monde peut le lire."
+      }
+    },
+    "publishAt": "Date de publication",
+    "publishAtHint": "Votre fuseau horaire : {zone}.",
+    "publishAtRequired": "Choisissez une date et une heure.",
+    "publishAtPast": "Choisissez une date à venir.",
     "submit": "Enregistrer",
     "submitting": "Enregistrement…",
     "created": "Article créé.",

@@ -21,13 +21,15 @@
   "status": {
     "label": "الحالة",
     "draft": "مسودة",
-    "published": "منشور"
+    "published": "منشور",
+    "scheduled": "مجدول"
   },
   "filters": {
     "category": "التصنيف"
   },
   "view": {
     "byline": "بقلم {name} · {date}",
+    "scheduledFor": "موعد النشر: {date}",
     "noBody": "لا يحتوي هذا المقال على نص بعد.",
     "edit": "تعديل",
     "remove": "حذف",
@@ -74,6 +76,24 @@
     "removeCategory": "إزالة {name}",
     "noCategories": "لا توجد تصنيفات بعد. يمكن لأحد المشرفين إضافتها.",
     "categoriesError": "تعذّر تحميل التصنيفات.",
+    "status": {
+      "draft": {
+        "label": "مسودة",
+        "hint": "لا يراها أحد سواك."
+      },
+      "scheduled": {
+        "label": "جدولة النشر",
+        "hint": "يُنشر المقال تلقائيًا في الموعد الذي تحدده."
+      },
+      "published": {
+        "label": "منشور",
+        "hint": "يمكن للجميع قراءته."
+      }
+    },
+    "publishAt": "موعد النشر",
+    "publishAtHint": "منطقتك الزمنية: {zone}.",
+    "publishAtRequired": "اختر التاريخ والوقت.",
+    "publishAtPast": "اختر موعدًا لم يمضِ بعد.",
     "submit": "حفظ المقال",
     "submitting": "جارٍ الحفظ…",
     "created": "تم إنشاء المقال.",

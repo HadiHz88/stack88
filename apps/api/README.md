@@ -368,8 +368,7 @@ Sign out and back in so the session carries the new role.
   it exists. A published post that is not yours answers 403.
 - **Scheduled publishing:** a draft with a `publishAt` goes live by itself. `posts.job.ts` publishes
   the due ones every minute in one `UPDATE`, so several instances can run it at once. A scheduled
-  post is still a draft, not a third status, so every rule about drafts holds until then. The web
-  form does not offer the date yet.
+  post is still a draft, not a third status, so every rule about drafts holds until then.
 - **Cover images:** uploaded like a profile image (see below), then saved with the post. A new post
   has no id yet, so the key is in the uploader's folder, `covers/<userId>/<uuid>.<ext>`, and goes in
   `cover: { key, alt }` on create or update. Leaving `cover` out keeps it, `null` removes it.
