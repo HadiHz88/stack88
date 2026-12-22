@@ -122,6 +122,19 @@ describe('scaffold', () => {
     );
   });
 
+  it.each([
+    { apps: ['api'], ignored: ['@fontsource-variable/*'] },
+    { apps: ['api', 'web'], ignored: undefined },
+    { apps: ['showcase'], ignored: undefined },
+  ] as const)('has knip ignore the theme fonts only without a Tailwind app: $apps', async (row) => {
+    const { json } = await scaffolded({ apps: row.apps });
+    const knip = (await json('knip.json')) as {
+      workspaces: Record<string, { ignoreDependencies?: string[] }>;
+    };
+
+    expect(knip.workspaces['packages/tailwind-config']?.ignoreDependencies).toEqual(row.ignored);
+  });
+
   it('drops the desktop shell from a kept web app', async () => {
     const { root, read } = await scaffolded({ apps: ['web'], desktop: false });
     const readme = await read('apps/web/README.md');

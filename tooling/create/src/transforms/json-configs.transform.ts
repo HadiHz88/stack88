@@ -8,6 +8,9 @@ import {
   LAUNCH_CONFIGURATIONS,
   LAUNCH_FILE,
   PRETTIER_OVERRIDES,
+  TAILWIND_APPS,
+  TAILWIND_CONFIG_FONTS,
+  TAILWIND_CONFIG_WORKSPACE,
   TURBO_BUILD_ENV,
 } from './apps.constants.js';
 import { asObject, editJson, pruneList, withoutEntries } from './tree.utils.js';
@@ -24,6 +27,12 @@ export async function editKnip(root: string, dropped: readonly AppName[]): Promi
     const workspaces = asObject(knip['workspaces'], 'knip.json workspaces');
     for (const app of dropped) {
       delete workspaces[APP_DIRECTORIES[app]];
+    }
+    // knip follows CSS imports only while some workspace depends on tailwindcss. With one, it checks
+    // the fonts itself and rejects this ignore as unneeded, so the template cannot carry it.
+    if (TAILWIND_APPS.every((app) => dropped.includes(app))) {
+      const config = asObject(workspaces[TAILWIND_CONFIG_WORKSPACE], 'knip.json tailwind-config');
+      config['ignoreDependencies'] = [TAILWIND_CONFIG_FONTS];
     }
   });
 }
