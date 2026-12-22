@@ -173,8 +173,8 @@ post, and the categories page sits under Posts too.
 ## What it leaves out
 
 Comments, cover images, rich text and scheduled publishing are missing on purpose: each would add
-code without showing a new convention. The category filter above the list is a menu of the first 100
-categories, while the editor searches all of them.
+code without showing a new convention. Both the filter
+above the list and the editor search categories on the API, so neither stops at the first page.
 
 To build your own, start with [Code generators](/docs/generators/), and keep the
 [API README](https://github.com/HadiHz88/stack88/blob/master/apps/api/README.md) and the

@@ -10,3 +10,8 @@ export type FilterMenuProps = {
   options: readonly FilterMenuOption[];
   onValueChange: (value: string) => void;
 };
+
+export type FilterTriggerContentProps = {
+  label: string;
+  activeLabel?: string;
+};

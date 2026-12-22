@@ -40,6 +40,8 @@ export type {
   DialogCloseProps,
   DialogProps,
 } from './components/dialog/dialog.types.js';
+export { FilterCombobox } from './components/filter-combobox/FilterCombobox.js';
+export type { FilterComboboxProps } from './components/filter-combobox/filter-combobox.types.js';
 export { FilterMenu } from './components/filter-menu/FilterMenu.js';
 export type {
   FilterMenuOption,

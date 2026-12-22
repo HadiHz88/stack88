@@ -40,6 +40,7 @@ import {
   ComboboxField,
   ConfirmDialog,
   Dialog,
+  FilterCombobox,
   FilterMenu,
   FormField,
   LabelledSeparator,
@@ -178,7 +179,8 @@ line up with the card's own padding.
 
 The pieces around a table are here too, each driven only by props: `TableSortButton` (a header
 button showing `asc`, `desc` or `false`), `Checkbox` (with `indeterminate`), `SearchInput`,
-`FilterMenu` (one-of-many choice with an "all" option, showing the active value on its trigger) and
+`FilterMenu` (one-of-many choice with an "all" option, showing the active value on its trigger),
+`FilterCombobox` (the same with a search box, for a list too long to read or kept on a server) and
 `Pagination` (a summary, previous and next, and a slot for extra controls). None of them hold table
 state: `@stack88/table` wires them to TanStack Table and the URL.
 

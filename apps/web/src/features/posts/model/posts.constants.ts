@@ -1,7 +1,6 @@
 export const POSTS_QUERY_KEYS = {
   LIST: ['posts', 'list'] as const,
   POST: ['posts', 'post'] as const,
-  CATEGORIES: ['posts', 'categories'] as const,
   CATEGORY_SEARCH: ['posts', 'category-search'] as const,
 } as const;
 

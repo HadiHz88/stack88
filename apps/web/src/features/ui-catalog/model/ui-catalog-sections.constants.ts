@@ -45,7 +45,7 @@ export const CATALOG_SECTIONS = [
     id: 'menus',
     title: 'Menus',
     description:
-      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice.',
+      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice. A filter with a short list is a menu; a long one opens on a search box.',
   },
   {
     id: 'dialogs',
