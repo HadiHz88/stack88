@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button, Callout, Checkbox, Text } from '@stack88/ui';
+import { Button, Callout, CheckboxField, Text } from '@stack88/ui';
 
+import { BackupCodeField } from '$/features/auth/components/BackupCodeField';
 import { OneTimeCodeField } from '$/features/auth/components/OneTimeCodeField';
 import { useTwoFactorChallenge } from '$/features/auth/hooks/useTwoFactorChallenge';
 import {
@@ -29,18 +30,22 @@ export function TwoFactorChallengeForm({ redirect }: Props) {
         noValidate
         onSubmit={(event) => void vm.onSubmit(event)}
       >
-        <OneTimeCodeField
-          {...vm.register('code')}
-          error={vm.fieldErrors.code}
-          key={vm.method}
-          label={vm.method === 'backup' ? t('fields.backupCode') : t('fields.code')}
-          numeric={vm.method !== 'backup'}
-        />
+        {vm.method === 'backup' ? (
+          <BackupCodeField error={vm.fieldErrors.code} field={vm.codeField} />
+        ) : (
+          <OneTimeCodeField
+            error={vm.fieldErrors.code}
+            field={vm.codeField}
+            isPending={vm.isPending}
+            key={vm.method}
+          />
+        )}
 
-        <label className="flex items-center gap-2.5 text-sm text-ink">
-          <Checkbox checked={vm.trustDevice} onCheckedChange={vm.setTrustDevice} />
-          {t('twoFactor.trustDevice')}
-        </label>
+        <CheckboxField
+          checked={vm.trustDevice}
+          label={t('twoFactor.trustDevice')}
+          onCheckedChange={vm.setTrustDevice}
+        />
 
         {vm.errorMessage === null ? null : <Callout variant="danger">{vm.errorMessage}</Callout>}
 

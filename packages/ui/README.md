@@ -34,15 +34,19 @@ import {
   Callout,
   Card,
   Checkbox,
+  CheckboxField,
   ComboboxField,
   ConfirmDialog,
   Dialog,
   FilterMenu,
   FormField,
+  LabelledSeparator,
   Menu,
   MenuContent,
   MenuItem,
   MenuTrigger,
+  NumberField,
+  OtpField,
   Pagination,
   PasswordField,
   RadioCard,
@@ -50,8 +54,11 @@ import {
   SearchInput,
   SegmentedControl,
   SegmentedControlItem,
+  SelectField,
   Separator,
   Spinner,
+  Switch,
+  SwitchField,
   Text,
   TextareaField,
   toast,
@@ -105,8 +112,28 @@ text itself, so a fixed list needs nothing more. For a list on a server, pass `o
 there and hand the results back as `options`, with `loading` while they are on the way: what is
 already loaded narrows at once, and a chosen option stays a chip when the results no longer hold it.
 `emptyMessage` fills the popup when nothing matches, so it also carries "searching" and error copy.
-`max` greys out the rest once enough are picked. Picking one option only would be a second component
-over the same popup.
+`max` greys out the rest once enough are picked.
+
+`SelectField` picks one option from a short, fixed list. For two or three short labels a
+`SegmentedControl` shows them all at once; for a long list, let people type instead.
+
+`NumberField` holds a `number`, or `null` when it is empty, so an empty box is never read as zero.
+Pass `locale` and `format` (any `Intl.NumberFormatOptions`) and it shows and reads numbers the way
+that language writes them. `min`, `max` and `step` bound the buttons and the arrow keys, and a typed
+number is brought inside the bounds when the field loses focus. `decrementLabel` and
+`incrementLabel` name its two buttons.
+
+`OtpField` takes a one-time code, one character per box, held as a single string. Pasting or
+autofilling the whole code fills every box, spaces and dashes are dropped, and Arabic digits are
+turned into the ones a server expects. The boxes run left to right in every language, because a code
+does. `slotLabel` names each box for a screen reader. `autoSubmit` sends the form once the last box
+is filled: leave it off when the form holds anything else to answer. A code that can hold letters, such as
+a backup code, takes `characters="alphanumeric"`; one of no fixed length belongs in a `FormField`.
+
+`CheckboxField` and `SwitchField` put a label, description and error beside the control, and the
+label toggles it. A checkbox waits for its form to be saved; a switch takes effect as soon as it
+moves. `Checkbox` and `Switch` alone need an `aria-label`. `LabelledSeparator` is the "or" between
+two ways of doing the same thing.
 
 ## Dialogs and tables
 

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useController, useForm, useWatch } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
@@ -45,10 +45,15 @@ export function useTwoFactorChallenge(redirect: string | undefined) {
     defaultValues: { code: '', trustDevice: false },
   });
 
+  const { field: codeField } = useController({ control: form.control, name: 'code' });
+
   const verifyMutation = useMutation({
     mutationFn: (input: TwoFactorInput) => verifyTwoFactor(method, input),
     onError: (mutationError) => {
       if (authErrorField(mutationError, CODE_ERROR_FIELDS) !== undefined) {
+        if (method !== 'backup') {
+          form.setValue('code', '');
+        }
         form.setError(
           'code',
           { type: 'server', message: authErrorKey(mutationError) },
@@ -75,7 +80,7 @@ export function useTwoFactorChallenge(redirect: string | undefined) {
         resend();
       }
     },
-    register: form.register,
+    codeField,
     trustDevice,
     setTrustDevice: (checked: boolean) => form.setValue('trustDevice', checked),
     onSubmit: form.handleSubmit((data) => verifyMutation.mutate(data)),

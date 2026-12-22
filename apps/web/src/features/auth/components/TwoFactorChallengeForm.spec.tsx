@@ -60,7 +60,7 @@ describe('TwoFactorChallengeForm', () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.type(screen.getByLabelText('Code'), '123456');
+    await user.type(screen.getByRole('textbox', { name: 'Code' }), '123456');
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Verify' }));
 
@@ -75,7 +75,7 @@ describe('TwoFactorChallengeForm', () => {
     const user = userEvent.setup();
     renderForm();
 
-    await user.type(screen.getByLabelText('Code'), '000000');
+    await user.type(screen.getByRole('textbox', { name: 'Code' }), '000000');
     await user.click(screen.getByRole('button', { name: 'Verify' }));
 
     expect(await screen.findByText('This code is incorrect.')).toBeInTheDocument();
