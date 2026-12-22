@@ -6,13 +6,13 @@ import { API_ERROR_NAMES, HTTP_STATUS_NO_CONTENT } from './api.constants.js';
 import { ApiError } from './api.error.js';
 import type { ApiClientConfig, ApiFetchOptions, CallEndpointOptions } from './api.types.js';
 
-export function buildRequestHeaders(
+export async function buildRequestHeaders(
   config: ApiClientConfig,
   hasBody: boolean,
   extraHeaders?: Record<string, string>,
-): Record<string, string> {
+): Promise<Record<string, string>> {
   return {
-    ...config.getHeaders?.(),
+    ...(await config.getHeaders?.()),
     ...(config.getLocale ? { 'accept-language': config.getLocale() } : {}),
     ...(hasBody ? { 'content-type': 'application/json' } : {}),
     ...extraHeaders,
@@ -24,8 +24,11 @@ export async function readResponsePayload(response: Response): Promise<unknown> 
     return undefined;
   }
 
+  // Read apart from the parsing: a body that stops arriving is a failed request, not a bad payload.
+  const text = await response.text();
+
   try {
-    return await response.json();
+    return JSON.parse(text) as unknown;
   } catch {
     return undefined;
   }
@@ -66,6 +69,7 @@ function toPathParams(value: unknown): Record<string, string | number> | undefin
 }
 
 function toQueryParams(
+  path: string,
   value: unknown,
 ): Record<string, string | number | boolean | undefined> | undefined {
   if (typeof value !== 'object' || value === null) {
@@ -75,13 +79,16 @@ function toQueryParams(
   const out: Record<string, string | number | boolean | undefined> = {};
   for (const [key, entry] of Object.entries(value) as [string, unknown][]) {
     if (
-      typeof entry === 'string' ||
-      typeof entry === 'number' ||
-      typeof entry === 'boolean' ||
-      entry === undefined
+      typeof entry !== 'string' &&
+      typeof entry !== 'number' &&
+      typeof entry !== 'boolean' &&
+      entry !== undefined
     ) {
-      out[key] = entry;
+      throw new Error(
+        `Query parameter "${key}" for "${path}" must be a string, a number or a boolean`,
+      );
     }
+    out[key] = entry;
   }
   return out;
 }
@@ -93,7 +100,7 @@ export function resolveEndpointCall<T extends EndpointContract>(
   const path = resolvePath(
     endpoint.path,
     toPathParams(options?.params),
-    toQueryParams(options?.query),
+    toQueryParams(endpoint.path, options?.query),
   );
 
   return {
