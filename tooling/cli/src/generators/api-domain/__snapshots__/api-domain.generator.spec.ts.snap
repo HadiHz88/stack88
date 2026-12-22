@@ -2,32 +2,26 @@
 
 exports[`planApiDomain > writes the skeleton domain 1`] = `
 {
-  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Get, Query } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiOkResponse,
-  ApiOperation,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
 import { blogPostsContract } from '@stack88/contracts';
-import type { BlogPostListQuery, BlogPostPage } from '@stack88/schemas';
+import type { BlogPostListQuery } from '@stack88/schemas';
 
+import { Endpoint } from '../../core/http/endpoint.decorators.js';
 import { BlogPostsService } from './blog-posts.service.js';
 
-@Controller('blog-posts')
+@Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
 export class BlogPostsController {
   constructor(private readonly blogPostsService: BlogPostsService) {}
 
-  @Get()
-  @ApiOperation({ summary: 'List blog posts' })
-  @ApiOkResponse({
-    description: 'One page of blog posts.',
-    standardSchema: blogPostsContract.list.response,
+  @Endpoint(blogPostsContract.list, {
+    summary: 'List blog posts',
+    response: 'One page of blog posts.',
   })
-  list(@Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery): BlogPostPage {
+  list(@Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery) {
     return this.blogPostsService.list(query);
   }
 }
@@ -188,34 +182,26 @@ export type BlogPostPage = z.infer<typeof blogPostPageSchema>;
 
 exports[`planApiDomain > writes the table-backed domain 1`] = `
 {
-  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Get, Query } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiOkResponse,
-  ApiOperation,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
 import { blogPostsContract } from '@stack88/contracts';
-import type { BlogPostListQuery, BlogPostPage } from '@stack88/schemas';
+import type { BlogPostListQuery } from '@stack88/schemas';
 
+import { Endpoint } from '../../core/http/endpoint.decorators.js';
 import { BlogPostsService } from './blog-posts.service.js';
 
-@Controller('blog-posts')
+@Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
 export class BlogPostsController {
   constructor(private readonly blogPostsService: BlogPostsService) {}
 
-  @Get()
-  @ApiOperation({ summary: 'List blog posts' })
-  @ApiOkResponse({
-    description: 'One page of blog posts.',
-    standardSchema: blogPostsContract.list.response,
+  @Endpoint(blogPostsContract.list, {
+    summary: 'List blog posts',
+    response: 'One page of blog posts.',
   })
-  list(
-    @Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery,
-  ): Promise<BlogPostPage> {
+  list(@Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery) {
     return this.blogPostsService.list(query);
   }
 }
