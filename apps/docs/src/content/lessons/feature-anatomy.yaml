@@ -1,0 +1,228 @@
+title: A post, end to end
+caption: >-
+  An isometric view of three platforms: the web app, the API and the database. The web app and the
+  API each hold a posts box and a categories box, and the database holds the posts, links and
+  categories tables. Dots show a list being read, a post being saved, a refused title, two refused
+  imports and a refresh after a rename.
+
+entities:
+  - { id: web, shape: slab, at: [0, 3], size: [3.3, 9.6, 0.35], kind: slab, edge: APPS/WEB }
+  - { id: api, shape: slab, at: [6, 3], size: [3.3, 9.6, 0.35], kind: slab, edge: APPS/API }
+  - { id: database, shape: slab, at: [12, 3], size: [3.3, 9.6, 0.35], kind: slab, edge: DATABASE }
+  - {
+      id: web-posts,
+      shape: box,
+      at: [0, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: posts,
+    }
+  - {
+      id: web-categories,
+      shape: box,
+      at: [0, 6],
+      z: 0.35,
+      size: [2.3, 2.1, 0.9],
+      kind: violet,
+      label: categories,
+    }
+  - {
+      id: api-posts,
+      shape: box,
+      at: [6, 0],
+      z: 0.35,
+      size: [2.1, 2.1, 0.9],
+      kind: sky,
+      label: posts,
+    }
+  - {
+      id: api-categories,
+      shape: box,
+      at: [6, 6],
+      z: 0.35,
+      size: [2.3, 2.1, 0.9],
+      kind: violet,
+      label: categories,
+    }
+  - {
+      id: table-posts,
+      shape: puck,
+      at: [12, 0],
+      z: 0.35,
+      radius: 1,
+      height: 0.8,
+      bands: 1,
+      kind: teal,
+      label: posts,
+    }
+  - {
+      id: table-links,
+      shape: puck,
+      at: [12, 3],
+      z: 0.35,
+      radius: 1,
+      height: 0.8,
+      bands: 1,
+      kind: teal,
+      label: links,
+    }
+  - {
+      id: table-categories,
+      shape: puck,
+      at: [12, 6],
+      z: 0.35,
+      radius: 1.35,
+      height: 0.8,
+      bands: 1,
+      kind: teal,
+      label: categories,
+    }
+
+links:
+  - { id: posts-request, from: web-posts, to: api-posts }
+  - { id: categories-request, from: web-categories, to: api-categories }
+  - { id: posts-table, from: api-posts, to: table-posts }
+  - { id: posts-links, from: api-posts, to: table-links }
+  - { id: categories-table, from: api-categories, to: table-categories }
+  - { id: web-siblings, from: web-posts, to: web-categories }
+  - { id: api-siblings, from: api-posts, to: api-categories }
+
+steps:
+  - short: Map
+    title: The same two names on every platform
+    body:
+      - >-
+        Posts and categories are two domains in `apps/api` and two features in `apps/web`. Each has
+        its own folder on both sides, and its own schema and contract between them.
+      - >-
+        The database adds a third table, `post_categories`, drawn here as links. It is the only
+        place where the two domains touch.
+    show:
+      - web
+      - api
+      - database
+      - web-posts
+      - web-categories
+      - api-posts
+      - api-categories
+      - table-posts
+      - table-links
+      - table-categories
+
+  - short: Read
+    title: A filtered page is two queries
+    body:
+      - >-
+        `?category=<slug>` in the address becomes the same parameter on `GET /v1/posts`. The
+        service asks for one page of posts and for the total, both with the same filter.
+      - >-
+        The filter asks whether a matching link exists, so a post in three categories still counts
+        once.
+    cycle: 5200
+    show: [web, api, database, web-posts, api-posts, table-posts, table-links]
+    links: [{ id: posts-request }, { id: posts-table }, { id: posts-links }]
+    flows:
+      - { link: posts-request, during: [0, 0.22] }
+      - { link: posts-table, during: [0.24, 0.44] }
+      - { link: posts-links, during: [0.24, 0.44] }
+      - { link: posts-table, during: [0.48, 0.68], tone: return, reverse: true }
+      - { link: posts-request, during: [0.7, 0.92], tone: return, reverse: true }
+    marks:
+      - { on: web-posts, pill: '?category=' }
+      - { on: api-posts, pill: exists(), glow: true, tone: signal, during: [0.2, 0.7] }
+
+  - short: Save
+    title: A post and its links are one write
+    body:
+      - >-
+        Saving a post writes one row to `posts` and one per category to `post_categories`, inside a
+        single transaction.
+      - If either write fails, neither is kept, so no post is left with half its categories.
+    cycle: 4800
+    show: [web, api, database, web-posts, api-posts, table-posts, table-links]
+    links: [{ id: posts-request }, { id: posts-table }, { id: posts-links }]
+    flows:
+      - { link: posts-request, during: [0, 0.22] }
+      - { link: posts-table, during: [0.24, 0.46] }
+      - { link: posts-links, during: [0.46, 0.68], count: 2 }
+      - { link: posts-request, during: [0.72, 0.94], tone: return, reverse: true }
+    marks:
+      - { on: api-posts, pill: transaction, glow: true, tone: signal, during: [0.2, 0.72] }
+      - { on: table-posts, pill: saved, tone: ok, during: [0.68, 1] }
+      - { on: table-links, pill: saved, tone: ok, during: [0.68, 1] }
+
+  - short: Refuse
+    title: The constraint speaks, the field shows it
+    body:
+      - >-
+        Two posts may not share a slug. No query checks first: the insert runs, and Postgres
+        refuses it.
+      - >-
+        The service turns the broken constraint into a `409` with the code `NAME_TAKEN`. The form
+        knows that code and shows the message on the title.
+    cycle: 5200
+    show: [web, api, database, web-posts, api-posts, table-posts]
+    links: [{ id: posts-request }, { id: posts-table }]
+    flows:
+      - { link: posts-request, during: [0, 0.2] }
+      - { link: posts-table, during: [0.22, 0.56], blocked: true }
+      - { link: posts-request, during: [0.6, 0.82], tone: bad, reverse: true }
+    marks:
+      - { on: api-posts, pill: NAME_TAKEN, tone: bad, during: [0.5, 1] }
+      - { on: web-posts, pill: title taken, tone: bad, during: [0.8, 1] }
+
+  - short: Siblings
+    title: Neither side imports its neighbour
+    body:
+      - >-
+        The editor needs the list of categories, and the posts service needs their names. Both
+        shortcuts are refused: a feature never imports a feature, nor a domain a domain.
+      - >-
+        The service reads the relation in `database/schema` instead, and the editor calls the
+        categories contract itself.
+    changes:
+      - ['-', 'feature to feature: `no-cross-feature-imports`']
+      - ['-', 'domain to domain: `api-domains-do-not-import-sibling-domains`']
+    cycle: 4200
+    show: [web, api, web-posts, web-categories, api-posts, api-categories]
+    links: [{ id: web-siblings }, { id: api-siblings }]
+    flows:
+      - { link: web-siblings, during: [0.05, 0.55], tone: accent, blocked: true }
+      - { link: api-siblings, during: [0.4, 0.9], tone: accent, blocked: true }
+
+  - short: Refresh
+    title: A renamed category refreshes the posts
+    body:
+      - >-
+        Every post in the cache carries its categories' names. The categories feature cannot name
+        the posts queries, since it may not import them.
+      - >-
+        So after a change it marks every query stale, and the posts are fetched again the next time
+        their page opens.
+    cycle: 5600
+    show:
+      - web
+      - api
+      - database
+      - web-posts
+      - web-categories
+      - api-posts
+      - api-categories
+      - table-posts
+      - table-categories
+    links:
+      - { id: categories-request }
+      - { id: categories-table }
+      - { id: posts-request }
+      - { id: posts-table }
+    flows:
+      - { link: categories-request, during: [0, 0.16] }
+      - { link: categories-table, during: [0.16, 0.32] }
+      - { link: categories-request, during: [0.34, 0.5], tone: return, reverse: true }
+      - { link: posts-request, during: [0.56, 0.7] }
+      - { link: posts-request, during: [0.82, 0.96], tone: return, reverse: true }
+    marks:
+      - { on: web-categories, pill: renamed, tone: ok, during: [0.48, 1] }
+      - { on: web-posts, pill: stale, tone: signal, during: [0.48, 0.94] }
+      - { on: web-posts, pill: fresh, tone: ok, during: [0.94, 1] }

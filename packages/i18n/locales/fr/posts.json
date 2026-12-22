@@ -1,0 +1,97 @@
+{
+  "title": "Articles",
+  "subtitle": "Lisez les articles publiés et rédigez les vôtres.",
+  "new": "Nouvel article",
+  "manageCategories": "Catégories",
+  "searchPlaceholder": "Rechercher par titre…",
+  "loadError": "Impossible de charger les articles.",
+  "empty": "Aucun article ne correspond à vos filtres.",
+  "none": "Il n'y a pas encore d'article ici.",
+  "scope": {
+    "label": "Articles à afficher",
+    "published": "Publiés",
+    "mine": "Mes articles"
+  },
+  "columns": {
+    "title": "Titre",
+    "categories": "Catégories",
+    "author": "Auteur",
+    "created": "Création"
+  },
+  "status": {
+    "label": "Statut",
+    "draft": "Brouillon",
+    "published": "Publié"
+  },
+  "filters": {
+    "category": "Catégorie"
+  },
+  "view": {
+    "back": "Tous les articles",
+    "byline": "Par {name} · {date}",
+    "noBody": "Cet article n'a pas encore de texte.",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "loadError": "Impossible de charger cet article."
+  },
+  "remove": {
+    "title": "Supprimer « {title} » ?",
+    "body": "L'article sera définitivement supprimé et ses liens ne fonctionneront plus.",
+    "confirm": "Supprimer l'article",
+    "success": "Article supprimé."
+  },
+  "form": {
+    "newTitle": "Nouvel article",
+    "editTitle": "Modifier l'article",
+    "subtitle": "Vous seul voyez vos brouillons tant que vous ne les publiez pas.",
+    "notAllowed": "Seul l'auteur ou un administrateur peut modifier cet article.",
+    "title": "Titre",
+    "body": "Texte",
+    "categories": "Catégories",
+    "categoriesHint": "{max} au maximum.",
+    "noCategories": "Il n'y a pas encore de catégorie. Un administrateur peut en ajouter.",
+    "categoriesError": "Impossible de charger les catégories.",
+    "submit": "Enregistrer",
+    "submitting": "Enregistrement…",
+    "created": "Article créé.",
+    "updated": "Article mis à jour.",
+    "titleMin": "Saisissez un titre.",
+    "titleMax": "Utilisez {max} caractères au maximum.",
+    "titleLetters": "Utilisez au moins une lettre ou un chiffre.",
+    "bodyMax": "Utilisez {max} caractères au maximum."
+  },
+  "categories": {
+    "title": "Catégories",
+    "subtitle": "Les thèmes dans lesquels les auteurs classent leurs articles.",
+    "new": "Nouvelle catégorie",
+    "searchPlaceholder": "Rechercher par nom…",
+    "loadError": "Impossible de charger les catégories.",
+    "empty": "Aucune catégorie à afficher.",
+    "columns": {
+      "name": "Nom",
+      "created": "Création",
+      "actions": "Actions"
+    },
+    "actionsFor": "Actions pour {name}",
+    "rename": "Renommer",
+    "remove": "Supprimer",
+    "form": {
+      "newTitle": "Nouvelle catégorie",
+      "renameTitle": "Renommer « {name} »",
+      "name": "Nom",
+      "create": "Créer la catégorie",
+      "save": "Enregistrer",
+      "created": "Catégorie créée.",
+      "renamed": "Catégorie renommée.",
+      "nameMin": "Saisissez un nom.",
+      "nameMax": "Utilisez {max} caractères au maximum.",
+      "nameLetters": "Utilisez au moins une lettre ou un chiffre."
+    },
+    "removal": {
+      "title": "Supprimer « {name} » ?",
+      "body": "Ses articles sont conservés, sans cette catégorie.",
+      "confirm": "Supprimer la catégorie",
+      "success": "Catégorie supprimée."
+    }
+  }
+}

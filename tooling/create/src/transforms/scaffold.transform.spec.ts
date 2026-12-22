@@ -1,10 +1,17 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ProjectOptions } from '../project/project.types.js';
 import { fetchTemplate } from '../template/template.utils.js';
+import {
+  ERROR_CATALOGS,
+  EXAMPLE_ERROR_CODES,
+  EXAMPLE_MIGRATION,
+  EXAMPLE_PATHS,
+  EXAMPLE_REPORT_LINE,
+} from './example.constants.js';
 import { scaffold } from './scaffold.transform.js';
 import { TEMPLATE_ONLY_PATHS } from './template-only.constants.js';
 import { exists, listFiles } from './tree.utils.js';
@@ -17,7 +24,14 @@ async function scaffolded(project: Partial<ProjectOptions>) {
   const root = await mkdtemp(join(tmpdir(), 'create-scaffold-'));
   roots.push(root);
   await fetchTemplate(TEMPLATE, root, TEMPLATE);
-  const options = { name: 'acme-app', scope: '@acme', apps: ALL_APPS, desktop: true, ...project };
+  const options = {
+    name: 'acme-app',
+    scope: '@acme',
+    apps: ALL_APPS,
+    desktop: true,
+    example: false,
+    ...project,
+  };
   const report = await scaffold(root, options);
   const read = (path: string) => readFile(join(root, path), 'utf8');
   const json = async (path: string): Promise<unknown> => JSON.parse(await read(path));
@@ -31,7 +45,7 @@ afterEach(async () => {
 
 describe('scaffold', () => {
   it('keeping everything only renames and drops template-only files', async () => {
-    const { root, report, read, json } = await scaffolded({});
+    const { root, report, read, json } = await scaffolded({ example: true });
     const files = await listFiles(root);
     const texts = await Promise.all(files.map((file) => read(file).catch(() => '')));
 
@@ -44,6 +58,10 @@ describe('scaffold', () => {
       ]),
     );
     expect(report.edited).toEqual([]);
+    expect(report.removed).not.toContain(EXAMPLE_REPORT_LINE);
+    for (const path of EXAMPLE_PATHS) {
+      expect(await exists(root, path)).toBe(true);
+    }
     for (const path of TEMPLATE_ONLY_PATHS) {
       expect(await exists(root, path)).toBe(false);
     }
@@ -61,6 +79,48 @@ describe('scaffold', () => {
     ]) {
       expect(await read(config)).not.toMatch(/apps\/docs|"docs"|Build docs|~\//);
     }
+  });
+
+  it('leaves no trace of the example unless it is asked for', async () => {
+    const { root, report, read } = await scaffolded({});
+    const code = (await listFiles(root)).filter((file) =>
+      /^(?:apps\/(?:api|web)|packages\/(?:schemas|contracts|i18n))\/.*\.(?:tsx?|json|sql)$/.test(
+        file,
+      ),
+    );
+    const traces = await Promise.all(
+      code.map(async (file) =>
+        /post_?categor|postRelations|AppPosts|to="\/posts|features\/(?:posts|categories)|posts\.json|\bt\('posts'\)|"posts":|postsContract|categoriesContract|(?:Posts|Categories)Module|slug|['"/](?:post|category)\.\w+\.js|NAME_TAKEN|CATEGORY_NOT_FOUND/i.test(
+          await read(file),
+        )
+          ? [file]
+          : [],
+      ),
+    );
+
+    expect(traces.flat()).toEqual([]);
+    expect(report.removed).toContain(EXAMPLE_REPORT_LINE);
+    expect(await read('apps/api/src/database/relations.ts')).toContain(
+      'export const relations = { ...defineRelations(schema), ...authRelations };\n',
+    );
+    const readme = await read('apps/api/README.md');
+    expect(readme).not.toMatch(/## Posts|posts\/|categories/);
+    expect(readme).toMatch(/## Users\n[\s\S]*\n\n## Profile images\n/);
+    expect(await read('apps/web/README.md')).not.toMatch(/posts|categories/i);
+    expect(await read('packages/i18n/README.md')).not.toContain('posts');
+    for (const catalog of ERROR_CATALOGS) {
+      const text = await read(catalog);
+      expect(text).toContain('CANNOT_MODIFY_SELF');
+      expect(EXAMPLE_ERROR_CODES.filter((errorCode) => text.includes(errorCode))).toEqual([]);
+    }
+  });
+
+  // A later migration's snapshot would hold the example's tables and point back at a migration
+  // that is gone. See "The posts example" in this package's README.
+  it('finds the example migration last, so removing it breaks no later one', async () => {
+    const migrations = await readdir(join(TEMPLATE, 'apps/api/drizzle'));
+
+    expect(migrations.toSorted().at(-1)).toBe(basename(EXAMPLE_MIGRATION));
   });
 
   it('cuts what only the template repo needs from the agent guide and README', async () => {
@@ -92,6 +152,7 @@ describe('scaffold', () => {
   it('drops every app but the showcase along with its config', async () => {
     const { root, report, read, json } = await scaffolded({ apps: ['showcase'] });
 
+    expect(await exists(root, 'packages/schemas/src/post.schema.ts')).toBe(false);
     for (const path of ['apps/api', 'apps/web', 'apps/mobile', 'infra', 'compose.yaml']) {
       expect(await exists(root, path)).toBe(false);
     }

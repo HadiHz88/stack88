@@ -63,6 +63,7 @@ src/
     _app/index.tsx      `/` — prefetches `meQueryOptions`; `ProfileGreeting`, `ProfileCard`, `SignOutButton`
     _app/settings.tsx   `/settings` — profile photo and name, password, two-step verification, passkeys, sessions
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
+    _app/posts/         `/posts` — list, reader, editor and the admins' categories (see Posts)
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
     _auth/sign-in.tsx             `/sign-in` — the first method on, then the others (`SignInMethods`)
     _auth/sign-in_.code.tsx       `/sign-in/code` — sign in with a code sent by email
@@ -159,6 +160,33 @@ React Compiler only compiles `src/` (the `sources` filter in `vite.config.ts`): 
 resolve outside `node_modules`, and TanStack Table's rows keep one identity while their state
 changes, so compiled package code would render stale selection.
 
+## Posts
+
+`features/posts` and `features/categories` are the worked example on this side: a list, a reader, an
+editor and a small admin screen over the API's posts and categories.
+
+| Page                | Shows                                                                        |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `/posts`            | published posts, or your own with drafts (`?scope=mine`), by category, title |
+| `/posts/view/$slug` | one post, with edit and delete for its author and admins                     |
+| `/posts/new`        | the editor, empty                                                            |
+| `/posts/edit/$slug` | the editor, filled in                                                        |
+| `/posts/categories` | the categories, for admins: create, rename, delete                           |
+
+- **Slugs behind a segment:** a title makes the slug, so a post called "New" at `/posts/$slug` would
+  be hidden by `/posts/new`. `view/` and `edit/` keep the two apart.
+- **One table, two endpoints:** `postsQueryOptions` picks `GET /v1/posts` or `/v1/posts/mine` from
+  `scope` in the URL. Everything else about the table is the same (see Tables).
+- **Two features, one relation:** the editor and the filter need categories, and a feature never
+  imports another. `features/posts` calls the shared contract itself, and a change to a category
+  invalidates every query, since posts carry their categories' names.
+- **The picker lists 100 categories,** the API's largest page, plus the ones already on the post. A
+  searchable picker is the upgrade path.
+- **Errors on their field:** a taken title comes back as `NAME_TAKEN` and is set on the title input;
+  any other failure shows above the footer.
+- **Permissions twice:** `canEditPost` only hides the buttons. The API decides, and answers 404 for
+  someone else's draft, admins included.
+
 ## Dev routes
 
 Routes under `_dev/` exist only while `vite dev` runs: `_dev.tsx` throws `notFound()` in
@@ -215,8 +243,8 @@ view-model hook owns its open state, and unbanning or signing out one device doe
 
 ## Internationalization
 
-`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`,
-`auth` and `users` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
+`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`
+plus a namespace per domain, in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
 `useSyncExternalStore` so React Compiler never caches stale values); `lib/api-client.ts` and

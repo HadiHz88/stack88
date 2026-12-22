@@ -17,6 +17,7 @@ describe('parseCommand', () => {
         scope: undefined,
         apps: undefined,
         desktop: undefined,
+        example: undefined,
         env: undefined,
         install: undefined,
         git: undefined,
@@ -32,6 +33,7 @@ describe('parseCommand', () => {
     const argv = ['acme', '--name', 'acme-app', '--scope', '@acme', '--apps', 'web,api'];
     const flags = [
       '--no-desktop',
+      '--example',
       '--env',
       '--install',
       '--git',
@@ -49,6 +51,7 @@ describe('parseCommand', () => {
         scope: '@acme',
         apps: ['api', 'web'],
         desktop: false,
+        example: true,
         env: true,
         install: true,
         git: true,

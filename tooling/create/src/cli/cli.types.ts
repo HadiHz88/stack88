@@ -6,6 +6,7 @@ export type CreateArgs = {
   readonly scope: string | undefined;
   readonly apps: readonly AppName[] | undefined;
   readonly desktop: boolean | undefined;
+  readonly example: boolean | undefined;
   readonly env: boolean | undefined;
   readonly install: boolean | undefined;
   readonly git: boolean | undefined;

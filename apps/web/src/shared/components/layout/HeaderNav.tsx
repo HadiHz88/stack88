@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@stack88/ui';
-import { GearSixIcon, HouseIcon, PaletteIcon, ShieldCheckIcon } from '@stack88/ui/icons';
+import {
+  ArticleIcon,
+  GearSixIcon,
+  HouseIcon,
+  PaletteIcon,
+  ShieldCheckIcon,
+} from '@stack88/ui/icons';
 
 import { env } from '$/lib/env';
 import { HeaderNavLink } from '$/shared/components/layout/HeaderNavLink';
@@ -16,6 +22,7 @@ export function HeaderNav({ isAdmin }: Props) {
   return (
     <nav aria-label={t('mainNavigation')} className="flex min-w-0 items-center gap-1">
       <HeaderNavLink exact icon={<HouseIcon aria-hidden="true" />} label={t('home')} to="/" />
+      <HeaderNavLink icon={<ArticleIcon aria-hidden="true" />} label={t('posts')} to="/posts" />
       <HeaderNavLink
         icon={<GearSixIcon aria-hidden="true" />}
         label={t('settings')}

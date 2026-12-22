@@ -76,6 +76,9 @@ commit:
 pnpm create @stack88 my-app
 ```
 
+The posts example (posts and categories, in the API and the web app), a finished feature that shows
+the conventions at work, stays out unless you say yes to it or pass `--example`.
+
 Every question has a flag (`pnpm create @stack88 --help`); `--dry-run` shows the result without
 writing anything. Made the repository with GitHub's "Use this template" instead? Run
 `pnpm dlx @stack88/create --here` inside the clone.

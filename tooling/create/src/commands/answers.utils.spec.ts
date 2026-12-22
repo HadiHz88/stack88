@@ -53,4 +53,13 @@ describe('collectProject', () => {
       /Invalid name "My App"/,
     );
   });
+
+  it.each([
+    [['acme'], false],
+    [['acme', '--example'], true],
+    [['acme', '--example', '--apps', 'web'], false],
+  ])('decides on the example for %j', async (argv, example) => {
+    const project = await collectProject(argsOf(argv), false, '/work/acme');
+    expect(project.example).toBe(example);
+  });
 });

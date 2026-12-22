@@ -1,0 +1,43 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { Text } from '@stack88/ui';
+
+import { PostEditor } from '$/features/posts/components/PostEditor';
+import {
+  postCategoriesQueryOptions,
+  postQueryOptions,
+} from '$/features/posts/queries/posts.queries';
+import { i18n } from '$/lib/i18n/i18n';
+import { prefetchQueryQuietly } from '$/lib/query-client.utils';
+import { pageTitle } from '$/lib/router.utils';
+
+export const Route = createFileRoute('/_app/posts/edit/$slug')({
+  head: () => pageTitle(i18n.t('form.editTitle', { ns: 'posts' })),
+  loader: ({ context, params }) =>
+    Promise.all([
+      prefetchQueryQuietly(context.queryClient, postQueryOptions(params.slug)),
+      prefetchQueryQuietly(context.queryClient, postCategoriesQueryOptions),
+    ]),
+  component: EditPostPage,
+});
+
+function EditPostPage() {
+  const { t } = useTranslation('posts');
+  const { slug } = Route.useParams();
+  const { session } = Route.useRouteContext();
+
+  return (
+    <div className="max-w-3xl space-y-8">
+      <header className="space-y-2">
+        <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
+          {t('form.editTitle')}
+        </Text>
+        <Text tone="muted" variant="body">
+          {t('form.subtitle')}
+        </Text>
+      </header>
+      <PostEditor key={slug} slug={slug} viewer={session.user} />
+    </div>
+  );
+}

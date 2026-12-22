@@ -1,4 +1,4 @@
-import { Button, Card, FormField, Input, PasswordField } from '@stack88/ui';
+import { Button, Card, FormField, Input, PasswordField, TextareaField } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 
@@ -20,6 +20,7 @@ export function FormSpecimen() {
             label="New password"
             revealLabel="Show password"
           />
+          <TextareaField label="Bio" placeholder="A line or two about you" rows={3} />
           <Button type="submit">Save changes</Button>
         </div>
       </Card>

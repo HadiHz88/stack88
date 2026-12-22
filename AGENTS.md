@@ -62,12 +62,15 @@ components; `commands/` one file per command. When a convention in this guide ch
 matching template in the same commit — `pnpm test:gate` fails until they agree.
 
 **`tooling/create/src`** — `transforms/` one file per step of the scaffold (template-only files,
-dropped apps, desktop shell, rename), each naming the exact files and snippets it edits; `setup/`
-the optional `.env`, install and git steps; `template/` fetching. When a root config gains a line
-that names an app, teach `transforms/apps.transform.ts` to remove it; `scaffold.transform.spec.ts`
-runs the transforms on this checkout and fails when a snippet they cut is gone. Text in this guide
-or the root README about `apps/docs` or `tooling/create` needs a cut in
-`transforms/template-only.constants.ts`, or the same spec fails.
+posts example, dropped apps, desktop shell, rename), each naming the exact files and snippets it
+edits; `setup/` the optional `.env`, install and git steps; `template/` fetching. When a root config
+gains a line that names an app, teach `transforms/apps.transform.ts` to remove it;
+`scaffold.transform.spec.ts` runs the transforms on this checkout and fails when a snippet they cut
+is gone. The posts example (posts and categories, in `apps/api` and `apps/web`) is left out of new
+projects unless `--example` keeps it: list every file and shared line it adds in
+`transforms/example.constants.ts`, and keep its migration the newest. Text in this guide or the root
+README about `apps/docs` or `tooling/create` needs a cut in `transforms/template-only.constants.ts`,
+or the same spec fails.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 
