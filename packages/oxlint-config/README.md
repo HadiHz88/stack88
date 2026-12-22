@@ -17,6 +17,11 @@ exports to be named `to<Target>`. The environment presets extend it:
 - `react-native.json` — `react`, `react-perf`, `node/no-process-env`,
   `import/no-relative-parent-imports`, and role-based filename casing; used by `apps/mobile`.
 
+A fifth rule, `arch/endpoint-owns-route`, is turned on by `apps/api/.oxlintrc.json` alone. In a class
+with an `@Endpoint` handler, it rejects a path on `@Controller()`, and it rejects `@Get`, `@Post`,
+`@Put`, `@Patch`, `@Delete`, `@HttpCode` and `@Version` on the same handler. A plain Nest route
+beside them is allowed: a file stream has no contract, so it spells out its full path.
+
 A workspace extends one with a relative path, because oxlint resolves `extends` as a file path, not
 as a package specifier:
 

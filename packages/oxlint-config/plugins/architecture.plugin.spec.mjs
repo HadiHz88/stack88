@@ -156,3 +156,59 @@ tester.run('no-inline-defs-in-role-files', plugin.rules['no-inline-defs-in-role-
     },
   ],
 });
+
+const CONTROLLER_FILE = 'apps/api/src/api/users/users.controller.ts';
+
+tester.run('endpoint-owns-route', plugin.rules['endpoint-owns-route'], {
+  valid: [
+    {
+      code: '@Controller()\nclass Users { @Endpoint(usersContract.me, docs) @AllowAnonymous() me() {} }',
+      filename: CONTROLLER_FILE,
+    },
+    {
+      // A file stream has no contract, so it stays a plain Nest route with its full path.
+      code: "@Controller()\nclass Images { @Endpoint(usersContract.updateImage, docs) update() {} @Get('users/:userId/image/:fileName') image() {} }",
+      filename: CONTROLLER_FILE,
+    },
+    {
+      code: "@Controller({ host: 'admin.example.com' })\nclass Users { @Endpoint(usersContract.me, docs) me() {} }",
+      filename: CONTROLLER_FILE,
+    },
+    {
+      code: "@Controller({ path: 'health', version: VERSION_NEUTRAL })\nclass Health { @Get('live') @HttpCode(200) live() {} }",
+      filename: 'apps/api/src/api/health/health.controller.ts',
+    },
+  ],
+  invalid: [
+    {
+      code: "@Controller('users')\nclass Users { @Endpoint(usersContract.me, docs) me() {} }",
+      filename: CONTROLLER_FILE,
+      errors: [{ messageId: 'controllerPath' }],
+    },
+    {
+      code: "@Controller(['users', 'people'])\nclass Users { @Endpoint(usersContract.me, docs) me() {} }",
+      filename: CONTROLLER_FILE,
+      errors: [{ messageId: 'controllerPath' }],
+    },
+    {
+      code: "@Controller({ path: 'users' })\nclass Users { @Endpoint(usersContract.me, docs) me() {} }",
+      filename: CONTROLLER_FILE,
+      errors: [{ messageId: 'controllerPath' }],
+    },
+    {
+      code: '@Controller()\nclass Users { @HttpCode(200) @Endpoint(usersContract.ban, docs) ban() {} }',
+      filename: CONTROLLER_FILE,
+      errors: [{ messageId: 'duplicateRoute', data: { name: 'HttpCode' } }],
+    },
+    {
+      code: "@Controller()\nclass Users { @Endpoint(usersContract.me, docs) @Version('2') me() {} }",
+      filename: CONTROLLER_FILE,
+      errors: [{ messageId: 'duplicateRoute', data: { name: 'Version' } }],
+    },
+    ...['Get', 'Post', 'Put', 'Patch', 'Delete'].map((name) => ({
+      code: `@Controller()\nclass Users { @Endpoint(usersContract.me, docs) @${name}('me') me() {} }`,
+      filename: CONTROLLER_FILE,
+      errors: [{ messageId: 'duplicateRoute', data: { name } }],
+    })),
+  ],
+});
