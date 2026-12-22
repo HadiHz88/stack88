@@ -6,7 +6,7 @@ import { qrCodeMatrix } from './qr-code.utils';
 
 describe('qrCodeMatrix', () => {
   it('draws one square per dark module inside a quiet zone', () => {
-    const { path, size } = qrCodeMatrix('otpauth://totp/stack88:ada?secret=JBSWY3DPEHPK3PXP');
+    const { path, size } = qrCodeMatrix('otpauth://totp/Acme:ada?secret=JBSWY3DPEHPK3PXP');
 
     // Version 3 (29 modules) fits this URI at the default error correction level.
     expect(size).toBe(29 + AUTH_QR_QUIET_ZONE * 2);
