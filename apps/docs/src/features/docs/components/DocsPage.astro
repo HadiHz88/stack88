@@ -35,7 +35,7 @@ const lesson = page.lesson && (await getLesson(page.lesson));
     <header class="max-w-prose">
       <p class="text-sm font-medium text-accent">{page.section}</p>
       <h1
-        class="mt-2 w-fit font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl"
+        class="mt-2 w-fit font-display text-[clamp(2rem,10vw,3rem)]/[1.05] font-bold tracking-tighter text-balance wrap-anywhere hyphens-auto sm:text-5xl"
         data-page-title
       >
         {page.title}

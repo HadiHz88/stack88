@@ -57,20 +57,18 @@ const control = [
 
   <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface shadow-ledge-sm">
     <figure class="iso-stage relative">
-      <div class="overflow-x-auto">
-        <svg
-          aria-label={lesson.caption}
-          class="block w-full min-w-120"
-          data-lesson-stage
-          role="img"
-          viewBox={formatViewBox(firstCamera)}
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs set:html={isoDefs()} />
-          <g set:html={isoGrid(lessonViewBox(lesson))} />
-          <g data-lesson-scene set:html={firstFrame} />
-        </svg>
-      </div>
+      <svg
+        aria-label={lesson.caption}
+        class="block w-full"
+        data-lesson-stage
+        role="img"
+        viewBox={formatViewBox(firstCamera)}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs set:html={isoDefs()} />
+        <g set:html={isoGrid(lessonViewBox(lesson))} />
+        <g data-lesson-scene set:html={firstFrame} />
+      </svg>
       <div class="absolute end-2.5 top-2.5 flex gap-1.5" data-lesson-control>
         <button
           aria-label={t['docs:lesson.pause']()}

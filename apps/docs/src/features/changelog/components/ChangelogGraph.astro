@@ -146,7 +146,7 @@ const focusRules = CHANGELOG_LANES.map(
                   )}
                   {change.pr && (
                     <a
-                      class="ms-2 font-mono text-sm text-muted hover:text-accent"
+                      class="ms-2 inline-block font-mono text-sm text-muted hover:text-accent"
                       href={change.pr.url}
                     >
                       {change.pr.label}
@@ -154,7 +154,7 @@ const focusRules = CHANGELOG_LANES.map(
                   )}
                   {change.commit && (
                     <a
-                      class="ms-2 font-mono text-sm text-muted hover:text-accent"
+                      class="ms-2 inline-block font-mono text-sm text-muted hover:text-accent"
                       href={change.commit.url}
                     >
                       {change.commit.label}
