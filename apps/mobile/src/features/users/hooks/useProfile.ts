@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { ApiError } from '@stack88/contracts/client';
 import type { User } from '@stack88/schemas';
 
 import { getMe } from '@/features/users/api/users.api';
@@ -21,7 +22,9 @@ export function useProfile(fallbackErrorMessage: string) {
         if (controller.signal.aborted) {
           return;
         }
-        setError(reason instanceof Error ? reason.message : fallbackErrorMessage);
+        setError(
+          reason instanceof ApiError && reason.sentByApi ? reason.message : fallbackErrorMessage,
+        );
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false);

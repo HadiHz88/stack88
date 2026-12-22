@@ -87,6 +87,7 @@ describe('CategoriesCard', () => {
           error: 'Conflict',
           errorCode: 'NAME_TAKEN',
           message: 'This name is already taken.',
+          sentByApi: true,
         }),
       );
     renderCard();

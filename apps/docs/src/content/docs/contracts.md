@@ -74,6 +74,10 @@ A failed call throws `ApiError`, which carries the API's error envelope. Branch 
 which is stable, and show `message`: the API writes it in the language the client sent in
 `Accept-Language`. Never match on the message text.
 
+When the API could not be reached, or answered with something that is not its envelope, the
+message is the client's own English and `sentByApi` is false. Show your own translated copy then,
+as `apiErrorMessage(error, fallback)` does in the web app.
+
 ## Add an endpoint
 
 `pnpm kit generate api-domain` writes the schema, the contract and the Nest module together. See
