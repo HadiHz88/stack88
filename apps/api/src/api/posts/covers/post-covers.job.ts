@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { OnOneInstance } from '@nestjs/locks';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 import { IMAGE_UNUSED_AFTER_MS } from '../../../core/storage/image-uploads.constants.js';
@@ -16,6 +17,7 @@ export class PostCoversJob {
     timeZone: 'UTC',
     waitForCompletion: true,
   })
+  @OnOneInstance({ key: DELETE_UNUSED_POST_COVERS_JOB })
   async deleteUnused(): Promise<void> {
     const uploadedBefore = new Date(Date.now() - IMAGE_UNUSED_AFTER_MS);
     const count = await this.covers.deleteUnused(uploadedBefore);
