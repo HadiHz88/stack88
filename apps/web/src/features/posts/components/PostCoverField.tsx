@@ -21,13 +21,15 @@ export function PostCoverField({ form }: Props) {
     <fieldset className="flex min-w-0 flex-col gap-3">
       <legend className="mb-1.5 text-sm font-medium text-ink">{t('form.cover.label')}</legend>
       {vm.cover === null && !vm.isUploading ? null : (
-        <PostCoverImage alt={t('form.cover.label')} url={vm.cover?.url}>
-          {vm.isUploading ? (
-            <div className="absolute inset-0 grid place-items-center bg-surface/70 text-ink">
-              <Spinner size="lg" />
-            </div>
-          ) : null}
-        </PostCoverImage>
+        <div className="max-w-md">
+          <PostCoverImage alt={t('form.cover.label')} url={vm.cover?.url}>
+            {vm.isUploading ? (
+              <div className="absolute inset-0 grid place-items-center bg-surface/70 text-ink">
+                <Spinner size="lg" />
+              </div>
+            ) : null}
+          </PostCoverImage>
+        </div>
       )}
       <input
         accept={IMAGE_ACCEPT}
