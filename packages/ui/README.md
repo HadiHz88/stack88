@@ -30,6 +30,8 @@ Then import primitives from `@stack88/ui`:
 import {
   Avatar,
   Badge,
+  BreadcrumbItem,
+  Breadcrumbs,
   Button,
   Callout,
   Card,
@@ -38,6 +40,7 @@ import {
   ComboboxField,
   ConfirmDialog,
   Dialog,
+  FilterCombobox,
   FilterMenu,
   FormField,
   LabelledSeparator,
@@ -115,7 +118,12 @@ keeps what was typed in it, and `activateOnFocus` on the list opens a tab as the
 it: use it when a panel shows at once, not when it has to load. A long list scrolls sideways on a
 narrow screen. Links between pages belong in a `NavBar`, never in tabs.
 
-Both, and `SegmentedControl`, share `SlidingIndicator`, which is internal to the package. It slides
+`Breadcrumbs` is a `nav` around an ordered list, one `BreadcrumbItem` per page. Links inside take
+`breadcrumbLinkVariants()`; the last item is `current`, which is text, not a link. The trail stays on
+one line: when it does not fit, the pages share the width evenly, so short names stay whole and long
+ones are cut.
+
+`NavBar`, `Tabs` and `SegmentedControl` share `SlidingIndicator`, which is internal to the package. It slides
 when another item becomes active and moves at once when the same item moves: a resize, a late font,
 another language or a flipped direction. With no active item it hides.
 
@@ -171,7 +179,8 @@ line up with the card's own padding.
 
 The pieces around a table are here too, each driven only by props: `TableSortButton` (a header
 button showing `asc`, `desc` or `false`), `Checkbox` (with `indeterminate`), `SearchInput`,
-`FilterMenu` (one-of-many choice with an "all" option, showing the active value on its trigger) and
+`FilterMenu` (one-of-many choice with an "all" option, showing the active value on its trigger),
+`FilterCombobox` (the same with a search box, for a list too long to read or kept on a server) and
 `Pagination` (a summary, previous and next, and a slot for extra controls). None of them hold table
 state: `@stack88/table` wires them to TanStack Table and the URL.
 

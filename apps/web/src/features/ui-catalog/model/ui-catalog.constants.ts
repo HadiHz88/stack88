@@ -153,3 +153,18 @@ export const SHARE_ACCESS_OPTIONS = [
 ] as const;
 
 export const NAVIGATION_PAGES = ['Overview', 'Members', 'Billing', 'Audit log'] as const;
+
+export const NAVIGATION_TRAIL = [
+  'Home',
+  'Projects',
+  'A project whose name is long enough to give way before its neighbours do',
+] as const;
+
+export const TOPIC_OPTIONS = [
+  { value: 'accessibility', label: 'Accessibility' },
+  { value: 'backend', label: 'Backend' },
+  { value: 'design', label: 'Design' },
+  { value: 'frontend', label: 'Frontend' },
+  { value: 'security', label: 'Security' },
+  { value: 'testing', label: 'Testing' },
+] as const;

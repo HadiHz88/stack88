@@ -22,6 +22,7 @@ import {
   TrashIcon,
 } from '@stack88/ui/icons';
 
+import { FilterSpecimen } from '$/features/ui-catalog/components/FilterSpecimen';
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 
 export function MenuSpecimen() {
@@ -67,6 +68,9 @@ export function MenuSpecimen() {
             </MenuItem>
           </MenuContent>
         </Menu>
+      </SpecimenRow>
+      <SpecimenRow label="filters">
+        <FilterSpecimen />
       </SpecimenRow>
     </Card>
   );

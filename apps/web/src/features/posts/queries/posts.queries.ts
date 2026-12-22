@@ -3,7 +3,6 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import {
   getPost,
   listMyPosts,
-  listPostCategories,
   listPosts,
   searchPostCategories,
 } from '$/features/posts/api/posts.api';
@@ -30,11 +29,6 @@ export function postQueryOptions(slug: string) {
     queryFn: ({ signal }) => getPost(slug, signal),
   });
 }
-
-export const postCategoriesQueryOptions = queryOptions({
-  queryKey: POSTS_QUERY_KEYS.CATEGORIES,
-  queryFn: ({ signal }) => listPostCategories(signal),
-});
 
 export function categorySearchQueryOptions(search: string) {
   return queryOptions({

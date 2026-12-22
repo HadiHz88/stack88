@@ -71,6 +71,41 @@ describe('PostArticle', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 
+  it('lets the author unpublish with one switch, sending nothing but the status', async () => {
+    const user = userEvent.setup();
+    renderArticle({ id: 'author-1', role: 'user' });
+
+    const published = await screen.findByRole('switch', { name: 'Published' });
+    expect(published).toBeChecked();
+
+    callEndpointMock.mockResolvedValue({ ...POST, status: 'draft' });
+    await user.click(published);
+
+    await vi.waitFor(() => expect(published).not.toBeChecked());
+    expect(callEndpointMock).toHaveBeenCalledWith(expect.objectContaining({ method: 'PATCH' }), {
+      params: { id: POST.id },
+      body: { status: 'draft' },
+    });
+  });
+
+  it('puts the switch back when the change is refused', async () => {
+    const user = userEvent.setup();
+    renderArticle({ id: 'author-1', role: 'user' });
+    const published = await screen.findByRole('switch', { name: 'Published' });
+
+    callEndpointMock.mockRejectedValue(new Error('Offline'));
+    await user.click(published);
+
+    await vi.waitFor(() => expect(published).toBeChecked());
+  });
+
+  it('keeps the switch from an admin, who would lose sight of someone else’s draft', async () => {
+    renderArticle({ id: 'admin-1', role: 'admin' });
+
+    expect(await screen.findByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
   it('deletes the post only after its author confirms, then leaves the page', async () => {
     const user = userEvent.setup();
     renderArticle({ id: 'author-1', role: 'user' });

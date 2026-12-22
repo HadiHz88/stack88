@@ -5,6 +5,7 @@ import {
   type Post,
   type PostSummary,
 } from '@stack88/schemas';
+import type { ComboboxOption } from '@stack88/ui';
 
 import { postsSortSchema } from '$/features/posts/model/posts.schema';
 import type {
@@ -24,9 +25,13 @@ export function postsListQuery(search: PostsSearch): PostsListQuery {
   };
 }
 
+export function isPostAuthor(post: Pick<PostSummary, 'author'>, viewer: PostViewer): boolean {
+  return post.author.id === viewer.id;
+}
+
 // Only hides the actions: the API checks every write again.
 export function canEditPost(post: Pick<PostSummary, 'author'>, viewer: PostViewer): boolean {
-  return post.author.id === viewer.id || viewer.role === ADMIN_ROLE;
+  return isPostAuthor(post, viewer) || viewer.role === ADMIN_ROLE;
 }
 
 export function toPostFormValues(post: Post | null): PostFormValues {
@@ -36,6 +41,13 @@ export function toPostFormValues(post: Post | null): PostFormValues {
     status: post?.status ?? POST_DRAFT,
     categories: post?.categories.map(({ id, name }) => ({ id, name })) ?? [],
   };
+}
+
+export function toCategoryFilterOption({
+  slug,
+  name,
+}: PostSummary['categories'][number]): ComboboxOption {
+  return { value: slug, label: name };
 }
 
 // The form keeps names for the chips; the API takes ids.
