@@ -1,9 +1,10 @@
-import { USER_IMAGE_FILE_NAME_PATTERN, USER_IMAGE_KEY_PREFIX } from './user-images.constants.js';
-import { userImageParamsSchema } from './user-images.schema.js';
+import { IMAGE_FILE_NAME_PATTERN } from '../../../core/storage/image-uploads.constants.js';
+import { imageKey, parseImageKey } from '../../../core/storage/image-uploads.utils.js';
+import { USER_IMAGE_FOLDER } from './user-images.constants.js';
 import type { UserImageParams } from './user-images.types.js';
 
 export function userImageKey(userId: string, fileName: string): string {
-  return `${USER_IMAGE_KEY_PREFIX}/${userId}/${fileName}`;
+  return imageKey(USER_IMAGE_FOLDER, { ownerId: userId, fileName });
 }
 
 function userImagePath(userId: string, fileName: string): string {
@@ -22,27 +23,11 @@ export function isUserImageUrl(
   return image?.endsWith(userImagePath(userId, fileName)) ?? false;
 }
 
-// Null for a key this API did not pick.
-export function parseUserImageKey(key: string): UserImageParams | null {
-  const [prefix, userId, fileName, ...rest] = key.split('/');
-  const params = userImageParamsSchema.safeParse({ userId, fileName });
-
-  return prefix === USER_IMAGE_KEY_PREFIX && rest.length === 0 && params.success
-    ? params.data
-    : null;
-}
-
 // The file name when `key` is an image key in this user's folder; null for anyone else's.
 export function userImageFileName(userId: string, key: string): string | null {
-  const prefix = userImageKey(userId, '');
+  const image = parseImageKey(USER_IMAGE_FOLDER, key);
 
-  if (!key.startsWith(prefix)) {
-    return null;
-  }
-
-  const fileName = key.slice(prefix.length);
-
-  return USER_IMAGE_FILE_NAME_PATTERN.test(fileName) ? fileName : null;
+  return image?.ownerId === userId ? image.fileName : null;
 }
 
 // The storage key behind an image URL this API issued; null for any other image, such as an
@@ -60,5 +45,5 @@ export function storedUserImageKey(
 
   const fileName = image.slice(prefix.length);
 
-  return USER_IMAGE_FILE_NAME_PATTERN.test(fileName) ? userImageKey(userId, fileName) : null;
+  return IMAGE_FILE_NAME_PATTERN.test(fileName) ? userImageKey(userId, fileName) : null;
 }

@@ -27,17 +27,17 @@ import { Throttle } from '@nestjs/throttler';
 
 import { usersContract } from '@stack88/contracts';
 import {
-  USER_IMAGE_CONTENT_TYPES,
+  IMAGE_CONTENT_TYPES,
+  type ImageUpload,
+  type ImageUploadRequest,
   type User,
   type UserImageUpdate,
-  type UserImageUpload,
-  type UserImageUploadRequest,
 } from '@stack88/schemas';
 
 import { AllowAnonymous, Session } from '../../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../../core/auth/auth.types.js';
+import { IMAGE_THROTTLE } from '../../../core/storage/image-uploads.constants.js';
 import { toUser } from '../users.mapper.js';
-import { USER_IMAGE_THROTTLE } from './user-images.constants.js';
 import { userImageParamsSchema } from './user-images.schema.js';
 import { UserImagesService } from './user-images.service.js';
 import type { UserImageParams } from './user-images.types.js';
@@ -58,8 +58,8 @@ export class UserImagesController {
   @ApiBadRequestResponse({ description: 'Not a PNG, JPEG, WebP or GIF, or over the size cap.' })
   createImageUpload(
     @Session() session: AuthSession,
-    @Body({ schema: usersContract.createImageUpload.body }) body: UserImageUploadRequest,
-  ): Promise<UserImageUpload> {
+    @Body({ schema: usersContract.createImageUpload.body }) body: ImageUploadRequest,
+  ): Promise<ImageUpload> {
     return this.userImages.createUpload(session.user.id, body);
   }
 
@@ -92,9 +92,9 @@ export class UserImagesController {
   // desktop app's bearer token.
   @Get(':userId/image/:fileName')
   @AllowAnonymous()
-  @Throttle({ default: USER_IMAGE_THROTTLE })
+  @Throttle({ default: IMAGE_THROTTLE })
   @ApiOperation({ summary: 'A profile image' })
-  @ApiProduces(...USER_IMAGE_CONTENT_TYPES)
+  @ApiProduces(...IMAGE_CONTENT_TYPES)
   @ApiOkResponse({ description: 'The image file.' })
   @ApiNotFoundResponse({ description: 'No such image, or it was replaced.' })
   image(

@@ -1,10 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
-import {
-  DELETE_UNUSED_USER_IMAGES_JOB,
-  USER_IMAGE_UNUSED_AFTER_MS,
-} from './user-images.constants.js';
+import { IMAGE_UNUSED_AFTER_MS } from '../../../core/storage/image-uploads.constants.js';
+import { DELETE_UNUSED_USER_IMAGES_JOB } from './user-images.constants.js';
 import { UserImagesService } from './user-images.service.js';
 
 @Injectable()
@@ -19,7 +17,7 @@ export class UserImagesJob {
     waitForCompletion: true,
   })
   async deleteUnused(): Promise<void> {
-    const uploadedBefore = new Date(Date.now() - USER_IMAGE_UNUSED_AFTER_MS);
+    const uploadedBefore = new Date(Date.now() - IMAGE_UNUSED_AFTER_MS);
     const count = await this.userImages.deleteUnused(uploadedBefore);
 
     if (count > 0) {

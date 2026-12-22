@@ -5,7 +5,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { userImageUploadSchema, userSchema, type UserImageUpload } from '@stack88/schemas';
+import { imageUploadSchema, userSchema, type ImageUpload } from '@stack88/schemas';
 
 import { AUTH_CACHE_PREFIX } from './core/auth/auth.constants.js';
 import { CacheKvService } from './core/cache/cache-kv.service.js';
@@ -172,7 +172,7 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
   describe('profile images in RustFS', () => {
     let cookie = '';
 
-    async function signUpload(): Promise<UserImageUpload> {
+    async function signUpload(): Promise<ImageUpload> {
       const response = await api.adapter.inject({
         method: 'POST',
         url: '/v1/users/me/image/upload',
@@ -180,10 +180,10 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
         payload: JSON.stringify({ contentType: 'image/png', contentLength: png.length }),
       });
       expect(response.statusCode).toBe(200);
-      return userImageUploadSchema.parse(response.json());
+      return imageUploadSchema.parse(response.json());
     }
 
-    const put = (upload: UserImageUpload, headers: Record<string, string> = upload.headers) =>
+    const put = (upload: ImageUpload, headers: Record<string, string> = upload.headers) =>
       fetch(upload.url, { method: upload.method, headers, body: png });
 
     async function setImage(): Promise<{ key: string; url: URL }> {

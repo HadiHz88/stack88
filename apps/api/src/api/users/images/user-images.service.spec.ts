@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { InMemoryDisk, StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
@@ -8,6 +7,7 @@ import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
 
 import { appConfig } from '../../../config/configs/app.config.js';
 import type { SessionUser } from '../../../core/auth/auth.types.js';
+import { ImageUploadsService } from '../../../core/storage/image-uploads.service.js';
 import type { UserRecord } from '../../../database/database.types.js';
 import { UsersService } from '../users.service.js';
 import { UserImagesService } from './user-images.service.js';
@@ -59,6 +59,7 @@ describe('UserImagesService', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         UserImagesService,
+        ImageUploadsService,
         { provide: StorageDisk, useValue: storage },
         { provide: UsersService, useValue: { update: updateUser, imagesById } },
         { provide: appConfig.KEY, useValue: { publicUrl: BASE_URL } },
@@ -151,16 +152,6 @@ describe('UserImagesService', () => {
     expect(await service.deleteUnused(new Date(0))).toBe(0);
     expect(await service.deleteUnused(new Date(Date.now() + 1000))).toBe(1);
     expect(storage.keys().toSorted()).toEqual([KEY, ...foreignKeys].toSorted());
-  });
-
-  it('reads every page of the listing while deleting from it', async () => {
-    const count = 1001;
-    for (let file = 0; file < count; file += 1) {
-      await storage.put(`avatars/${USER_ID}/${randomUUID()}.png`, Buffer.from('png'));
-    }
-
-    expect(await service.deleteUnused(new Date(Date.now() + 1000))).toBe(count);
-    expect(storage.keys()).toEqual([]);
   });
 
   it('clears an image it did not issue without touching storage', async () => {

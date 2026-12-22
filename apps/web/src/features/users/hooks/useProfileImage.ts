@@ -1,12 +1,14 @@
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
+
 import { useMe } from '$/features/users/hooks/useMe';
 import { useProfileImageRemove } from '$/features/users/hooks/useProfileImageRemove';
 import { useProfileImageUpload } from '$/features/users/hooks/useProfileImageUpload';
-import { USER_IMAGE_MAX_MEGABYTES } from '$/features/users/model/users.constants';
 import { userImageErrorMessage } from '$/features/users/utils/user-image.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
+import { formatMegabytes } from '$/shared/utils/image-file.utils';
 
 export function useProfileImage() {
   const { t } = useTranslation('users');
@@ -15,7 +17,7 @@ export function useProfileImage() {
   const upload = useProfileImageUpload();
   const removal = useProfileImageRemove();
   const hasImage = Boolean(user?.image);
-  const maxSize = new Intl.NumberFormat(locale).format(USER_IMAGE_MAX_MEGABYTES);
+  const maxSize = formatMegabytes(USER_IMAGE_MAX_BYTES, locale);
 
   function errorMessage(): string | null {
     if (upload.error !== null) {

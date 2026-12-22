@@ -7,9 +7,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@stack88/contracts/client';
 import {
   USER_IMAGE_MAX_BYTES,
+  type ImageUpload,
+  type ImageUploadRequest,
   type User,
-  type UserImageUpload,
-  type UserImageUploadRequest,
 } from '@stack88/schemas';
 import { toast } from '@stack88/ui';
 
@@ -28,7 +28,7 @@ const user: User = {
   updatedAt: '2026-08-25T10:00:00.000Z',
 };
 
-const upload: UserImageUpload = {
+const upload: ImageUpload = {
   key: `avatars/${user.id}/0b8e8a0e-4f3a-4c1e-9a52-3f0d2b7c9e11.png`,
   url: 'http://localhost:3000/storage?key=avatars',
   method: 'PUT',
@@ -36,8 +36,8 @@ const upload: UserImageUpload = {
   expiresAt: '2026-12-08T10:15:00.000Z',
 };
 
-const createImageUploadMock = vi.fn<(body: UserImageUploadRequest) => Promise<UserImageUpload>>();
-const uploadToSignedUrlMock = vi.fn<(upload: UserImageUpload, file: Blob) => Promise<void>>();
+const createImageUploadMock = vi.fn<(body: ImageUploadRequest) => Promise<ImageUpload>>();
+const uploadToSignedUrlMock = vi.fn<(upload: ImageUpload, file: Blob) => Promise<void>>();
 const updateImageMock = vi.fn<(key: string) => Promise<User>>();
 const removeImageMock = vi.fn<() => Promise<User>>();
 const imageUrl = 'http://localhost:3000/v1/users/u/image/x.png';
@@ -46,10 +46,13 @@ let seededUser = user;
 
 vi.mock('$/features/users/api/users.api', () => ({
   getMe: () => Promise.resolve(seededUser),
-  createImageUpload: (body: UserImageUploadRequest) => createImageUploadMock(body),
-  uploadToSignedUrl: (target: UserImageUpload, file: Blob) => uploadToSignedUrlMock(target, file),
+  createImageUpload: (body: ImageUploadRequest) => createImageUploadMock(body),
   updateImage: (key: string) => updateImageMock(key),
   removeImage: () => removeImageMock(),
+}));
+
+vi.mock('$/lib/signed-upload.utils', () => ({
+  uploadToSignedUrl: (target: ImageUpload, file: Blob) => uploadToSignedUrlMock(target, file),
 }));
 
 function renderCard(seed: User = user) {
