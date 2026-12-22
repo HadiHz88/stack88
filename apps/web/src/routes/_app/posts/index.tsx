@@ -8,7 +8,7 @@ import { PencilSimpleLineIcon, TagIcon } from '@stack88/ui/icons';
 import { PostsCard } from '$/features/posts/components/PostsCard';
 import { postsSearchSchema } from '$/features/posts/model/posts.schema';
 import {
-  postCategoriesQueryOptions,
+  categorySearchQueryOptions,
   postsQueryOptions,
 } from '$/features/posts/queries/posts.queries';
 import { i18n } from '$/lib/i18n/i18n';
@@ -24,7 +24,7 @@ export const Route = createFileRoute('/_app/posts/')({
   loader: ({ context, deps }) =>
     Promise.all([
       prefetchQueryQuietly(context.queryClient, postsQueryOptions(deps)),
-      prefetchQueryQuietly(context.queryClient, postCategoriesQueryOptions),
+      prefetchQueryQuietly(context.queryClient, categorySearchQueryOptions('')),
     ]),
   component: PostsPage,
 });

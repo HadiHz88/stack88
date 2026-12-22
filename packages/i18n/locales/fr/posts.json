@@ -33,6 +33,10 @@
     "remove": "Supprimer",
     "loadError": "Impossible de charger cet article."
   },
+  "publishing": {
+    "on": "Article publié.",
+    "off": "Article repassé en brouillon."
+  },
   "remove": {
     "title": "Supprimer « {title} » ?",
     "body": "L'article sera définitivement supprimé et ses liens ne fonctionneront plus.",

@@ -33,6 +33,10 @@
     "remove": "Delete",
     "loadError": "Could not load this post."
   },
+  "publishing": {
+    "on": "Post published.",
+    "off": "Post moved to drafts."
+  },
   "remove": {
     "title": "Delete “{title}”?",
     "body": "The post is gone for good, and links to it stop working.",

@@ -1,10 +1,10 @@
 import { categoriesContract, postsContract } from '@stack88/contracts';
-import {
-  PAGE_SIZE_MAX,
-  type CategoryPage,
-  type CreatePostInput,
-  type Post,
-  type PostPage,
+import type {
+  CategoryPage,
+  CreatePostInput,
+  Post,
+  PostPage,
+  UpdatePostInput,
 } from '@stack88/schemas';
 
 import type { MyPostsListQuery, PostsListQuery } from '$/features/posts/model/posts.types';
@@ -26,7 +26,7 @@ export function createPost(body: CreatePostInput): Promise<Post> {
   return callEndpoint(postsContract.create, { body });
 }
 
-export function updatePost(id: string, body: CreatePostInput): Promise<Post> {
+export function updatePost(id: string, body: UpdatePostInput): Promise<Post> {
   return callEndpoint(postsContract.update, { params: { id }, body });
 }
 
@@ -36,8 +36,4 @@ export function deletePost(id: string): Promise<Post> {
 
 export function searchPostCategories(q: string, signal?: AbortSignal): Promise<CategoryPage> {
   return callEndpoint(categoriesContract.list, { query: { q }, signal });
-}
-
-export function listPostCategories(signal?: AbortSignal): Promise<CategoryPage> {
-  return callEndpoint(categoriesContract.list, { query: { pageSize: PAGE_SIZE_MAX }, signal });
 }

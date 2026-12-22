@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { Badge, Callout, Card, linkVariants, Text } from '@stack88/ui';
 
 import { PostActions } from '$/features/posts/components/PostActions';
+import { PostPublishSwitch } from '$/features/posts/components/PostPublishSwitch';
 import { PostStatusBadge } from '$/features/posts/components/PostStatusBadge';
 import type { PostViewer } from '$/features/posts/model/posts.types';
 import { postQueryOptions } from '$/features/posts/queries/posts.queries';
-import { canEditPost } from '$/features/posts/utils/posts.utils';
+import { canEditPost, isPostAuthor } from '$/features/posts/utils/posts.utils';
 import { LoadingCard } from '$/shared/components/LoadingCard';
 import { useLocale } from '$/shared/hooks/useLocale';
 import { formatLongDate } from '$/shared/utils/date.utils';
@@ -66,7 +67,10 @@ export function PostArticle({ slug, viewer }: Props) {
             </Link>
           ))}
         </div>
-        {canEditPost(post, viewer) ? <PostActions post={post} /> : null}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden">
+          {canEditPost(post, viewer) ? <PostActions post={post} /> : null}
+          {isPostAuthor(post, viewer) ? <PostPublishSwitch post={post} /> : null}
+        </div>
       </header>
       {post.body === '' ? (
         <Text tone="muted">{t('view.noBody')}</Text>

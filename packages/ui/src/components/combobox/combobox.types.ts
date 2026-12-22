@@ -13,11 +13,15 @@ export type ComboboxChipsProps = {
   invalid: boolean;
 };
 
-export type ComboboxPopupProps = {
-  value: readonly ComboboxOption[];
-  max?: number;
+export type ComboboxOptionsProps = {
+  isDisabled?: (option: ComboboxOption) => boolean;
   emptyMessage: string;
   loading: boolean;
+};
+
+export type ComboboxPopupProps = Omit<ComboboxOptionsProps, 'isDisabled'> & {
+  value: readonly ComboboxOption[];
+  max?: number;
 };
 
 export type ComboboxFieldProps = FieldTextProps &

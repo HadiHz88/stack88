@@ -183,12 +183,15 @@ editor and a small admin screen over the API's posts and categories.
 - **Two features, one relation:** the editor and the filter need categories, and a feature never
   imports another. `features/posts` calls the shared contract itself, and a change to a category
   invalidates every query, since posts carry their categories' names.
-- **The editor searches categories on the API:** `usePostCategoriesField` waits for a pause in typing,
-  asks `GET /v1/categories?q=`, and hands the page to `ComboboxField`, which narrows what is already
+- **Categories are searched on the API:** `useCategorySearch`, behind both the editor's field and the
+  list's filter, waits for a pause in typing,
+  asks `GET /v1/categories?q=`, and hands the page to the combobox, which narrows what is already
   loaded in the meantime. The form keeps each category's name for its chip; `toPostInput` turns them
-  into ids. The list's category filter is still a menu of the first 100.
+  into ids. The list keeps the slug in the URL, and names it after a reload from the posts on the page.
 - **Errors on their field:** a taken title comes back as `NAME_TAKEN` and is set on the title input;
   any other failure shows above the footer.
+- **One switch to publish:** `PostPublishSwitch` patches the status alone. Only the author gets it: an
+  admin who unpublished someone else's post could no longer open it.
 - **Permissions twice:** `canEditPost` only hides the buttons. The API decides, and answers 404 for
   someone else's draft, admins included.
 
