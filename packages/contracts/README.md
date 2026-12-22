@@ -28,6 +28,7 @@ export const usersContract = {
   and a wrapper that adds its own options types them with `CallEndpointArgs<T, Extra>`.
 
 `ApiError` carries the envelope the API sends. Branch on `errorCode` (stable, from `ERROR_CODES`)
-and show `message` as is: the API writes it in the `Accept-Language` the client sent, which
-`createApiClient` sets from `getLocale`. Never match on `message`. Copy the API cannot send, such
-as network failures, stays in the app's own catalog.
+and show `message` when `sentByApi` is true: the API wrote it in the `Accept-Language` the client
+sent, which `createApiClient` sets from `getLocale`. Never match on `message`. When `sentByApi` is
+false the message is the client's own English, for a network failure or an answer it could not
+read: show copy from the app's own catalog instead.

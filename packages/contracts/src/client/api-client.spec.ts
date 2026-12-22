@@ -71,7 +71,27 @@ describe('createApiClient', () => {
       error: 'Unauthorized',
       errorCode: 'UNAUTHORIZED',
       message: 'Sign in required.',
+      sentByApi: true,
     });
+  });
+
+  it('marks the messages it wrote itself, which the API did not translate', async () => {
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const call = () => client.apiFetch('/v1/me', { schema: z.string() });
+
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('offline')));
+    await expect(call()).rejects.toMatchObject({ error: 'NetworkError', sentByApi: false });
+
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 })),
+    );
+    await expect(call()).rejects.toMatchObject({ status: 502, sentByApi: false });
+
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(Response.json({ wrong: true })));
+    await expect(call()).rejects.toMatchObject({ error: 'InvalidResponse', sentByApi: false });
   });
 
   it('wraps network failures and schema mismatches as ApiError', async () => {

@@ -17,6 +17,7 @@ export type ApiErrorInit = {
   errorCode?: string;
   message: string;
   ctx?: ApiErrorBody['ctx'];
+  sentByApi?: boolean;
   cause?: unknown;
 };
 
