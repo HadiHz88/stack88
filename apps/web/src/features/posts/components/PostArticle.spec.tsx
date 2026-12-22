@@ -72,6 +72,19 @@ describe('PostArticle', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
   });
 
+  it('tells the author when a scheduled post goes live', async () => {
+    callEndpointMock.mockResolvedValue({
+      ...POST,
+      status: 'draft',
+      publishAt: '2099-01-05T12:30:00.000Z',
+    });
+    renderArticle({ id: 'author-1', role: 'user' });
+
+    expect(await screen.findByText('Scheduled')).toBeInTheDocument();
+    expect(screen.getByText(/^Goes live on January \d+, 2099/)).toBeInTheDocument();
+    expect(screen.queryByText('Draft')).not.toBeInTheDocument();
+  });
+
   it('lets the author unpublish with one switch, sending nothing but the status', async () => {
     const user = userEvent.setup();
     renderArticle({ id: 'author-1', role: 'user' });

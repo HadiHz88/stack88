@@ -192,6 +192,10 @@ editor and a small admin screen over the API's posts and categories.
   any other failure shows above the footer.
 - **One switch to publish:** `PostPublishSwitch` patches the status alone. Only the author gets it: an
   admin who unpublished someone else's post could no longer open it.
+- **Scheduling is a choice, not a status:** the form offers Draft, Schedule for later and Published;
+  `toPostInput` sends the middle one as a draft with a `publishAt`, and any other with `null`, which
+  cancels an earlier date. The date field is disabled until its choice is picked but keeps what was
+  typed. It reads and writes the visitor's own time zone (`publish-date.utils.ts`).
 - **The cover is uploaded when it is chosen:** `usePostCoverField` sends the file straight to the
   bucket and previews it from the API; saving the post sends only its key and description. The save
   button waits for a running upload, which `usePostForm` sees through its mutation key. A new image
