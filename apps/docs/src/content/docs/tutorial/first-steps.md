@@ -272,8 +272,8 @@ generator look for tables.
 
 - `notes.module.ts` binds the controller and the service. kit adds `NotesModule` to the imports of
   `app.module.ts`.
-- `notes.controller.ts` serves `GET /v1/notes`, validates its query with the contract's query
-  schema, and hands the contract's response schema to Swagger.
+- `notes.controller.ts` serves the contract's `GET /v1/notes` with `@Endpoint`, which also documents
+  its response, and validates the query with the contract's query schema.
 - `notes.service.ts` reads one page of the table through the injected Drizzle client, with the
   helpers in `database/pagination.utils.ts`: the window, the order, the search and the envelope.
 - `notes.types.ts` infers the `NoteRow` type from the table.

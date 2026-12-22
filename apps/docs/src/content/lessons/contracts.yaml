@@ -84,9 +84,10 @@ steps:
     title: The API validates and documents from it
     body:
       - >-
-        The controller hands the contract's schemas to Nest. A request schema goes on the
-        parameter, `@Body({ schema })`, where the global pipe validates it. The response schema
-        goes to `@ApiOkResponse`, which writes it into the OpenAPI document.
+        `@Endpoint(usersContract.me, …)` serves the contract: its method, its path and its status. The
+        response schema goes into the OpenAPI document, and a handler that returns another shape
+        does not compile. A request schema goes on the parameter, `@Body({ schema })`, where the
+        global pipe validates it.
       - One declaration covers both, so there is no second copy to drift.
     callout:
       kind: tip
