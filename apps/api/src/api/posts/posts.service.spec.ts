@@ -17,6 +17,7 @@ const post: PostRow = {
   slug: 'hello-world',
   body: '',
   status: 'published',
+  publishAt: null,
   author: { id: authorId, name: 'Ada Lovelace', image: null },
   categories: [],
   createdAt: now,

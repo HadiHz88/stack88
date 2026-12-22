@@ -37,6 +37,7 @@ const POST: Post = {
   author: { id: 'author-1', name: 'Ada Lovelace' },
   categories: CATEGORIES.slice(0, 1),
   createdAt: '2026-01-01T00:00:00.000Z',
+  publishAt: null,
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
 

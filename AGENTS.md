@@ -99,8 +99,8 @@ ConfigType<typeof fooConfig>`.
   `apps/api`, referencing theme tokens.
 - **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
   `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
-  `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per file), `PascalCase.tsx` / `PascalCase.astro`
-  (one component per file).
+  `*.job.ts` (a class of `@Cron()` methods), `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per
+  file), `PascalCase.tsx` / `PascalCase.astro` (one component per file).
 - **Tests** — colocated `*.spec.ts` / `*.spec.tsx` beside the module under test across every
   workspace.
 

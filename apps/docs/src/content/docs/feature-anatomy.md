@@ -39,7 +39,7 @@ apps/api/src/
       categories.ts
     constraints.utils.ts     which constraint a failed write broke
   api/
-    posts/                   controller, service, mapper, filter, access rules
+    posts/                   controller, service, mapper, filter, access rules, job
     categories/
 apps/web/src/
   features/
@@ -147,6 +147,28 @@ published post that is not yours is a `403`, since anyone can already read it.
 
 The web app has its own `canEditPost`, which only hides buttons. The API checks every write again.
 
+## Published on time
+
+A draft can carry a `publishAt`. Nest's scheduler runs a method every minute that publishes the ones
+whose time has come:
+
+```ts title="apps/api/src/api/posts/posts.job.ts"
+@Cron(CronExpression.EVERY_MINUTE, { name: PUBLISH_DUE_POSTS_JOB, waitForCompletion: true })
+async publishDue(): Promise<void> {
+  const published = await this.db
+    .update(posts)
+    .set({ status: POST_PUBLISHED, publishAt: null })
+    .where(and(eq(posts.status, POST_DRAFT), lte(posts.publishAt, new Date())))
+    .returning({ id: posts.id });
+```
+
+Every instance of the API runs it at the same second. That is safe because it is one statement: a
+post another instance has just published no longer matches. The job looks for whatever is due now, so
+posts that came due while the API was down go out on the next run.
+
+A scheduled post is a draft with a date rather than a third status, so everything above about who
+may see a draft already holds for it. The editor does not offer the date yet; the API takes it.
+
 ## Links that keep working
 
 A post's slug is made from its title once, when it is created. Editing the title leaves the slug
@@ -169,8 +191,8 @@ titled "New" would be hidden by `/posts/new`.
 
 ## What it leaves out
 
-Comments, cover images, rich text and scheduled publishing are missing on purpose: each would add
-code without showing a new convention. The category filter above the list is a menu of the first 100
+Comments, cover images and rich text are missing on purpose: each would add code without showing a
+new convention. The category filter above the list is a menu of the first 100
 categories, while the editor searches all of them.
 
 To build your own, start with [Code generators](/docs/generators/), and keep the

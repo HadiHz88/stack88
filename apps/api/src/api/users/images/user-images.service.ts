@@ -13,6 +13,7 @@ import {
   StorageDisk,
   StorageFileNotFoundError,
   type StorageFile,
+  type StorageListEntry,
 } from '@nestjs/storage';
 
 import {
@@ -29,11 +30,14 @@ import { UsersService } from '../users.service.js';
 import {
   USER_IMAGE_CACHE_CONTROL,
   USER_IMAGE_EXTENSIONS,
+  USER_IMAGE_KEY_PREFIX,
   USER_IMAGE_UPLOAD_EXPIRES_IN,
 } from './user-images.constants.js';
 import { toUserImageUpload } from './user-images.mapper.js';
 import type { UserImageParams } from './user-images.types.js';
 import {
+  isUserImageUrl,
+  parseUserImageKey,
   storedUserImageKey,
   userImageFileName,
   userImageKey,
@@ -114,6 +118,40 @@ export class UserImagesService {
       disposition: 'inline',
       cacheControl: USER_IMAGE_CACHE_CONTROL,
     });
+  }
+
+  // Uploads nobody confirmed, and files left behind when deleting them failed.
+  async deleteUnused(uploadedBefore: Date): Promise<number> {
+    let deleted = 0;
+    let cursor: string | undefined;
+
+    do {
+      const page = await this.storage.list({ prefix: `${USER_IMAGE_KEY_PREFIX}/`, cursor });
+      const keys = await this.unusedKeys(
+        page.entries.filter((file) => file.lastModified < uploadedBefore),
+      );
+
+      if (keys.length > 0) {
+        await this.storage.delete(keys);
+        deleted += keys.length;
+      }
+
+      cursor = page.cursor;
+    } while (cursor !== undefined);
+
+    return deleted;
+  }
+
+  private async unusedKeys(files: readonly StorageListEntry[]): Promise<string[]> {
+    const candidates = files.flatMap(({ key }) => {
+      const params = parseUserImageKey(key);
+      return params === null ? [] : [{ key, params }];
+    });
+    const images = await this.users.imagesById(candidates.map(({ params }) => params.userId));
+
+    return candidates
+      .filter(({ params }) => !isUserImageUrl(images.get(params.userId), params))
+      .map(({ key }) => key);
   }
 
   private async stat(key: string): Promise<StorageFile> {

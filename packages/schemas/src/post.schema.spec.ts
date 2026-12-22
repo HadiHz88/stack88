@@ -18,6 +18,7 @@ const validPost = {
   title: 'Hello, world',
   slug: 'hello-world',
   status: 'published',
+  publishAt: null,
   body: 'The first post.',
   author: { id, name: 'Ada Lovelace', image: null },
   categories: [{ id, name: 'Engineering', slug: 'engineering' }],
@@ -72,6 +73,13 @@ describe('createPostSchema', () => {
       status: 'draft',
       categoryIds: [],
     });
+  });
+
+  it('takes a date to publish on, in UTC', () => {
+    const publishAt = '2026-09-01T08:00:00.000Z';
+
+    expect(createPostSchema.parse({ title: 'Hello', publishAt }).publishAt).toBe(publishAt);
+    expect(() => createPostSchema.parse({ title: 'Hello', publishAt: '2026-09-01' })).toThrow();
   });
 
   it('rejects a title without a letter or a digit', () => {

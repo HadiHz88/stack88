@@ -24,6 +24,8 @@ export const postSummarySchema = z.object({
   title: z.string().min(POST_TITLE_MIN_LENGTH).max(POST_TITLE_MAX_LENGTH),
   slug: z.string().min(1),
   status: postStatusSchema,
+  // Set only on a draft that waits for its time.
+  publishAt: z.iso.datetime().nullable(),
   author: postAuthorSchema,
   categories: z.array(categorySummarySchema),
   createdAt: z.iso.datetime(),
@@ -58,12 +60,14 @@ const postInputSchema = z.object({
     .regex(SLUGGABLE_PATTERN),
   body: z.string().trim().max(POST_BODY_MAX_LENGTH),
   status: postStatusSchema,
+  publishAt: z.iso.datetime().nullable(),
   categoryIds: z.array(z.uuid()).max(POST_CATEGORIES_MAX),
 });
 
 export const createPostSchema = postInputSchema.extend({
   body: postInputSchema.shape.body.default(''),
   status: postInputSchema.shape.status.default(POST_DRAFT),
+  publishAt: postInputSchema.shape.publishAt.optional(),
   categoryIds: postInputSchema.shape.categoryIds.default([]),
 });
 

@@ -1,4 +1,5 @@
 import { getDrizzleToken } from '@nestjs/drizzle';
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -18,6 +19,7 @@ import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp, TestUser } from '../../test/test-app.types.js';
 import { signUp } from '../../test/test-auth.utils.js';
 import { WEB_JSON_HEADERS } from '../../test/test.constants.js';
+import { PUBLISH_DUE_POSTS_JOB } from './posts.constants.js';
 
 const PASSWORD = 'super-secure-password';
 const people = {
@@ -208,6 +210,35 @@ describe('Posts (e2e)', () => {
     const removed = await send('ada', 'DELETE', url);
     expect(postSchema.parse(removed.json()).id).toBe(post.id);
     expect((await send('anyone', 'GET', slugUrl(post.slug))).statusCode).toBe(404);
+  });
+
+  it('publishes a scheduled draft once its time has come', async () => {
+    const tick = () =>
+      api.app.get(SchedulerRegistry).getCronJob(PUBLISH_DUE_POSTS_JOB).fireOnTick();
+    const hour = 60 * 60 * 1000;
+    const past = new Date(Date.now() - hour).toISOString();
+    const future = new Date(Date.now() + hour).toISOString();
+    const due = await write('ada', { title: 'Due', publishAt: past });
+    const later = await write('ada', { title: 'Later', publishAt: future });
+    const unscheduled = await write('ada', { title: 'Unscheduled' });
+    expect(due).toMatchObject({ status: 'draft', publishAt: past });
+    expect((await send('anyone', 'GET', slugUrl(due.slug))).statusCode).toBe(404);
+
+    await tick();
+
+    const read = await send('anyone', 'GET', slugUrl(due.slug));
+    expect(postSchema.parse(read.json())).toMatchObject({ status: 'published', publishAt: null });
+    for (const { slug } of [later, unscheduled]) {
+      expect((await send('anyone', 'GET', slugUrl(slug))).statusCode).toBe(404);
+    }
+
+    const retitled = await send('ada', 'PATCH', `/v1/posts/${later.id}`, { title: 'Later on' });
+    expect(postSchema.parse(retitled.json()).publishAt).toBe(future);
+
+    // Back to a draft, the post stays one: its date went when it was published.
+    await send('ada', 'PATCH', `/v1/posts/${due.id}`, { status: 'draft' });
+    await tick();
+    expect((await send('anyone', 'GET', slugUrl(due.slug))).statusCode).toBe(404);
   });
 
   it('keeps a post when one of its categories is deleted', async () => {
