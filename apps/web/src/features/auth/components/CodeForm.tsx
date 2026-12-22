@@ -24,11 +24,16 @@ export function CodeForm({
   footer,
 }: Props) {
   const { t } = useTranslation('auth');
-  const { register, onSubmit, fieldErrors, isPending, errorMessage } = verification;
+  const { codeField, onSubmit, fieldErrors, isPending, errorMessage } = verification;
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void onSubmit(event)}>
-      <OneTimeCodeField {...register('code')} error={fieldErrors.code} label={t('fields.code')} />
+      <OneTimeCodeField
+        autoSubmit
+        error={fieldErrors.code}
+        field={codeField}
+        isPending={isPending}
+      />
 
       {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
 

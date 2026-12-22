@@ -1,11 +1,12 @@
 import { Button, Card, FormField, Input, PasswordField, TextareaField } from '@stack88/ui';
 
 import { ComboboxSpecimen } from '$/features/ui-catalog/components/ComboboxSpecimen';
+import { EntryFieldSpecimen } from '$/features/ui-catalog/components/EntryFieldSpecimen';
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
 
 export function FormSpecimen() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
+    <div className="grid gap-6 lg:grid-cols-2">
       <Card render={<form onSubmit={(event) => event.preventDefault()} />}>
         <div className="flex flex-col gap-4">
           <FormField label="Full name" placeholder="Ada Lovelace" />
@@ -26,7 +27,8 @@ export function FormSpecimen() {
           <Button type="submit">Save changes</Button>
         </div>
       </Card>
-      <Card className="self-start">
+      <EntryFieldSpecimen />
+      <Card className="self-start lg:col-span-full">
         <SpecimenRow label="bare input">
           <Input aria-label="Search members" placeholder="Search members" type="search" />
         </SpecimenRow>

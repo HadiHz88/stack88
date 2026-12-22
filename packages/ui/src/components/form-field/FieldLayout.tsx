@@ -3,12 +3,24 @@ import { WarningCircleIcon } from '@phosphor-icons/react';
 
 import type { FieldLayoutProps } from './form-field.types.js';
 
-export function FieldLayout({ label, description, error, children }: FieldLayoutProps) {
+export function FieldLayout({
+  label,
+  description,
+  error,
+  labelsButton = false,
+  children,
+}: FieldLayoutProps) {
   const hasError = error !== undefined;
 
   return (
     <Field.Root className="flex flex-col gap-1.5" invalid={hasError}>
-      <Field.Label className="font-medium text-sm text-ink">{label}</Field.Label>
+      <Field.Label
+        className="font-medium text-sm text-ink"
+        nativeLabel={!labelsButton}
+        render={labelsButton ? <div /> : undefined}
+      >
+        {label}
+      </Field.Label>
       {children}
       {description === undefined ? null : (
         <Field.Description className="text-xs text-muted">{description}</Field.Description>

@@ -98,3 +98,11 @@ export type UserAgentSummary = {
   os: string | null;
   isMobile: boolean;
 };
+
+export type CodeInputBinding = {
+  name: string;
+  value: string;
+  onChange: (value: unknown) => void;
+  onBlur: () => void;
+  ref: (element: HTMLInputElement | null) => void;
+};

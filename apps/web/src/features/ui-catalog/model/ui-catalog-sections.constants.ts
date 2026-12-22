@@ -21,7 +21,7 @@ export const CATALOG_SECTIONS = [
     id: 'fields',
     title: 'Form fields',
     description:
-      'Inputs are recessed wells, the opposite of a button, so it is clear what to type into and what to press.',
+      'Inputs are recessed wells, the opposite of a button, so it is clear what to type into and what to press. Numbers follow the locale, and a one-time code reads left to right in every language.',
   },
   {
     id: 'feedback',
@@ -70,6 +70,12 @@ export const CATALOG_SECTIONS = [
     title: 'Controls',
     description:
       'A segmented control keeps exactly one short option selected; radio cards do the same for options that need a sentence each.',
+  },
+  {
+    id: 'toggles',
+    title: 'Toggles',
+    description:
+      'A switch takes effect as soon as it moves; a checkbox waits for its form to be saved. Both read their label, description and error as one.',
   },
   {
     id: 'surfaces',

@@ -1,12 +1,13 @@
 import { Combobox } from '@base-ui/react/combobox';
 import { CheckIcon } from '@phosphor-icons/react';
 
+import { listboxVariants } from '../listbox/listbox.styles.js';
 import { Spinner } from '../spinner/Spinner.js';
-import { comboboxVariants } from './combobox.styles.js';
 import type { ComboboxOption, ComboboxPopupProps } from './combobox.types.js';
 
+const styles = listboxVariants();
+
 export function ComboboxPopup({ value, max, emptyMessage, loading }: ComboboxPopupProps) {
-  const styles = comboboxVariants();
   const selected = new Set(value.map((option) => option.value));
   const isFull = max !== undefined && value.length >= max;
 
@@ -28,8 +29,8 @@ export function ComboboxPopup({ value, max, emptyMessage, loading }: ComboboxPop
                 key={option.value}
                 value={option}
               >
-                <span className="min-w-0 flex-1 break-words">{option.label}</span>
-                <Combobox.ItemIndicator className="flex text-accent">
+                <span className={styles.optionText()}>{option.label}</span>
+                <Combobox.ItemIndicator className={styles.optionIndicator()}>
                   <CheckIcon aria-hidden="true" className="size-4" weight="bold" />
                 </Combobox.ItemIndicator>
               </Combobox.Item>

@@ -1,4 +1,4 @@
-import type { FieldLayoutProps } from '../form-field/form-field.types.js';
+import type { FieldTextProps } from '../form-field/form-field.types.js';
 
 export type ComboboxOption = {
   value: string;
@@ -20,7 +20,7 @@ export type ComboboxPopupProps = {
   loading: boolean;
 };
 
-export type ComboboxFieldProps = Omit<FieldLayoutProps, 'children'> &
+export type ComboboxFieldProps = FieldTextProps &
   Pick<ComboboxChipsProps, 'value' | 'removeLabel' | 'placeholder'> &
   Pick<ComboboxPopupProps, 'max' | 'emptyMessage'> & {
     options: readonly ComboboxOption[];

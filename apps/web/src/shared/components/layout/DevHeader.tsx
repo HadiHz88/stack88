@@ -16,15 +16,15 @@ export function DevHeader() {
       className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md mac-window:pl-16"
       data-tauri-drag-region="deep"
     >
-      <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-gutter sm:gap-6">
+      <div className="mx-auto flex h-16 max-w-page items-center gap-2 px-gutter sm:gap-6">
         <BrandLink />
-        <Link className={linkVariants({ size: 'md' })} to="/">
+        <Link className={linkVariants({ size: 'md', className: 'max-sm:hidden' })} to="/">
           <ArrowLeftIcon aria-hidden="true" className="size-4 rtl:-scale-x-100" />
           {t('backHome')}
         </Link>
-        <div className="ms-auto flex items-center gap-3">
+        <div className="ms-auto flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
-          <Separator orientation="vertical" />
+          <Separator className="max-sm:hidden" orientation="vertical" />
           <LocaleSwitcher />
         </div>
       </div>

@@ -15,6 +15,7 @@ import { IconSpecimen } from '$/features/ui-catalog/components/IconSpecimen';
 import { MenuSpecimen } from '$/features/ui-catalog/components/MenuSpecimen';
 import { SurfaceSpecimen } from '$/features/ui-catalog/components/SurfaceSpecimen';
 import { TableSpecimen } from '$/features/ui-catalog/components/TableSpecimen';
+import { ToggleSpecimen } from '$/features/ui-catalog/components/ToggleSpecimen';
 import { TypographySpecimen } from '$/features/ui-catalog/components/TypographySpecimen';
 import { CATALOG_SECTIONS } from '$/features/ui-catalog/model/ui-catalog-sections.constants';
 import type { CatalogSectionId } from '$/features/ui-catalog/model/ui-catalog.types';
@@ -32,6 +33,7 @@ const SPECIMENS: Record<CatalogSectionId, ReactNode> = {
   'data-tables': <DataTableSpecimen />,
   avatars: <AvatarSpecimen />,
   controls: <ControlSpecimen />,
+  toggles: <ToggleSpecimen />,
   surfaces: <SurfaceSpecimen />,
 };
 
