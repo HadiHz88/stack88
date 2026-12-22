@@ -1,0 +1,97 @@
+{
+  "title": "Posts",
+  "subtitle": "Read what others have published, and write your own.",
+  "new": "New post",
+  "manageCategories": "Categories",
+  "searchPlaceholder": "Search by title…",
+  "loadError": "Could not load posts.",
+  "empty": "No posts match your filters.",
+  "none": "There are no posts here yet.",
+  "scope": {
+    "label": "Which posts to show",
+    "published": "Published",
+    "mine": "My posts"
+  },
+  "columns": {
+    "title": "Title",
+    "categories": "Categories",
+    "author": "Author",
+    "created": "Created"
+  },
+  "status": {
+    "label": "Status",
+    "draft": "Draft",
+    "published": "Published"
+  },
+  "filters": {
+    "category": "Category"
+  },
+  "view": {
+    "back": "All posts",
+    "byline": "By {name} · {date}",
+    "noBody": "This post has no text yet.",
+    "edit": "Edit",
+    "remove": "Delete",
+    "loadError": "Could not load this post."
+  },
+  "remove": {
+    "title": "Delete “{title}”?",
+    "body": "The post is gone for good, and links to it stop working.",
+    "confirm": "Delete post",
+    "success": "Post deleted."
+  },
+  "form": {
+    "newTitle": "New post",
+    "editTitle": "Edit post",
+    "subtitle": "Drafts are visible only to you until you publish them.",
+    "notAllowed": "Only the author or an admin can edit this post.",
+    "title": "Title",
+    "body": "Text",
+    "categories": "Categories",
+    "categoriesHint": "Up to {max}.",
+    "noCategories": "There are no categories yet. An admin can add some.",
+    "categoriesError": "Could not load categories.",
+    "submit": "Save post",
+    "submitting": "Saving…",
+    "created": "Post created.",
+    "updated": "Post updated.",
+    "titleMin": "Enter a title.",
+    "titleMax": "Use {max} characters or fewer.",
+    "titleLetters": "Use at least one letter or digit.",
+    "bodyMax": "Use {max} characters or fewer."
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "The topics authors can file their posts under.",
+    "new": "New category",
+    "searchPlaceholder": "Search by name…",
+    "loadError": "Could not load categories.",
+    "empty": "No categories to show.",
+    "columns": {
+      "name": "Name",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "actionsFor": "Actions for {name}",
+    "rename": "Rename",
+    "remove": "Delete",
+    "form": {
+      "newTitle": "New category",
+      "renameTitle": "Rename “{name}”",
+      "name": "Name",
+      "create": "Create category",
+      "save": "Save name",
+      "created": "Category created.",
+      "renamed": "Category renamed.",
+      "nameMin": "Enter a name.",
+      "nameMax": "Use {max} characters or fewer.",
+      "nameLetters": "Use at least one letter or digit."
+    },
+    "removal": {
+      "title": "Delete “{name}”?",
+      "body": "Its posts stay, without this category.",
+      "confirm": "Delete category",
+      "success": "Category deleted."
+    }
+  }
+}
