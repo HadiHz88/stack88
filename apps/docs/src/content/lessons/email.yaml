@@ -1,0 +1,150 @@
+title: From a method call to an inbox
+caption: >-
+  An isometric view of the API's email path. MailService stands between the translation catalog and
+  the React Email templates, and passes the finished message to an outbox in Postgres. A relay
+  carries it from there to the provider and on to an inbox, or sets it aside when it cannot be sent.
+
+entities:
+  - { id: caller, shape: box, at: [-5.4, 0], size: [2.1, 2.1, 0.9], kind: sky, label: auth }
+  - { id: mail, shape: box, at: [0, 0], size: [2.3, 2.3, 1.1], kind: sky, label: MailService }
+  - { id: copy, shape: box, at: [0, -5.4], size: [2.1, 2.1, 0.9], kind: violet, label: catalog }
+  - { id: template, shape: box, at: [0, 5.4], size: [2.1, 2.1, 0.9], kind: violet, label: template }
+  - {
+      id: outbox,
+      shape: puck,
+      at: [5.4, 0],
+      radius: 1.1,
+      height: 1.2,
+      bands: 2,
+      kind: teal,
+      label: outbox,
+    }
+  - {
+      id: dead,
+      shape: puck,
+      at: [5.4, 5.4],
+      radius: 1.5,
+      height: 0.8,
+      bands: 1,
+      kind: slab,
+      label: dead letters,
+    }
+  - { id: relay, shape: box, at: [10.8, 0], size: [2.1, 2.1, 0.9], kind: sky, label: relay }
+  - {
+      id: provider,
+      shape: box,
+      at: [10.8, 5.4],
+      size: [2.1, 2.1, 1.1],
+      kind: amber,
+      label: provider,
+    }
+  - { id: inbox, shape: puck, at: [10.8, 10.8], radius: 0.9, height: 0.5, kind: slab, label: inbox }
+
+links:
+  - { id: caller-mail, from: caller, to: mail }
+  - { id: copy-mail, from: copy, to: mail }
+  - { id: template-mail, from: template, to: mail }
+  - { id: mail-outbox, from: mail, to: outbox }
+  - { id: outbox-relay, from: outbox, to: relay }
+  - { id: relay-provider, from: relay, to: provider }
+  - { id: provider-inbox, from: provider, to: inbox }
+  - { id: outbox-dead, from: outbox, to: dead }
+
+steps:
+  - short: Write
+    title: One method writes the whole email
+    body:
+      - >-
+        Code that needs to send an email calls a method of `MailService`, such as
+        `sendOneTimeCode`. It passes the address and the code, never HTML.
+      - >-
+        The method takes the words from `emails.json` in the reader's language and hands them to a
+        React Email template, which becomes HTML and a plain-text version.
+    cycle: 4800
+    show: [caller, mail, copy, template]
+    links: [{ id: caller-mail }, { id: copy-mail }, { id: template-mail }]
+    flows:
+      - { link: caller-mail, during: [0, 0.28] }
+      - { link: copy-mail, during: [0.3, 0.6], tone: accent }
+      - { link: template-mail, during: [0.3, 0.6], tone: accent }
+    marks:
+      - { on: copy, pill: en fr ar }
+      - { on: template, pill: React Email }
+      - { on: mail, pill: HTML + text, glow: true, tone: ok, during: [0.6, 1] }
+
+  - short: Save
+    title: The email is saved before it is sent
+    body:
+      - >-
+        The finished message goes into the outbox, a table in Postgres. From then on a restart or a
+        provider outage delays the email instead of losing it.
+      - >-
+        It is encrypted on the way in, because it carries sign-in codes and links that must not sit
+        readable in a database.
+    cycle: 4000
+    show: [caller, mail, outbox]
+    links: [{ id: caller-mail }, { id: mail-outbox }]
+    flows:
+      - { link: mail-outbox, during: [0.1, 0.6] }
+    marks:
+      - { on: caller, dim: true }
+      - { on: outbox, pill: encrypted, glow: true, tone: ok, during: [0.55, 1] }
+
+  - short: Send
+    title: A relay hands it to the provider
+    body:
+      - >-
+        The relay runs inside every API process. It picks the email up at once and passes it to the
+        provider that `EMAIL_PROVIDER` names: `log` prints it to the terminal, `resend` delivers it.
+    cycle: 4800
+    show: [mail, outbox, relay, provider, inbox]
+    links:
+      [{ id: mail-outbox }, { id: outbox-relay }, { id: relay-provider }, { id: provider-inbox }]
+    flows:
+      - { link: outbox-relay, during: [0, 0.28] }
+      - { link: relay-provider, during: [0.3, 0.58] }
+      - { link: provider-inbox, during: [0.6, 0.9], tone: ok }
+    marks:
+      - { on: mail, dim: true }
+      - { on: provider, pill: resend }
+      - { on: inbox, glow: true, tone: ok, during: [0.86, 1] }
+
+  - short: Retry
+    title: When the provider is down, the email waits
+    body:
+      - >-
+        A failed send leaves the email in the outbox, and the relay tries again after a wait that
+        grows each time. A restart does not reset that.
+      - >-
+        Every try carries the same idempotency key. If Resend already took the email and only its
+        answer was lost, it does not deliver a second copy.
+    cycle: 5200
+    show: [outbox, relay, provider, inbox]
+    links: [{ id: outbox-relay }, { id: relay-provider }, { id: provider-inbox }]
+    flows:
+      - { link: outbox-relay, during: [0, 0.18] }
+      - { link: relay-provider, during: [0.18, 0.44], blocked: true }
+      - { link: relay-provider, during: [0.58, 0.76] }
+      - { link: provider-inbox, during: [0.78, 0.96], tone: ok }
+    marks:
+      - { on: provider, kind: rose, pill: down, during: [0, 0.5] }
+      - { on: outbox, pill: kept, glow: true, tone: signal, during: [0.4, 0.62] }
+
+  - short: Give up
+    title: An email nobody can use is set aside
+    body:
+      - >-
+        A code that expired while it waited is never sent, and an address the provider refuses for
+        good is not tried again. Both move to the dead letters with the reason.
+      - >-
+        They stay there for 30 days so you can look into them, then a nightly job deletes them.
+    cycle: 4200
+    show: [outbox, dead, relay, provider]
+    links: [{ id: outbox-relay }, { id: relay-provider }, { id: outbox-dead }]
+    flows:
+      - { link: outbox-dead, during: [0.25, 0.7], tone: bad }
+    marks:
+      - { on: outbox, pill: expired, tone: bad, glow: true, during: [0, 0.35] }
+      - { on: dead, pill: 30 days, during: [0.65, 1] }
+      - { on: relay, dim: true }
+      - { on: provider, dim: true }
