@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HealthIndicatorService, type HealthIndicatorResult } from '@nestjs/terminus';
 
-import { CacheHealthProbe } from '../../core/cache/cache-health.probe.js';
+import { CacheKvService } from '../../core/cache/cache-kv.service.js';
 import { HEALTH_UNREACHABLE_REASON, REDIS_HEALTH_TIMEOUT_MS } from './health.constants.js';
 
 @Injectable()
@@ -10,20 +10,20 @@ export class RedisHealthIndicator {
 
   constructor(
     private readonly health: HealthIndicatorService,
-    private readonly cache: CacheHealthProbe,
+    private readonly kv: CacheKvService,
   ) {}
 
   async isHealthy(key: string): Promise<HealthIndicatorResult> {
     const indicator = this.health.check(key);
 
-    if (!this.cache.isRedisConfigured) {
+    if (!this.kv.isRedisEnabled) {
       return indicator.up({ configured: false });
     }
 
     const result = await indicator
       .attempt(async () => {
         try {
-          await this.cache.ping();
+          await this.kv.ping();
         } catch (error: unknown) {
           this.logger.error(
             `Redis health check failed: ${error instanceof Error ? error.name : 'UnknownError'}`,

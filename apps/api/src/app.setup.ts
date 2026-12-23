@@ -12,7 +12,7 @@ import { appConfig, type AppConfig } from './config/configs/app.config.js';
 import { getAuthOpenApiFragment } from './core/auth/auth-openapi.utils.js';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter.js';
 import { applyRequestId } from './core/http/request-id.utils.js';
-import { RequestLoggingInterceptor } from './core/interceptors/request-logging.interceptor.js';
+import { logRequest } from './core/http/request-logging.utils.js';
 import { createValidationPipe } from './core/pipes/validation.factory.js';
 import { AUTH_BASE_PATH } from './lib/better-auth/better-auth.constants.js';
 import { setupSwagger } from './lib/swagger/swagger.setup.js';
@@ -30,13 +30,13 @@ export async function configureApp(app: NestNodeApplication): Promise<void> {
   const webOrigins = trustedOrigins.filter((origin) => WEB_ORIGIN_PATTERN.test(origin));
 
   app.use(applyRequestId);
+  app.use(logRequest);
   app.useSecurityHeaders(createSecurityHeadersOptions(isProduction));
   app.enableCors(createCorsOptions(webOrigins));
   app.enableCsrfProtection(createCsrfOptions(webOrigins));
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: DEFAULT_API_VERSION });
 
   app.useGlobalPipes(createValidationPipe());
-  app.useGlobalInterceptors(new RequestLoggingInterceptor());
   app.useGlobalFilters(new HttpExceptionFilter(app.get(I18nService)));
 
   if (docs) {
