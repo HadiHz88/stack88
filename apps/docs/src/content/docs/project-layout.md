@@ -105,4 +105,4 @@ None of it relies on memory. oxlint checks the file roles and imports, and depen
 checks every boundary on this page, both as part of `pnpm check`. A file in the wrong place fails
 the gate with the rule it broke. The full rule set is in
 [AGENTS.md](https://github.com/HadiHz88/stack88/blob/master/AGENTS.md), the guide written for
-contributors and coding agents.
+contributors and coding agents. [Agent skills](/docs/agent-skills/) covers the task guides beside it.
