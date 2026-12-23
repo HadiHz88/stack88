@@ -12,3 +12,5 @@ if (nodeEnv !== 'production' && nodeEnv !== 'test' && existsSync('.env')) {
 export const env = parseEnv(process.env);
 
 export const isProduction = env.NODE_ENV === 'production';
+
+export const apiDocsEnabled = env.API_DOCS ?? !isProduction;

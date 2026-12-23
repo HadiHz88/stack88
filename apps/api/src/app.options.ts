@@ -18,10 +18,10 @@ export function createSecurityHeadersOptions(
   };
 }
 
-export function createCorsOptions(webOrigins: readonly string[]): CorsOptions {
+export function createCorsOptions(originsWithHost: readonly string[]): CorsOptions {
   return {
     origin: (origin, callback) => {
-      callback(null, origin !== undefined && webOrigins.includes(origin));
+      callback(null, origin !== undefined && originsWithHost.includes(origin));
     },
     methods: CORS_ALLOWED_METHODS,
     credentials: true,
@@ -30,10 +30,10 @@ export function createCorsOptions(webOrigins: readonly string[]): CorsOptions {
 
 // Fetch-metadata + Origin/Host CSRF protection; Better Auth enforces its own origin check on /api/auth.
 export function createCsrfOptions(
-  webOrigins: readonly string[],
+  originsWithHost: readonly string[],
 ): Parameters<NestNodeApplication['enableCsrfProtection']>[0] {
   return {
-    trustedOrigins: [...webOrigins],
+    trustedOrigins: [...originsWithHost],
     exclude: (req: NodeRequest) => {
       const path = getRequestPath(req);
       return path === AUTH_BASE_PATH || path.startsWith(`${AUTH_BASE_PATH}/`);

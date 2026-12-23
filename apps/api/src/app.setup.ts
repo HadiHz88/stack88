@@ -2,7 +2,7 @@ import { VersioningType } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 
-import { DEFAULT_API_VERSION, WEB_ORIGIN_PATTERN } from './app.constants.js';
+import { DEFAULT_API_VERSION, ORIGIN_WITH_HOST_PATTERN } from './app.constants.js';
 import {
   createCorsOptions,
   createCsrfOptions,
@@ -27,13 +27,13 @@ export function createHttpAdapter(): NodeAdapter {
 
 export async function configureApp(app: NestNodeApplication): Promise<void> {
   const { trustedOrigins, docs, isProduction } = app.get<AppConfig>(appConfig.KEY);
-  const webOrigins = trustedOrigins.filter((origin) => WEB_ORIGIN_PATTERN.test(origin));
+  const originsWithHost = trustedOrigins.filter((origin) => ORIGIN_WITH_HOST_PATTERN.test(origin));
 
   app.use(applyRequestId);
   app.use(logRequest);
   app.useSecurityHeaders(createSecurityHeadersOptions(isProduction));
-  app.enableCors(createCorsOptions(webOrigins));
-  app.enableCsrfProtection(createCsrfOptions(webOrigins));
+  app.enableCors(createCorsOptions(originsWithHost));
+  app.enableCsrfProtection(createCsrfOptions(originsWithHost));
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: DEFAULT_API_VERSION });
 
   app.useGlobalPipes(createValidationPipe());
