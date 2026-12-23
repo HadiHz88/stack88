@@ -163,6 +163,7 @@ pnpm --filter @stack88/i18n test
 Each app imports the catalogs it uses by name. Add `notes` in the web app:
 
 ```ts title="apps/web/src/lib/i18n/i18n.constants.ts"
+import type { Locale } from '@stack88/i18n';
 import arAuth from '@stack88/i18n/locales/ar/auth.json';
 import arCommon from '@stack88/i18n/locales/ar/common.json';
 import arNotes from '@stack88/i18n/locales/ar/notes.json';
@@ -186,11 +187,12 @@ export const I18N_RESOURCES = {
   en: { common: enCommon, auth: enAuth, users: enUsers, notes: enNotes },
   fr: { common: frCommon, auth: frAuth, users: frUsers, notes: frNotes },
   ar: { common: arCommon, auth: arAuth, users: arUsers, notes: arNotes },
-} as const;
+} as const satisfies Record<Locale, Record<(typeof I18N_NAMESPACES)[number], object>>;
 ```
 
 Make the same three changes in `apps/mobile/src/lib/i18n/i18n.constants.ts`: the three imports,
-`'notes'` in `I18N_NAMESPACES`, and `notes` in each locale of `I18N_RESOURCES`.
+`'notes'` in `I18N_NAMESPACES`, and `notes` in each locale of `I18N_RESOURCES`. Leave a
+locale out and the app's typecheck fails.
 
 ### Keys are typed
 

@@ -1,11 +1,15 @@
 import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { TWO_FACTOR_CHALLENGE } from '@stack88/schemas';
+
 import type { DrizzleDb } from '../../database/database.types.js';
 import { relations } from '../../database/relations.js';
+import { users } from '../../database/schema/index.js';
 import { createAuth } from './better-auth.factory.js';
 
 const WEB_ORIGIN = 'http://localhost:5174';
@@ -19,6 +23,7 @@ describe('createAuth without passwords', () => {
   };
   let pglite: PGlite;
   let auth: ReturnType<typeof createAuth>;
+  let db: DrizzleDb;
 
   const call = (path: string, init: RequestInit = {}) =>
     auth.handler(
@@ -32,12 +37,13 @@ describe('createAuth without passwords', () => {
 
   beforeAll(async () => {
     pglite = new PGlite();
-    const db = drizzle({ client: pglite, relations });
-    await migrate(db, { migrationsFolder: resolve(import.meta.dirname, '../../../drizzle') });
+    const pgliteDb = drizzle({ client: pglite, relations });
+    await migrate(pgliteDb, { migrationsFolder: resolve(import.meta.dirname, '../../../drizzle') });
 
+    // PGlite stands in for node-postgres; the adapter only builds queries, which both run alike.
+    db = pgliteDb as unknown as DrizzleDb;
     auth = createAuth({
-      // PGlite stands in for node-postgres; the adapter only builds queries, which both run alike.
-      db: db as unknown as DrizzleDb,
+      db,
       mail,
       describeRoutes: false,
       secret: 'test-secret-with-at-least-32-characters-0000',
@@ -110,5 +116,31 @@ describe('createAuth without passwords', () => {
     expect(reused.headers.get('location')).toMatch(
       /^http:\/\/localhost:5174\/sign-in\/link\?error=/,
     );
+  });
+  it('sends a magic link on to the second step when the account has one', async () => {
+    const email = 'noor@example.com';
+    await db.update(users).set({ twoFactorEnabled: true }).where(eq(users.email, email));
+    await post('/sign-in/magic-link', {
+      email,
+      callbackURL: `${WEB_ORIGIN}/settings`,
+      errorCallbackURL: `${WEB_ORIGIN}/sign-in/link?redirect=%2Fsettings`,
+    });
+    const url = new URL(mail.sendMagicLink.mock.lastCall?.[0].url ?? '');
+
+    const verify = await call(`${url.pathname.replace('/api/auth', '')}${url.search}`);
+
+    expect(verify.status).toBe(302);
+    expect(verify.headers.get('location')).toBe(
+      `${WEB_ORIGIN}/sign-in/link?redirect=%2Fsettings&error=${TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR}`,
+    );
+    expect(verify.headers.get('set-cookie')).toMatch(/better-auth\.two_factor=[^;]/);
+    const cookie = verify.headers
+      .getSetCookie()
+      .map((value) => value.split(';')[0])
+      .join('; ');
+    const session = await auth.handler(
+      new Request('http://localhost:3000/api/auth/get-session', { headers: { cookie } }),
+    );
+    expect(await session.json()).toBeNull();
   });
 });

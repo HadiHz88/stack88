@@ -1,9 +1,9 @@
 import { isRedirect } from '@tanstack/react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { AuthConfig } from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE, type AuthConfig } from '@stack88/schemas';
 
-import { requireAuthMethod } from './auth-route.utils';
+import { continueToTwoFactor, requireAuthMethod } from './auth-route.utils';
 
 const config: AuthConfig = { methods: ['password', 'magic-link'], emailVerification: 'optional' };
 
@@ -38,5 +38,19 @@ describe('requireAuthMethod', () => {
 
     expect(isRedirect(redirectOf(() => requireAuthMethod(config, 'magic-link')))).toBe(true);
     expect(redirectOf(() => requireAuthMethod(config, 'password'))).toBeUndefined();
+  });
+});
+
+describe('continueToTwoFactor', () => {
+  it('takes an opened magic link to the second step and keeps its target', () => {
+    const search = { error: TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR, redirect: '/settings' };
+
+    expect(redirectOf(() => continueToTwoFactor(search))).toMatchObject({
+      options: { to: '/sign-in/two-factor', search: { redirect: '/settings' } },
+    });
+  });
+
+  it('leaves an expired link on its page', () => {
+    expect(redirectOf(() => continueToTwoFactor({ error: 'INVALID_TOKEN' }))).toBeUndefined();
   });
 });

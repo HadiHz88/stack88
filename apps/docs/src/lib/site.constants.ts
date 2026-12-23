@@ -11,4 +11,6 @@ export const DOCS_SOURCE_URL = `${REPOSITORY_URL}/blob/dev/apps/docs/`;
 
 export const GETTING_STARTED_PATH = `${DOCS_PATH}getting-started/`;
 
+export const CREATE_PROJECT_PATH = `${DOCS_PATH}create-project/`;
+
 export const TUTORIAL_PATH = `${DOCS_PATH}tutorial/first-steps/`;

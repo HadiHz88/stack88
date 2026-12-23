@@ -9,7 +9,8 @@ describe('magicLinkCallbacks', () => {
     expect(magicLinkCallbacks('/settings?tab=security', ORIGIN)).toEqual({
       callbackURL: 'https://app.example.com/settings?tab=security',
       newUserCallbackURL: 'https://app.example.com/settings?tab=security',
-      errorCallbackURL: 'https://app.example.com/sign-in/link',
+      errorCallbackURL:
+        'https://app.example.com/sign-in/link?redirect=%2Fsettings%3Ftab%3Dsecurity',
     });
   });
 

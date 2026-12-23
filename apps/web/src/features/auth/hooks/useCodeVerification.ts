@@ -12,12 +12,12 @@ import {
 } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
-type Options = {
-  verify: (code: string) => Promise<void>;
-  onVerified: () => Promise<void> | void;
+type Options<TResult> = {
+  verify: (code: string) => Promise<TResult>;
+  onVerified: (result: TResult) => Promise<void> | void;
 };
 
-export function useCodeVerification({ verify, onVerified }: Options) {
+export function useCodeVerification<TResult>({ verify, onVerified }: Options<TResult>) {
   const locale = useLocale();
   const form = useForm({
     resolver: zodResolver(codeFormSchema),
@@ -39,9 +39,9 @@ export function useCodeVerification({ verify, onVerified }: Options) {
         );
       }
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       form.reset();
-      await onVerified();
+      await onVerified(result);
     },
   });
 

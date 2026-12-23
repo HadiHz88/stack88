@@ -13,7 +13,6 @@ type Result = Promise<{ error: AuthErrorPayload | null }>;
 
 const verifyTotpMock = vi.fn<(input: TwoFactorInput) => Result>();
 const verifyBackupCodeMock = vi.fn<(input: TwoFactorInput) => Result>();
-const sendOtpMock = vi.fn<() => Result>();
 const navigateMock = vi.fn<(options: unknown) => Promise<void>>();
 
 vi.mock('@tanstack/react-router', () => ({
@@ -25,9 +24,7 @@ vi.mock('$/features/auth/api/auth-client', () => ({
     getSession: () => Promise.resolve({ data: null, error: null }),
     twoFactor: {
       verifyTotp: (input: TwoFactorInput) => verifyTotpMock(input),
-      verifyOtp: () => Promise.resolve({ error: null }),
       verifyBackupCode: (input: TwoFactorInput) => verifyBackupCodeMock(input),
-      sendOtp: () => sendOtpMock(),
     },
   },
 }));
@@ -49,8 +46,6 @@ beforeEach(() => {
   verifyTotpMock.mockResolvedValue({ error: null });
   verifyBackupCodeMock.mockReset();
   verifyBackupCodeMock.mockResolvedValue({ error: null });
-  sendOtpMock.mockReset();
-  sendOtpMock.mockResolvedValue({ error: null });
   navigateMock.mockReset();
   navigateMock.mockResolvedValue();
 });
@@ -82,7 +77,7 @@ describe('TwoFactorChallengeForm', () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  it('switches to backup codes and to an emailed code', async () => {
+  it('switches to backup codes and never offers a code by email', async () => {
     const user = userEvent.setup();
     renderForm();
 
@@ -90,8 +85,6 @@ describe('TwoFactorChallengeForm', () => {
     await user.type(screen.getByLabelText('Backup code'), 'abcde-fghij');
     await user.click(screen.getByRole('button', { name: 'Verify' }));
     expect(verifyBackupCodeMock).toHaveBeenCalledWith({ code: 'abcde-fghij', trustDevice: false });
-
-    await user.click(screen.getByRole('button', { name: 'Email me a code instead' }));
-    expect(sendOtpMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /email/i })).not.toBeInTheDocument();
   });
 });

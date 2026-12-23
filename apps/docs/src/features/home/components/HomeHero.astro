@@ -28,7 +28,7 @@ const t = getMessages(locale);
       </h1>
       <p class="mt-6 max-w-xl text-lg text-pretty text-muted">{t['home:hero.lede']()}</p>
       <div class="mt-9">
-        <CommandWell label={t['home:hero.command']()} />
+        <CommandWell locale={locale} />
       </div>
       <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <a

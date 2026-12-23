@@ -41,11 +41,13 @@ export function TwoFactorChallengeForm({ redirect }: Props) {
           />
         )}
 
-        <CheckboxField
-          checked={vm.trustDevice}
-          label={t('twoFactor.trustDevice')}
-          onCheckedChange={vm.setTrustDevice}
-        />
+        {vm.canTrustDevice ? (
+          <CheckboxField
+            checked={vm.trustDevice}
+            label={t('twoFactor.trustDevice')}
+            onCheckedChange={vm.setTrustDevice}
+          />
+        ) : null}
 
         {vm.errorMessage === null ? null : <Callout variant="danger">{vm.errorMessage}</Callout>}
 
@@ -55,11 +57,6 @@ export function TwoFactorChallengeForm({ redirect }: Props) {
       </form>
 
       <div className="flex flex-col items-start gap-1 border-t border-line pt-4">
-        {vm.method === 'otp' ? (
-          <Button loading={vm.isResending} onClick={vm.resend} size="sm" variant="ghost">
-            {t('code.resend')}
-          </Button>
-        ) : null}
         {TWO_FACTOR_METHODS.filter((method) => method !== vm.method).map((method) => (
           <Button key={method} onClick={() => vm.chooseMethod(method)} size="sm" variant="ghost">
             {t(TWO_FACTOR_METHOD_SWITCHES[method])}

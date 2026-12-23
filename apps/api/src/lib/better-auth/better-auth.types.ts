@@ -4,8 +4,7 @@ import type { AuthMethod, EmailVerificationMode } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 
-type OneTimeCodePurpose =
-  'sign-in' | 'email-verification' | 'forget-password' | 'change-email' | 'two-factor';
+type OneTimeCodePurpose = 'sign-in' | 'email-verification' | 'forget-password' | 'change-email';
 
 type ResetPasswordMailInput = {
   to: string;

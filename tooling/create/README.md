@@ -1,8 +1,10 @@
 # @stack88/create
 
-The scaffolder for this template, published to npm. It downloads the template at the tag that
-matches its own version, removes the apps you do not want, renames the workspace, and optionally
-writes `.env` files, installs and commits. It never ships inside the projects it creates.
+The scaffolder for this template. It is not on npm yet, so the commands below only work once it is
+published (see [Releasing](#releasing)); until then, run it from a clone as the root README shows.
+It downloads the template at the tag that matches its own version, removes the apps you do not want,
+renames the workspace, and optionally writes `.env` files, installs and commits. It never ships
+inside the projects it creates.
 
 ```sh
 pnpm create @stack88                                 # asks for the name, creates ./<name>
@@ -27,8 +29,8 @@ temporary directory, prints the report and deletes it.
    `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
    with the knip entry, the root `version` and the root README's `<!-- template-only -->` block
    (badges and the pitch): they describe this repository, not the new one. Its "Using this
-   template" section goes too, and so does every line of the README and `AGENTS.md` about
-   `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
+   template" section goes too, and so does every line of the README, `AGENTS.md` and the shipped
+   skills about `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
    `template-only.constants.ts`. Dependabot and the PR title check stay: they serve any project.
 3. **Posts example** — unless `--example` keeps it (see below). It is never offered without the API.
 4. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
@@ -134,4 +136,7 @@ both read them. The GitHub settings that go with it:
 Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
 version is published by hand: merge the first release pull request (its publish job fails), then
 from the new tag run `pnpm pack` and `npm publish <tarball>`, and name `HadiHz88/stack88` and
-`release.yml` as the package's trusted publisher.
+`release.yml` as the package's trusted publisher. Then revert the commit titled
+`docs: point visitors to a clone until the scaffolder is on npm`, which puts
+`pnpm create @stack88` back in the READMEs, the issue form and the docs site, and rewrite "Run it
+from a clone" in `apps/docs/src/content/docs/create-project.md`, which came before it.

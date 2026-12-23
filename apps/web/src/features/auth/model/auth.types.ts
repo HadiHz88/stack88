@@ -50,7 +50,7 @@ export type MagicLinkCallbacks = {
   errorCallbackURL: string;
 };
 
-export type TwoFactorMethod = 'totp' | 'otp' | 'backup';
+export type TwoFactorMethod = 'totp' | 'backup';
 
 export type TwoFactorEnableStep = 'password' | 'scan' | 'backupCodes';
 

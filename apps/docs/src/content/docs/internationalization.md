@@ -127,7 +127,7 @@ if (error instanceof ApiError && error.errorCode === ERROR_CODES.CANNOT_MODIFY_S
 | ------------------------------- | ------------------- | ---------------------------- |
 | The API refused the request     | the API             | `errors`, under `codes`      |
 | A field failed the API's checks | the API             | `errors`, under `validation` |
-| Sign-in or sign-up failed       | the web app         | `auth`, under `errors`       |
+| Sign-in or sign-up failed       | the app             | `auth`, under `errors`       |
 | The API could not be reached    | the app             | `common`, under `errors`     |
 
 **Validation** needs no copy per field. Each Zod issue has a message by its kind, such as
@@ -138,9 +138,8 @@ if (error instanceof ApiError && error.errorCode === ERROR_CODES.CANNOT_MODIFY_S
 { "field": "name", "message": "استخدم حرفًا واحدًا على الأقل." }
 ```
 
-**Sign-in errors** come from better-auth, which answers with its own codes in English. The web app
-maps the codes to `auth` copy in `AUTH_ERROR_KEYS`. The mobile app does not have that map yet: it
-shows better-auth's English text for most of them.
+**Sign-in errors** come from better-auth, which answers with its own codes in English. The web and
+mobile apps each map those codes to `auth` copy in their own `AUTH_ERROR_KEYS`.
 
 **Emails** use the language of the request that caused them. The API renders the text from `emails`
 before it queues the message.
@@ -239,8 +238,8 @@ German, for example:
 The language menus, the API's `Accept-Language` matching and the emails all read
 `SUPPORTED_LOCALES`, so they pick the language up on their own.
 
-Take care with step 3. The API does not compile until its catalogs are there, but the web and
-mobile apps do: a language they were not given shows up in the menu and displays English.
+If you forget an app in step 3, its typecheck fails, in `pnpm check` and in CI. The error points at
+the file from the list and names the language: `Property 'de' is missing`.
 
 ## How the language is chosen
 

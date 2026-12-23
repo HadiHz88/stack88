@@ -3,6 +3,7 @@ export {
   DEFAULT_AUTH_METHODS,
   DEFAULT_EMAIL_VERIFICATION,
   EMAIL_VERIFICATION_MODES,
+  TWO_FACTOR_CHALLENGE,
 } from './auth-config.constants.js';
 export {
   authConfigSchema,

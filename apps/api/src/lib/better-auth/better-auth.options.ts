@@ -9,11 +9,8 @@ import type { BetterAuthOptions } from 'better-auth';
 import { admin, bearer, openAPI } from 'better-auth/plugins';
 
 import * as schema from '../../database/schema/index.js';
-import {
-  buildEmailOtpPlugin,
-  buildMagicLinkPlugin,
-  buildTwoFactorPlugin,
-} from './better-auth-plugins.options.js';
+import { buildEmailOtpPlugin, buildMagicLinkPlugin } from './better-auth-plugins.options.js';
+import { buildTwoFactorPlugin } from './better-auth-two-factor.options.js';
 import {
   AUTH_APP_NAME,
   AUTH_BASE_PATH,
@@ -100,7 +97,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
       expo(),
       buildEmailOtpPlugin(options),
       buildMagicLinkPlugin(options),
-      buildTwoFactorPlugin(options),
+      buildTwoFactorPlugin(),
       passkey({
         rpID: options.passkey.rpID,
         rpName: AUTH_APP_NAME,

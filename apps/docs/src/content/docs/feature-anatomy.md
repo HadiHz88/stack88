@@ -12,11 +12,8 @@ drafts only their author may see, a list whose filters live in the URL, and erro
 right field.
 
 The feature is posts filed under categories. It is part of the template, and a new project gets it
-on request:
-
-```sh
-pnpm create @stack88 my-app --example
-```
+when you say yes to the posts example, or pass `--example`, while [creating a
+project](/docs/create-project/).
 
 ## The files
 
