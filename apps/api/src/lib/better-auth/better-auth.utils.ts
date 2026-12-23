@@ -2,7 +2,7 @@ import { APIError } from 'better-auth/api';
 
 import {
   AUTH_METHODS,
-  MAGIC_LINK_TWO_FACTOR_ERROR,
+  TWO_FACTOR_CHALLENGE,
   USER_NAME_MAX_LENGTH,
   type AuthMethod,
 } from '@stack88/schemas';
@@ -42,7 +42,7 @@ export function magicLinkChallengeUrl(
   }
 
   const url = new URL(target, baseURL);
-  url.searchParams.set('error', MAGIC_LINK_TWO_FACTOR_ERROR);
+  url.searchParams.set('error', TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR);
   return url.href;
 }
 

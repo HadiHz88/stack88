@@ -1,7 +1,7 @@
 import { isRedirect } from '@tanstack/react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MAGIC_LINK_TWO_FACTOR_ERROR, type AuthConfig } from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE, type AuthConfig } from '@stack88/schemas';
 
 import { continueToTwoFactor, requireAuthMethod } from './auth-route.utils';
 
@@ -43,7 +43,7 @@ describe('requireAuthMethod', () => {
 
 describe('continueToTwoFactor', () => {
   it('takes an opened magic link to the second step and keeps its target', () => {
-    const search = { error: MAGIC_LINK_TWO_FACTOR_ERROR, redirect: '/settings' };
+    const search = { error: TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR, redirect: '/settings' };
 
     expect(redirectOf(() => continueToTwoFactor(search))).toMatchObject({
       options: { to: '/sign-in/two-factor', search: { redirect: '/settings' } },

@@ -1,7 +1,4 @@
-import {
-  TWO_FACTOR_CHALLENGE_REQUEST_HEADER,
-  TWO_FACTOR_CHALLENGE_RESPONSE_HEADER,
-} from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE } from '@stack88/schemas';
 
 import {
   DESKTOP_AUTH_TOKEN_HEADER,
@@ -23,7 +20,7 @@ export function storeDesktopAuthToken(response: Response): void {
     return;
   }
 
-  const challenge = response.headers.get(TWO_FACTOR_CHALLENGE_RESPONSE_HEADER);
+  const challenge = response.headers.get(TWO_FACTOR_CHALLENGE.RESPONSE_HEADER);
   const token = response.headers.get(DESKTOP_AUTH_TOKEN_HEADER);
 
   // A challenge comes with the token of the session the API has just revoked, so it goes first.
@@ -41,7 +38,7 @@ export function setDesktopTwoFactorHeader(headers: Headers): void {
     : null;
 
   if (challenge !== null) {
-    headers.set(TWO_FACTOR_CHALLENGE_REQUEST_HEADER, challenge);
+    headers.set(TWO_FACTOR_CHALLENGE.REQUEST_HEADER, challenge);
   }
 }
 

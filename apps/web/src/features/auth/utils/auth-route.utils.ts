@@ -1,6 +1,6 @@
 import { redirect } from '@tanstack/react-router';
 
-import { MAGIC_LINK_TWO_FACTOR_ERROR, type AuthConfig, type AuthMethod } from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE, type AuthConfig, type AuthMethod } from '@stack88/schemas';
 
 import { isAuthMethodAvailable } from '$/features/auth/utils/auth-config.utils';
 import { isDesktop } from '$/lib/desktop.utils';
@@ -20,7 +20,7 @@ export function continueToTwoFactor(search: {
   error?: string | undefined;
   redirect?: string | undefined;
 }): void {
-  if (search.error === MAGIC_LINK_TWO_FACTOR_ERROR) {
+  if (search.error === TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR) {
     // oxlint-disable-next-line @typescript-eslint/only-throw-error
     throw redirect({
       to: '/sign-in/two-factor',

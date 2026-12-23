@@ -4,11 +4,7 @@ import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest';
 
-import {
-  TWO_FACTOR_CHALLENGE_REQUEST_HEADER,
-  TWO_FACTOR_CHALLENGE_RESPONSE_HEADER,
-  userSchema,
-} from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE, userSchema } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 import { sessions } from '../../database/schema/index.js';
@@ -424,14 +420,14 @@ describe('Auth (e2e)', () => {
 
       const signIn = await signInWithCode(mae.email, { origin: DESKTOP_ORIGIN });
       expect(signIn.headers['access-control-expose-headers']).toContain(
-        TWO_FACTOR_CHALLENGE_RESPONSE_HEADER,
+        TWO_FACTOR_CHALLENGE.RESPONSE_HEADER,
       );
-      const pending = String(signIn.headers[TWO_FACTOR_CHALLENGE_RESPONSE_HEADER]);
+      const pending = String(signIn.headers[TWO_FACTOR_CHALLENGE.RESPONSE_HEADER]);
 
       const verified = await post(
         '/api/auth/two-factor/verify-totp',
         { code: totpFromUri(totpURI) },
-        { origin: DESKTOP_ORIGIN, [TWO_FACTOR_CHALLENGE_REQUEST_HEADER]: pending },
+        { origin: DESKTOP_ORIGIN, [TWO_FACTOR_CHALLENGE.REQUEST_HEADER]: pending },
       );
       expect(verified.statusCode).toBe(200);
 

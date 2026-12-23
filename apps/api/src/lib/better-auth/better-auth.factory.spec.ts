@@ -5,7 +5,7 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { MAGIC_LINK_TWO_FACTOR_ERROR } from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 import { relations } from '../../database/relations.js';
@@ -131,7 +131,7 @@ describe('createAuth without passwords', () => {
 
     expect(verify.status).toBe(302);
     expect(verify.headers.get('location')).toBe(
-      `${WEB_ORIGIN}/sign-in/link?redirect=%2Fsettings&error=${MAGIC_LINK_TWO_FACTOR_ERROR}`,
+      `${WEB_ORIGIN}/sign-in/link?redirect=%2Fsettings&error=${TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR}`,
     );
     expect(verify.headers.get('set-cookie')).toMatch(/better-auth\.two_factor=[^;]/);
     const cookie = verify.headers

@@ -3,10 +3,7 @@ import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { parseSetCookieHeader, setRequestCookie } from 'better-auth/cookies';
 import { twoFactor } from 'better-auth/plugins';
 
-import {
-  TWO_FACTOR_CHALLENGE_REQUEST_HEADER,
-  TWO_FACTOR_CHALLENGE_RESPONSE_HEADER,
-} from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE } from '@stack88/schemas';
 
 import {
   AUTH_APP_NAME,
@@ -48,15 +45,15 @@ const exposeChallenge = createAuthMiddleware((ctx) => {
   const challenge = cookies.get(name)?.value;
 
   if (isTwoFactorChallenge(ctx.context.returned) && challenge) {
-    ctx.setHeader(TWO_FACTOR_CHALLENGE_RESPONSE_HEADER, challenge);
-    ctx.setHeader('access-control-expose-headers', TWO_FACTOR_CHALLENGE_RESPONSE_HEADER);
+    ctx.setHeader(TWO_FACTOR_CHALLENGE.RESPONSE_HEADER, challenge);
+    ctx.setHeader('access-control-expose-headers', TWO_FACTOR_CHALLENGE.RESPONSE_HEADER);
   }
 
   return Promise.resolve();
 });
 
 const readChallenge = createAuthMiddleware((ctx) => {
-  const challenge = ctx.headers?.get(TWO_FACTOR_CHALLENGE_REQUEST_HEADER);
+  const challenge = ctx.headers?.get(TWO_FACTOR_CHALLENGE.REQUEST_HEADER);
   const headers = new Headers(ctx.headers);
 
   if (challenge) {
