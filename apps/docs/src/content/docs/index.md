@@ -50,8 +50,11 @@ Each of these works in a new project, and has a page on how it is done and how t
 
 | You need                                         | Page                                                |
 | ------------------------------------------------ | --------------------------------------------------- |
+| Sign-in with passwords, codes, links or passkeys | [Sign-in methods](/docs/sign-in/)                   |
+| Emails you can design, preview and not lose      | [Email](/docs/email/)                               |
 | Several languages, one of them right to left     | [Internationalization](/docs/internationalization/) |
 | Your own brand, and a dark mode                  | [Theming and dark mode](/docs/theming/)             |
+| Buttons, forms and dialogs that match            | [UI components](/docs/ui-components/)               |
 | Lists with paging, sorting, search and filters   | [Data tables](/docs/data-tables/)                   |
 | Work that runs on a clock, once across instances | [Scheduled jobs](/docs/scheduled-jobs/)             |
 | Uploads that do not go through the API           | [File uploads](/docs/file-uploads/)                 |
@@ -60,6 +63,10 @@ Each of these works in a new project, and has a page on how it is done and how t
 | Rate limits, CORS and CSRF protection            | [API security](/docs/api-security/)                 |
 | Logs, health checks and an API reference         | [Logs, health and API reference](/docs/monitoring/) |
 | A native window on macOS, Windows and Linux      | [Desktop app](/docs/desktop-app/)                   |
+| Local services and production images             | [Docker](/docs/docker/)                             |
+| Settings checked before an app starts            | [Environment variables](/docs/environment/)         |
+| A path from your machine to production           | [Deploying](/docs/deploying/)                       |
+| Coding agents that follow the conventions        | [Agent skills](/docs/agent-skills/)                 |
 
 ## When to use it
 
