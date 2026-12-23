@@ -1,6 +1,6 @@
 {
   "name": "@stack88/create",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "type": "module",
   "description": "Start a new project from the stack88 template: pick the apps, name it, and set it up.",
   "license": "MIT",
