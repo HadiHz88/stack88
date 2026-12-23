@@ -1,17 +1,25 @@
 ---
+import { linkVariants } from '@stack88/ui';
 import { TerminalWindowIcon } from '@stack88/ui/icons';
 
+import ArrowIcon from '~/components/ArrowIcon.astro';
 import { CREATE_COMMAND } from '~/features/home/home.constants';
+import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+import { CREATE_PROJECT_PATH } from '~/lib/site.constants';
 
 type Props = {
-  label: string;
+  locale: Locale;
 };
 
-const { label } = Astro.props;
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
 ---
 
 <figure class="max-w-lg">
-  <figcaption class="text-sm font-medium text-muted">{label}</figcaption>
+  <figcaption class="text-sm font-medium text-muted">{t['home:hero.command']()}</figcaption>
   <div
     class="mt-2 flex items-center gap-3 overflow-x-auto rounded-lg border border-line-strong bg-surface px-4 py-3 inset-shadow-well"
     dir="ltr"
@@ -24,6 +32,14 @@ const { label } = Astro.props;
       {CREATE_COMMAND}
     </code>
   </div>
+  <a
+    class:list={[linkVariants({ size: 'md' }), 'mt-3 inline-flex items-center gap-1.5']}
+    href={CREATE_PROJECT_PATH}
+    hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
+  >
+    {t['home:hero.next']()}
+    <ArrowIcon class="size-4" direction="forward" />
+  </a>
 </figure>
 
 <style>

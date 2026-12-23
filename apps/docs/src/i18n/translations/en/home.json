@@ -6,7 +6,8 @@
   "hero": {
     "heading": "A full-stack TypeScript monorepo, wired up and passing its checks.",
     "lede": "An API, a web app with a desktop shell, a mobile app and a static site share one set of schemas, one auth setup and one set of translations. Scaffold it, keep the apps you need, and start on your product.",
-    "command": "Create a project",
+    "command": "Get the template",
+    "next": "Then create your project from the clone",
     "github": "View the source on GitHub",
     "changelog": "See what changed"
   },

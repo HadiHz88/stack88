@@ -1,8 +1,10 @@
 # @stack88/create
 
-The scaffolder for this template, published to npm. It downloads the template at the tag that
-matches its own version, removes the apps you do not want, renames the workspace, and optionally
-writes `.env` files, installs and commits. It never ships inside the projects it creates.
+The scaffolder for this template. It is not on npm yet, so the commands below only work once it is
+published (see [Releasing](#releasing)); until then, run it from a clone as the root README shows.
+It downloads the template at the tag that matches its own version, removes the apps you do not want,
+renames the workspace, and optionally writes `.env` files, installs and commits. It never ships
+inside the projects it creates.
 
 ```sh
 pnpm create @stack88                                 # asks for the name, creates ./<name>
@@ -134,4 +136,7 @@ both read them. The GitHub settings that go with it:
 Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
 version is published by hand: merge the first release pull request (its publish job fails), then
 from the new tag run `pnpm pack` and `npm publish <tarball>`, and name `HadiHz88/stack88` and
-`release.yml` as the package's trusted publisher.
+`release.yml` as the package's trusted publisher. Then revert the commit titled
+`docs: point visitors to a clone until the scaffolder is on npm`, which puts
+`pnpm create @stack88` back in the READMEs, the issue form and the docs site, and rewrite "Run it
+from a clone" in `apps/docs/src/content/docs/create-project.md`, which came before it.

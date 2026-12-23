@@ -10,12 +10,8 @@ desktop shell, an Expo mobile app and an Astro site share Zod contracts, auth, i
 lint rules, dependency boundaries and code generators keep them consistent as the codebase grows,
 whoever (or whatever) writes the code.
 
-```sh
-pnpm create @stack88 my-app
-```
-
-Or start from GitHub's **Use this template** button, then run `pnpm dlx @stack88/create --here` in
-the clone. [Using this template](#using-this-template) walks through both.
+Start from a clone, or from GitHub's **Use this template** button.
+[Using this template](#using-this-template) walks through both.
 
 <!-- /template-only -->
 
@@ -68,20 +64,24 @@ is the working guide for contributors and coding agents.
 
 ## Using this template
 
-Scaffold the project. The scaffolder asks which apps to keep, the name and the scope, then renames
-everything, removes what you dropped, and offers to write `.env` files, install and make the first
-commit:
+The scaffolder asks which apps to keep, the name and the scope, then renames everything, removes
+what you dropped, and offers to write `.env` files, install and make the first commit. It is not on
+npm yet, so run it from a clone:
 
 ```sh
-pnpm create @stack88 my-app
+git clone https://github.com/HadiHz88/stack88.git
+cd stack88
+pnpm install
+pnpm --filter @stack88/create build
+node tooling/create/bin/create.js ../my-app --template .
 ```
 
 The posts example (posts and categories, in the API and the web app), a finished feature that shows
 the conventions at work, stays out unless you say yes to it or pass `--example`.
 
-Every question has a flag (`pnpm create @stack88 --help`); `--dry-run` shows the result without
-writing anything. Made the repository with GitHub's "Use this template" instead? Run
-`pnpm dlx @stack88/create --here` inside the clone.
+Every question has a flag (`--help` lists them); `--dry-run` shows the result without writing
+anything. Made the repository with GitHub's "Use this template" instead? Install and build the same
+way inside your clone, then run `node tooling/create/bin/create.js --here`.
 
 ## Getting started
 
