@@ -46,7 +46,7 @@ const codeFrame: ShikiTransformer = {
   root(root) {
     const title = TITLE_PATTERN.exec(this.options.meta?.__raw ?? '')?.[1];
     const label = title ?? CODE_LANGUAGE_NAMES[this.options.lang] ?? '';
-    const blocks = root.children.flatMap((node) => (node.type === 'doctype' ? [] : [node]));
+    const blocks = root.children.filter((node) => node.type === 'element');
 
     root.children = [
       {

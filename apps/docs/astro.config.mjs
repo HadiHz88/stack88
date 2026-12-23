@@ -9,10 +9,12 @@ import { defineConfig } from 'astro/config';
 
 import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from './src/i18n/i18n.constants';
 import { ENGLISH_ONLY_ROUTE_PREFIX, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
+import { env } from './src/lib/env';
 import { FILE_TREE_PLUGIN } from './src/lib/file-tree/file-tree.plugin';
 import { FONT_FAMILIES } from './src/lib/fonts/fonts.options';
 import { SHIKI_OPTIONS } from './src/lib/shiki.options';
 import { SITE_URL } from './src/lib/site.constants';
+import { createStartRoutesPlugin } from './src/lib/start-routes/start-routes.plugin';
 
 // Static hosts serve the `404.html` nearest the missing path (Cloudflare Pages walks up to it), but
 // Astro names only the root copy that way: the localized ones build to `<locale>/404/index.html`.
@@ -50,7 +52,10 @@ export default defineConfig({
   // wait for.
   prefetch: { prefetchAll: true },
   markdown: {
-    processor: satteri({ mdastPlugins: [FILE_TREE_PLUGIN] }),
+    processor: satteri({
+      features: { directive: true },
+      mdastPlugins: [FILE_TREE_PLUGIN, createStartRoutesPlugin(env.NPM_CREATE_AVAILABLE)],
+    }),
     shikiConfig: SHIKI_OPTIONS,
   },
   vite: {

@@ -48,10 +48,11 @@ src/
   components/                Seo, SiteHeader, SiteFooter, LocaleSwitcher, ThemeScript, ThemeToggle,
                              BrandMark, PageHeader, Prose, ArrowIcon, CodeCopy, BrandIcon,
                              RevealScript, TransitionScript
-  lib/                       shiki.options.ts (theme and code frames), site and theme constants,
+  lib/                       env.ts, shiki.options.ts (theme and code frames), site and theme constants,
                              dates, the icon grid
   lib/fonts/                 the font families and the provider that reads them from node_modules
   lib/file-tree/             the tree fence: parser, renderer, file icons and the markdown plugin
+  lib/start-routes/          the npm notice and the two ways to start, a markdown plugin
   lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
                              scene and its clock
   pages/                     index, docs/[...slug], changelog, privacy, 404 and robots.txt
@@ -175,6 +176,11 @@ file type, naming a Simple Icons logo. The fence is rewritten at build time by a
 (`markdown.processor` in `astro.config.mjs`), which is why `@astrojs/markdown-satteri` is a direct
 dependency; the styles are in `src/styles/file-tree.css`.
 
+Two `:::` directives follow the `NPM_CREATE_AVAILABLE` build variable (see Deploying), through the
+plugin in `src/lib/start-routes/`. `:::npm-notice` holds text that shows only while the package is not
+on npm. `::::start-routes` holds one `:::start-route{#template}` and one `:::start-route{#npm}`; the
+variable decides which comes first and is open. Any other container directive fails the build.
+
 The docs exist in English alone: `missingRouteBehavior` in `astro.config.mjs` skips the French and
 Arabic copies of every route under `ENGLISH_ONLY_ROUTE_PREFIX`, so `/fr/docs/` is a 404, the header
 links every locale to `/docs/` with `hreflang="en"`, and the language switcher on a docs page leads
@@ -277,3 +283,13 @@ Cloudflare Pages, with DNS left in Route 53:
 Pages reads `public/_headers` for the cache rule on hashed assets (see Fonts). It serves the
 `404.html` nearest the missing path, so `/fr/…` and `/ar/…` get their own error page (the
 `localized-404-files` step in `astro.config.mjs` puts them there).
+
+`NPM_CREATE_AVAILABLE` says whether `pnpm create @stack88` works. Unset or `false`, the home page,
+"Getting started" and "Creating a project" say it is not available yet and lead with the GitHub
+template; `true` removes the notice and leads with the npm command. It is read at build time
+(`src/lib/env.ts`), so on Cloudflare Pages set it under **Settings › Variables and Secrets** for
+production, then redeploy. CI builds the site both ways. To see the npm version locally:
+
+```sh
+NPM_CREATE_AVAILABLE=true pnpm --filter @stack88/docs dev
+```

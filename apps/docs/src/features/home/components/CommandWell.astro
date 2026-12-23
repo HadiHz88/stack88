@@ -1,13 +1,10 @@
 ---
-import { linkVariants } from '@stack88/ui';
 import { TerminalWindowIcon } from '@stack88/ui/icons';
 
-import ArrowIcon from '~/components/ArrowIcon.astro';
-import { CREATE_COMMAND } from '~/features/home/home.constants';
-import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
+import { CLONE_COMMAND, NPM_CREATE_COMMAND } from '~/features/home/home.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { CREATE_PROJECT_PATH } from '~/lib/site.constants';
+import { env } from '~/lib/env';
 
 type Props = {
   locale: Locale;
@@ -16,10 +13,12 @@ type Props = {
 const { locale } = Astro.props;
 
 const t = getMessages(locale);
+const command = env.NPM_CREATE_AVAILABLE ? NPM_CREATE_COMMAND : CLONE_COMMAND;
+const caption = env.NPM_CREATE_AVAILABLE ? 'home:hero.create' : 'home:hero.clone';
 ---
 
 <figure class="max-w-lg">
-  <figcaption class="text-sm font-medium text-muted">{t['home:hero.command']()}</figcaption>
+  <figcaption class="text-sm font-medium text-muted">{t[caption]()}</figcaption>
   <div
     class="mt-2 flex items-center gap-3 overflow-x-auto rounded-lg border border-line-strong bg-surface px-4 py-3 inset-shadow-well"
     dir="ltr"
@@ -27,19 +26,11 @@ const t = getMessages(locale);
     <TerminalWindowIcon aria-hidden="true" className="size-5 shrink-0 text-muted" />
     <code
       class="typed shrink-0 font-mono text-sm font-medium whitespace-nowrap select-all sm:text-base"
-      style={`--chars: ${CREATE_COMMAND.length}`}
+      style={`--chars: ${command.length}`}
     >
-      {CREATE_COMMAND}
+      {command}
     </code>
   </div>
-  <a
-    class:list={[linkVariants({ size: 'md' }), 'mt-3 inline-flex items-center gap-1.5']}
-    href={CREATE_PROJECT_PATH}
-    hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
-  >
-    {t['home:hero.next']()}
-    <ArrowIcon class="size-4" direction="forward" />
-  </a>
 </figure>
 
 <style>
