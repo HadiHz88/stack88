@@ -151,6 +151,21 @@ describe('scaffold', () => {
     expect(readme).toMatch(/`tsc --noEmit`; `astro check` in `apps\/showcase` +\|/);
   });
 
+  it('cuts what only the template repo needs from the skills it ships', async () => {
+    const { root, read } = await scaffolded({});
+    const skills = (await listFiles(root)).filter((file) => file.startsWith('.agents/skills/'));
+    const stale = await Promise.all(
+      skills.map(async (file) =>
+        /apps\/docs|apps\/<site>|@acme\/docs|SITE_LOCALES|tooling\/create/.test(await read(file))
+          ? [file]
+          : [],
+      ),
+    );
+
+    expect(skills).toContain('.agents/skills/add-package/SKILL.md');
+    expect(stale.flat()).toEqual([]);
+  });
+
   it('drops every app but the showcase along with its config', async () => {
     const { root, report, read, json } = await scaffolded({ apps: ['showcase'] });
 

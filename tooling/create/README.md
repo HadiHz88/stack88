@@ -27,8 +27,8 @@ temporary directory, prints the report and deletes it.
    `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
    with the knip entry, the root `version` and the root README's `<!-- template-only -->` block
    (badges and the pitch): they describe this repository, not the new one. Its "Using this
-   template" section goes too, and so does every line of the README and `AGENTS.md` about
-   `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
+   template" section goes too, and so does every line of the README, `AGENTS.md` and the shipped
+   skills about `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
    `template-only.constants.ts`. Dependabot and the PR title check stay: they serve any project.
 3. **Posts example** — unless `--example` keeps it (see below). It is never offered without the API.
 4. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,

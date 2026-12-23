@@ -68,9 +68,9 @@ gains a line that names an app, teach `transforms/apps.transform.ts` to remove i
 `scaffold.transform.spec.ts` runs the transforms on this checkout and fails when a snippet they cut
 is gone. The posts example (posts and categories, in `apps/api` and `apps/web`) is left out of new
 projects unless `--example` keeps it: list every file and shared line it adds in
-`transforms/example.constants.ts`, and keep its migration the newest. Text in this guide or the root
-README about `apps/docs` or `tooling/create` needs a cut in `transforms/template-only.constants.ts`,
-or the same spec fails.
+`transforms/example.constants.ts`, and keep its migration the newest. Text in this guide, the root
+README or a shipped skill about `apps/docs` or `tooling/create` needs a cut in
+`transforms/template-only.constants.ts`, or the same spec fails.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 

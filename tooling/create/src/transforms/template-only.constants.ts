@@ -70,3 +70,29 @@ export const TEMPLATE_ONLY_GUIDE_EDITS = [
   ['`~/*` in `apps/docs` and `@/*`', 'and `@/*`'],
   ['`$/*`,\n`@/*` and `~/*`, then', '`$/*`\nand `@/*`, then'],
 ] as const;
+
+export const TEMPLATE_ONLY_SKILL_EDITS = {
+  '.agents/skills/add-i18n-keys/SKILL.md': [
+    ['(for apps/showcase and apps/docs)', '(for apps/showcase)'],
+    [
+      '## B. Astro sites (`apps/showcase` and `apps/docs`, Paraglide JS)',
+      '## B. Astro site (`apps/showcase`, Paraglide JS)',
+    ],
+    [
+      'Both sites are built the same way and are independent of `@stack88/i18n`. Each has its own\ncatalogs,',
+      'The showcase is independent of `@stack88/i18n`. It has its own\ncatalogs,',
+    ],
+    ['`SHOWCASE_LOCALES` / `SITE_LOCALES`', '`SHOWCASE_LOCALES`'],
+    ['\n   (`~/i18n/messages.utils` in `apps/docs`), keyed', ',\n   keyed'],
+    [/In `apps\/docs` the docs pages' markdown[\s\S]*?\n\n/, ''],
+    [/apps\/<site>/g, 'apps/showcase'],
+    [/ && pnpm --filter @stack88\/docs test +# Astro sites/, ' # Astro site'],
+  ],
+  '.agents/skills/add-package/SKILL.md': [
+    [/ `tooling\/create` lists no packages:[\s\S]*?everywhere\./, ''],
+    [
+      '"Where things live";\n   - `apps/docs/src/content/docs/index.md`: the packages table.',
+      '"Where things live".',
+    ],
+  ],
+} as const;
