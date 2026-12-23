@@ -36,6 +36,9 @@ this structure. New projects start without it; add `--example` to keep it, and r
 
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
 
+[Creating a project](/docs/create-project/) goes through every question with example output, and shows
+how to run the scaffolder from a clone while the package is not on npm yet.
+
 If you created the repository with GitHub's **Use this template** button, run the scaffolder inside
 the clone instead:
 

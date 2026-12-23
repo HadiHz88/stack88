@@ -16,8 +16,16 @@ templates belong to your project: when your conventions change, change them too.
 pnpm kit generate api-domain blog-posts
 ```
 
-The name is the plural, kebab-case domain. The entity defaults to its singular, `blog-post`; pass
-`--entity` when the singular is irregular. Without flags, kit asks for whatever it was not told.
+Without flags, kit asks for whatever it was not told:
+
+| It asks                                | Default | Flag               | With `-y` |
+| -------------------------------------- | ------- | ------------------ | --------- |
+| Domain name, plural and kebab-case     | none    | the name, as above | required  |
+| Add a database table?                  | no      | `--table`          | no        |
+| Write these files? It lists them first | yes     | `-y`               | yes       |
+
+It never asks for the entity, the singular used for the schema and its types. That defaults to the
+name without its plural ending, `blog-post`; pass `--entity` when the singular is irregular.
 
 | It writes                                                 | With `--table`, also                              |
 | --------------------------------------------------------- | ------------------------------------------------- |
@@ -33,6 +41,79 @@ Migrations stay a manual step, printed with the other next steps:
 ```sh
 pnpm --filter @my-app/api db:generate
 ```
+
+## A real run
+
+This is `invoices`, with a table, in a project called `my-app`:
+
+```text title="pnpm kit generate api-domain"
+◆ kit generate api-domain
+? Domain name, plural and kebab-case (e.g. blog-posts): invoices
+? Add a database table? Yes
+✔ Planning invoices 9.3s
+
+Files:
+  create packages/schemas/src/invoice.constants.ts
+  create packages/schemas/src/invoice.schema.ts
+  create packages/schemas/src/invoice.schema.spec.ts
+  create packages/schemas/src/invoice.types.ts
+  create packages/contracts/src/invoices.contract.ts
+  create apps/api/src/api/invoices/invoices.module.ts
+  create apps/api/src/api/invoices/invoices.controller.ts
+  create apps/api/src/api/invoices/invoices.service.ts
+  create apps/api/src/api/invoices/invoices.service.spec.ts
+  create apps/api/src/api/invoices/invoices.types.ts
+  create apps/api/src/api/invoices/invoices.mapper.ts
+  create apps/api/src/database/schema/invoices.ts
+  update packages/schemas/src/index.ts
+  update packages/contracts/src/index.ts
+  update apps/api/src/database/schema/index.ts
+  update apps/api/src/app.module.ts
+? Write these files? Yes
+✔ Writing 16 files 0.1s
+
+Done. Next:
+  pnpm --filter @my-app/schemas --filter @my-app/contracts build
+  pnpm --filter @my-app/api db:generate
+  pnpm check
+```
+
+That is 12 new files and 4 edited ones. Without the table it is 9 and 3: the row type, the mapper,
+the table and its line in the database index are left out.
+
+Every domain starts with the same shape, an `id`, a `name` and two dates. Replace `name` with the
+fields you need:
+
+```ts title="packages/schemas/src/invoice.schema.ts"
+export const invoiceSchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(INVOICE_NAME_MIN_LENGTH).max(INVOICE_NAME_MAX_LENGTH),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+```
+
+The controller takes its route from the contract and hands the query to the service:
+
+```ts title="apps/api/src/api/invoices/invoices.controller.ts"
+@Controller()
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
+export class InvoicesController {
+  constructor(private readonly invoicesService: InvoicesService) {}
+
+  @Endpoint(invoicesContract.list, {
+    summary: 'List invoices',
+    response: 'One page of invoices.',
+  })
+  list(@Query({ schema: invoicesContract.list.query }) query: InvoiceListQuery) {
+    return this.invoicesService.list(query);
+  }
+}
+```
+
+The service already pages, sorts and searches the table. The [tutorial](/docs/tutorial/first-steps/)
+takes a domain like this one to a finished feature.
 
 ## Without prompts
 
