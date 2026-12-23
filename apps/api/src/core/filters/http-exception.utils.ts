@@ -3,16 +3,13 @@ import { HttpStatus, type HttpException } from '@nestjs/common';
 
 import { ERROR_CODES, type ApiErrorBody, type ErrorCode } from '@stack88/schemas';
 
+import { isRecord } from '../record.utils.js';
 import { DEFAULT_ERROR_LABEL, STATUS_ERROR_CODES } from './http-exception.constants.js';
 import type {
   ErrorMessageKey,
   ErrorMessageOverride,
   ExceptionBody,
 } from './http-exception.types.js';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 function isErrorCode(value: string | undefined): value is ErrorCode {
   return Object.values<string | undefined>(ERROR_CODES).includes(value);

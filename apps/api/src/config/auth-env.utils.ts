@@ -1,13 +1,13 @@
 import type { AuthEnv, AuthEnvIssue } from './auth-env.types.js';
 
-const WEB_ORIGIN = /^https?:\/\//;
+const HTTP_ORIGIN = /^https?:\/\//;
 
-export function webOrigins(trustedOrigins: readonly string[]): string[] {
-  return trustedOrigins.filter((origin) => WEB_ORIGIN.test(origin));
+export function httpOrigins(trustedOrigins: readonly string[]): string[] {
+  return trustedOrigins.filter((origin) => HTTP_ORIGIN.test(origin));
 }
 
 export function defaultPasskeyRpId(trustedOrigins: readonly string[], baseURL: string): string {
-  return new URL(webOrigins(trustedOrigins)[0] ?? baseURL).hostname;
+  return new URL(httpOrigins(trustedOrigins)[0] ?? baseURL).hostname;
 }
 
 // WebAuthn accepts an origin whose host is the relying party ID or one of its subdomains.
@@ -59,7 +59,9 @@ function passkeyIssues(env: AuthEnv): AuthEnvIssue[] {
 
   const rpId =
     env.AUTH_PASSKEY_RP_ID ?? defaultPasskeyRpId(env.TRUSTED_ORIGINS, env.API_PUBLIC_URL);
-  const covered = webOrigins(env.TRUSTED_ORIGINS).some((origin) => originMatchesRpId(origin, rpId));
+  const covered = httpOrigins(env.TRUSTED_ORIGINS).some((origin) =>
+    originMatchesRpId(origin, rpId),
+  );
 
   return covered
     ? []

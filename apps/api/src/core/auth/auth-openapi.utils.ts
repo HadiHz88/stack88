@@ -2,16 +2,13 @@ import type { INestApplication } from '@nestjs/common';
 import { AuthService } from '@thallesp/nestjs-better-auth';
 
 import { AUTH_BASE_PATH } from '../../lib/better-auth/better-auth.constants.js';
+import { isRecord } from '../record.utils.js';
 import {
   AUTH_OPENAPI_SCHEMA_PREFIX,
   AUTH_OPENAPI_SCHEMA_REF,
   AUTH_OPENAPI_TAG,
 } from './auth.constants.js';
 import type { Auth, AuthOpenApiFragment } from './auth.types.js';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function toOpenApi30(value: unknown): unknown {
   if (Array.isArray(value)) {

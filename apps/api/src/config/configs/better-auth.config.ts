@@ -1,7 +1,7 @@
 import { registerAs, type ConfigType } from '@nestjs/config';
 
-import { defaultPasskeyRpId, originMatchesRpId, webOrigins } from '../auth-env.utils.js';
-import { env, isProduction } from '../env.js';
+import { defaultPasskeyRpId, httpOrigins, originMatchesRpId } from '../auth-env.utils.js';
+import { apiDocsEnabled, env } from '../env.js';
 
 const passkeyRpId =
   env.AUTH_PASSKEY_RP_ID ?? defaultPasskeyRpId(env.TRUSTED_ORIGINS, env.API_PUBLIC_URL);
@@ -14,13 +14,13 @@ export const betterAuthConfig = registerAs('betterAuth', () => ({
   emailVerification: env.AUTH_EMAIL_VERIFICATION,
   passkey: {
     rpID: passkeyRpId,
-    origins: webOrigins(env.TRUSTED_ORIGINS).filter((origin) =>
+    origins: httpOrigins(env.TRUSTED_ORIGINS).filter((origin) =>
       originMatchesRpId(origin, passkeyRpId),
     ),
   },
   // The plugin that describes auth routes for /docs also mounts a public
   // schema endpoint, so it follows the exact same flag as /docs.
-  describeRoutes: env.API_DOCS ?? !isProduction,
+  describeRoutes: apiDocsEnabled,
 }));
 
 export type BetterAuthConfig = ConfigType<typeof betterAuthConfig>;
