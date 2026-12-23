@@ -1,0 +1,54 @@
+/*
+ * The markup comes from src/lib/start-routes, which turns the ::: directives of the docs into this
+ * at build time. The checked radio picks the panel, so switching needs no script.
+ */
+@layer components {
+  .npm-notice {
+    @apply rounded-lg border border-line-strong bg-surface-subtle px-4 py-3 text-sm leading-6 text-ink;
+  }
+
+  .start-routes-picker {
+    @apply grid gap-3 sm:grid-cols-2;
+  }
+
+  .start-routes-picker legend {
+    @apply sr-only;
+  }
+
+  .start-routes-option {
+    @apply relative flex cursor-pointer flex-col gap-1 rounded-lg border border-line bg-surface p-4 outline-2 outline-offset-2 outline-transparent transition-colors duration-150 ease-press hover:border-line-strong;
+  }
+
+  .start-routes-option input {
+    @apply sr-only;
+  }
+
+  .start-routes-option:has(:checked) {
+    @apply border-accent inset-ring inset-ring-accent;
+  }
+
+  .start-routes-option:has(:focus-visible) {
+    @apply outline-ring;
+  }
+
+  .start-routes-title {
+    @apply font-semibold text-ink;
+  }
+
+  .start-routes-pick {
+    @apply text-sm leading-6 text-muted;
+  }
+
+  .start-route {
+    @apply mt-6;
+  }
+
+  .start-route > * + * {
+    @apply mt-5;
+  }
+
+  .start-routes:has([value='template']:checked) .start-route:not([data-route='template']),
+  .start-routes:has([value='npm']:checked) .start-route:not([data-route='npm']) {
+    display: none;
+  }
+}

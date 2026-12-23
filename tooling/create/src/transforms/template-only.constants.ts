@@ -28,6 +28,13 @@ export const DOCS_CI_SNIPPET = `
       - name: Build docs
         if: matrix.task == 'knip'
         run: pnpm exec turbo run build --filter=@stack88/docs
+
+      # \`pnpm build\` leaves the variable unset; this keeps the other version of the site building.
+      - name: Build docs with the npm command
+        if: matrix.task == 'build'
+        run: pnpm exec turbo run build --filter=@stack88/docs
+        env:
+          NPM_CREATE_AVAILABLE: 'true'
 `;
 
 export const ROOT_README = 'README.md';

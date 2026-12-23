@@ -8,10 +8,16 @@ order: 3
 `@stack88/create` turns the template into your project. It copies the template, removes what you do
 not want, renames what is left, and can set the result up so it is ready to run.
 
-## Run it from a clone
+## Run it
 
-The package is not on npm yet, so `pnpm create @stack88` does not work for now. Until it is
-published, run the scaffolder from a clone of the template:
+:::npm-notice
+**The npm command is not available yet.** The package is not on npm, so run the scaffolder
+from a copy of the template for now.
+:::
+
+[Getting started](/docs/getting-started/#create-a-project) shows the two ways to start: the npm
+command, and a repository made from the GitHub template. The examples on this page come from a third,
+which writes the project to a new folder and leaves the template as it was:
 
 ```sh
 git clone https://github.com/HadiHz88/stack88.git
@@ -24,8 +30,8 @@ node tooling/create/bin/create.js ../my-app --template .
 `--template .` starts from the clone itself rather than downloading a release. The new project is
 written to `../my-app`, and the clone can be deleted afterwards.
 
-Every example on this page works this way. Once the package is published,
-`pnpm create @stack88 my-app` will replace all five lines, with the same questions and flags.
+The questions and flags are the same every way. With npm, `pnpm create @stack88 my-app` replaces all
+five lines.
 
 ## The questions
 
