@@ -27,7 +27,7 @@ export type OneTimeCodeMailInput = {
 };
 
 export type OneTimeCodeTemplateKey =
-  'signIn' | 'emailVerification' | 'forgetPassword' | 'changeEmail' | 'twoFactor';
+  'signIn' | 'emailVerification' | 'forgetPassword' | 'changeEmail';
 
 export type MagicLinkMailInput = {
   to: string;

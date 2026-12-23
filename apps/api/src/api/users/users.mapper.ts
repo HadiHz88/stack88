@@ -1,7 +1,6 @@
 import { userSchema, type User } from '@stack88/schemas';
 
 import type { SessionUser } from '../../core/auth/auth.types.js';
-import { toIsoString } from './users.utils.js';
 
 export function toUser(user: SessionUser): User {
   return userSchema.parse({
@@ -10,7 +9,7 @@ export function toUser(user: SessionUser): User {
     name: user.name,
     image: user.image ?? null,
     role: user.role ?? null,
-    createdAt: toIsoString(user.createdAt),
-    updatedAt: toIsoString(user.updatedAt),
+    createdAt: user.createdAt.toISOString(),
+    updatedAt: user.updatedAt.toISOString(),
   });
 }
