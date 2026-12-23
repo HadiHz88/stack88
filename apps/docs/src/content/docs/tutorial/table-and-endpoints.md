@@ -297,74 +297,72 @@ real queries run against PGlite in an e2e test, on the
 
 ## The controller
 
-The controller reads the session, hands the contract's schemas to Nest, and delegates the rest. It
+The controller serves each contract, reads the session, and delegates the rest to the service. It
 never imports `database/` or `drizzle-orm`; the boundary check fails if it does.
 
 ```ts title="apps/api/src/api/notes/notes.controller.ts"
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-import {
-  ApiCookieAuth,
-  ApiCreatedResponse,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { Body, Controller, Param, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiNotFoundResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
 import { notesContract } from '@stack88/contracts';
-import type { CreateNoteInput, Note, NoteListQuery, NotePage, NoteParams } from '@stack88/schemas';
+import type { CreateNoteInput, NoteListQuery, NoteParams } from '@stack88/schemas';
 
 import { Session } from '../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../core/auth/auth.types.js';
+import { Endpoint } from '../../core/http/endpoint.decorators.js';
 import { NotesService } from './notes.service.js';
 
-@Controller('notes')
+@Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
 export class NotesController {
   constructor(private readonly notesService: NotesService) {}
 
-  @Get()
-  @ApiOperation({ summary: 'List your notes' })
-  @ApiOkResponse({
-    description: 'One page of your notes, newest first unless sorted otherwise.',
-    standardSchema: notesContract.list.response,
+  @Endpoint(notesContract.list, {
+    summary: 'List your notes',
+    response: 'One page of your notes, newest first unless sorted otherwise.',
   })
   list(
     @Session() session: AuthSession,
     @Query({ schema: notesContract.list.query }) query: NoteListQuery,
-  ): Promise<NotePage> {
+  ) {
     return this.notesService.list(session.user.id, query);
   }
 
-  @Post()
-  @ApiOperation({ summary: 'Create a note' })
-  @ApiCreatedResponse({
-    description: 'The new note.',
-    standardSchema: notesContract.create.response,
+  @Endpoint(notesContract.create, {
+    summary: 'Create a note',
+    response: 'The new note.',
   })
   create(
     @Session() session: AuthSession,
     @Body({ schema: notesContract.create.body }) body: CreateNoteInput,
-  ): Promise<Note> {
+  ) {
     return this.notesService.create(session.user.id, body);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete one of your notes' })
-  @ApiOkResponse({
-    description: 'The deleted note.',
-    standardSchema: notesContract.remove.response,
+  @Endpoint(notesContract.remove, {
+    summary: 'Delete one of your notes',
+    response: 'The deleted note.',
   })
   @ApiNotFoundResponse({ description: 'No note of yours has this id.' })
   remove(
     @Session() session: AuthSession,
     @Param({ schema: notesContract.remove.params }) params: NoteParams,
-  ): Promise<Note> {
+  ) {
     return this.notesService.remove(session.user.id, params.id);
   }
 }
 ```
+
+### The contract is the route
+
+`@Endpoint` takes the method, the path and the version from the contract, so the controller repeats
+none of them. That is why `@Controller()` is empty: `/v1/notes` is already in the contract, and a
+prefix would be added twice. Lint rejects one.
+
+It also checks what each handler returns. If `list` returned a single note, the API would not
+compile. A `POST` is answered with `201` and every other method with `200`, unless the contract sets
+a `status`.
 
 ### The schema goes on the parameter
 
@@ -380,9 +378,6 @@ The controller has no auth decorator because it needs none: the global guard rej
 without a valid session with a `401`. `@Session()` comes from `core/auth/auth.decorators.ts`,
 never from the better-auth SDK directly. A route that should be public takes `@AllowAnonymous()`
 from the same file.
-
-`@Controller('notes')` serves under `/v1` because the API versions every controller by URI. A
-`POST` is answered with `201`, Nest's default, which `@ApiCreatedResponse` documents.
 
 ## Try it
 

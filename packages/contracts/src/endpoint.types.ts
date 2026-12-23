@@ -13,6 +13,7 @@ export type EndpointContract<
   readonly method: TMethod;
   readonly path: TPath;
   readonly response: TResponse;
+  readonly status?: number;
   readonly body?: TBody;
   readonly query?: TQuery;
   readonly params?: TParams;

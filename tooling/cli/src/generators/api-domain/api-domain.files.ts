@@ -66,7 +66,7 @@ export function apiDomainFiles(names: ApiDomainNames, table: boolean): Generated
   return [
     ...sharedFiles(names),
     { path: `${domain}.module.ts`, content: domainModuleTemplate(names) },
-    { path: `${domain}.controller.ts`, content: domainControllerTemplate(names, table) },
+    { path: `${domain}.controller.ts`, content: domainControllerTemplate(names) },
     ...serviceFiles(names, table),
   ];
 }

@@ -42,19 +42,30 @@ export const usersContract = {
 
 ## The API
 
-The controller hands the contract's schemas to Nest. Request schemas go on the parameter, where the
-global validation pipe checks them, and the response schema documents the endpoint in OpenAPI:
+`@Endpoint` serves a contract. The method, the path, the version and the status code come from it,
+and its response schema documents the endpoint in OpenAPI:
 
 ```ts title="apps/api/src/api/users/users.controller.ts"
-@Get('me')
-@ApiOkResponse({ description: 'The session user.', standardSchema: usersContract.me.response })
-me(@Session() session: AuthSession): User {
+@Endpoint(usersContract.me, {
+  summary: 'The signed-in user',
+  response: 'The session user.',
+})
+me(@Session() session: AuthSession) {
   return toUser(session.user);
 }
 ```
 
-A body works the same way: `@Body({ schema: createPostSchema })` both validates the request and
-documents it, so there is no second declaration to drift.
+The handler has no return type because the contract already sets one: leave a field out or change
+its type, and the API stops compiling. An extra field does compile, and `toUser` is what drops it, by
+parsing the record with `userSchema`. The path is complete, so the class takes a bare
+`@Controller()`, and a lint rule rejects a prefix there.
+
+Request schemas go on the parameter, where the global validation pipe checks them.
+`@Body({ schema: usersContract.updateMe.body })` both validates the request and documents it, so
+there is no second declaration to drift.
+
+A `POST` answers `201` and every other method `200`. A contract that needs another status sets it
+with `status`.
 
 ## The clients
 

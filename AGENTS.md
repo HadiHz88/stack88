@@ -209,7 +209,11 @@ leave them alone.
 - **A route's Zod schema goes on the parameter**, not in a hand-rolled pipe:
   `@Body({ schema: createPostSchema })`. Nest 12 reads it for validation (the global pipe in
   `core/pipes`) and `@nestjs/swagger` reads the same metadata to document the body, so one
-  declaration covers both. `standardSchema:` on `@ApiOkResponse` does the same for responses.
+  declaration covers both.
+- **The rest of a route comes from its contract**: `@Endpoint(contract, { summary, response })`
+  (`core/http`) sets the method, path, version, status and response schema, and checks the handler's
+  return type. The class takes a bare `@Controller()`, which `arch/endpoint-owns-route` enforces. A
+  route with no contract (a file stream) stays a plain Nest route with its full path.
 - **Zod 4 only.** Top-level `z.email()`, `z.uuid()`, `z.url()`, `z.iso.datetime()` — not
   `z.string().email()`. `{ error: '…' }`, not `{ message: '…' }`. `z.enum([...])`, not
   `z.nativeEnum`.
