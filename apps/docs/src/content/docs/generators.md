@@ -61,9 +61,9 @@ Files:
   create apps/api/src/api/invoices/invoices.module.ts
   create apps/api/src/api/invoices/invoices.controller.ts
   create apps/api/src/api/invoices/invoices.service.ts
-  create apps/api/src/api/invoices/invoices.service.spec.ts
   create apps/api/src/api/invoices/invoices.types.ts
   create apps/api/src/api/invoices/invoices.mapper.ts
+  create apps/api/src/api/invoices/invoices.mapper.spec.ts
   create apps/api/src/database/schema/invoices.ts
   update packages/schemas/src/index.ts
   update packages/contracts/src/index.ts

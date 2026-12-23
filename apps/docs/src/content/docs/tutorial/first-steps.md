@@ -71,9 +71,9 @@ apps/
         notes.module.ts
         notes.controller.ts
         notes.service.ts
-        notes.service.spec.ts
         notes.types.ts
         notes.mapper.ts
+        notes.mapper.spec.ts
   web/src/
     features/notes/
       api/
@@ -148,9 +148,9 @@ Files:
   create apps/api/src/api/notes/notes.module.ts
   create apps/api/src/api/notes/notes.controller.ts
   create apps/api/src/api/notes/notes.service.ts
-  create apps/api/src/api/notes/notes.service.spec.ts
   create apps/api/src/api/notes/notes.types.ts
   create apps/api/src/api/notes/notes.mapper.ts
+  create apps/api/src/api/notes/notes.mapper.spec.ts
   create apps/api/src/database/schema/notes.ts
   update packages/schemas/src/index.ts
   update packages/contracts/src/index.ts
@@ -279,7 +279,8 @@ generator look for tables.
 - `notes.types.ts` infers the `NoteRow` type from the table.
 - `notes.mapper.ts` holds `toNote()`, which turns a row into a response through `noteSchema.parse`,
   so the API can never send a shape the clients would reject.
-- `notes.service.spec.ts` tests the service against a fake database.
+- `notes.mapper.spec.ts` tests `toNote()`. The queries are tested against a real database, on the
+  [last page](/docs/tutorial/tests-and-the-gate/).
 
 The generated controller lists every note in the table, whoever wrote it. That is a fine skeleton
 and the wrong behaviour for notes: the

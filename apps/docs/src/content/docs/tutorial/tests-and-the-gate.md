@@ -6,7 +6,7 @@ order: 7
 lesson: tests
 ---
 
-The schema test and the service test from earlier pages cover the pieces. This page covers the
+The schema test and the mapper test from earlier pages cover the pieces. This page covers the
 seams between them: the real HTTP stack over a real database, the web form, and the mobile copy.
 Then it runs the gate that decides when the feature is ready to commit.
 

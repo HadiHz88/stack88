@@ -18,6 +18,7 @@ import { signUp } from '../../../test/test-auth.utils.js';
 import { WEB_JSON_HEADERS } from '../../../test/test.constants.js';
 
 const PASSWORD = 'super-secure-password';
+const MISSING_ID = '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13';
 const people = {
   admin: { name: 'Margaret Hamilton', email: 'margaret@example.com', password: PASSWORD },
   ada: { name: 'Ada Lovelace', email: 'ada@example.com', password: PASSWORD },
@@ -124,6 +125,14 @@ describe('Users administration (e2e)', () => {
       },
     });
     expect((await send('ada', 'GET', '/v1/users')).statusCode).toBe(403);
+  });
+
+  it('counts only the users that exist', async () => {
+    const unban = await send('admin', 'POST', '/v1/users/unban', {
+      payload: { userIds: [idOf('ada'), MISSING_ID] },
+    });
+
+    expect(unban.json()).toEqual({ updated: 1 });
   });
 
   it('bans: the session ends and sign-in is refused until the ban is lifted', async () => {

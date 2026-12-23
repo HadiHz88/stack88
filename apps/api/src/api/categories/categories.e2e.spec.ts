@@ -69,6 +69,9 @@ describe('Categories (e2e)', () => {
       'Travel',
     ]);
 
+    const pastTheEnd = await api.adapter.inject({ method: 'GET', url: '/v1/categories?page=5' });
+    expect(categoryPageSchema.parse(pastTheEnd.json())).toMatchObject({ items: [], total: 2 });
+
     const asUser = { cookie: userCookie };
     const refused = await Promise.all([
       send('POST', '/v1/categories', { ...asUser, payload: { name: 'Mine' } }),
