@@ -40,8 +40,9 @@ Every example on this page works this way. Once the package is published,
 | Installing dependencies | yes                      | `--install`                | no        |
 | Git and a first commit  | yes                      | `--git`                    | no        |
 
-Each yes or no flag has an opposite, such as `--no-desktop`. A flag answers its question, so the scaffolder asks only what is left. It then shows a summary and
-asks for a last confirmation before it writes anything.
+Each yes or no flag has an opposite, such as `--no-desktop`. A flag answers its question, so the
+scaffolder asks only what is left. It then shows a summary and asks for a last confirmation before
+it writes anything.
 
 With `-y`, or without a terminal, as in CI and coding agents, it asks nothing. The last column is
 what it does then: the project is the same, but nothing runs after the files are written unless you
