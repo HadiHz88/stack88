@@ -89,6 +89,9 @@ When the API could not be reached, or answered with something that is not its en
 message is the client's own English and `sentByApi` is false. Show your own translated copy then,
 as `apiErrorMessage(error, fallback)` does in the web app.
 
+[Internationalization](/docs/internationalization/#follow-one-error-code) follows one error code from
+the API to the screen.
+
 ## Add an endpoint
 
 `pnpm kit generate api-domain` writes the schema, the contract and the Nest module together. See
