@@ -82,3 +82,5 @@ database and the bucket as well, the quickest way back to a clean migration run.
 - Add your first endpoint with `pnpm kit generate api-domain`, described in
   [Code generators](/docs/generators/).
 - Run `pnpm check` before every commit. [The quality gate](/docs/quality-gate/) explains each step.
+- When you are ready to ship, [Deploying](/docs/deploying/) goes from the Docker images to a running
+  product.
