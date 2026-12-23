@@ -39,7 +39,6 @@ French and Arabic have their own `emails.json` beside the English one.
 | ------------------ | -------------------- | ---------------- | ---------------------- |
 | Sign-in code       | `sendOneTimeCode`    | `code.email.tsx` | 10 minutes             |
 | Email confirmation | `sendOneTimeCode`    | `code.email.tsx` | 10 minutes             |
-| Two-factor code    | `sendOneTimeCode`    | `code.email.tsx` | 10 minutes             |
 | Magic link         | `sendMagicLink`      | `link.email.tsx` | 10 minutes             |
 | Password reset     | `sendResetPassword`  | `link.email.tsx` | 60 minutes             |
 

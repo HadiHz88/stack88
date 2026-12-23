@@ -5,14 +5,16 @@ import { throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
 
 type Options = {
   email: string;
-  onVerified: () => Promise<void> | void;
+  onVerified: (response: unknown) => Promise<void> | void;
 };
 
 export function useVerifyEmail({ email, onVerified }: Options) {
   const verification = useCodeVerification({
     verify: async (otp) => {
-      const { error } = await authClient.emailOtp.verifyEmail({ email, otp });
+      const { data, error } = await authClient.emailOtp.verifyEmail({ email, otp });
       throwIfAuthError(error);
+
+      return data;
     },
     onVerified,
   });

@@ -1,20 +1,14 @@
 import type { TwoFactorEnableStep, TwoFactorMethod } from './auth.types';
 
-export const TWO_FACTOR_METHODS = [
-  'totp',
-  'otp',
-  'backup',
-] as const satisfies readonly TwoFactorMethod[];
+export const TWO_FACTOR_METHODS = ['totp', 'backup'] as const satisfies readonly TwoFactorMethod[];
 
 export const TWO_FACTOR_METHOD_SUBTITLES = {
   totp: 'twoFactor.totpSubtitle',
-  otp: 'twoFactor.otpSubtitle',
   backup: 'twoFactor.backupSubtitle',
 } as const satisfies Record<TwoFactorMethod, string>;
 
 export const TWO_FACTOR_METHOD_SWITCHES = {
   totp: 'twoFactor.useTotp',
-  otp: 'twoFactor.useOtp',
   backup: 'twoFactor.useBackup',
 } as const satisfies Record<TwoFactorMethod, string>;
 

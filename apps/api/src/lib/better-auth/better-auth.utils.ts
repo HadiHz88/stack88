@@ -1,6 +1,11 @@
 import { APIError } from 'better-auth/api';
 
-import { AUTH_METHODS, USER_NAME_MAX_LENGTH, type AuthMethod } from '@stack88/schemas';
+import {
+  AUTH_METHODS,
+  MAGIC_LINK_TWO_FACTOR_ERROR,
+  USER_NAME_MAX_LENGTH,
+  type AuthMethod,
+} from '@stack88/schemas';
 
 import { AUTH_METHOD_PATHS, AUTH_UPDATE_USER_PATH } from './better-auth.constants.js';
 import type { RequestLike } from './better-auth.types.js';
@@ -20,6 +25,25 @@ export function disabledAuthPaths(methods: readonly AuthMethod[]): string[] {
   return AUTH_METHODS.filter((method) => !methods.includes(method)).flatMap((method) => [
     ...AUTH_METHOD_PATHS[method],
   ]);
+}
+
+export function isTwoFactorChallenge(response: unknown): boolean {
+  return typeof response === 'object' && response !== null && 'twoFactorRedirect' in response;
+}
+
+// better-auth has already checked both addresses against the trusted origins.
+export function magicLinkChallengeUrl(
+  query: Record<string, unknown> | undefined,
+  baseURL: string,
+): string | undefined {
+  const target = query?.['errorCallbackURL'] ?? query?.['callbackURL'];
+  if (typeof target !== 'string') {
+    return undefined;
+  }
+
+  const url = new URL(target, baseURL);
+  url.searchParams.set('error', MAGIC_LINK_TWO_FACTOR_ERROR);
+  return url.href;
 }
 
 // The admin plugin stays mounted for what it enforces (banned users cannot sign in, the session

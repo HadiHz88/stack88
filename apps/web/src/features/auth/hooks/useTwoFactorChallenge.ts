@@ -6,7 +6,6 @@ import { useController, useForm, useWatch } from 'react-hook-form';
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { useCompleteSignIn } from '$/features/auth/hooks/useCompleteSignIn';
-import { useResendCode } from '$/features/auth/hooks/useResendCode';
 import { CODE_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { twoFactorFormSchema } from '$/features/auth/model/auth.schema';
 import type { TwoFactorInput, TwoFactorMethod } from '$/features/auth/model/auth.types';
@@ -16,6 +15,7 @@ import {
   authErrorMessage,
   throwIfAuthError,
 } from '$/features/auth/utils/auth-errors.utils';
+import { isDesktop } from '$/lib/desktop.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
 async function verifyTwoFactor(method: TwoFactorMethod, input: TwoFactorInput): Promise<void> {
@@ -23,17 +23,9 @@ async function verifyTwoFactor(method: TwoFactorMethod, input: TwoFactorInput): 
     case 'totp':
       throwIfAuthError((await authClient.twoFactor.verifyTotp(input)).error);
       return;
-    case 'otp':
-      throwIfAuthError((await authClient.twoFactor.verifyOtp(input)).error);
-      return;
     case 'backup':
       throwIfAuthError((await authClient.twoFactor.verifyBackupCode(input)).error);
   }
-}
-
-async function sendTwoFactorCode(): Promise<void> {
-  const { error } = await authClient.twoFactor.sendOtp();
-  throwIfAuthError(error);
 }
 
 export function useTwoFactorChallenge(redirect: string | undefined) {
@@ -61,10 +53,9 @@ export function useTwoFactorChallenge(redirect: string | undefined) {
         );
       }
     },
-    onSuccess: completeSignIn,
+    onSuccess: () => completeSignIn(),
   });
 
-  const { resend, isResending } = useResendCode(sendTwoFactorCode);
   const fieldError = useAuthFieldErrors(form);
   const trustDevice = useWatch({ control: form.control, name: 'trustDevice' });
   const error = verifyMutation.error;
@@ -75,12 +66,10 @@ export function useTwoFactorChallenge(redirect: string | undefined) {
       form.reset({ code: '', trustDevice: form.getValues('trustDevice') });
       verifyMutation.reset();
       setMethod(next);
-
-      if (next === 'otp') {
-        resend();
-      }
     },
     codeField,
+    // Trust is kept in a cookie, which the desktop webview drops.
+    canTrustDevice: !isDesktop(),
     trustDevice,
     setTrustDevice: (checked: boolean) => form.setValue('trustDevice', checked),
     onSubmit: form.handleSubmit((data) => verifyMutation.mutate(data)),
@@ -92,7 +81,5 @@ export function useTwoFactorChallenge(redirect: string | undefined) {
       error === null || authErrorField(error, CODE_ERROR_FIELDS) !== undefined
         ? null
         : authErrorMessage(error, locale),
-    resend,
-    isResending,
   };
 }

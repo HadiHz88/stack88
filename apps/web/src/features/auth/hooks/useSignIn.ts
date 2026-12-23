@@ -11,7 +11,6 @@ import type { SignInInput } from '$/features/auth/model/auth.types';
 import {
   authErrorCode,
   authErrorMessage,
-  requiresTwoFactor,
   throwIfAuthError,
 } from '$/features/auth/utils/auth-errors.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
@@ -33,14 +32,7 @@ export function useSignIn(redirect: string | undefined) {
 
       return data;
     },
-    onSuccess: async (data) => {
-      if (requiresTwoFactor(data)) {
-        await navigate({ to: '/sign-in/two-factor', search: { redirect } });
-        return;
-      }
-
-      await completeSignIn();
-    },
+    onSuccess: (data) => completeSignIn(data),
     // The API has just mailed a fresh code to an address that still needs confirming.
     onError: async (mutationError, input) => {
       if (authErrorCode(mutationError) === 'EMAIL_NOT_VERIFIED') {

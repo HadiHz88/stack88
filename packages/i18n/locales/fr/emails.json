@@ -34,10 +34,6 @@
     "changeEmail": {
       "subject": "Confirmez votre nouvelle adresse e-mail {appName}",
       "body": "Saisissez ce code pour confirmer votre nouvelle adresse e-mail :"
-    },
-    "twoFactor": {
-      "subject": "Votre code de vérification {appName}",
-      "body": "Saisissez ce code pour terminer la connexion :"
     }
   }
 }

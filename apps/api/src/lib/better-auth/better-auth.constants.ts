@@ -12,6 +12,22 @@ export const AUTH_RESET_PASSWORD_EXPIRES_IN_SECONDS = AUTH_RESET_PASSWORD_EXPIRE
 export const AUTH_MAGIC_LINK_EXPIRES_IN_MINUTES = 10;
 export const AUTH_MAGIC_LINK_EXPIRES_IN_SECONDS = AUTH_MAGIC_LINK_EXPIRES_IN_MINUTES * 60;
 
+export const AUTH_MAGIC_LINK_VERIFY_PATH = '/magic-link/verify';
+export const AUTH_VERIFY_EMAIL_PATH = '/email-otp/verify-email';
+export const AUTH_TWO_FACTOR_PATH_PREFIX = '/two-factor/';
+
+// The routes that open a session for whoever holds the inbox. Confirming an address is one of them
+// (`autoSignInAfterVerification`). A new sign-in route by email belongs here too, or it skips
+// two-step verification.
+export const AUTH_INBOX_SIGN_IN_PATHS = [
+  '/sign-in/email-otp',
+  AUTH_MAGIC_LINK_VERIFY_PATH,
+  AUTH_VERIFY_EMAIL_PATH,
+] as const;
+
+// better-auth's own name for the cookie that carries a pending challenge; it does not export it.
+export const AUTH_TWO_FACTOR_COOKIE_NAME = 'two_factor';
+
 // What a disabled method takes away. Plugins stay mounted so the schema never changes with
 // AUTH_METHODS. Turning two-factor off only stops new enrolments: people who set it up keep
 // being challenged until they remove it, rather than silently losing that protection.
@@ -26,7 +42,7 @@ export const AUTH_METHOD_PATHS = {
     '/forget-password/email-otp',
   ],
   'email-code': ['/sign-in/email-otp'],
-  'magic-link': ['/sign-in/magic-link', '/magic-link/verify'],
+  'magic-link': ['/sign-in/magic-link', AUTH_MAGIC_LINK_VERIFY_PATH],
   passkey: [
     '/passkey/generate-register-options',
     '/passkey/verify-registration',

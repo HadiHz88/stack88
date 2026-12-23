@@ -4,7 +4,11 @@ import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest';
 
-import { userSchema } from '@stack88/schemas';
+import {
+  TWO_FACTOR_CHALLENGE_REQUEST_HEADER,
+  TWO_FACTOR_CHALLENGE_RESPONSE_HEADER,
+  userSchema,
+} from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 import { sessions } from '../../database/schema/index.js';
@@ -238,66 +242,208 @@ describe('Auth (e2e)', () => {
     });
   });
 
-  it('asks for the second factor once an authenticator app is on, by backup or mailed code', async () => {
-    const katherine: TestUser = {
-      name: 'Katherine Johnson',
-      email: 'katherine@example.com',
-      password: 'orbital-mechanics-password',
+  describe('with two-step verification on', () => {
+    const enrol = async (user: TestUser) => {
+      const cookie = await signUp(api.adapter, user);
+      const enable = await post(
+        '/api/auth/two-factor/enable',
+        { password: user.password },
+        { cookie },
+      );
+      const { totpURI, backupCodes } = enable.json<{ totpURI: string; backupCodes: string[] }>();
+      const activate = await post(
+        '/api/auth/two-factor/verify-totp',
+        { code: totpFromUri(totpURI) },
+        { cookie },
+      );
+      expect(activate.statusCode).toBe(200);
+      await api.settle();
+
+      return { cookie: sessionCookie(activate.headers['set-cookie']), totpURI, backupCodes };
     };
-    const cookie = await signUp(api.adapter, katherine);
-    const signInWithPassword = () =>
-      post('/api/auth/sign-in/email', { email: katherine.email, password: katherine.password });
 
-    const enable = await post(
-      '/api/auth/two-factor/enable',
-      { password: katherine.password },
-      {
-        cookie,
-      },
-    );
-    expect(enable.statusCode).toBe(200);
-    const { totpURI, backupCodes } = enable.json<{ totpURI: string; backupCodes: string[] }>();
-    expect(backupCodes.length).toBeGreaterThan(0);
+    const mailCode = async (email: string, type: 'sign-in' | 'email-verification') => {
+      const send = spyOnMail();
+      await post('/api/auth/email-otp/send-verification-otp', { email, type });
+      await api.settle();
+      return lastMailedCode(send);
+    };
 
-    const activate = await post(
-      '/api/auth/two-factor/verify-totp',
-      { code: totpFromUri(totpURI) },
-      { cookie },
-    );
-    expect(activate.statusCode).toBe(200);
+    const verifyEmail = async (email: string, headers: Record<string, string> = {}) =>
+      post(
+        '/api/auth/email-otp/verify-email',
+        { email, otp: await mailCode(email, 'email-verification') },
+        headers,
+      );
 
-    const firstSignIn = await signInWithPassword();
-    expect(firstSignIn.statusCode).toBe(200);
-    expect(firstSignIn.json()).toEqual({
-      twoFactorRedirect: true,
-      twoFactorMethods: ['totp', 'otp'],
+    const signInWithCode = async (email: string, headers: Record<string, string> = {}) =>
+      post(
+        '/api/auth/sign-in/email-otp',
+        { email, otp: await mailCode(email, 'sign-in') },
+        headers,
+      );
+
+    const activeSession = async (cookie: string) => {
+      const response = await api.adapter.inject({
+        method: 'GET',
+        url: '/api/auth/get-session',
+        headers: { ...WEB_JSON_HEADERS, cookie },
+      });
+      return response.json<unknown>();
+    };
+
+    const challenge = { twoFactorRedirect: true, twoFactorMethods: ['totp'] };
+
+    it('asks for the app or a backup code after a password, and mails no second code', async () => {
+      const katherine: TestUser = {
+        name: 'Katherine Johnson',
+        email: 'katherine@example.com',
+        password: 'orbital-mechanics-password',
+      };
+      const { backupCodes } = await enrol(katherine);
+
+      const signIn = await post('/api/auth/sign-in/email', {
+        email: katherine.email,
+        password: katherine.password,
+      });
+      expect(signIn.json()).toEqual(challenge);
+      const pending = sessionCookie(signIn.headers['set-cookie']);
+      expect(pending).not.toMatch(SESSION_COOKIE_PATTERN);
+
+      const send = spyOnMail();
+      send.mockClear();
+      const mailed = await post('/api/auth/two-factor/send-otp', {}, { cookie: pending });
+      await api.settle();
+      expect(mailed.statusCode).toBe(400);
+      expect(send).not.toHaveBeenCalled();
+
+      const backup = await post(
+        '/api/auth/two-factor/verify-backup-code',
+        { code: backupCodes[0] },
+        { cookie: pending },
+      );
+      expect(backup.statusCode).toBe(200);
+      expect(sessionCookie(backup.headers['set-cookie'])).toMatch(SESSION_COOKIE_PATTERN);
     });
-    const firstChallenge = sessionCookie(firstSignIn.headers['set-cookie']);
-    expect(firstChallenge).not.toMatch(SESSION_COOKIE_PATTERN);
 
-    const backup = await post(
-      '/api/auth/two-factor/verify-backup-code',
-      { code: backupCodes[0] },
-      { cookie: firstChallenge },
-    );
-    expect(backup.statusCode).toBe(200);
-    expect(sessionCookie(backup.headers['set-cookie'])).toMatch(SESSION_COOKIE_PATTERN);
+    it('asks after a mailed code too, and lets the app or a backup code finish', async () => {
+      const dorothy: TestUser = {
+        name: 'Dorothy Vaughan',
+        email: 'dorothy@example.com',
+        password: 'fortran-compiler-password',
+      };
+      const { cookie, totpURI, backupCodes } = await enrol(dorothy);
+      expect((await verifyEmail(dorothy.email, { cookie })).statusCode).toBe(200);
 
-    const send = spyOnMail();
-    const secondChallenge = sessionCookie((await signInWithPassword()).headers['set-cookie']);
-    const sent = await post('/api/auth/two-factor/send-otp', {}, { cookie: secondChallenge });
-    expect(sent.statusCode).toBe(200);
-    await api.settle();
-    expect(send).toHaveBeenLastCalledWith(
-      expect.objectContaining({ to: katherine.email, subject: 'Your stack88 verification code' }),
-    );
+      const first = await signInWithCode(dorothy.email);
+      expect(first.json()).toEqual(challenge);
+      const pending = sessionCookie(first.headers['set-cookie']);
+      expect(await activeSession(pending)).toBeNull();
 
-    const mailed = await post(
-      '/api/auth/two-factor/verify-otp',
-      { code: lastMailedCode(send) },
-      { cookie: secondChallenge },
-    );
-    expect(mailed.statusCode).toBe(200);
-    expect(sessionCookie(mailed.headers['set-cookie'])).toMatch(SESSION_COOKIE_PATTERN);
+      const withApp = await post(
+        '/api/auth/two-factor/verify-totp',
+        { code: totpFromUri(totpURI), trustDevice: true },
+        { cookie: pending },
+      );
+      expect(withApp.statusCode).toBe(200);
+      const trusted = sessionCookie(withApp.headers['set-cookie']);
+      expect(await activeSession(trusted)).toMatchObject({ user: { email: dorothy.email } });
+
+      const second = await signInWithCode(dorothy.email);
+      const withBackup = await post(
+        '/api/auth/two-factor/verify-backup-code',
+        { code: backupCodes[0] },
+        { cookie: sessionCookie(second.headers['set-cookie']) },
+      );
+      expect(withBackup.statusCode).toBe(200);
+
+      const onTrustedDevice = await signInWithCode(dorothy.email, { cookie: trusted });
+      expect(onTrustedDevice.json()).toMatchObject({ user: { email: dorothy.email } });
+    });
+
+    it('asks after confirming an address signed out, not while signed in', async () => {
+      const annie: TestUser = {
+        name: 'Annie Easley',
+        email: 'annie@example.com',
+        password: 'centaur-rocket-password',
+      };
+      const { cookie } = await enrol(annie);
+
+      const signedIn = await verifyEmail(annie.email, { cookie });
+      expect(signedIn.json()).toMatchObject({ user: { emailVerified: true } });
+      expect(await activeSession(sessionCookie(signedIn.headers['set-cookie']))).toMatchObject({
+        user: { email: annie.email },
+      });
+
+      const signedOut = await verifyEmail(annie.email);
+      expect(signedOut.json()).toEqual(challenge);
+      expect(sessionCookie(signedOut.headers['set-cookie'])).not.toMatch(SESSION_COOKIE_PATTERN);
+    });
+
+    it('still asks after a password reset, and a backup code gets the person back in', async () => {
+      const evelyn: TestUser = {
+        name: 'Evelyn Boyd',
+        email: 'evelyn@example.com',
+        password: 'forgotten-password',
+      };
+      const { backupCodes } = await enrol(evelyn);
+
+      const send = spyOnMail();
+      await post('/api/auth/email-otp/request-password-reset', { email: evelyn.email });
+      await api.settle();
+      const reset = await post('/api/auth/email-otp/reset-password', {
+        email: evelyn.email,
+        otp: lastMailedCode(send),
+        password: 'a-brand-new-password',
+      });
+      expect(reset.statusCode).toBe(200);
+      expect(sessionCookie(reset.headers['set-cookie'])).not.toMatch(SESSION_COOKIE_PATTERN);
+
+      const signIn = await post('/api/auth/sign-in/email', {
+        email: evelyn.email,
+        password: 'a-brand-new-password',
+      });
+      expect(signIn.json()).toEqual(challenge);
+
+      const backup = await post(
+        '/api/auth/two-factor/verify-backup-code',
+        { code: backupCodes[0] },
+        { cookie: sessionCookie(signIn.headers['set-cookie']) },
+      );
+      expect(backup.statusCode).toBe(200);
+    });
+
+    it('lets the desktop app finish without cookies', async () => {
+      const mae: TestUser = {
+        name: 'Mae Jemison',
+        email: 'mae@example.com',
+        password: 'endeavour-orbiter-password',
+      };
+      const { cookie, totpURI } = await enrol(mae);
+      await verifyEmail(mae.email, { cookie });
+
+      const signIn = await signInWithCode(mae.email, { origin: DESKTOP_ORIGIN });
+      expect(signIn.headers['access-control-expose-headers']).toContain(
+        TWO_FACTOR_CHALLENGE_RESPONSE_HEADER,
+      );
+      const pending = String(signIn.headers[TWO_FACTOR_CHALLENGE_RESPONSE_HEADER]);
+
+      const verified = await post(
+        '/api/auth/two-factor/verify-totp',
+        { code: totpFromUri(totpURI) },
+        { origin: DESKTOP_ORIGIN, [TWO_FACTOR_CHALLENGE_REQUEST_HEADER]: pending },
+      );
+      expect(verified.statusCode).toBe(200);
+
+      const me = await api.adapter.inject({
+        method: 'GET',
+        url: '/v1/users/me',
+        headers: {
+          origin: DESKTOP_ORIGIN,
+          authorization: `Bearer ${String(verified.headers['set-auth-token'])}`,
+        },
+      });
+      expect(me.statusCode).toBe(200);
+    });
   });
 });

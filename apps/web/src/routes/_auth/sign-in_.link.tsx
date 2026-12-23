@@ -7,13 +7,16 @@ import { ArrowLeftIcon } from '@stack88/ui/icons';
 import { AuthCard } from '$/features/auth/components/AuthCard';
 import { MagicLinkSignInForm } from '$/features/auth/components/MagicLinkSignInForm';
 import { magicLinkSearchSchema } from '$/features/auth/model/auth.schema';
-import { requireAuthMethod } from '$/features/auth/utils/auth-route.utils';
+import { continueToTwoFactor, requireAuthMethod } from '$/features/auth/utils/auth-route.utils';
 import { i18n } from '$/lib/i18n/i18n';
 import { pageTitle } from '$/lib/router.utils';
 
 export const Route = createFileRoute('/_auth/sign-in_/link')({
   validateSearch: magicLinkSearchSchema,
-  beforeLoad: ({ context }) => requireAuthMethod(context.authConfig, 'magic-link'),
+  beforeLoad: ({ context, search }) => {
+    requireAuthMethod(context.authConfig, 'magic-link');
+    continueToTwoFactor(search);
+  },
   head: () => pageTitle(i18n.t('signInLink.title', { ns: 'auth' })),
   component: SignInLinkPage,
 });

@@ -16,7 +16,7 @@ export type ResetPasswordMailInput = {
 };
 
 export type OneTimeCodePurpose =
-  'sign-in' | 'email-verification' | 'forget-password' | 'change-email' | 'two-factor';
+  'sign-in' | 'email-verification' | 'forget-password' | 'change-email';
 
 export type OneTimeCodeMailInput = {
   to: string;

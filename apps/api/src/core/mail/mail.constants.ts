@@ -16,7 +16,6 @@ export const ONE_TIME_CODE_TEMPLATES = {
   'email-verification': 'emailVerification',
   'forget-password': 'forgetPassword',
   'change-email': 'changeEmail',
-  'two-factor': 'twoFactor',
 } as const satisfies Record<OneTimeCodePurpose, OneTimeCodeTemplateKey>;
 
 // The light role tokens of @stack88/tailwind-config in hex: mail clients read neither oklch nor
