@@ -19,6 +19,7 @@
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
     "@iconify-json/simple-icons": "^1.2.107",
+    "@stack88/table": "workspace:*",
     "@stack88/ui": "workspace:*",
     "astro": "^7.5.2",
     "astro-localized-routes": "^0.4.0",

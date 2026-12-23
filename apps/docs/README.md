@@ -39,6 +39,9 @@ src/
                              components/ (DocsPage, DocsSidebar, DocsNav, DocsToc, DocsPager,
                              DocsLesson), and lesson.schema.ts with the lesson-*.utils.ts that turn
                              a lesson and a moment into a scene
+  features/ui-examples/      the live examples on the UI components page: ui-examples.constants.ts
+                             (titles, sample data), components/ (one *Example.tsx each, the
+                             UiExample frame and UiExamples, which lists them)
   features/changelog/        the loader that reads ../../CHANGELOG.md, the parser and lanes in
                              changelog.utils.ts / changelog.constants.ts, components/ChangelogGraph
   features/legal/            legal.schema.ts, legal.data.ts
@@ -56,10 +59,10 @@ src/
 
 ## Static only
 
-The site ships no framework runtime. `@astrojs/react` is here only so the Phosphor icons from
-`@stack88/ui/icons` and the `buttonVariants` / `linkVariants` recipes render at build time; no
-component takes a `client:*` directive, and `src/static-only.spec.ts` fails the run if one does. The
-integration still writes its client runtime to `dist/_astro/`, but no page references it.
+One page aside, the site ships no framework runtime. `@astrojs/react` renders the Phosphor icons
+from `@stack88/ui/icons` and the `buttonVariants` / `linkVariants` recipes at build time. The
+exception is the UI components page, whose examples hydrate (see UI examples);
+`src/static-only.spec.ts` fails the run if a `client:*` directive appears in any other file.
 
 Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
 `ThemeToggle.astro` set and switch the theme, `CodeCopy.astro` reveals and wires the copy button on
@@ -180,6 +183,21 @@ and dropping the prefix.
 
 Headings have ids but no self-links; a small rehype plugin after Astro's heading ids is the upgrade
 path if readers ask for them.
+
+## UI examples
+
+`/docs/ui-components/` runs the real `@stack88/ui` and `@stack88/table` components. A page asks for
+them with `examples: true` in its frontmatter, and `[...slug].astro` puts `UiExamples.astro` under
+its text and their titles in the table of contents.
+
+To add one, write `features/ui-examples/components/<Name>Example.tsx`, give it a title and
+description in `UI_EXAMPLES`, and add a `<UiExample>` to `UiExamples.astro` in the same order. The
+code under an example is read from the file that runs. Each island is `client:visible`, so it loads
+when it scrolls into view and the reader pays only for what they reach.
+
+They live here rather than in a shared package on purpose: created projects drop this app, so they
+never receive the examples. The web app's own `/ui` catalogue, which they do receive, stays the full
+list of variants.
 
 ## Lessons
 

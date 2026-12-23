@@ -411,6 +411,9 @@ importers:
       '@iconify-json/simple-icons':
         specifier: ^1.2.107
         version: 1.2.107
+      '@stack88/table':
+        specifier: workspace:*
+        version: link:../../packages/table
       '@stack88/ui':
         specifier: workspace:*
         version: link:../../packages/ui

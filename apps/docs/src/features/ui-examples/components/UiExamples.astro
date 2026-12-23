@@ -1,0 +1,53 @@
+---
+import { ButtonExample } from '~/features/ui-examples/components/ButtonExample';
+import { ChoiceExample } from '~/features/ui-examples/components/ChoiceExample';
+import { DataTableExample } from '~/features/ui-examples/components/DataTableExample';
+import { DialogExample } from '~/features/ui-examples/components/DialogExample';
+import { FeedbackExample } from '~/features/ui-examples/components/FeedbackExample';
+import { FieldExample } from '~/features/ui-examples/components/FieldExample';
+import { MenuExample } from '~/features/ui-examples/components/MenuExample';
+import { NavigationExample } from '~/features/ui-examples/components/NavigationExample';
+import { NumberExample } from '~/features/ui-examples/components/NumberExample';
+import { ToggleExample } from '~/features/ui-examples/components/ToggleExample';
+import UiExample from '~/features/ui-examples/components/UiExample.astro';
+import { getMessages } from '~/i18n/messages.utils';
+
+const t = getMessages('en');
+
+// The only islands on the site. Each one loads when it scrolls into view, and Astro needs the
+// directive on a component it can name, so they are written out rather than looped over.
+---
+
+<noscript>
+  <p class="mt-10 max-w-prose text-muted">{t['docs:example.noscript']()}</p>
+</noscript>
+<UiExample file="ButtonExample.tsx" id="buttons">
+  <ButtonExample client:visible />
+</UiExample>
+<UiExample file="FieldExample.tsx" id="fields">
+  <FieldExample client:visible />
+</UiExample>
+<UiExample file="ChoiceExample.tsx" id="choices">
+  <ChoiceExample client:visible />
+</UiExample>
+<UiExample file="NumberExample.tsx" id="numbers">
+  <NumberExample client:visible />
+</UiExample>
+<UiExample file="ToggleExample.tsx" id="toggles">
+  <ToggleExample client:visible />
+</UiExample>
+<UiExample file="MenuExample.tsx" id="menus">
+  <MenuExample client:visible />
+</UiExample>
+<UiExample file="DialogExample.tsx" id="dialogs">
+  <DialogExample client:visible />
+</UiExample>
+<UiExample file="FeedbackExample.tsx" id="feedback">
+  <FeedbackExample client:visible />
+</UiExample>
+<UiExample file="NavigationExample.tsx" id="navigation">
+  <NavigationExample client:visible />
+</UiExample>
+<UiExample file="DataTableExample.tsx" flush id="table">
+  <DataTableExample client:visible />
+</UiExample>
