@@ -1,6 +1,6 @@
-import { EMAIL_NOT_VERIFIED_CODE } from '@/features/auth/model/auth.constants';
 import { signInSchema, signUpSchema } from '@/features/auth/model/auth.schema';
 import type { AuthSubmitResult } from '@/features/auth/model/auth.types';
+import { authErrorKey } from '@/features/auth/utils/auth-errors.utils';
 import { getFirstValidationKey } from '@/features/auth/utils/auth-validation.utils';
 import { authClient } from '@/lib/auth-client';
 
@@ -16,9 +16,7 @@ export async function signInWithPassword(input: {
 
   const { data, error } = await authClient.signIn.email(parsed.data);
   if (error) {
-    return error.code === EMAIL_NOT_VERIFIED_CODE
-      ? { messageKey: 'mobileApp.confirmEmailOnWeb' }
-      : { message: error.message };
+    return { messageKey: authErrorKey(error) };
   }
 
   return 'twoFactorRedirect' in data ? { messageKey: 'mobileApp.twoFactorUnsupported' } : {};
@@ -36,7 +34,7 @@ export async function signUpWithPassword(input: {
 
   const { data, error } = await authClient.signUp.email(parsed.data);
   if (error) {
-    return { message: error.message };
+    return { messageKey: authErrorKey(error) };
   }
 
   // No token: the API wants the email confirmed before the first session.

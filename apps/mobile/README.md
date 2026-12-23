@@ -47,6 +47,7 @@ src/
     auth/
       api/auth.api.ts              password sign-in and sign-up through authClient
       hooks/useAuthForm.ts         form state for AuthScreen
+      utils/auth-errors.utils.ts   better-auth error codes to `auth` and `common` copy
       screens/AuthScreen.tsx       sign-in / sign-up screen with locale switcher
     users/
       api/users.api.ts             getMe() via usersContract.me

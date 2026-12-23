@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { signInWithPassword, signUpWithPassword } from '@/features/auth/api/auth.api';
-import type { AuthMode } from '@/features/auth/model/auth.types';
+import type { AuthMessageKey, AuthMode } from '@/features/auth/model/auth.types';
+import { authErrorKey } from '@/features/auth/utils/auth-errors.utils';
 
 export function useAuthForm() {
   const { t } = useTranslation(['auth', 'common']);
@@ -10,11 +11,11 @@ export function useAuthForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<AuthMessageKey | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function submit(): Promise<void> {
-    setErrorMessage(null);
+    setErrorKey(null);
     setIsSubmitting(true);
 
     try {
@@ -22,22 +23,16 @@ export function useAuthForm() {
         mode === 'sign-in'
           ? await signInWithPassword({ email, password })
           : await signUpWithPassword({ name, email, password });
-      if (result.messageKey) {
-        setErrorMessage(t(result.messageKey));
-      } else if (result.message !== undefined) {
-        setErrorMessage(result.message || t('errors.unexpected', { ns: 'common' }));
-      }
+      setErrorKey(result.messageKey ?? null);
     } catch (reason: unknown) {
-      setErrorMessage(
-        reason instanceof Error ? reason.message : t('errors.unexpected', { ns: 'common' }),
-      );
+      setErrorKey(authErrorKey(reason));
     } finally {
       setIsSubmitting(false);
     }
   }
 
   function toggleMode(): void {
-    setErrorMessage(null);
+    setErrorKey(null);
     setMode((current) => (current === 'sign-in' ? 'sign-up' : 'sign-in'));
   }
 
@@ -46,7 +41,7 @@ export function useAuthForm() {
     name,
     email,
     password,
-    errorMessage,
+    errorMessage: errorKey === null ? null : t(errorKey),
     isSubmitting,
     setName,
     setEmail,
