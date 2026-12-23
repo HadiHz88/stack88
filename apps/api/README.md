@@ -22,12 +22,14 @@ src/
     auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
     cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
-    http/                  x-request-id middleware (applyRequestId) and getRequestPath
+    http/                  @Endpoint (routes from contracts), x-request-id middleware and getRequestPath
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     interceptors/          RequestLoggingInterceptor (structured log params)
-    mail/                  AppMailModule (@nestjs/mail) + MailService; React Email templates in templates/
+    locks/                 AppLocksModule (@nestjs/locks) + LocksStoreService, the locks in Postgres
+    mail/                  AppMailModule (@nestjs/mail) + MailService, MailOutboxService; React Email templates in templates/
+    outbox/                AppOutboxModule (@nestjs/outbox) on its Postgres store, purge of old dead letters
     pipes/                 createValidationPipe: @nestjs/i18n's I18nStandardSchemaValidationPipe, localized issues
-    storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod)
+    storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod) + ImageUploadsService
   lib/                     third-party SDK integration wrappers
     better-auth/           createAuth factory (password, email codes, magic links, 2FA, passkeys, admin) and CLI generator
     observe/               @nestjs/observe module + instrument hook
@@ -41,6 +43,8 @@ src/
       columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
       users.ts             users domain table (including the role/ban columns better-auth reads)
       auth.ts              Better Auth plumbing tables (sessions, accounts, verifications, two_factors, passkeys)
+      posts.ts             the example's posts, their join table and relations
+      categories.ts        the example's categories
       index.ts             single re-export entry point for drizzle-kit and relations
   api/                     one folder per HTTP domain
     auth-config/           GET /v1/auth/config: the enabled sign-in methods and email verification mode
@@ -48,6 +52,8 @@ src/
     users/                 the user record and GET/PATCH /v1/users/me (see Users)
       images/              the profile image routes (see Profile images)
       admin/               listing, roles and bans, for admins only
+    posts/                 the example domain: drafts, ownership and categories (see Posts)
+    categories/            the categories posts are filed under, managed by admins
   test/                    createTestApp / createInMemoryTestApp, shared test constants and sign-up helper
   app.e2e.spec.ts          cross-cutting HTTP behaviour (security headers, request id, CSRF)
   app.integration.spec.ts  the app against the compose.yaml services (pnpm test:integration)
@@ -138,6 +144,13 @@ pnpm --filter @stack88/api dev
   address and all clients share one rate limit.
   `express` remains a direct dependency only because `@thallesp/nestjs-better-auth` requires it for
   its body parser middleware.
+- **Routes from contracts:** `@Endpoint(usersContract.me, { summary, response })` (`core/http`) gives
+  a handler the method, path, version and status of its contract, documents the response schema, and
+  fails typecheck when the handler returns another shape. The contract path is complete, so the
+  class takes `@Controller()` with no path; `arch/endpoint-owns-route` rejects a prefix, and a
+  second `@Get` or `@HttpCode` on the handler. The type check does not see extra fields, so a
+  mapper's `parse` is still what keeps a private column out of a response. A route with no contract,
+  such as an image stream, stays a plain `@Get` with its full path.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
   (`VersioningType.URI`), while `/health`, `/health/live`, `/api/auth/*`, and `/docs`
   stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated)
@@ -158,9 +171,9 @@ pnpm --filter @stack88/api dev
   Tauri desktop app (session token in a `set-auth-token` response header, accepted back as
   `Authorization: Bearer`), and
   wires `sendResetPassword` / `sendOneTimeCode` through `MailService` (`@nestjs/mail` +
-  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Those emails go out after the
+  `@nestjs/i18n`, resolving the request's `Accept-Language` header). Those emails are saved after the
   reply, through `AuthBackgroundTasksService` (`core/auth`), so a known address answers as fast as
-  an unknown one; a shutdown waits for the ones still queued. Every route is private by
+  an unknown one, and sent from the outbox (see Emails). Every route is private by
   default; mark public routes `@AllowAnonymous()` and inject sessions with `@Session()`.
 - **Object storage is S3 everywhere:** `S3Disk` presigns uploads and downloads against
   `S3_ENDPOINT`. Locally that is the RustFS container from `compose.yaml`, whose bucket and CORS
@@ -331,7 +344,65 @@ docker compose exec postgres psql -U postgres -d stack88_db \
 
 Sign out and back in so the session carries the new role.
 
+## Posts
+
+`api/posts` and `api/categories` are the worked example: two small domains that show the patterns
+`users` has no use for.
+
+| Route                          | Who                                    |
+| ------------------------------ | -------------------------------------- |
+| `GET /v1/posts`                | anyone; published posts only           |
+| `GET /v1/posts/by-slug/:slug`  | anyone; a draft only for its author    |
+| `GET /v1/posts/mine`           | the author, filtered by `status`       |
+| `POST /v1/posts`               | any signed-in user                     |
+| `PATCH`/`DELETE /v1/posts/:id` | the author, or an admin once published |
+| `POST /v1/posts/covers/upload` | any signed-in user                     |
+| `GET /v1/posts/covers/…`       | anyone with the URL                    |
+| `GET /v1/categories`           | anyone                                 |
+| the other category routes      | admins                                 |
+
+- **Two domains, one relation:** posts need categories, and a domain never imports a sibling. They
+  meet in `database/schema`, where `posts.ts` holds the `post_categories` join table and the
+  many-to-many relation.
+- **Filtering by a relation:** `?category=<slug>` uses `exists`, not a join, which would repeat a
+  post per matching row and throw off the page and the total.
+- **One transaction per write:** a post and its categories are saved together or not at all.
+- **Constraints decide:** nothing checks first whether a title is free or a category exists, since
+  another request could change the answer. The write runs, and `violatedConstraint`
+  (`database/constraints.utils.ts`) turns the constraint it broke into a 409 `NAME_TAKEN` or a 400
+  `CATEGORY_NOT_FOUND`.
+- **404 before 403:** someone else's draft answers 404, admins included, because a 403 would confirm
+  it exists. A published post that is not yours answers 403.
+- **Scheduled publishing:** a draft with a `publishAt` goes live by itself. `posts.job.ts` publishes
+  the due ones every minute in one `UPDATE`, so several instances can run it at once. A scheduled
+  post is still a draft, not a third status, so every rule about drafts holds until then.
+- **Cover images:** uploaded like a profile image (see below), then saved with the post. A new post
+  has no id yet, so the key is in the uploader's folder, `covers/<userId>/<uuid>.<ext>`, and goes in
+  `cover: { key, alt }` on create or update. Leaving `cover` out keeps it, `null` removes it.
+  - **Whose key:** a new key must be in the caller's folder, or the answer is 403. The key the post
+    already has is always accepted, so an admin can edit a post without breaking a cover its author
+    uploaded. A key with no file, or one another post uses, answers 400 `COVER_NOT_FOUND`.
+  - **Draft covers are not checked:** the URL opens for anyone who has it, as with profile images,
+    because an `<img>` cannot send the desktop app's bearer token. Only the author is ever given a
+    draft's URL. Someone who saw the post while it was published can still open its cover after it
+    goes back to a draft; removing or replacing the cover deletes the file.
+  - **`alt` is required, and may be empty:** empty means the image is decorative.
+  - **Cleaning up:** the old file goes once the database has the change. `post-covers.job.ts` deletes
+    covers over a day old that no post points at, every day at 03:00 UTC: uploads never saved, and
+    those of an account that was deleted.
+  - **One size:** the API serves the file as uploaded, up to `POST_COVER_MAX_BYTES`, in lists too. An
+    image CDN in front of the route is the upgrade path once that costs too much.
+- **Stable slugs:** `toSlug` (`database/slug.utils.ts`) makes one from the title or name on creation
+  and keeps Arabic and other scripts. Later edits leave it alone, so links keep working.
+- **Build before `db:generate`:** `schema/posts.ts` reads the post statuses from `@stack88/schemas`,
+  so the table and the contract share one list, and drizzle-kit needs that package's `dist/`.
+- **Lists leave the body out:** `postSummarySchema` is the list item, `postSchema` the whole post.
+
 ## Profile images
+
+`ImageUploadsService` (`core/storage`) signs an upload, checks the file that arrived, serves it and
+deletes the ones nothing points at. It knows no domain: `users/images` gives it a folder, a size cap
+and the keys in use.
 
 The client never names a storage key or sends a file through a JSON route:
 
@@ -355,9 +426,11 @@ profile edit, so sessions cached in Redis see the new image (see Users).
   rules in `docker/storage-cors.json` with its own web origins
   (`aws s3api put-bucket-cors --bucket <name> --cors-configuration file://docker/storage-cors.json`),
   and the web build needs the bucket's origin in `VITE_STORAGE_URL`.
-- **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind. A bucket
-  lifecycle rule on `avatars/`, or a sweep comparing the folder with `users.image`, is the
-  upgrade path if that matters.
+- **Abandoned uploads:** a signed upload that is never confirmed leaves its file behind.
+  `user-images.job.ts` deletes the files under `avatars/` that are over a day old and that no
+  `users.image` points at. **Give each environment its own bucket:** in a shared one, each API would
+  delete the images only the other's database knows. The bucket's
+  key needs permission to list it, not only to read and write files.
 - **Larger files:** a single signed `PUT` suits images. Video or other large media would use
   `S3Disk.createMultipartUpload()` (`@nestjs/storage` 1.0): sign each part, then complete the
   upload, so a dropped connection retries one part rather than the whole file.
@@ -373,12 +446,32 @@ profile edit, so sessions cached in Redis see the new image (see Users).
 | i18n          | `@nestjs/i18n`          | `InMemoryI18nLoader` over `@stack88/i18n`   | same, `missingKey: 'fallback'`          |
 | Health        | `@nestjs/terminus`      | `GET /health` (DB + Redis) & `/health/live` | same, driver errors sanitized           |
 | Rate limiting | `@nestjs/throttler`     | per-process memory storage                  | swap `storage` for multi-instance Redis |
+| Scheduling    | `@nestjs/schedule`      | cron jobs inside the API process            | same, on every instance (see below)     |
+| Outbox        | `@nestjs/outbox`        | `PostgresOutboxStore`, relay in the process | same, instances share the work          |
+| Locks         | `@nestjs/locks`         | `LocksStoreService`, a Postgres table       | same                                    |
 
 ## Emails
 
-`MailService` renders each email with [React Email](https://react.email) and hands the HTML and its
-plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, with
+`MailService` renders each email with [React Email](https://react.email) and `MailOutboxService`
+saves the HTML and its plain-text version to the outbox. Its relay, inside every API process, hands
+them to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, with
 `EMAIL_PROVIDER=resend`, `ResendTransport`.
+
+- **Delivery:** a saved email goes out at once, and again with growing waits while the provider is
+  down, whether or not the API restarts in between. When an instance dies while sending, another
+  takes the email over about 30 seconds later. The one gap left is a crash in the moment between
+  the reply and the save.
+- **Sent twice?** An email can reach the provider twice, always with the same idempotency key, which
+  Resend drops for 24 hours.
+- **Giving up:** an email whose code or link has expired, or that the provider refuses for good,
+  moves to `nest_outbox.dead_letters` with the reason, and is deleted after 30 days.
+  `OutboxDeadLetters` (`@nestjs/outbox`) lists and requeues them.
+- **Sealed:** queued emails are encrypted with a key derived from `BETTER_AUTH_SECRET`, since they
+  carry codes and links the auth tables only keep hashed. Emails still queued when the secret
+  changes cannot be opened and become dead letters.
+- **Tables:** the outbox keeps its own schema, `nest_outbox`, outside Drizzle's. The API creates it at
+  startup in development, and `db:migrate:prod` in production, where the database user needs the
+  `CREATE` privilege on the database.
 
 - **Language:** each email is written in the best match of the request's `Accept-Language`. The web
   and mobile auth clients send the language the person picked, so an email follows the app, not
@@ -393,12 +486,38 @@ plain-text version to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTra
 - **JSX:** `.swcrc` switches SWC to the automatic JSX runtime; Nest's defaults compile `.tsx` to
   `React.createElement` without importing React.
 
+## Scheduled jobs
+
+`@nestjs/schedule` runs methods on a clock, inside the API process. A job lives with its domain in
+`<name>.job.ts`, a provider whose methods carry `@Cron()`:
+
+| Job                         | When             | What it does                                       |
+| --------------------------- | ---------------- | -------------------------------------------------- |
+| `user-images:delete-unused` | 03:00 UTC, daily | deletes uploads nobody confirmed for a day or more |
+| `outbox:purge-dead-letters` | 04:00 UTC, daily | deletes failed outbox messages after 30 days       |
+
+- **Every instance ticks at the same second.** `@OnOneInstance({ key })` from
+  [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks) under `@Cron()` lets one of them run
+  the job and the others skip it; if that one dies, another takes over within 30 seconds. Use it
+  unless the job is a single cheap statement. Always pass `key`: the default is the class and method
+  name, so a rename would run the job twice during a deploy.
+- **Still write a job so that running it twice does no harm.** A lock can be lost mid-run, for example
+  when the database is out of reach for longer than its 30 seconds.
+- **Nothing is queued or retried.** A run the API was down for is skipped, and a failed one is logged.
+  Write a job to pick up whatever is due now, not what became due since its last run, and the next
+  run catches up.
+- **`name`** is how a test or the `SchedulerRegistry` finds the job. **`waitForCompletion: true`**
+  skips a run while the last is still going, and makes a shutdown wait for it.
+- **In tests the clock is off:** `createTestApp` stops every job, and a test runs one with
+  `app.get(SchedulerRegistry).getCronJob(name).fireOnTick()`.
+
 ## API documentation
 
 `@nestjs/swagger` generates the OpenAPI 3.0 document from the same Standard Schema declarations the
-controllers use, merges better-auth's OpenAPI fragment, exposes the JSON at `/docs-json`, and serves
-a Scalar reference UI (`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at
-`/docs`. Disabled in production unless `API_DOCS=true`.
+controllers use and the response schemas `@Endpoint` reads from the contracts, merges better-auth's
+OpenAPI fragment, exposes the JSON at `/docs-json`, and serves a Scalar reference UI
+(`@scalar/nestjs-api-reference`, telemetry and hosted extras disabled) at `/docs`. Disabled in
+production unless `API_DOCS=true`.
 
 ## Testing
 

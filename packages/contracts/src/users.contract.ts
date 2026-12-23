@@ -1,12 +1,12 @@
 import {
   bulkResultSchema,
+  imageUploadSchema,
   managedUserListQuerySchema,
   managedUserPageSchema,
   setUsersRoleSchema,
   updateProfileSchema,
   userImageUpdateSchema,
   userImageUploadRequestSchema,
-  userImageUploadSchema,
   userSchema,
   usersSelectionSchema,
 } from '@stack88/schemas';
@@ -29,12 +29,14 @@ export const usersContract = {
   ban: defineEndpoint({
     method: 'POST',
     path: '/v1/users/ban',
+    status: 200,
     body: usersSelectionSchema,
     response: bulkResultSchema,
   }),
   unban: defineEndpoint({
     method: 'POST',
     path: '/v1/users/unban',
+    status: 200,
     body: usersSelectionSchema,
     response: bulkResultSchema,
   }),
@@ -52,8 +54,9 @@ export const usersContract = {
   createImageUpload: defineEndpoint({
     method: 'POST',
     path: '/v1/users/me/image/upload',
+    status: 200,
     body: userImageUploadRequestSchema,
-    response: userImageUploadSchema,
+    response: imageUploadSchema,
   }),
   updateImage: defineEndpoint({
     method: 'PUT',

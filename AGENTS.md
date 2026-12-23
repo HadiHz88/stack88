@@ -34,7 +34,7 @@ the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …).
 once a second use case brings its own controller, each use case gets a folder (`users/images/`,
 `users/admin/`) beside the files they share, still under one Nest module per domain; `core/` framework
 concerns and Nest module bindings with no domain knowledge (`auth/`, `cache/`, `http/`, `i18n/`,
-`mail/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
+`locks/`, `mail/`, `outbox/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
 integrations, one folder per SDK (`better-auth/`, `observe/`, `swagger/`); `database/`
 `DatabaseModule`, the Drizzle factory, relations, schema (`schema/columns.ts`, `schema/users.ts`,
 `schema/auth.ts`, `schema/index.ts`), and standalone migrator; `config/` the validated environment
@@ -62,12 +62,15 @@ components; `commands/` one file per command. When a convention in this guide ch
 matching template in the same commit — `pnpm test:gate` fails until they agree.
 
 **`tooling/create/src`** — `transforms/` one file per step of the scaffold (template-only files,
-dropped apps, desktop shell, rename), each naming the exact files and snippets it edits; `setup/`
-the optional `.env`, install and git steps; `template/` fetching. When a root config gains a line
-that names an app, teach `transforms/apps.transform.ts` to remove it; `scaffold.transform.spec.ts`
-runs the transforms on this checkout and fails when a snippet they cut is gone. Text in this guide
-or the root README about `apps/docs` or `tooling/create` needs a cut in
-`transforms/template-only.constants.ts`, or the same spec fails.
+posts example, dropped apps, desktop shell, rename), each naming the exact files and snippets it
+edits; `setup/` the optional `.env`, install and git steps; `template/` fetching. When a root config
+gains a line that names an app, teach `transforms/apps.transform.ts` to remove it;
+`scaffold.transform.spec.ts` runs the transforms on this checkout and fails when a snippet they cut
+is gone. The posts example (posts and categories, in `apps/api` and `apps/web`) is left out of new
+projects unless `--example` keeps it: list every file and shared line it adds in
+`transforms/example.constants.ts`, and keep its migration the newest. Text in this guide or the root
+README about `apps/docs` or `tooling/create` needs a cut in `transforms/template-only.constants.ts`,
+or the same spec fails.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 
@@ -96,8 +99,8 @@ ConfigType<typeof fooConfig>`.
   `apps/api`, referencing theme tokens.
 - **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
   `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
-  `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per file), `PascalCase.tsx` / `PascalCase.astro`
-  (one component per file).
+  `*.job.ts` (a class of `@Cron()` methods), `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per
+  file), `PascalCase.tsx` / `PascalCase.astro` (one component per file).
 - **Tests** — colocated `*.spec.ts` / `*.spec.tsx` beside the module under test across every
   workspace.
 
@@ -206,14 +209,21 @@ leave them alone.
 - **A route's Zod schema goes on the parameter**, not in a hand-rolled pipe:
   `@Body({ schema: createPostSchema })`. Nest 12 reads it for validation (the global pipe in
   `core/pipes`) and `@nestjs/swagger` reads the same metadata to document the body, so one
-  declaration covers both. `standardSchema:` on `@ApiOkResponse` does the same for responses.
+  declaration covers both.
+- **The rest of a route comes from its contract**: `@Endpoint(contract, { summary, response })`
+  (`core/http`) sets the method, path, version, status and response schema, and checks the handler's
+  return type. The class takes a bare `@Controller()`, which `arch/endpoint-owns-route` enforces. A
+  route with no contract (a file stream) stays a plain Nest route with its full path.
 - **Zod 4 only.** Top-level `z.email()`, `z.uuid()`, `z.url()`, `z.iso.datetime()` — not
   `z.string().email()`. `{ error: '…' }`, not `{ message: '…' }`. `z.enum([...])`, not
   `z.nativeEnum`.
 - **Use official NestJS modules where Nest ships the port.** Database (`@nestjs/drizzle`), cache
   (`@nestjs/cache-manager`), mail (`@nestjs/mail`), object storage (`@nestjs/storage`), i18n
-  (`@nestjs/i18n`), health probes (`@nestjs/terminus`), and rate limiting (`@nestjs/throttler`) are
-  wired in `AppModule` / `core/*` with zero-credential defaults for local development.
+  (`@nestjs/i18n`), health probes (`@nestjs/terminus`), rate limiting (`@nestjs/throttler`), cron
+  jobs (`@nestjs/schedule`), the outbox (`@nestjs/outbox`) and locks (`@nestjs/locks`) are wired in
+  `AppModule` / `core/*` with zero-credential defaults for local development.
+- **Emails go through `MailService`, never `Mailer`.** It saves each one to the outbox, encrypted, so
+  a crash or a provider outage does not lose it.
 - **Environment access goes through the app's own `env.ts`** (`apps/api/src/config/env.ts`,
   `apps/web/src/lib/env.ts`, `apps/mobile/src/lib/env.ts`). All validate with Zod at import time so
   a bad variable stops the process at startup. `node/no-process-env` and `arch/no-import-meta-env`

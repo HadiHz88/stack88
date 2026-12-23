@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { nextSteps } from './next-steps.utils.js';
 
-const project = { name: 'acme', scope: '@acme', apps: ['api', 'web'], desktop: true } as const;
+const project = {
+  name: 'acme',
+  scope: '@acme',
+  apps: ['api', 'web'],
+  desktop: true,
+  example: false,
+} as const;
 
 describe('nextSteps', () => {
   it('covers install, env files and the database when nothing was set up', () => {

@@ -293,6 +293,8 @@ it, each a small step on the same pattern:
   pages, sorting and search in the URL, as the users admin page does.
 - **Another domain.** Run `pnpm kit generate api-domain` again. The generator and these pages are
   the whole recipe.
+- **Two domains that share a relation.** [Anatomy of a feature](/docs/feature-anatomy/) reads a
+  larger finished feature: posts filed under categories, with drafts, filters and permissions.
 
 The guides cover each part in more depth: [Shared contracts](/docs/contracts/),
 [Code generators](/docs/generators/), [Internationalization](/docs/internationalization/) and

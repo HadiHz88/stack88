@@ -52,7 +52,7 @@ the feature, which keeps the package unaware of any particular backend. Query th
 `placeholderData: keepPreviousData` and pass `isPlaceholderData` as `isFetching` so the old page
 stays on screen, dimmed, until the next one arrives.
 
-`DataTable` also takes `filters` (nodes beside the search box, such as a `FilterMenu`),
+`DataTable` also takes `filters` (nodes beside the search box, such as a `FilterMenu` or `FilterCombobox`),
 `selectionActions` (rendered with the selected rows while any are selected), `empty` and
 `searchLabel`. Selection and column visibility are local: selection clears whenever the search
 changes, because the rows it pointed to may be gone.

@@ -2,9 +2,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { createImageUpload, updateImage, uploadToSignedUrl } from '$/features/users/api/users.api';
+import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
+
+import { createImageUpload, updateImage } from '$/features/users/api/users.api';
 import { useApplyMe } from '$/features/users/hooks/useApplyMe';
-import { toUserImageUploadRequest } from '$/features/users/utils/user-image.utils';
+import { uploadToSignedUrl } from '$/lib/signed-upload.utils';
+import { toImageUploadRequest } from '$/shared/utils/image-file.utils';
 
 export function useProfileImageUpload() {
   const { t } = useTranslation('users');
@@ -13,7 +16,7 @@ export function useProfileImageUpload() {
 
   const mutation = useMutation({
     mutationFn: async (file: File) => {
-      const target = await createImageUpload(toUserImageUploadRequest(file));
+      const target = await createImageUpload(toImageUploadRequest(file, USER_IMAGE_MAX_BYTES));
       await uploadToSignedUrl(target, file);
 
       return updateImage(target.key);

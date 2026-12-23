@@ -8,11 +8,12 @@ writes `.env` files, installs and commits. It never ships inside the projects it
 pnpm create @stack88                                 # asks for the name, creates ./<name>
 pnpm create @stack88 acme-app                        # names it after the directory, asks the rest
 pnpm create @stack88 acme-app --apps api,web -y --install --git --env
+pnpm create @stack88 acme-app --example               # keeps the posts example to read
 pnpm create @stack88 --here                          # in a copy made with "Use this template"
 ```
 
 Every prompt has a flag (`--help` lists them). With `-y`, or without a terminal, it never prompts:
-all apps and the desktop shell stay, the scope is `@<name>`, and nothing runs after the files are
+all apps and the desktop shell stay, the posts example goes, the scope is `@<name>`, and nothing runs after the files are
 written unless `--env`, `--install` or `--git` asks for it. `--dry-run` does the whole job in a
 temporary directory, prints the report and deletes it.
 
@@ -29,16 +30,19 @@ temporary directory, prints the report and deletes it.
    template" section goes too, and so does every line of the README and `AGENTS.md` about
    `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
    `template-only.constants.ts`. Dependabot and the PR title check stay: they serve any project.
-3. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
+3. **Posts example** — unless `--example` keeps it (see below). It is never offered without the API.
+4. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
+   Without `web` and `showcase`, `knip.json` also ignores the theme's fonts, which knip can only
+   trace through a Tailwind app.
    Packages always stay. Docs are not edited; the report lists the ones that still mention a dropped
    app.
-4. **Desktop shell** — `src-tauri/`, the `desktop:*` scripts, `@tauri-apps/cli` and the README
+5. **Desktop shell** — `src-tauri/`, the `desktop:*` scripts, `@tauri-apps/cli` and the README
    section. The browser-safe desktop code in `apps/web/src` stays.
-5. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
+6. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
-6. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
+7. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
    `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
    `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
    commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
@@ -48,6 +52,29 @@ temporary directory, prints the report and deletes it.
    installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
    lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not
    shown; its error message is, when the install fails.
+
+## The posts example
+
+Posts and categories live in the template so its own checks keep them right, but a new project
+starts without them. `example.constants.ts` lists all of it: the paths to delete, the lines to cut
+from the files that register it, its error codes and its routes in the web app's generated route tree
+(the `AppPosts` ones; another route prefix needs its own `dropRoutes` call). When the example gains a file, a line in a
+shared file or an error code, add it there; the scaffold spec looks for what was left behind.
+
+Its migrations have to stay the newest ones in `apps/api/drizzle/`. A later migration's snapshot
+would include the example's tables and name the example's migration as its parent, which a project
+without the example does not have. So when the template's own schema changes:
+
+1. Move the folders `EXAMPLE_MIGRATIONS` lists out of `apps/api/drizzle/` and cut the example's lines
+   out of `database/schema/index.ts` and `relations.ts`.
+2. Run `pnpm --filter @stack88/api db:generate --name <change>` for the template's change, and rename
+   its folder to a time just before the example's first migration.
+3. Put everything back. In the example's first `snapshot.json`, replace the id in `prevIds` with the
+   new snapshot's `id`, so the chain runs through it.
+4. `db:generate` must then find no changes, and `drizzle-kit check` no problems.
+
+The spec fails while the example's migrations are not the last. A database that already ran them
+picks the new one up with `db:migrate`, since Drizzle applies whichever it has not seen.
 
 ## Keeping it in step with the template
 

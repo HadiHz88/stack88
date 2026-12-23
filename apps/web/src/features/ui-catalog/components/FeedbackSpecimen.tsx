@@ -1,6 +1,7 @@
-import { Badge, Button, Callout, Card, Spinner, Text, toast } from '@stack88/ui';
+import { Badge, Callout, Card, Spinner, Text } from '@stack88/ui';
 
 import { SpecimenRow } from '$/features/ui-catalog/components/SpecimenRow';
+import { ToastSpecimen } from '$/features/ui-catalog/components/ToastSpecimen';
 import {
   BADGE_VARIANTS,
   CALLOUT_SPECIMENS,
@@ -33,23 +34,7 @@ export function FeedbackSpecimen() {
           </Text>
         </SpecimenRow>
         <SpecimenRow label="toast">
-          <Button onClick={() => toast.success('Profile saved')} size="sm" variant="outline">
-            Success
-          </Button>
-          <Button
-            onClick={() => toast.error('Could not reach the server')}
-            size="sm"
-            variant="outline"
-          >
-            Error
-          </Button>
-          <Button
-            onClick={() => toast.info('A confirmation link is on its way')}
-            size="sm"
-            variant="outline"
-          >
-            Info
-          </Button>
+          <ToastSpecimen />
         </SpecimenRow>
       </Card>
     </div>

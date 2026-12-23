@@ -1,14 +1,16 @@
 import { readdir } from 'node:fs/promises';
+import { lockStoreContract } from '@nestjs/locks/testing';
 import { StorageDisk } from '@nestjs/storage';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { userImageUploadSchema, userSchema, type UserImageUpload } from '@stack88/schemas';
+import { imageUploadSchema, userSchema, type ImageUpload } from '@stack88/schemas';
 
 import { AUTH_CACHE_PREFIX } from './core/auth/auth.constants.js';
 import { CacheKvService } from './core/cache/cache-kv.service.js';
+import { LocksStoreService } from './core/locks/locks-store.service.js';
 import { createTestApp } from './test/test-app.factory.js';
 import type { TestApp } from './test/test-app.types.js';
 import { sessionCookie, sessionToken, signUp } from './test/test-auth.utils.js';
@@ -172,7 +174,7 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
   describe('profile images in RustFS', () => {
     let cookie = '';
 
-    async function signUpload(): Promise<UserImageUpload> {
+    async function signUpload(): Promise<ImageUpload> {
       const response = await api.adapter.inject({
         method: 'POST',
         url: '/v1/users/me/image/upload',
@@ -180,10 +182,10 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
         payload: JSON.stringify({ contentType: 'image/png', contentLength: png.length }),
       });
       expect(response.statusCode).toBe(200);
-      return userImageUploadSchema.parse(response.json());
+      return imageUploadSchema.parse(response.json());
     }
 
-    const put = (upload: UserImageUpload, headers: Record<string, string> = upload.headers) =>
+    const put = (upload: ImageUpload, headers: Record<string, string> = upload.headers) =>
       fetch(upload.url, { method: upload.method, headers, body: png });
 
     async function setImage(): Promise<{ key: string; url: URL }> {
@@ -263,6 +265,16 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
       expect(removed.statusCode).toBe(200);
       expect(userSchema.parse(removed.json()).image).toBeNull();
       expect(await storage.exists(second.key)).toBe(false);
+    });
+  });
+
+  // PGlite runs one statement at a time, so only a server shows two instances racing for a lock.
+  // The store runs on the server's clock: the cases about expiry wait for real.
+  describe('locks', () => {
+    it.concurrent.each(
+      lockStoreContract(() => api.app.get(LocksStoreService), { concurrent: true }),
+    )('$name', async ({ run }) => {
+      await expect(run()).resolves.toBeUndefined();
     });
   });
 });

@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Separator, Text } from '@stack88/ui';
+import { Badge, Button, Card, LabelledSeparator, Separator, Text } from '@stack88/ui';
 
 export function SurfaceSpecimen() {
   return (
@@ -11,6 +11,7 @@ export function SurfaceSpecimen() {
           <Badge variant="accent">admin</Badge>
         </div>
         <Text tone="muted">ada@example.com</Text>
+        <LabelledSeparator>or</LabelledSeparator>
         <Separator />
         <div className="flex items-center justify-between gap-3">
           <Text tone="muted" variant="caption">

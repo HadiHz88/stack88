@@ -1,21 +1,33 @@
-import { FormField, type FormFieldProps } from '@stack88/ui';
+import { useTranslation } from 'react-i18next';
+
+import { OtpField } from '@stack88/ui';
 
 import { AUTH_CODE_LENGTH } from '$/features/auth/model/auth.constants';
+import type { CodeInputBinding } from '$/features/auth/model/auth.types';
 
-type Props = Omit<FormFieldProps, 'type' | 'inputMode' | 'autoComplete'> & {
-  numeric?: boolean;
+type Props = {
+  field: CodeInputBinding;
+  error?: string;
+  autoSubmit?: boolean;
+  isPending: boolean;
 };
 
-export function OneTimeCodeField({ numeric = true, ...props }: Props) {
+export function OneTimeCodeField({ field, error, autoSubmit = false, isPending }: Props) {
+  const { t } = useTranslation('auth');
+
   return (
-    <FormField
-      {...props}
-      autoComplete="one-time-code"
-      className="text-center font-mono text-lg tracking-[0.4em]"
-      dir="ltr"
-      inputMode={numeric ? 'numeric' : 'text'}
-      maxLength={numeric ? AUTH_CODE_LENGTH : undefined}
-      spellCheck={false}
+    <OtpField
+      autoSubmit={autoSubmit}
+      error={error}
+      inputRef={field.ref}
+      label={t('fields.code')}
+      length={AUTH_CODE_LENGTH}
+      name={field.name}
+      onBlur={field.onBlur}
+      onValueChange={field.onChange}
+      readOnly={isPending}
+      slotLabel={(position, total) => t('fields.codeDigit', { position, total })}
+      value={field.value}
     />
   );
 }

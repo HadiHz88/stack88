@@ -61,8 +61,9 @@ src/
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
     _app/index.tsx      `/` — prefetches `meQueryOptions`; `ProfileGreeting`, `ProfileCard`, `SignOutButton`
-    _app/settings.tsx   `/settings` — profile photo and name, password, two-step verification, passkeys, sessions
+    _app/settings.tsx   `/settings` — Profile tab (photo, name) and `?tab=security` (password, two-step, passkeys, sessions)
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
+    _app/posts/         `/posts` — list, reader, editor and the admins' categories (see Posts)
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
     _auth/sign-in.tsx             `/sign-in` — the first method on, then the others (`SignInMethods`)
     _auth/sign-in_.code.tsx       `/sign-in/code` — sign in with a code sent by email
@@ -159,6 +160,50 @@ React Compiler only compiles `src/` (the `sources` filter in `vite.config.ts`): 
 resolve outside `node_modules`, and TanStack Table's rows keep one identity while their state
 changes, so compiled package code would render stale selection.
 
+## Posts
+
+`features/posts` and `features/categories` are the worked example on this side: a list, a reader, an
+editor and a small admin screen over the API's posts and categories.
+
+| Page                | Shows                                                                        |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `/posts`            | published posts, or your own with drafts (`?scope=mine`), by category, title |
+| `/posts/view/$slug` | one post, with edit and delete for its author and admins                     |
+| `/posts/new`        | the editor, empty                                                            |
+| `/posts/edit/$slug` | the editor, filled in                                                        |
+| `/posts/categories` | the categories, for admins: create, rename, delete                           |
+
+- **Slugs behind a segment:** a title makes the slug, so a post called "New" at `/posts/$slug` would
+  be hidden by `/posts/new`. `view/` and `edit/` keep the two apart.
+- **Trails:** `PostsBreadcrumbs` puts Posts under Home, for the editor and the categories page.
+  `PostBreadcrumbs` adds the post's title, read from the same query as the page; until it loads, or
+  when it does not exist, the trail does without it.
+- **One table, two endpoints:** `postsQueryOptions` picks `GET /v1/posts` or `/v1/posts/mine` from
+  `scope` in the URL. Everything else about the table is the same (see Tables).
+- **Two features, one relation:** the editor and the filter need categories, and a feature never
+  imports another. `features/posts` calls the shared contract itself, and a change to a category
+  invalidates every query, since posts carry their categories' names.
+- **Categories are searched on the API:** `useCategorySearch`, behind both the editor's field and the
+  list's filter, waits for a pause in typing,
+  asks `GET /v1/categories?q=`, and hands the page to the combobox, which narrows what is already
+  loaded in the meantime. The form keeps each category's name for its chip; `toPostInput` turns them
+  into ids. The list keeps the slug in the URL, and names it after a reload from the posts on the page.
+- **Errors on their field:** a taken title comes back as `NAME_TAKEN` and is set on the title input;
+  any other failure shows above the footer.
+- **One switch to publish:** `PostPublishSwitch` patches the status alone. Only the author gets it: an
+  admin who unpublished someone else's post could no longer open it.
+- **Scheduling is a choice, not a status:** the form offers Draft, Schedule for later and Published;
+  `toPostInput` sends the middle one as a draft with a `publishAt`, and any other with `null`, which
+  cancels an earlier date. The date field is disabled until its choice is picked but keeps what was
+  typed. It reads and writes the visitor's own time zone (`publish-date.utils.ts`).
+- **The cover is uploaded when it is chosen:** `usePostCoverField` sends the file straight to the
+  bucket and previews it from the API; saving the post sends only its key and description. The save
+  button waits for a running upload, which `usePostForm` sees through its mutation key. A new image
+  clears the description, and an empty description marks the image as decorative. The frame is 16:9
+  before the image loads, so nothing moves.
+- **Permissions twice:** `canEditPost` only hides the buttons. The API decides, and answers 404 for
+  someone else's draft, admins included.
+
 ## Dev routes
 
 Routes under `_dev/` exist only while `vite dev` runs: `_dev.tsx` throws `notFound()` in
@@ -191,7 +236,8 @@ recomputes a banner when the language changes instead of keeping the cached stri
 admins, and a Design link to `/ui` while `vite dev` runs), and an `account` slot. The route fills
 that slot with `features/auth/components/AccountMenu`, which holds settings, theme, language and
 sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
-the labels. Dev routes (`/ui`) sit outside `_app` and get `DevHeader` instead: the brand, a link
+the labels. The raised marker behind the current page is `NavBar`'s: it follows `aria-current`, which
+the router's `Link` sets, so a new `HeaderNavLink` needs nothing more. Dev routes (`/ui`) sit outside `_app` and get `DevHeader` instead: the brand, a link
 home, and the theme and language switches.
 
 Signed-out pages render inside `features/auth/components/AuthShell`: a column with the brand,
@@ -199,7 +245,14 @@ Signed-out pages render inside `features/auth/components/AuthShell`: a column wi
 lists what the kit ships (stack names in `model/auth-aside.constants.ts`, copy in `auth:aside`).
 Every page opens with `AuthHeading`, the page's only `h1`.
 
-`/settings` stacks `shared/components/layout/SettingsSection` rows: heading and description on the
+Every page inside the shell opens with `shared/components/layout/PageHeader`: the breadcrumbs, the
+page's only `h1`, a line of description and its actions. `PageBreadcrumbs` starts the trail at Home and
+ends it with `current`, and a nested page passes the links between as `BreadcrumbItem` children, so each
+route spells out its own trail and the router checks every link in it.
+
+`/settings` splits its sections over two `Tabs`, with the open one in the URL. Both panels stay mounted,
+so a half-typed form survives a look at the other tab. Each panel stacks
+`shared/components/layout/SettingsSection` rows: heading and description on the
 left, the feature's card on the right (one column below `lg`). Forms render as `Card` with
 `render={<form />}` and a footer strip for the submit button. Actions that are hard to undo —
 banning a user, changing a role, signing out other devices — go through `ConfirmDialog`; the
@@ -215,8 +268,8 @@ view-model hook owns its open state, and unbanning or signing out one device doe
 
 ## Internationalization
 
-`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`,
-`auth` and `users` namespaces in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
+`src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`
+plus a namespace per domain, in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
 `useSyncExternalStore` so React Compiler never caches stale values); `lib/api-client.ts` and

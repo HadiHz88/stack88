@@ -1,8 +1,11 @@
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 
 import { cn } from '../../styles/tv.utils.js';
+import { SlidingIndicator } from '../sliding-indicator/SlidingIndicator.js';
 import { segmentedControlVariants } from './segmented-control.styles.js';
 import type { SegmentedControlProps } from './segmented-control.types.js';
+
+const styles = segmentedControlVariants();
 
 export function SegmentedControl<Value extends string = string>({
   value,
@@ -14,7 +17,7 @@ export function SegmentedControl<Value extends string = string>({
   return (
     <ToggleGroup
       {...props}
-      className={cn(segmentedControlVariants(), className)}
+      className={cn(styles.root(), className)}
       onValueChange={(nextValue) => {
         const [next] = nextValue;
 
@@ -25,6 +28,7 @@ export function SegmentedControl<Value extends string = string>({
       }}
       value={value === null ? [] : [value]}
     >
+      <SlidingIndicator activeSelector='[aria-pressed="true"]' className={styles.indicator()} />
       {children}
     </ToggleGroup>
   );

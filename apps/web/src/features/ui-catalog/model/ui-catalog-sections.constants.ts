@@ -21,13 +21,13 @@ export const CATALOG_SECTIONS = [
     id: 'fields',
     title: 'Form fields',
     description:
-      'Inputs are recessed wells, the opposite of a button, so it is clear what to type into and what to press.',
+      'Inputs are recessed wells, the opposite of a button, so it is clear what to type into and what to press. Numbers follow the locale, and a one-time code reads left to right in every language.',
   },
   {
     id: 'feedback',
     title: 'Feedback',
     description:
-      'Callouts explain a state inline, badges label a record, toasts confirm an action that finished elsewhere.',
+      'Callouts explain a state inline, badges label a record, toasts confirm an action that finished elsewhere and can offer to undo it.',
   },
   {
     id: 'icons',
@@ -36,10 +36,16 @@ export const CATALOG_SECTIONS = [
       'Phosphor, re-exported from @stack88/ui/icons. Regular for interface chrome, fill for status, bold for small spinners.',
   },
   {
+    id: 'navigation',
+    title: 'Navigation',
+    description:
+      'The marker under the current item slides when another one becomes current, and stays put when the page resizes or the language changes. A bar holds links between pages, breadcrumbs show where a page sits, tabs switch panels inside one.',
+  },
+  {
     id: 'menus',
     title: 'Menus',
     description:
-      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice.',
+      'Menus float on the overlay shadow and keep keyboard focus inside. Radio groups stay open so a choice can be changed twice. A filter with a short list is a menu; a long one opens on a search box.',
   },
   {
     id: 'dialogs',
@@ -70,6 +76,12 @@ export const CATALOG_SECTIONS = [
     title: 'Controls',
     description:
       'A segmented control keeps exactly one short option selected; radio cards do the same for options that need a sentence each.',
+  },
+  {
+    id: 'toggles',
+    title: 'Toggles',
+    description:
+      'A switch takes effect as soon as it moves; a checkbox waits for its form to be saved. Both read their label, description and error as one.',
   },
   {
     id: 'surfaces',

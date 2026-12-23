@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, buttonVariants, Callout, Separator, Text } from '@stack88/ui';
+import { Button, buttonVariants, Callout, LabelledSeparator } from '@stack88/ui';
 import { EnvelopeSimpleIcon, FingerprintIcon, LinkSimpleIcon } from '@stack88/ui/icons';
 
 import { usePasskeySignIn } from '$/features/auth/hooks/usePasskeySignIn';
@@ -24,11 +24,7 @@ export function SignInAlternatives({ methods, redirect }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <Text variant="caption">{t('signIn.or')}</Text>
-        <Separator className="flex-1" />
-      </div>
+      <LabelledSeparator>{t('signIn.or')}</LabelledSeparator>
 
       {shown.passkey ? (
         <Button loading={passkey.isPending} onClick={passkey.signIn} variant="outline">

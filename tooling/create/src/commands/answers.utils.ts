@@ -86,7 +86,16 @@ export async function collectProject(
       true,
     ));
 
-  return { name, scope, apps, desktop };
+  const example =
+    apps.includes('api') &&
+    (await answer(
+      args.example,
+      prompting,
+      () => askConfirm('Include the posts example, a finished feature to read?', false),
+      false,
+    ));
+
+  return { name, scope, apps, desktop, example };
 }
 
 export async function collectSetup(

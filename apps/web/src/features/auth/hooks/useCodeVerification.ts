@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
 import { CODE_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
@@ -24,10 +24,14 @@ export function useCodeVerification({ verify, onVerified }: Options) {
     defaultValues: { code: '' },
   });
 
+  const { field: codeField } = useController({ control: form.control, name: 'code' });
+
   const { mutate, isPending, error, reset } = useMutation({
     mutationFn: verify,
     onError: (mutationError) => {
       if (authErrorField(mutationError, CODE_ERROR_FIELDS) !== undefined) {
+        // Emptied before the error is set, so the next complete code submits by itself again.
+        form.setValue('code', '');
         form.setError(
           'code',
           { type: 'server', message: authErrorKey(mutationError) },
@@ -44,7 +48,7 @@ export function useCodeVerification({ verify, onVerified }: Options) {
   const fieldError = useAuthFieldErrors(form);
 
   return {
-    register: form.register,
+    codeField,
     onSubmit: form.handleSubmit((data) => mutate(data.code)),
     fieldErrors: {
       code: fieldError('code'),

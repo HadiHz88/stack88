@@ -3,6 +3,14 @@ import type { OneTimeCodePurpose, OneTimeCodeTemplateKey } from './mail.types.js
 export const DEFAULT_MAIL_FROM = 'noreply@localhost';
 export const RESEND_TIMEOUT = '10s';
 
+export const MINUTE_MS = 60_000;
+
+export const MAIL_TOPIC = 'mail.send';
+export const MAIL_CIPHER = 'aes-256-gcm';
+export const MAIL_CIPHER_KEY_BYTES = 32;
+export const MAIL_CIPHER_IV_BYTES = 12;
+export const MAIL_CIPHER_TAG_BYTES = 16;
+
 export const ONE_TIME_CODE_TEMPLATES = {
   'sign-in': 'signIn',
   'email-verification': 'emailVerification',

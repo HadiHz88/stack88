@@ -11,9 +11,10 @@ locales/
     common.json   shared UI chrome, labels, and generic errors
     auth.json     sign-in, sign-up, password reset, and signed-in copy
     users.json    the user record: profile, profile image, roles and the admin users screen
+    posts.json    the posts example: list, reader, editor and the categories screen
     emails.json   transactional email copy (single-brace `{var}` placeholders)
     errors.json   API error messages: `codes.<ERROR_CODE>` and `validation.<zod issue code>`
-  fr/ ar/         the same five files
+  fr/ ar/         the same files
 src/
   index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, Locale, LocaleDirection, isLocale,
                   matchLocale, localeDirection

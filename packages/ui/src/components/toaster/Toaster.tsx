@@ -7,6 +7,7 @@ import {
 } from '@phosphor-icons/react';
 import { Toaster as Sonner } from 'sonner';
 
+import { toasterVariants } from './toaster.styles.js';
 import type { ToasterProps, ToasterStyle } from './toaster.types.js';
 
 const TOASTER_STYLE: ToasterStyle = {
@@ -25,23 +26,29 @@ const TOAST_ICONS = {
   loading: <CircleNotchIcon aria-hidden="true" className="animate-spin size-4" weight="bold" />,
 };
 
-const TOAST_OPTIONS = {
-  classNames: {
-    success: '[&_[data-icon]]:text-success',
-    info: '[&_[data-icon]]:text-info',
-    warning: '[&_[data-icon]]:text-warning',
-    error: '[&_[data-icon]]:text-danger',
-  },
+const styles = toasterVariants();
+
+const TOAST_CLASS_NAMES = {
+  description: styles.description(),
+  actionButton: styles.actionButton(),
+  cancelButton: styles.cancelButton(),
+  closeButton: styles.closeButton(),
+  success: styles.success(),
+  info: styles.info(),
+  warning: styles.warning(),
+  error: styles.error(),
 };
 
-export function Toaster({ theme = 'system', ...props }: ToasterProps) {
+export function Toaster({ label, closeLabel, theme = 'system', ...props }: ToasterProps) {
   return (
     <Sonner
       {...props}
+      closeButton
+      containerAriaLabel={label}
       icons={TOAST_ICONS}
       style={TOASTER_STYLE}
       theme={theme}
-      toastOptions={TOAST_OPTIONS}
+      toastOptions={{ classNames: TOAST_CLASS_NAMES, closeButtonAriaLabel: closeLabel }}
     />
   );
 }

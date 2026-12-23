@@ -22,3 +22,8 @@ allowBuilds:
   better-sqlite3: false
   esbuild: true
   protobufjs: true
+
+# Expo reads Xcode projects through simple-plist, which only accepts plist 3, flagged by
+# GHSA-rwwr-mcmf-whxp. Drop this once simple-plist accepts plist 5.0.1 or later.
+overrides:
+  'simple-plist>plist': ^5.0.1

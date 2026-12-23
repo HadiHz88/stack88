@@ -76,6 +76,9 @@ commit:
 pnpm create @stack88 my-app
 ```
 
+The posts example (posts and categories, in the API and the web app), a finished feature that shows
+the conventions at work, stays out unless you say yes to it or pass `--example`.
+
 Every question has a flag (`pnpm create @stack88 --help`); `--dry-run` shows the result without
 writing anything. Made the repository with GitHub's "Use this template" instead? Run
 `pnpm dlx @stack88/create --here` inside the clone.
@@ -168,7 +171,8 @@ The working apps and packages document their own conventions:
 
 - [`apps/api/README.md`](apps/api/README.md) — NestJS 12.6 on `@nestjs/platform-node`, official
   modules (`@nestjs/drizzle`, `@nestjs/cache-manager`, `@nestjs/mail`, `@nestjs/storage`,
-  `@nestjs/i18n`, `@nestjs/terminus`, `@nestjs/throttler`), better-auth, Scalar `/docs`, and Docker.
+  `@nestjs/i18n`, `@nestjs/terminus`, `@nestjs/throttler`, `@nestjs/schedule`, `@nestjs/outbox`,
+  `@nestjs/locks`), better-auth, Scalar `/docs`, and Docker.
 - [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, MVVM
   ViewModel hooks, `$/*`, auth/settings/admin flows, `@stack88/ui`, `@stack88/i18n`,
   contract-typed `callEndpoint`, the Tauri desktop app, and Docker.

@@ -4,7 +4,7 @@ import { Avatar, Button, Callout, Card, Text } from '@stack88/ui';
 import { CameraIcon, TrashIcon } from '@stack88/ui/icons';
 
 import { useProfileImage } from '$/features/users/hooks/useProfileImage';
-import { USER_IMAGE_ACCEPT } from '$/features/users/model/users.constants';
+import { IMAGE_ACCEPT } from '$/shared/utils/image-file.constants';
 
 export function ProfileImageCard() {
   const { t } = useTranslation('users');
@@ -23,7 +23,7 @@ export function ProfileImageCard() {
           </Text>
         </div>
         <input
-          accept={USER_IMAGE_ACCEPT}
+          accept={IMAGE_ACCEPT}
           aria-label={t('profile.image.title')}
           className="sr-only"
           onChange={vm.onFileChange}

@@ -30,7 +30,14 @@ Every question has a flag, so the same project can be created without prompts:
 pnpm create @stack88 my-app --apps api,web --no-desktop -y --env --install --git
 ```
 
+The template has a worked example, posts filed under categories, that shows a finished feature in
+this structure. New projects start without it; add `--example` to keep it, and read along with
+[Anatomy of a feature](/docs/feature-anatomy/).
+
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
+
+[Creating a project](/docs/create-project/) goes through every question with example output, and shows
+how to run the scaffolder from a clone while the package is not on npm yet.
 
 If you created the repository with GitHub's **Use this template** button, run the scaffolder inside
 the clone instead:
@@ -78,3 +85,5 @@ database and the bucket as well, the quickest way back to a clean migration run.
 - Add your first endpoint with `pnpm kit generate api-domain`, described in
   [Code generators](/docs/generators/).
 - Run `pnpm check` before every commit. [The quality gate](/docs/quality-gate/) explains each step.
+- When you are ready to ship, [Deploying](/docs/deploying/) goes from the Docker images to a running
+  product.

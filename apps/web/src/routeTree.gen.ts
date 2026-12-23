@@ -21,9 +21,14 @@ import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in';
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up';
 import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email';
 import { Route as DevUiRouteImport } from './routes/_dev/ui';
+import { Route as AppPostsIndexRouteImport } from './routes/_app/posts/index';
+import { Route as AppPostsCategoriesRouteImport } from './routes/_app/posts/categories';
+import { Route as AppPostsNewRouteImport } from './routes/_app/posts/new';
 import { Route as AuthSignInCodeRouteImport } from './routes/_auth/sign-in_.code';
 import { Route as AuthSignInLinkRouteImport } from './routes/_auth/sign-in_.link';
 import { Route as AuthSignInTwoFactorRouteImport } from './routes/_auth/sign-in_.two-factor';
+import { Route as AppPostsEditSlugRouteImport } from './routes/_app/posts/edit.$slug';
+import { Route as AppPostsViewSlugRouteImport } from './routes/_app/posts/view.$slug';
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -82,6 +87,21 @@ const DevUiRoute = DevUiRouteImport.update({
   path: '/ui',
   getParentRoute: () => DevRoute,
 } as any);
+const AppPostsIndexRoute = AppPostsIndexRouteImport.update({
+  id: '/posts/',
+  path: '/posts/',
+  getParentRoute: () => AppRoute,
+} as any);
+const AppPostsCategoriesRoute = AppPostsCategoriesRouteImport.update({
+  id: '/posts/categories',
+  path: '/posts/categories',
+  getParentRoute: () => AppRoute,
+} as any);
+const AppPostsNewRoute = AppPostsNewRouteImport.update({
+  id: '/posts/new',
+  path: '/posts/new',
+  getParentRoute: () => AppRoute,
+} as any);
 const AuthSignInCodeRoute = AuthSignInCodeRouteImport.update({
   id: '/sign-in_/code',
   path: '/sign-in/code',
@@ -97,6 +117,16 @@ const AuthSignInTwoFactorRoute = AuthSignInTwoFactorRouteImport.update({
   path: '/sign-in/two-factor',
   getParentRoute: () => AuthRoute,
 } as any);
+const AppPostsEditSlugRoute = AppPostsEditSlugRouteImport.update({
+  id: '/posts/edit/$slug',
+  path: '/posts/edit/$slug',
+  getParentRoute: () => AppRoute,
+} as any);
+const AppPostsViewSlugRoute = AppPostsViewSlugRouteImport.update({
+  id: '/posts/view/$slug',
+  path: '/posts/view/$slug',
+  getParentRoute: () => AppRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute;
@@ -108,9 +138,14 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute;
   '/verify-email': typeof AuthVerifyEmailRoute;
   '/ui': typeof DevUiRoute;
+  '/posts/categories': typeof AppPostsCategoriesRoute;
+  '/posts/new': typeof AppPostsNewRoute;
   '/sign-in/code': typeof AuthSignInCodeRoute;
   '/sign-in/link': typeof AuthSignInLinkRoute;
   '/sign-in/two-factor': typeof AuthSignInTwoFactorRoute;
+  '/posts/': typeof AppPostsIndexRoute;
+  '/posts/edit/$slug': typeof AppPostsEditSlugRoute;
+  '/posts/view/$slug': typeof AppPostsViewSlugRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute;
@@ -122,9 +157,14 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute;
   '/verify-email': typeof AuthVerifyEmailRoute;
   '/ui': typeof DevUiRoute;
+  '/posts/categories': typeof AppPostsCategoriesRoute;
+  '/posts/new': typeof AppPostsNewRoute;
   '/sign-in/code': typeof AuthSignInCodeRoute;
   '/sign-in/link': typeof AuthSignInLinkRoute;
   '/sign-in/two-factor': typeof AuthSignInTwoFactorRoute;
+  '/posts': typeof AppPostsIndexRoute;
+  '/posts/edit/$slug': typeof AppPostsEditSlugRoute;
+  '/posts/view/$slug': typeof AppPostsViewSlugRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -140,9 +180,14 @@ export interface FileRoutesById {
   '/_auth/verify-email': typeof AuthVerifyEmailRoute;
   '/_dev/ui': typeof DevUiRoute;
   '/_app/': typeof AppIndexRoute;
+  '/_app/posts/categories': typeof AppPostsCategoriesRoute;
+  '/_app/posts/new': typeof AppPostsNewRoute;
   '/_auth/sign-in_/code': typeof AuthSignInCodeRoute;
   '/_auth/sign-in_/link': typeof AuthSignInLinkRoute;
   '/_auth/sign-in_/two-factor': typeof AuthSignInTwoFactorRoute;
+  '/_app/posts/': typeof AppPostsIndexRoute;
+  '/_app/posts/edit/$slug': typeof AppPostsEditSlugRoute;
+  '/_app/posts/view/$slug': typeof AppPostsViewSlugRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -156,9 +201,14 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/verify-email'
     | '/ui'
+    | '/posts/categories'
+    | '/posts/new'
     | '/sign-in/code'
     | '/sign-in/link'
-    | '/sign-in/two-factor';
+    | '/sign-in/two-factor'
+    | '/posts/'
+    | '/posts/edit/$slug'
+    | '/posts/view/$slug';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -170,9 +220,14 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/verify-email'
     | '/ui'
+    | '/posts/categories'
+    | '/posts/new'
     | '/sign-in/code'
     | '/sign-in/link'
-    | '/sign-in/two-factor';
+    | '/sign-in/two-factor'
+    | '/posts'
+    | '/posts/edit/$slug'
+    | '/posts/view/$slug';
   id:
     | '__root__'
     | '/_app'
@@ -187,9 +242,14 @@ export interface FileRouteTypes {
     | '/_auth/verify-email'
     | '/_dev/ui'
     | '/_app/'
+    | '/_app/posts/categories'
+    | '/_app/posts/new'
     | '/_auth/sign-in_/code'
     | '/_auth/sign-in_/link'
-    | '/_auth/sign-in_/two-factor';
+    | '/_auth/sign-in_/two-factor'
+    | '/_app/posts/'
+    | '/_app/posts/edit/$slug'
+    | '/_app/posts/view/$slug';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -284,6 +344,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevUiRouteImport;
       parentRoute: typeof DevRoute;
     };
+    '/_app/posts/': {
+      id: '/_app/posts/';
+      path: '/posts';
+      fullPath: '/posts/';
+      preLoaderRoute: typeof AppPostsIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    '/_app/posts/categories': {
+      id: '/_app/posts/categories';
+      path: '/posts/categories';
+      fullPath: '/posts/categories';
+      preLoaderRoute: typeof AppPostsCategoriesRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    '/_app/posts/new': {
+      id: '/_app/posts/new';
+      path: '/posts/new';
+      fullPath: '/posts/new';
+      preLoaderRoute: typeof AppPostsNewRouteImport;
+      parentRoute: typeof AppRoute;
+    };
     '/_auth/sign-in_/code': {
       id: '/_auth/sign-in_/code';
       path: '/sign-in/code';
@@ -305,6 +386,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInTwoFactorRouteImport;
       parentRoute: typeof AuthRoute;
     };
+    '/_app/posts/edit/$slug': {
+      id: '/_app/posts/edit/$slug';
+      path: '/posts/edit/$slug';
+      fullPath: '/posts/edit/$slug';
+      preLoaderRoute: typeof AppPostsEditSlugRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    '/_app/posts/view/$slug': {
+      id: '/_app/posts/view/$slug';
+      path: '/posts/view/$slug';
+      fullPath: '/posts/view/$slug';
+      preLoaderRoute: typeof AppPostsViewSlugRouteImport;
+      parentRoute: typeof AppRoute;
+    };
   }
 }
 
@@ -312,12 +407,22 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute;
   AppSettingsRoute: typeof AppSettingsRoute;
   AppIndexRoute: typeof AppIndexRoute;
+  AppPostsCategoriesRoute: typeof AppPostsCategoriesRoute;
+  AppPostsNewRoute: typeof AppPostsNewRoute;
+  AppPostsIndexRoute: typeof AppPostsIndexRoute;
+  AppPostsEditSlugRoute: typeof AppPostsEditSlugRoute;
+  AppPostsViewSlugRoute: typeof AppPostsViewSlugRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppPostsCategoriesRoute: AppPostsCategoriesRoute,
+  AppPostsNewRoute: AppPostsNewRoute,
+  AppPostsIndexRoute: AppPostsIndexRoute,
+  AppPostsEditSlugRoute: AppPostsEditSlugRoute,
+  AppPostsViewSlugRoute: AppPostsViewSlugRoute,
 };
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);

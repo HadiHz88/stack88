@@ -7,6 +7,7 @@ import { USER_IMAGE_MAX_BYTES } from '@stack88/schemas';
 
 import { appConfig } from '../../../config/configs/app.config.js';
 import type { SessionUser } from '../../../core/auth/auth.types.js';
+import { ImageUploadsService } from '../../../core/storage/image-uploads.service.js';
 import type { UserRecord } from '../../../database/database.types.js';
 import { UsersService } from '../users.service.js';
 import { UserImagesService } from './user-images.service.js';
@@ -42,6 +43,7 @@ const record: UserRecord = {
 describe('UserImagesService', () => {
   let storage: InMemoryDisk;
   let updateUser: ReturnType<typeof vi.fn<UsersService['update']>>;
+  let imagesById: ReturnType<typeof vi.fn<UsersService['imagesById']>>;
   let service: UserImagesService;
 
   beforeEach(async () => {
@@ -51,11 +53,15 @@ describe('UserImagesService', () => {
     updateUser = vi.fn<UsersService['update']>((_id, patch) =>
       Promise.resolve({ ...record, ...patch }),
     );
+    imagesById = vi.fn<UsersService['imagesById']>(() =>
+      Promise.resolve(new Map<string, string | null>()),
+    );
     const moduleRef = await Test.createTestingModule({
       providers: [
         UserImagesService,
+        ImageUploadsService,
         { provide: StorageDisk, useValue: storage },
-        { provide: UsersService, useValue: { update: updateUser } },
+        { provide: UsersService, useValue: { update: updateUser, imagesById } },
         { provide: appConfig.KEY, useValue: { publicUrl: BASE_URL } },
       ],
     }).compile();
@@ -132,6 +138,20 @@ describe('UserImagesService', () => {
     expect(updateUser).toHaveBeenCalledWith(USER_ID, { image: null });
     expect(updated.image).toBeNull();
     expect(storage.keys()).toEqual([]);
+  });
+
+  it('deletes old files no user points at, and nothing else', async () => {
+    const foreignKeys = ['avatars/readme.txt', `avatars/${USER_ID}/photo.png`, 'exports/a.png'];
+    for (const key of [KEY, PREVIOUS_KEY, ...foreignKeys]) {
+      await storage.put(key, Buffer.from('png'));
+    }
+    // Saved before API_PUBLIC_URL moved to another host.
+    const image = `https://old.example.com/v1/users/${USER_ID}/image/${FILE_NAME}`;
+    imagesById.mockResolvedValue(new Map([[USER_ID, image]]));
+
+    expect(await service.deleteUnused(new Date(0))).toBe(0);
+    expect(await service.deleteUnused(new Date(Date.now() + 1000))).toBe(1);
+    expect(storage.keys().toSorted()).toEqual([KEY, ...foreignKeys].toSorted());
   });
 
   it('clears an image it did not issue without touching storage', async () => {

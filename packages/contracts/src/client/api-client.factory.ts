@@ -7,9 +7,10 @@ import {
   readResponsePayload,
   resolveEndpointCall,
 } from './api-client.utils.js';
-import { API_ERROR_NAMES } from './api.constants.js';
+import { API_ERROR_NAMES, API_TIMEOUT_MS } from './api.constants.js';
 import { ApiError } from './api.error.js';
 import type { ApiClient, ApiClientConfig, ApiFetchOptions, CallEndpointArgs } from './api.types.js';
+import { createRequestDeadline } from './request-deadline.factory.js';
 
 export function createApiClient(config: ApiClientConfig): ApiClient {
   async function apiFetch<TSchema extends z.ZodType>(
@@ -17,27 +18,43 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     options: ApiFetchOptions<TSchema>,
   ): Promise<z.infer<TSchema>> {
     const { schema, method = 'GET', body, headers, signal } = options;
+    const requestHeaders = await buildRequestHeaders(config, body !== undefined, headers);
+    const deadline = createRequestDeadline(config.timeoutMs ?? API_TIMEOUT_MS, signal);
 
     let response: Response;
+    let payload: unknown;
 
     try {
       response = await fetch(`${config.baseUrl}${path}`, {
         method,
-        signal,
+        signal: deadline.signal,
         credentials: config.credentials,
-        headers: buildRequestHeaders(config, body !== undefined, headers),
+        headers: requestHeaders,
         body: body === undefined ? undefined : JSON.stringify(body),
       });
+      payload = await readResponsePayload(response);
     } catch (cause) {
-      throw new ApiError({
-        status: 0,
-        error: API_ERROR_NAMES.NETWORK,
-        message: 'The API could not be reached.',
-        cause,
-      });
-    }
+      // The caller stopped the request, which is not a failure to report.
+      if (signal?.aborted) {
+        throw cause;
+      }
 
-    const payload = await readResponsePayload(response);
+      throw deadline.hasTimedOut()
+        ? new ApiError({
+            status: 0,
+            error: API_ERROR_NAMES.TIMEOUT,
+            message: 'The API took too long to answer.',
+            cause,
+          })
+        : new ApiError({
+            status: 0,
+            error: API_ERROR_NAMES.NETWORK,
+            message: 'The API could not be reached.',
+            cause,
+          });
+    } finally {
+      deadline.clear();
+    }
 
     if (!response.ok) {
       throw ApiError.fromResponse(response.status, response.statusText, payload);

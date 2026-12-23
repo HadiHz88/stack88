@@ -1,6 +1,8 @@
 import { PGlite } from '@electric-sql/pglite';
 import { getDrizzleToken } from '@nestjs/drizzle';
+import { OUTBOX_MODULE_OPTIONS, OutboxRelay } from '@nestjs/outbox';
 import type { NestNodeApplication } from '@nestjs/platform-node';
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { InMemoryDisk, StorageDisk } from '@nestjs/storage';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
@@ -22,7 +24,10 @@ export async function createTestApp({
   override = (builder) => builder,
 }: TestAppOptions = {}): Promise<TestApp> {
   const moduleRef = await override(
-    Test.createTestingModule({ imports: [AppModule], controllers }),
+    Test.createTestingModule({ imports: [AppModule], controllers })
+      // `settle()` sends what is queued, so a test decides when.
+      .overrideProvider(OUTBOX_MODULE_OPTIONS)
+      .useValue({ relay: { enabled: false } }),
   ).compile();
 
   const adapter = createHttpAdapter();
@@ -34,9 +39,19 @@ export async function createTestApp({
   await configureApp(app);
   await app.init();
 
-  const tasks = app.get(AuthBackgroundTasksService);
+  // A test runs a job by hand with `fireOnTick()`; on the clock, one could start mid-test.
+  for (const job of app.get(SchedulerRegistry).getCronJobs().values()) {
+    void job.stop();
+  }
 
-  return { app, adapter, close: () => app.close(), settle: () => tasks.settled() };
+  const tasks = app.get(AuthBackgroundTasksService);
+  const relay = app.get(OutboxRelay);
+  const settle = async () => {
+    await tasks.settled();
+    await relay.runOnce();
+  };
+
+  return { app, adapter, close: () => app.close(), settle };
 }
 
 // The whole app with no service running: PGlite for Postgres, the memory cache, and a bucket in

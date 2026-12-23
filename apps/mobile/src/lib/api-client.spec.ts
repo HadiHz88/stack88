@@ -7,6 +7,10 @@ import { setLocale } from '@/lib/i18n/i18n';
 
 import { callEndpoint } from './api-client';
 
+const getCookie = vi.hoisted(() => vi.fn<() => Promise<string>>());
+
+vi.mock('./auth-client', () => ({ authClient: { getCookie } }));
+
 afterEach(async () => {
   await setLocale('en');
   vi.unstubAllGlobals();
@@ -30,11 +34,10 @@ describe('mobile callEndpoint', () => {
       ),
     );
     vi.stubGlobal('fetch', fetchMock);
+    getCookie.mockResolvedValue('better-auth.session_token=secret');
     await setLocale('fr');
 
-    const user = await callEndpoint(usersContract.me, {
-      cookie: 'better-auth.session_token=secret',
-    });
+    const user = await callEndpoint(usersContract.me);
 
     expect(user.email).toBe('ada@example.com');
     expect(fetchMock).toHaveBeenCalledWith(
@@ -50,7 +53,23 @@ describe('mobile callEndpoint', () => {
     );
   });
 
+  it('sends no cookie header when nobody is signed in', async () => {
+    const fetchMock = vi.fn<() => Promise<Response>>(() =>
+      Promise.resolve(Response.json({ statusCode: 401, error: 'Unauthorized' }, { status: 401 })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    getCookie.mockResolvedValue('');
+
+    await expect(callEndpoint(usersContract.me)).rejects.toBeInstanceOf(ApiError);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/v1/users/me',
+      expect.objectContaining({ headers: { 'accept-language': 'en' } }),
+    );
+  });
+
   it('maps API error envelopes to ApiError with errorCode', async () => {
+    getCookie.mockResolvedValue('');
     vi.stubGlobal(
       'fetch',
       vi.fn<() => Promise<Response>>(() =>

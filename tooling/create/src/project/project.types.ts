@@ -7,6 +7,7 @@ export type ProjectOptions = {
   readonly scope: string;
   readonly apps: readonly AppName[];
   readonly desktop: boolean;
+  readonly example: boolean;
 };
 
 export type SetupOptions = {

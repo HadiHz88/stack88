@@ -1,4 +1,5 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import { render } from 'astro:content';
 
 import { linkVariants } from '@stack88/ui';
@@ -19,9 +20,10 @@ import { DOCS_SOURCE_URL } from '~/lib/site.constants';
 type Props = {
   page: DocsPage;
   pages: DocsPage[];
+  slotHeadings?: MarkdownHeading[];
 };
 
-const { page, pages } = Astro.props;
+const { page, pages, slotHeadings = [] } = Astro.props;
 
 const t = getMessages('en');
 const { Content, headings } = await render(page.entry);
@@ -35,7 +37,7 @@ const lesson = page.lesson && (await getLesson(page.lesson));
     <header class="max-w-prose">
       <p class="text-sm font-medium text-accent">{page.section}</p>
       <h1
-        class="mt-2 w-fit font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl"
+        class="mt-2 w-fit font-display text-[clamp(2rem,10vw,3rem)]/[1.05] font-bold tracking-tighter text-balance wrap-anywhere hyphens-auto sm:text-5xl"
         data-page-title
       >
         {page.title}
@@ -46,6 +48,7 @@ const lesson = page.lesson && (await getLesson(page.lesson));
     <Prose class="mt-10 max-w-prose">
       <Content />
     </Prose>
+    <slot />
     <footer class="mt-14 max-w-prose space-y-8 border-t border-line pt-6">
       <a
         class:list={[linkVariants({ size: 'md' }), 'gap-1.5']}
@@ -58,7 +61,7 @@ const lesson = page.lesson && (await getLesson(page.lesson));
     </footer>
   </article>
   <div class="max-xl:hidden">
-    <DocsToc headings={headings} />
+    <DocsToc headings={[...headings, ...slotHeadings]} />
   </div>
 </div>
 <CodeCopy />

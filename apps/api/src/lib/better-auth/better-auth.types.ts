@@ -11,6 +11,7 @@ type ResetPasswordMailInput = {
   to: string;
   name: string;
   url: string;
+  expiresInMinutes: number;
   locale?: string;
 };
 

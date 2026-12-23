@@ -14,28 +14,27 @@ export class ${domain.pascal}Module {}
 `;
 }
 
-export function domainControllerTemplate(names: ApiDomainNames, table: boolean): string {
-  const { scope, domain, entity } = names;
-  const returnType = table ? `Promise<${entity.pascal}Page>` : `${entity.pascal}Page`;
-
-  return `import { Controller, Get, Query } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiUnauthorizedResponse } from '@nestjs/swagger';
+export function domainControllerTemplate({ scope, domain, entity }: ApiDomainNames): string {
+  return `import { Controller, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
 import { ${domain.camel}Contract } from '${scope}/contracts';
-import type { ${entity.pascal}ListQuery, ${entity.pascal}Page } from '${scope}/schemas';
+import type { ${entity.pascal}ListQuery } from '${scope}/schemas';
 
+import { Endpoint } from '../../core/http/endpoint.decorators.js';
 import { ${domain.pascal}Service } from './${domain.kebab}.service.js';
 
-@Controller('${domain.kebab}')
+@Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
 export class ${domain.pascal}Controller {
   constructor(private readonly ${domain.camel}Service: ${domain.pascal}Service) {}
 
-  @Get()
-  @ApiOperation({ summary: 'List ${domain.words}' })
-  @ApiOkResponse({ description: 'One page of ${domain.words}.', standardSchema: ${domain.camel}Contract.list.response })
-  list(@Query({ schema: ${domain.camel}Contract.list.query }) query: ${entity.pascal}ListQuery): ${returnType} {
+  @Endpoint(${domain.camel}Contract.list, {
+    summary: 'List ${domain.words}',
+    response: 'One page of ${domain.words}.',
+  })
+  list(@Query({ schema: ${domain.camel}Contract.list.query }) query: ${entity.pascal}ListQuery) {
     return this.${domain.camel}Service.list(query);
   }
 }

@@ -14,6 +14,12 @@ export const TURBO_BUILD_ENV = {
   mobile: 'EXPO_PUBLIC_API_URL',
 } as const;
 
+export const TAILWIND_APPS = ['web', 'showcase'] as const;
+
+export const TAILWIND_CONFIG_WORKSPACE = 'packages/tailwind-config';
+
+export const TAILWIND_CONFIG_FONTS = '@fontsource-variable/*';
+
 export const LAUNCH_CONFIGURATIONS = {
   api: 'api',
   web: 'web',

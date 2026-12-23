@@ -1,0 +1,94 @@
+title: Several ways in, one session
+caption: >-
+  An isometric view of signing in. A web app stands on the left, the API in the middle and a
+  session disc on the right, with an inbox and a device below them. Each step signs in another way
+  and ends at the same session.
+
+entities:
+  - { id: web, shape: box, at: [0, 0], size: [2.1, 2.1, 0.9], kind: sky, label: web }
+  - { id: api, shape: box, at: [6, 0], size: [2.1, 2.1, 1.1], kind: violet, label: api }
+  - { id: session, shape: puck, at: [12, 0], radius: 1, height: 0.5, kind: teal, label: session }
+  - { id: device, shape: box, at: [0, 6], size: [2.1, 2.1, 0.6], kind: slab, label: device }
+  - { id: inbox, shape: box, at: [6, 6], size: [2.1, 2.1, 0.6], kind: amber, label: inbox }
+
+links:
+  - { id: web-api, from: web, to: api }
+  - { id: api-session, from: api, to: session }
+  - { id: api-inbox, from: api, to: inbox }
+  - { id: device-web, from: device, to: web }
+
+steps:
+  - short: Password
+    title: A password, and nothing else to wait for
+    body:
+      - >-
+        The web app sends the email and the password. The API checks them and answers with a
+        session.
+      - If the person forgot it, the reset link goes to their inbox and signs out every device.
+    cycle: 4200
+    show: [web, api, session]
+    links: [{ id: web-api }, { id: api-session }]
+    flows:
+      - { link: web-api, during: [0.05, 0.35], tone: signal }
+      - { link: api-session, during: [0.5, 0.8], tone: return }
+    marks:
+      - { on: api, pill: checked, tone: ok, during: [0.35, 1] }
+      - { on: session, pill: signed in, tone: ok, glow: true, during: [0.8, 1] }
+
+  - short: Code or link
+    title: The inbox proves who it is
+    body:
+      - >-
+        With `email-code` or `magic-link`, the API mails a secret that lasts 10 minutes and keeps
+        only its hash.
+      - The person brings it back, and it works once.
+    cycle: 5600
+    show: [web, api, inbox, session]
+    links: [{ id: web-api }, { id: api-inbox }, { id: api-session }]
+    flows:
+      - { link: web-api, during: [0.02, 0.2], tone: signal }
+      - { link: api-inbox, during: [0.22, 0.42], tone: signal }
+      - { link: web-api, during: [0.52, 0.7], tone: signal }
+      - { link: api-session, during: [0.74, 0.92], tone: return }
+    marks:
+      - { on: inbox, pill: '042137', during: [0.42, 1] }
+      - { on: session, pill: signed in, tone: ok, glow: true, during: [0.92, 1] }
+
+  - short: Passkey
+    title: The device proves it, and no secret travels
+    body:
+      - >-
+        The device asks for a fingerprint, a face or a PIN, then signs a challenge from the API.
+        The private key never leaves it.
+      - A passkey answers only to its own domain, so a copy of the site gets nothing.
+    cycle: 5200
+    show: [web, api, device, session]
+    links: [{ id: web-api }, { id: device-web }, { id: api-session }]
+    flows:
+      - { link: web-api, during: [0.02, 0.2], tone: return, reverse: true }
+      - { link: device-web, during: [0.36, 0.52], tone: signal }
+      - { link: web-api, during: [0.52, 0.7], tone: signal }
+      - { link: api-session, during: [0.74, 0.92], tone: return }
+    marks:
+      - { on: device, pill: unlocked, tone: ok, during: [0.28, 1] }
+      - { on: session, pill: signed in, tone: ok, glow: true, during: [0.92, 1] }
+
+  - short: Two steps
+    title: A leaked password is not enough
+    body:
+      - >-
+        With two-step verification on, a correct password gets a challenge instead of a session.
+        The code comes from an authenticator app, the inbox or a backup code.
+      - Codes, links and passkeys skip this step, since they already prove the inbox or the device.
+    cycle: 5600
+    show: [web, api, device, session]
+    links: [{ id: web-api }, { id: device-web }, { id: api-session }]
+    flows:
+      - { link: web-api, during: [0.02, 0.18], tone: signal }
+      - { link: web-api, during: [0.22, 0.38], tone: return, reverse: true }
+      - { link: device-web, during: [0.42, 0.56], tone: signal }
+      - { link: web-api, during: [0.56, 0.72], tone: signal }
+      - { link: api-session, during: [0.76, 0.92], tone: return }
+    marks:
+      - { on: api, pill: one more step, during: [0.18, 0.56] }
+      - { on: session, pill: signed in, tone: ok, glow: true, during: [0.92, 1] }

@@ -8,6 +8,13 @@ export { Avatar } from './components/avatar/Avatar.js';
 export type { AvatarProps } from './components/avatar/avatar.types.js';
 export { Badge } from './components/badge/Badge.js';
 export type { BadgeProps } from './components/badge/badge.types.js';
+export { BreadcrumbItem } from './components/breadcrumbs/BreadcrumbItem.js';
+export { Breadcrumbs } from './components/breadcrumbs/Breadcrumbs.js';
+export { breadcrumbLinkVariants } from './components/breadcrumbs/breadcrumbs.styles.js';
+export type {
+  BreadcrumbItemProps,
+  BreadcrumbsProps,
+} from './components/breadcrumbs/breadcrumbs.types.js';
 export { Button } from './components/button/Button.js';
 export { buttonVariants } from './components/button/button.styles.js';
 export type { ButtonProps } from './components/button/button.types.js';
@@ -16,7 +23,10 @@ export type { CalloutProps, CalloutVariant } from './components/callout/callout.
 export { Card } from './components/card/Card.js';
 export type { CardProps } from './components/card/card.types.js';
 export { Checkbox } from './components/checkbox/Checkbox.js';
-export type { CheckboxProps } from './components/checkbox/checkbox.types.js';
+export { CheckboxField } from './components/checkbox/CheckboxField.js';
+export type { CheckboxFieldProps, CheckboxProps } from './components/checkbox/checkbox.types.js';
+export { ComboboxField } from './components/combobox/ComboboxField.js';
+export type { ComboboxFieldProps, ComboboxOption } from './components/combobox/combobox.types.js';
 export { ConfirmDialog } from './components/confirm-dialog/ConfirmDialog.js';
 export type {
   ConfirmDialogProps,
@@ -30,6 +40,8 @@ export type {
   DialogCloseProps,
   DialogProps,
 } from './components/dialog/dialog.types.js';
+export { FilterCombobox } from './components/filter-combobox/FilterCombobox.js';
+export type { FilterComboboxProps } from './components/filter-combobox/filter-combobox.types.js';
 export { FilterMenu } from './components/filter-menu/FilterMenu.js';
 export type {
   FilterMenuOption,
@@ -64,6 +76,13 @@ export type {
   MenuSeparatorProps,
   MenuTriggerProps,
 } from './components/menu/menu.types.js';
+export { NavBar } from './components/nav-bar/NavBar.js';
+export { navBarItemVariants } from './components/nav-bar/nav-bar.styles.js';
+export type { NavBarProps } from './components/nav-bar/nav-bar.types.js';
+export { NumberField } from './components/number-field/NumberField.js';
+export type { NumberFieldProps } from './components/number-field/number-field.types.js';
+export { OtpField } from './components/otp-field/OtpField.js';
+export type { OtpFieldCharacters, OtpFieldProps } from './components/otp-field/otp-field.types.js';
 export { Pagination } from './components/pagination/Pagination.js';
 export type { PaginationProps } from './components/pagination/pagination.types.js';
 export { PasswordField } from './components/password-field/PasswordField.js';
@@ -82,13 +101,37 @@ export type {
   SegmentedControlItemProps,
   SegmentedControlProps,
 } from './components/segmented-control/segmented-control.types.js';
+export { SelectField } from './components/select-field/SelectField.js';
+export type {
+  SelectFieldProps,
+  SelectOption,
+} from './components/select-field/select-field.types.js';
+export { LabelledSeparator } from './components/separator/LabelledSeparator.js';
 export { Separator } from './components/separator/Separator.js';
-export type { SeparatorProps } from './components/separator/separator.types.js';
+export type {
+  LabelledSeparatorProps,
+  SeparatorProps,
+} from './components/separator/separator.types.js';
 export { Spinner } from './components/spinner/Spinner.js';
 export type { SpinnerProps } from './components/spinner/spinner.types.js';
+export { Switch } from './components/switch/Switch.js';
+export { SwitchField } from './components/switch/SwitchField.js';
+export type { SwitchFieldProps, SwitchProps } from './components/switch/switch.types.js';
 export { TableSortButton } from './components/table/TableSortButton.js';
 export { tableSortButtonVariants, tableVariants } from './components/table/table.styles.js';
 export type { TableSortButtonProps, TableSortDirection } from './components/table/table.types.js';
+export { Tab } from './components/tabs/Tab.js';
+export { Tabs } from './components/tabs/Tabs.js';
+export { TabsList } from './components/tabs/TabsList.js';
+export { TabsPanel } from './components/tabs/TabsPanel.js';
+export type {
+  TabProps,
+  TabsListProps,
+  TabsPanelProps,
+  TabsProps,
+} from './components/tabs/tabs.types.js';
+export { TextareaField } from './components/textarea-field/TextareaField.js';
+export type { TextareaFieldProps } from './components/textarea-field/textarea-field.types.js';
 export { Toaster } from './components/toaster/Toaster.js';
 export type { ToasterProps } from './components/toaster/toaster.types.js';
 export { Text } from './components/typography/Text.js';

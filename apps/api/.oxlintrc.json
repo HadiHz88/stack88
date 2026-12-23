@@ -2,7 +2,8 @@
   "extends": ["../../packages/oxlint-config/node.json"],
   "ignorePatterns": ["dist", "coverage", "src/database/schema/.auth.generated.ts"],
   "rules": {
-    "@typescript-eslint/consistent-type-imports": "off"
+    "@typescript-eslint/consistent-type-imports": "off",
+    "arch/endpoint-owns-route": "error"
   },
   "overrides": [
     {

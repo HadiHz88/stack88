@@ -9,4 +9,5 @@ export const docsSchema = z.object({
   section: z.enum(DOCS_SECTIONS),
   order: z.number().int().positive(),
   lesson: reference('lessons').optional(),
+  examples: z.boolean().default(false),
 });

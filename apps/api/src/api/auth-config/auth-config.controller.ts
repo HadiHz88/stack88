@@ -1,24 +1,21 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import { Controller } from '@nestjs/common';
 
 import { authContract } from '@stack88/contracts';
-import type { AuthConfig } from '@stack88/schemas';
 
 import { AllowAnonymous } from '../../core/auth/auth.decorators.js';
+import { Endpoint } from '../../core/http/endpoint.decorators.js';
 import { AuthConfigService } from './auth-config.service.js';
 
-@Controller('auth')
+@Controller()
 @AllowAnonymous()
 export class AuthConfigController {
   constructor(private readonly authConfigService: AuthConfigService) {}
 
-  @Get('config')
-  @ApiOperation({ summary: 'The sign-in methods this deployment offers' })
-  @ApiOkResponse({
-    description: 'Methods from AUTH_METHODS and the AUTH_EMAIL_VERIFICATION mode.',
-    standardSchema: authContract.config.response,
+  @Endpoint(authContract.config, {
+    summary: 'The sign-in methods this deployment offers',
+    response: 'Methods from AUTH_METHODS and the AUTH_EMAIL_VERIFICATION mode.',
   })
-  config(): AuthConfig {
+  config() {
     return this.authConfigService.current();
   }
 }

@@ -8,7 +8,10 @@
     "NOT_FOUND": "Ce que vous cherchez n'existe pas ou n'est plus disponible.",
     "TOO_MANY_REQUESTS": "Trop de tentatives. Patientez un instant puis réessayez.",
     "INTERNAL_ERROR": "Une erreur est survenue de notre côté. Veuillez réessayer.",
-    "CANNOT_MODIFY_SELF": "Vous ne pouvez pas bannir votre propre compte ni retirer votre propre rôle d'admin."
+    "CANNOT_MODIFY_SELF": "Vous ne pouvez pas bannir votre propre compte ni retirer votre propre rôle d'admin.",
+    "NAME_TAKEN": "Ce nom ou ce titre est déjà utilisé. Choisissez-en un autre.",
+    "CATEGORY_NOT_FOUND": "L'une des catégories sélectionnées n'existe plus. Actualisez la liste et réessayez.",
+    "COVER_NOT_FOUND": "L'image de couverture n'est plus disponible. Envoyez-la à nouveau."
   },
   "validation": {
     "invalid": "Vérifiez ce champ.",

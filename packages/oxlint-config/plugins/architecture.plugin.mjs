@@ -15,6 +15,9 @@ const TYPES_FILE_PATTERN = /[.]types[.]tsx?$/;
 const SPEC_FILE_PATTERN = /[.](?:spec|test)[.]tsx?$/;
 const ENV_ALLOWED_PATTERN = /(?:^|[/\\])(?:env[.]ts|vite[.]config[.]ts)$/;
 
+const ENDPOINT_DECORATOR = 'Endpoint';
+const ROUTE_DECORATORS = new Set(['Get', 'Post', 'Put', 'Patch', 'Delete', 'HttpCode', 'Version']);
+
 function isSpecFile(filename) {
   return SPEC_FILE_PATTERN.test(filename);
 }
@@ -311,6 +314,73 @@ const noInlineDefsInRoleFiles = {
   },
 };
 
+function decoratorName({ expression }) {
+  const callee = expression.type === 'CallExpression' ? expression.callee : expression;
+
+  return callee.type === 'Identifier' ? callee.name : undefined;
+}
+
+function findDecorator(node, name) {
+  return node.decorators?.find((decorator) => decoratorName(decorator) === name);
+}
+
+function setsControllerPath({ expression }) {
+  const options = expression.type === 'CallExpression' ? expression.arguments[0] : undefined;
+
+  if (options?.type !== 'ObjectExpression') {
+    return options !== undefined;
+  }
+
+  return options.properties.some(
+    (property) =>
+      property.type !== 'Property' || (property.key.name ?? property.key.value) === 'path',
+  );
+}
+
+const endpointOwnsRoute = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'Keep the method, path, version and status of an `@Endpoint` handler in its contract only.',
+    },
+    messages: {
+      controllerPath:
+        'Use `@Controller()` without a path: `@Endpoint` serves the full path of its contract, so a prefix here is added twice.',
+      duplicateRoute:
+        'Remove `@{{name}}`: `@Endpoint` takes the method, path, version and status from the contract.',
+    },
+    schema: [],
+  },
+  create(context) {
+    function checkClass(node) {
+      const endpoints = node.body.body.filter((member) =>
+        findDecorator(member, ENDPOINT_DECORATOR),
+      );
+
+      if (endpoints.length === 0) {
+        return;
+      }
+
+      const controller = findDecorator(node, 'Controller');
+
+      if (controller && setsControllerPath(controller)) {
+        context.report({ node: controller, messageId: 'controllerPath' });
+      }
+
+      for (const decorator of endpoints.flatMap((endpoint) => endpoint.decorators)) {
+        const name = decoratorName(decorator);
+
+        if (ROUTE_DECORATORS.has(name)) {
+          context.report({ node: decorator, messageId: 'duplicateRoute', data: { name } });
+        }
+      }
+    }
+
+    return { ClassDeclaration: checkClass, ClassExpression: checkClass };
+  },
+};
+
 export default {
   meta: {
     name: 'arch',
@@ -320,5 +390,6 @@ export default {
     'no-import-meta-env': noImportMetaEnv,
     'role-file-purity': roleFilePurity,
     'no-inline-defs-in-role-files': noInlineDefsInRoleFiles,
+    'endpoint-owns-route': endpointOwnsRoute,
   },
 };

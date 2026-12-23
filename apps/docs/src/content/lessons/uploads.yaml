@@ -1,0 +1,131 @@
+title: The file never touches the API
+caption: >-
+  An isometric view of an upload. The browser stands on one side, with the API and the bucket it
+  talks to across from it, and the database and a nightly job behind them. Dots show a signature
+  being asked for, the file going straight to the bucket, the key being saved, and an abandoned
+  file being deleted.
+
+entities:
+  - { id: browser, shape: box, at: [0, 0], size: [2.3, 2.3, 1], kind: sky, label: browser }
+  - { id: api, shape: box, at: [6.4, -4], size: [2.3, 2.3, 1.1], kind: violet, label: API }
+  - {
+      id: bucket,
+      shape: puck,
+      at: [6.4, 4],
+      radius: 1.2,
+      height: 1,
+      bands: 1,
+      kind: amber,
+      label: bucket,
+    }
+  - {
+      id: database,
+      shape: puck,
+      at: [12.8, -4],
+      radius: 1.1,
+      height: 1.2,
+      bands: 2,
+      kind: teal,
+      label: database,
+    }
+  - { id: job, shape: box, at: [12.8, 4], size: [2.1, 2.1, 0.9], kind: slab, label: job }
+
+links:
+  - { id: browser-api, from: browser, to: api }
+  - { id: browser-bucket, from: browser, to: bucket, width: 5 }
+  - { id: api-bucket, from: api, to: bucket }
+  - { id: api-database, from: api, to: database }
+  - { id: job-database, from: job, to: database }
+  - { id: job-bucket, from: job, to: bucket }
+
+steps:
+  - short: Sign
+    title: The browser asks before it sends
+    body:
+      - >-
+        `POST /v1/users/me/image/upload` carries the type and the size, not the file. The API
+        checks both, picks a name in the person's own folder, and signs a URL for it.
+      - The URL works for ten minutes, for that type and that exact length.
+    changes:
+      - ['+', 'a signed URL and a key']
+    cycle: 4200
+    show: [browser, api]
+    links: [{ id: browser-api, tone: signal }]
+    flows:
+      - { link: browser-api, during: [0.05, 0.4], tone: signal }
+      - { link: browser-api, during: [0.55, 0.9], tone: return, reverse: true }
+    marks:
+      - { on: api, pill: signs a URL, glow: true, tone: accent, during: [0.38, 0.65] }
+      - { on: browser, pill: url + key, tone: ok, during: [0.86, 1] }
+
+  - short: Upload
+    title: The file goes straight to the bucket
+    body:
+      - >-
+        The browser sends the file with a `PUT` to the signed URL. The API is not involved, so a
+        slow connection never holds one of its requests open.
+      - >-
+        The bucket has to allow your web origin in its CORS rules. `pnpm services:up` sets that up
+        for the local one.
+    changes:
+      - ['+', 'a file at `avatars/<userId>/<uuid>.webp`']
+    cycle: 4200
+    show: [browser, api, bucket]
+    links: [{ id: browser-api }, { id: browser-bucket, tone: signal }]
+    flows:
+      - { link: browser-bucket, during: [0.05, 0.7], tone: signal, count: 3 }
+    marks:
+      - { on: api, dim: true }
+      - { on: bucket, pill: stored, glow: true, tone: ok, during: [0.65, 1] }
+
+  - short: Save
+    title: The API checks it arrived, then saves it
+    body:
+      - >-
+        `PUT /v1/users/me/image` sends the key alone. A key from someone else's folder is refused,
+        and so is one with no file behind it.
+      - Only then does the user's `image` change, and the picture it replaces is deleted.
+    changes:
+      - ['~', '`users.image` points at the new file']
+      - ['-', 'the previous file']
+    cycle: 4800
+    show: [browser, api, bucket, database]
+    links:
+      - { id: browser-api, tone: signal }
+      - { id: api-bucket, tone: signal }
+      - { id: api-database, tone: signal }
+    flows:
+      - { link: browser-api, during: [0, 0.25], tone: signal }
+      - { link: api-bucket, during: [0.25, 0.45], tone: signal }
+      - { link: api-bucket, during: [0.45, 0.62], tone: return, reverse: true }
+      - { link: api-database, during: [0.65, 0.88], tone: signal }
+    marks:
+      - { on: bucket, pill: file is there, tone: ok, during: [0.42, 0.7] }
+      - { on: database, pill: image saved, glow: true, tone: ok, during: [0.85, 1] }
+
+  - short: Clean up
+    title: A file nobody saved is deleted
+    body:
+      - >-
+        Someone uploads a photo and closes the tab. Every night a job lists the files over a day
+        old, asks the database which ones are in use, and deletes the rest.
+    callout:
+      kind: warn
+      text: >-
+        Give each environment its own bucket. In a shared one, each would delete the files only the
+        other knows about.
+    changes:
+      - ['-', 'uploads over a day old that no user points at']
+    cycle: 4800
+    show: [bucket, database, job]
+    links:
+      - { id: job-database, tone: signal }
+      - { id: job-bucket, tone: bad }
+    flows:
+      - { link: job-database, during: [0.05, 0.28], tone: signal }
+      - { link: job-database, during: [0.32, 0.55], tone: return, reverse: true }
+      - { link: job-bucket, during: [0.6, 0.85], tone: bad }
+    marks:
+      - { on: job, pill: '03:00 UTC' }
+      - { on: database, pill: in use?, tone: signal, during: [0.25, 0.55] }
+      - { on: bucket, pill: unused deleted, tone: bad, during: [0.82, 1] }

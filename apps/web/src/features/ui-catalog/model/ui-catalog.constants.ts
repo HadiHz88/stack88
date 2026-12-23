@@ -133,8 +133,40 @@ export const CATALOG_MEMBERS = [
   { name: 'Vint Cerf', role: 'Viewer', joined: '2026-11-04' },
 ] as const;
 
+export const ROLE_OPTIONS = [
+  { value: 'viewer', label: 'Viewer' },
+  { value: 'editor', label: 'Editor' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'owner', label: 'Owner (only one per team)', disabled: true },
+] as const;
+
+export const CODE_LENGTH = 6;
+
+export const SAMPLE_SEATS = 12;
+
+export const SAMPLE_PRICE = 1499.5;
+
 export const SHARE_ACCESS_OPTIONS = [
   { value: 'private', label: 'Only you', description: 'Nobody else can open the project.' },
   { value: 'link', label: 'Anyone with the link', description: 'They can read but not edit.' },
   { value: 'team', label: 'Your team', description: 'Every member can read and edit.' },
 ] as const;
+
+export const NAVIGATION_PAGES = ['Overview', 'Members', 'Billing', 'Audit log'] as const;
+
+export const NAVIGATION_TRAIL = [
+  'Home',
+  'Projects',
+  'A project whose name is long enough to give way before its neighbours do',
+] as const;
+
+export const TOPIC_OPTIONS = [
+  { value: 'accessibility', label: 'Accessibility' },
+  { value: 'backend', label: 'Backend' },
+  { value: 'design', label: 'Design' },
+  { value: 'frontend', label: 'Frontend' },
+  { value: 'security', label: 'Security' },
+  { value: 'testing', label: 'Testing' },
+] as const;
+
+export const TOAST_LOADING_MS = 1500;

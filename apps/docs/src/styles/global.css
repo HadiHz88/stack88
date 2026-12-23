@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@stack88/tailwind-config/core.css';
 @import '@stack88/ui/styles.css';
+@import '@stack88/table/styles.css';
 @import './iso.css';
 @import './file-tree.css';
 @import './transitions.css';
@@ -107,7 +108,7 @@
   }
 
   .prose :not(pre) > code {
-    @apply rounded-sm border border-line bg-surface-subtle px-1.5 py-px text-[0.85em] font-medium text-ink;
+    @apply rounded-sm border border-line bg-surface-subtle px-1.5 py-px text-[0.85em] font-medium wrap-break-word text-ink;
   }
 
   .prose a code {
