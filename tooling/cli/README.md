@@ -25,11 +25,11 @@ writes nothing.
 `<name>` is the plural, kebab-case domain (`blog-posts`). The entity defaults to its singular
 (`blog-post`); naive singularization gets most English words right, and `--entity` covers the rest.
 
-| Writes                                                                         | With `--table` also                                               |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `packages/schemas/src/<entity>.{constants,schema,types}.ts` + schema spec      | `apps/api/src/database/schema/<name>.ts`                          |
-| `packages/contracts/src/<name>.contract.ts` (paged `GET /v1/<name>`)           | `<name>.types.ts` (row type), `<name>.mapper.ts` (row → response) |
-| `apps/api/src/api/<name>/<name>.{module,controller,service}.ts` + service spec | a service that pages, sorts and searches the table                |
+| Writes                                                                         | With `--table` also                                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `packages/schemas/src/<entity>.{constants,schema,types}.ts` + schema spec      | `apps/api/src/database/schema/<name>.ts`                                        |
+| `packages/contracts/src/<name>.contract.ts` (paged `GET /v1/<name>`)           | `<name>.types.ts` (row type), `<name>.mapper.ts` (row → response) + mapper spec |
+| `apps/api/src/api/<name>/<name>.{module,controller,service}.ts` + service spec | a service that pages, sorts and searches the table, no service spec             |
 
 It updates `packages/schemas/src/index.ts`, `packages/contracts/src/index.ts`,
 `apps/api/src/app.module.ts`, and with `--table` `apps/api/src/database/schema/index.ts`. It refuses

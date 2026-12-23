@@ -86,7 +86,7 @@ A domain starts flat. Once a second use case brings its own controller, give eac
 
 ## 4. Tests
 
-- Unit test `<domain>.service.spec.ts` colocated beside the service, built with `Test.createTestingModule` (dependencies through `{ provide, useValue }`, e.g. `getDrizzleToken()` for the database).
+- Unit tests colocated beside what they cover: `<domain>.mapper.spec.ts` for the mapper, and `<domain>.service.spec.ts` for logic a service holds beyond its queries, built with `Test.createTestingModule` (dependencies through `{ provide, useValue }`). Never fake the Drizzle query chain: a test that does asserts its own fake, and the queries belong in the e2e test below.
 - End-to-end test `<domain>.e2e.spec.ts` beside it: `createInMemoryTestApp()` from `apps/api/src/test/` in `beforeAll` (return `api.close`), `signUp()` for the users it needs, then `api.adapter.inject({ method, url, headers, payload })` against the in-process PGlite DB (no Docker, no listening sockets).
   - Send `WEB_JSON_HEADERS` (`apps/api/src/test/test.constants.ts`: JSON content type and a trusted web `origin`) plus the session `cookie`, as the web client does, so each request meets the same CORS, CSRF and Better Auth origin checks it meets in production.
   - For an admin-only route, sign the user up, then set `role: 'admin'` on their row through `api.app.get<DrizzleDb>(getDrizzleToken())`, as `users/admin/users-admin.e2e.spec.ts` does. Each file signs up its own users; never rely on another test's.

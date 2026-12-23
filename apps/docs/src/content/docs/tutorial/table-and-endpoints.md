@@ -114,6 +114,41 @@ export function toNote(row: NoteRow): Note {
 A mapper file holds only pure `to<Target>()` functions like this one. Mapping never happens inline
 in a service or a controller, so every response the domain sends goes through the same parse.
 
+The generated test covers `toNote()`. Give its row a title, a body and an owner:
+
+```ts title="apps/api/src/api/notes/notes.mapper.spec.ts"
+import { describe, expect, it } from 'vitest';
+
+import { toNote } from './notes.mapper.js';
+
+const row = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  userId: '0b8e2f4a-6c1d-4e3b-9a7f-1d2c3b4a5e6f',
+  title: 'Groceries',
+  body: 'Eggs, flour, milk.',
+  createdAt: new Date('2026-08-25T10:00:00.000Z'),
+  updatedAt: new Date('2026-08-25T11:30:00.000Z'),
+};
+
+describe('toNote', () => {
+  it('writes the dates as ISO strings and keeps the owner private', () => {
+    expect(toNote(row)).toEqual({
+      id: row.id,
+      title: 'Groceries',
+      body: 'Eggs, flour, milk.',
+      createdAt: '2026-08-25T10:00:00.000Z',
+      updatedAt: '2026-08-25T11:30:00.000Z',
+    });
+  });
+
+  it('refuses a row the contract would reject', () => {
+    expect(() => toNote({ ...row, title: '' })).toThrow('title');
+  });
+});
+```
+
+The expected response has no `userId`: the test pins down that the mapper keeps it private.
+
 ## The service
 
 The service owns every query. Each method takes the user's id first, so no code path can read or
@@ -209,91 +244,6 @@ existed both delete nothing, and both answer `404`. A `403` would confirm the id
 `NotFoundException` carries no message. The global exception filter maps the status to the
 `NOT_FOUND` error code and writes the message from the `errors` catalog, in the language of the
 request's `Accept-Language`.
-
-### Update the service test
-
-The generated test already fakes the paged select and the count. Give its rows a title, a body and
-an owner, pass the user's id, and cover the branch in `remove`:
-
-```ts title="apps/api/src/api/notes/notes.service.spec.ts"
-import { NotFoundException } from '@nestjs/common';
-import { getDrizzleToken } from '@nestjs/drizzle';
-import { Test } from '@nestjs/testing';
-import { describe, expect, it } from 'vitest';
-
-import { NotesService } from './notes.service.js';
-
-const userId = '0b8e2f4a-6c1d-4e3b-9a7f-1d2c3b4a5e6f';
-
-const row = {
-  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
-  userId,
-  title: 'Groceries',
-  body: 'Eggs, flour, milk.',
-  createdAt: new Date('2026-08-25T10:00:00.000Z'),
-  updatedAt: new Date('2026-08-25T11:30:00.000Z'),
-};
-
-async function createService(rows: (typeof row)[]): Promise<NotesService> {
-  const select = {
-    from() {
-      return this;
-    },
-    where() {
-      return this;
-    },
-    orderBy() {
-      return this;
-    },
-    limit() {
-      return this;
-    },
-    offset: () => Promise.resolve(rows),
-  };
-  const db = {
-    select: () => select,
-    $count: () => Promise.resolve(rows.length),
-    delete: () => ({ where: () => ({ returning: () => Promise.resolve(rows) }) }),
-  };
-  const moduleRef = await Test.createTestingModule({
-    providers: [NotesService, { provide: getDrizzleToken(), useValue: db }],
-  }).compile();
-
-  return moduleRef.get(NotesService);
-}
-
-describe('NotesService', () => {
-  it('returns a page of rows in the shape of the shared schema', async () => {
-    const service = await createService([row]);
-    const query = { page: 1, pageSize: 20, sort: '-createdAt' } as const;
-
-    await expect(service.list(userId, query)).resolves.toEqual({
-      items: [
-        {
-          id: row.id,
-          title: 'Groceries',
-          body: 'Eggs, flour, milk.',
-          createdAt: '2026-08-25T10:00:00.000Z',
-          updatedAt: '2026-08-25T11:30:00.000Z',
-        },
-      ],
-      total: 1,
-      page: 1,
-      pageSize: 20,
-    });
-  });
-
-  it('throws NotFoundException when no note of the user matches', async () => {
-    const service = await createService([]);
-
-    await expect(service.remove(userId, row.id)).rejects.toBeInstanceOf(NotFoundException);
-  });
-});
-```
-
-The expected response has no `userId`: the test pins down that the mapper keeps it private. The
-real queries run against PGlite in an e2e test, on the
-[last page](/docs/tutorial/tests-and-the-gate/).
 
 ## The controller
 
