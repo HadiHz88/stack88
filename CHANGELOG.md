@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.15.0](https://github.com/HadiHz88/stack88/compare/v0.14.0...v0.15.0) (2026-12-23)
+
+
+### Features
+
+* add a posts and categories example, kept with --example ([#147](https://github.com/HadiHz88/stack88/issues/147)) ([ec399a7](https://github.com/HadiHz88/stack88/commit/ec399a734bb6f76504cb20649c448fceadb391d2))
+* **api:** publish scheduled posts and delete unused uploads ([#155](https://github.com/HadiHz88/stack88/issues/155)) ([fcf7cc2](https://github.com/HadiHz88/stack88/commit/fcf7cc270959e358a7cb3e93c0f0d6fc7ac5e8b1))
+* **api:** send emails through an outbox and run nightly jobs once ([#157](https://github.com/HadiHz88/stack88/issues/157)) ([5b3b609](https://github.com/HadiHz88/stack88/commit/5b3b6098d9f9cd5886fff3281eaf77994500f0b8))
+* **api:** serve routes from their contracts with @Endpoint ([#164](https://github.com/HadiHz88/stack88/issues/164)) ([ca72444](https://github.com/HadiHz88/stack88/commit/ca72444f5ea5c027ff757561c91d6d3e3a83b45c))
+* **auth:** ask for two-step verification after email codes and links ([#181](https://github.com/HadiHz88/stack88/issues/181)) ([08ed1bb](https://github.com/HadiHz88/stack88/commit/08ed1bb4387a31b4bc3f9d6755b3f8b70fe220c3))
+* **contracts:** add a timeout, async headers and stricter queries to the client ([#163](https://github.com/HadiHz88/stack88/issues/163)) ([2a6d4b1](https://github.com/HadiHz88/stack88/commit/2a6d4b15778b3b4e37d2d96f31b756e9ca119f58))
+* **docs:** show the UI components live ([#172](https://github.com/HadiHz88/stack88/issues/172)) ([9decdcc](https://github.com/HadiHz88/stack88/commit/9decdcce994acf0137237ddc29c53fd04a7a66ea))
+* let a post have a cover image ([#159](https://github.com/HadiHz88/stack88/issues/159)) ([ba64dbb](https://github.com/HadiHz88/stack88/commit/ba64dbbfa6d9100479d3ca5b14d9c4d05f719476))
+* search categories with a combobox ([#149](https://github.com/HadiHz88/stack88/issues/149)) ([6627eae](https://github.com/HadiHz88/stack88/commit/6627eaecd619681f9f82c250fa2007c8c9444c5f))
+* **ui:** add switch, number, one-time code and select fields ([#150](https://github.com/HadiHz88/stack88/issues/150)) ([0d96671](https://github.com/HadiHz88/stack88/commit/0d96671d196db4482f2f671ebcede144581d76c6))
+* **ui:** label toasts and style their actions ([#154](https://github.com/HadiHz88/stack88/issues/154)) ([8f89576](https://github.com/HadiHz88/stack88/commit/8f895760b8f639ef916554b1c17e7a9e1f2c202c))
+* **web:** schedule a post from its form ([#160](https://github.com/HadiHz88/stack88/issues/160)) ([3c8d475](https://github.com/HadiHz88/stack88/commit/3c8d4752dca2de989f926188aa73606680b50bde))
+* **web:** search the category filter and publish with a switch ([#153](https://github.com/HadiHz88/stack88/issues/153)) ([aab5401](https://github.com/HadiHz88/stack88/commit/aab54017a408b5151a99b2bc6eec1c4dd34a2fbf))
+* **web:** show breadcrumbs above every page ([#152](https://github.com/HadiHz88/stack88/issues/152)) ([f39d209](https://github.com/HadiHz88/stack88/commit/f39d20924c32b88ce45ec6eca34c4ba554a80d45))
+* **web:** slide the current-page marker and split settings into tabs ([#151](https://github.com/HadiHz88/stack88/issues/151)) ([3c85046](https://github.com/HadiHz88/stack88/commit/3c850466ee74fe22fec4b16478dcad578b828b64))
+
+
+### Bug Fixes
+
+* **create:** cut the docs site from the skills new projects get ([#175](https://github.com/HadiHz88/stack88/issues/175)) ([24a1f0b](https://github.com/HadiHz88/stack88/commit/24a1f0b6a7069486dc61fe03df29e4e759351711))
+* **create:** keep knip passing in projects without a Tailwind app ([#146](https://github.com/HadiHz88/stack88/issues/146)) ([2966d47](https://github.com/HadiHz88/stack88/commit/2966d4737e9c2a81e48a8ccb3e259bf3176c607d))
+* **deps:** override plist to a version without the parser flaw ([#161](https://github.com/HadiHz88/stack88/issues/161)) ([ad8d280](https://github.com/HadiHz88/stack88/commit/ad8d280aebd48cd6b41e271c1208ce619f30cfbe))
+* **mobile:** show sign-in errors in the app's language ([#176](https://github.com/HadiHz88/stack88/issues/176)) ([f7b3117](https://github.com/HadiHz88/stack88/commit/f7b3117a55741334d325b001172a82838d7db493))
+* show translated copy when the API cannot be reached ([#162](https://github.com/HadiHz88/stack88/issues/162)) ([b092387](https://github.com/HadiHz88/stack88/commit/b092387645dea8f78e690b6f4e9d87448765d383))
+* **web:** keep the QR code test independent of the project name ([#156](https://github.com/HadiHz88/stack88/issues/156)) ([18360c1](https://github.com/HadiHz88/stack88/commit/18360c185475cfb923671daca31ad4f32b2c7705))
+
+
+### Code Refactoring
+
+* fail the typecheck when an app misses a language ([#180](https://github.com/HadiHz88/stack88/issues/180)) ([86c9b4b](https://github.com/HadiHz88/stack88/commit/86c9b4bea108b5b304e91776e7b219c97679e2a9))
+
 ## [0.14.0](https://github.com/HadiHz88/stack88/compare/v0.13.1...v0.14.0) (2026-12-21)
 
 
