@@ -44,6 +44,23 @@ Three things keep the apps consistent as the code grows, whoever writes it:
   Nest module and their tests that pass every check as written. See
   [Code generators](/docs/generators/).
 
+## Problems it already solves
+
+Each of these works in a new project, and has a page on how it is done and how to change it:
+
+| You need                                         | Page                                                |
+| ------------------------------------------------ | --------------------------------------------------- |
+| Several languages, one of them right to left     | [Internationalization](/docs/internationalization/) |
+| Your own brand, and a dark mode                  | [Theming and dark mode](/docs/theming/)             |
+| Lists with paging, sorting, search and filters   | [Data tables](/docs/data-tables/)                   |
+| Work that runs on a clock, once across instances | [Scheduled jobs](/docs/scheduled-jobs/)             |
+| Uploads that do not go through the API           | [File uploads](/docs/file-uploads/)                 |
+| Errors people can read and code can branch on    | [Error handling](/docs/error-handling/)             |
+| Admins, roles and bans                           | [Users and roles](/docs/users-and-roles/)           |
+| Rate limits, CORS and CSRF protection            | [API security](/docs/api-security/)                 |
+| Logs, health checks and an API reference         | [Logs, health and API reference](/docs/monitoring/) |
+| A native window on macOS, Windows and Linux      | [Desktop app](/docs/desktop-app/)                   |
+
 ## When to use it
 
 stack88 suits a product that needs more than one client on one API: a web app and a mobile app, an
