@@ -1,3 +1,4 @@
+import type { Locale } from '@stack88/i18n';
 import arAuth from '@stack88/i18n/locales/ar/auth.json';
 import arCommon from '@stack88/i18n/locales/ar/common.json';
 import arPosts from '@stack88/i18n/locales/ar/posts.json';
@@ -21,4 +22,4 @@ export const I18N_RESOURCES = {
   en: { common: enCommon, auth: enAuth, users: enUsers, posts: enPosts },
   fr: { common: frCommon, auth: frAuth, users: frUsers, posts: frPosts },
   ar: { common: arCommon, auth: arAuth, users: arUsers, posts: arPosts },
-} as const;
+} as const satisfies Record<Locale, Record<(typeof I18N_NAMESPACES)[number], object>>;

@@ -238,8 +238,8 @@ German, for example:
 The language menus, the API's `Accept-Language` matching and the emails all read
 `SUPPORTED_LOCALES`, so they pick the language up on their own.
 
-Take care with step 3. The API does not compile until its catalogs are there, but the web and
-mobile apps do: a language they were not given shows up in the menu and displays English.
+If you forget an app in step 3, its typecheck fails, in `pnpm check` and in CI. The error points at
+the file from the list and names the language: `Property 'de' is missing`.
 
 ## How the language is chosen
 
