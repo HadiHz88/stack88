@@ -68,7 +68,7 @@ src/
     _auth/sign-in.tsx             `/sign-in` — the first method on, then the others (`SignInMethods`)
     _auth/sign-in_.code.tsx       `/sign-in/code` — sign in with a code sent by email
     _auth/sign-in_.link.tsx       `/sign-in/link` — ask for a magic link; where a used one lands
-    _auth/sign-in_.two-factor.tsx `/sign-in/two-factor` — second step after a password sign-in
+    _auth/sign-in_.two-factor.tsx `/sign-in/two-factor` — second step after a password, code or link
     _auth/verify-email.tsx        `/verify-email?email=...` — confirm the address with a code
     _auth/sign-up.tsx             `/sign-up` — password, or name and email when passwords are off
     _auth/forgot-password.tsx     `/forgot-password`
@@ -130,8 +130,9 @@ every dev and build run — commit it, never edit it.
    offers the rest below; settings show password, two-step verification and passkeys only when they
    are on. Magic links are hidden in the desktop app, whose links open the system browser, and
    `requireAuthMethod` turns `/sign-in/link` away there too (`isAuthMethodAvailable`).
-6. Sign-in has several entries and one finish. A password sign-in that answers `twoFactorRedirect`
-   continues at `/sign-in/two-factor` (authenticator code, emailed code, or backup code), and one
+6. Sign-in has several entries and one finish. A sign-in that answers `twoFactorRedirect`
+   continues at `/sign-in/two-factor` (authenticator or backup code), a magic link gets there through
+   `/sign-in/link?error=two_factor_required`, and a password sign-in
    refused with `EMAIL_NOT_VERIFIED` continues at `/verify-email`. Every path ends in
    `useCompleteSignIn`, which clears the previous identity's cache, primes the session and follows
    `redirect`; a magic link ends there too, by sending the browser back to `redirect` as a full URL
@@ -329,7 +330,9 @@ Linux) or `http://tauri.localhost` (Windows), so both must be in the API's `TRUS
 desktop app cannot use the session cookie. The API's better-auth `bearer()` plugin returns the session
 token in a `set-auth-token` header; `lib/desktop-auth.utils.ts` stores it in the webview's
 `localStorage` and sends it as `Authorization: Bearer` from both the auth client and `apiFetch` —
-only when `isDesktop()` is true, so the browser build keeps cookies alone. `lib/desktop.setup.ts` also
+only when `isDesktop()` is true, so the browser build keeps cookies alone. A pending two-step challenge
+travels the same way, in `sessionStorage` and an `x-two-factor-challenge` header. Trusting a device
+needs a cookie, so the desktop app does not offer it. `lib/desktop.setup.ts` also
 marks `<html data-desktop>` so `styles/global.css` can turn off the webview's elastic overscroll. A keychain-backed store
 (Tauri's stronghold or a keyring plugin) is the upgrade path from `localStorage`.
 

@@ -105,7 +105,7 @@ describe('SignInForm', () => {
 
   it('moves on to the second step when the account has two-step verification', async () => {
     signInEmailMock.mockResolvedValue({
-      data: { twoFactorRedirect: true, twoFactorMethods: ['totp', 'otp'] },
+      data: { twoFactorRedirect: true, twoFactorMethods: ['totp'] },
       error: null,
     });
 

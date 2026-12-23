@@ -81,13 +81,13 @@ describe('MailService', () => {
     await mail.sendOneTimeCode({
       to: 'ada@example.com',
       code: '042137',
-      purpose: 'two-factor',
+      purpose: 'sign-in',
       expiresInMinutes: 5,
       locale: 'ar-LB,ar;q=0.9',
     });
 
     const message = sent();
-    expect(message.subject).toBe('رمز التحقق من stack88');
+    expect(message.subject).toBe('رمز تسجيل الدخول إلى stack88');
     expect(message.html).toContain('<html dir="rtl" lang="ar">');
     expect(message.html).toContain('042137');
     expect(message.text).toContain('042137');

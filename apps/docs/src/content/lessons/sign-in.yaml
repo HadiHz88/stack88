@@ -74,12 +74,12 @@ steps:
       - { on: session, pill: signed in, tone: ok, glow: true, during: [0.92, 1] }
 
   - short: Two steps
-    title: A leaked password is not enough
+    title: A leaked password or an open inbox is not enough
     body:
       - >-
-        With two-step verification on, a correct password gets a challenge instead of a session.
-        The code comes from an authenticator app, the inbox or a backup code.
-      - Codes, links and passkeys skip this step, since they already prove the inbox or the device.
+        With two-step verification on, a correct password, code or link gets a challenge instead of
+        a session. The answer comes from an authenticator app or a backup code.
+      - A passkey skips this step, since it already proves the device.
     cycle: 5600
     show: [web, api, device, session]
     links: [{ id: web-api }, { id: device-web }, { id: api-session }]

@@ -277,9 +277,14 @@ them, so a field a domain needs is added there first.
     desktop and mobile apps cannot use it: the link opens the browser, which gets the session.
   - **`passkey`** (`@better-auth/passkey`) for the http(s) origins of `TRUSTED_ORIGINS` under
     `AUTH_PASSKEY_RP_ID`.
-  - **`two-factor`** (`twoFactor`): an authenticator app, a code by email or a backup code after the
-    password. It guards password sign-in only, so it needs `password`; codes, links and passkeys
-    already prove the inbox or the device.
+  - **`two-factor`** (`twoFactor`): an authenticator app or a backup code, asked for after a
+    password, an emailed code, a magic link, or an address confirmed while signed out. It needs
+    `password`, which turns it on and off. better-auth only challenges passwords by itself, so
+    `better-auth-two-factor.options.ts` widens its hook to `AUTH_INBOX_SIGN_IN_PATHS`: a new way in
+    by email goes on that list. No second code is ever mailed, or an open inbox would pass both
+    steps by resetting the password first. Passkeys skip the step, since they prove the device.
+    A pending challenge is a cookie, and also a `set-two-factor-challenge` header that the desktop
+    app sends back as `x-two-factor-challenge`.
 
   With `password` on, code and link sign-ins never create accounts (`disableSignUp`): sign-up asks
   for a password. Without it they do, keeping the name the sign-up form sends, so `email-code` or

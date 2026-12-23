@@ -1,7 +1,6 @@
-import { emailOTP, magicLink, twoFactor } from 'better-auth/plugins';
+import { emailOTP, magicLink } from 'better-auth/plugins';
 
 import {
-  AUTH_APP_NAME,
   AUTH_MAGIC_LINK_EXPIRES_IN_MINUTES,
   AUTH_MAGIC_LINK_EXPIRES_IN_SECONDS,
   AUTH_OTP_ALLOWED_ATTEMPTS,
@@ -52,25 +51,6 @@ export function buildMagicLinkPlugin({ mail, methods }: BetterAuthFactoryOptions
         expiresInMinutes: AUTH_MAGIC_LINK_EXPIRES_IN_MINUTES,
         locale: requestLocale(ctx),
       });
-    },
-  });
-}
-
-export function buildTwoFactorPlugin({ mail }: BetterAuthFactoryOptions) {
-  return twoFactor({
-    issuer: AUTH_APP_NAME,
-    otpOptions: {
-      digits: AUTH_OTP_LENGTH,
-      period: AUTH_OTP_EXPIRES_IN_MINUTES,
-      sendOTP: async ({ user, otp }, ctx) => {
-        await mail?.sendOneTimeCode({
-          to: user.email,
-          code: otp,
-          purpose: 'two-factor',
-          expiresInMinutes: AUTH_OTP_EXPIRES_IN_MINUTES,
-          locale: requestLocale(ctx),
-        });
-      },
     },
   });
 }

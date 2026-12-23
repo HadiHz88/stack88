@@ -27,7 +27,7 @@ AUTH_METHODS=password,email-code,passkey,two-factor
 | `email-code` | types a 6-digit code from their inbox      | a forgotten password no longer blocks anyone      | yes           |
 | `magic-link` | opens a link from their inbox              | nothing to remember and nothing to type           | no            |
 | `passkey`    | uses a fingerprint, a face or a device PIN | no secret to steal, and nothing to phish          | yes           |
-| `two-factor` | enters a second code after the password    | a leaked password is not enough to get in         | yes           |
+| `two-factor` | enters a second code from their phone      | a leaked password or an open inbox is not enough  | yes           |
 
 Restart the API after changing the list. A method you leave out loses its routes, which answer
 `404`, and the web app stops showing it: it reads the list from `GET /v1/auth/config`, so there is
@@ -100,14 +100,21 @@ every existing passkey useless.
 ## Two-step verification
 
 Each person turns it on in **Settings › Security**: they confirm their password, scan a QR code with
-an authenticator app, and save ten backup codes. From then on a password sign-in asks for a code
-from the app. A code by email or a backup code works too, so a lost phone does not lock them out.
-They can trust a device for 30 days, and ten wrong codes in a row lock the second step for 15
-minutes.
+an authenticator app, and save ten backup codes. From then on, signing in with
+a password, an email code or a magic link also asks for a code from the app. They can trust a
+browser for 30 days, and ten wrong codes in a row lock the second step for 15 minutes.
 
-It guards password sign-in only. Someone who signs in with an email code, a magic link or a passkey
-is not asked for a second step, because they have just proved they hold the inbox or the device. If
-an open inbox must never be enough to sign in, leave `email-code` and `magic-link` out.
+A backup code replaces the app when the phone is lost, and each one works once. The second code
+never comes by email: whoever holds the inbox could reset the password and then receive it, and
+would pass both steps alone. A passkey skips the second step, because it already proves the device.
+
+Someone who loses the phone and every backup code cannot get in by themselves. Once you are sure who
+they are, turn it off for them in the database, and they can set it up again:
+
+```sql
+delete from two_factors where user_id = (select id from users where email = 'ada@example.com');
+update users set two_factor_enabled = false where email = 'ada@example.com';
+```
 
 Taking `two-factor` out of the list stops new enrolments. People who already use it are still asked,
 until they turn it off themselves.
@@ -155,13 +162,14 @@ it.
 ```tree
 apps/api/src/
   lib/better-auth/
-    better-auth.constants.ts         lifetimes, attempts, the app name people see
-    better-auth-plugins.options.ts   email codes, magic links, two-step verification
-    better-auth.options.ts           passwords, passkeys, sessions
-  core/auth/                         what the rest of the API may import
+    better-auth.constants.ts           lifetimes, attempts, the app name people see
+    better-auth-plugins.options.ts     email codes, magic links
+    better-auth-two-factor.options.ts  two-step verification, and which sign-ins ask for it
+    better-auth.options.ts             passwords, passkeys, sessions
+  core/auth/                           what the rest of the API may import
 apps/web/src/
-  features/auth/                     forms, hooks and error copy
-  routes/_auth/                      one page per step
+  features/auth/                       forms, hooks and error copy
+  routes/_auth/                        one page per step
 ```
 
 - **How long a code or a link lasts:** the constants in `better-auth.constants.ts`. The emails state

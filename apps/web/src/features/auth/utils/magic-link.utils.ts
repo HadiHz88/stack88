@@ -14,9 +14,15 @@ export function magicLinkCallbacks(
     callback.searchParams.set(key, value);
   }
 
+  // The page a used link lands on, or passes through on its way to the second step.
+  const errorCallback = new URL(MAGIC_LINK_ERROR_PATH, origin);
+  if (redirect !== undefined) {
+    errorCallback.searchParams.set('redirect', redirect);
+  }
+
   return {
     callbackURL: callback.href,
     newUserCallbackURL: callback.href,
-    errorCallbackURL: new URL(MAGIC_LINK_ERROR_PATH, origin).href,
+    errorCallbackURL: errorCallback.href,
   };
 }

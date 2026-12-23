@@ -1,6 +1,6 @@
 import { redirect } from '@tanstack/react-router';
 
-import type { AuthConfig, AuthMethod } from '@stack88/schemas';
+import { TWO_FACTOR_CHALLENGE, type AuthConfig, type AuthMethod } from '@stack88/schemas';
 
 import { isAuthMethodAvailable } from '$/features/auth/utils/auth-config.utils';
 import { isDesktop } from '$/lib/desktop.utils';
@@ -11,5 +11,21 @@ export function requireAuthMethod(config: AuthConfig, method: AuthMethod): void 
     // TanStack Router redirects by throwing a Redirect object.
     // oxlint-disable-next-line @typescript-eslint/only-throw-error
     throw redirect({ to: '/sign-in', replace: true });
+  }
+}
+
+// The API sends an opened magic link back with this error when the account has two-step
+// verification on; the challenge itself is already in a cookie.
+export function continueToTwoFactor(search: {
+  error?: string | undefined;
+  redirect?: string | undefined;
+}): void {
+  if (search.error === TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR) {
+    // oxlint-disable-next-line @typescript-eslint/only-throw-error
+    throw redirect({
+      to: '/sign-in/two-factor',
+      search: { redirect: search.redirect },
+      replace: true,
+    });
   }
 }

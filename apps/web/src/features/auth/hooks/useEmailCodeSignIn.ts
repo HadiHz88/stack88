@@ -9,12 +9,14 @@ export function useEmailCodeSignIn(email: string, redirect: string | undefined, 
   const completeSignIn = useCompleteSignIn(redirect);
   const verification = useCodeVerification({
     verify: async (otp) => {
-      const { error } = await authClient.signIn.emailOtp({
+      const { data, error } = await authClient.signIn.emailOtp({
         email,
         otp,
         ...(name === undefined ? {} : { name }),
       });
       throwIfAuthError(error);
+
+      return data;
     },
     onVerified: completeSignIn,
   });
