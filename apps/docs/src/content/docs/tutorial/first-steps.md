@@ -119,8 +119,8 @@ You need a project created and running as described in
 and Redis up with `pnpm services:up`, and the baseline migration applied.
 
 The commands and imports below use the template's own npm scope, `@stack88`. The scaffolder renames
-it to yours, so in a project created with `pnpm create @stack88 my-app` read `@my-app/schemas` for
-`@stack88/schemas`, and so on.
+it to yours, so in a project named `my-app` read `@my-app/schemas` for `@stack88/schemas`, and so
+on.
 
 Skim [Project layout](/docs/project-layout/) first if you have not. The checks enforce where each
 file goes, and this tutorial follows those rules without restating them all.

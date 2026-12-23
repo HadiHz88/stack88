@@ -29,7 +29,7 @@ const t = getMessages(locale);
       <p class="mt-4 max-w-md text-lg text-pretty text-muted">{t['home:start.body']()}</p>
     </div>
     <div>
-      <CommandWell label={t['home:hero.command']()} />
+      <CommandWell locale={locale} />
       <a
         class:list={[linkVariants({ size: 'md' }), 'mt-6 inline-flex items-center gap-1.5']}
         href={GETTING_STARTED_PATH}

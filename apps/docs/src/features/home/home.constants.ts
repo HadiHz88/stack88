@@ -1,7 +1,9 @@
 import type { BrandLogo, FlowNode, TreeFolder } from '~/features/home/home.types';
 import type { Locale, MessageKey } from '~/i18n/i18n.types';
+import { REPOSITORY_URL } from '~/lib/site.constants';
 
-export const CREATE_COMMAND = 'pnpm create @stack88 my-app';
+// `pnpm create @stack88 my-app` once the package is on npm: see tooling/create/README.md, Releasing.
+export const CREATE_COMMAND = `git clone ${REPOSITORY_URL}`;
 
 export const PROJECT_TREE = [
   {

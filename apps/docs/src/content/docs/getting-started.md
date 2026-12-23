@@ -15,19 +15,25 @@ order: 2
 
 ## Create a project
 
+The scaffolder is not on npm yet, so run it from a clone of the template:
+
 ```sh
-pnpm create @stack88 my-app
+git clone https://github.com/HadiHz88/stack88.git
+cd stack88
+pnpm install
+pnpm --filter @stack88/create build
+node tooling/create/bin/create.js ../my-app --template .
 ```
 
-The scaffolder asks which apps to keep, the project name and its npm scope. It then downloads the
-template at the release matching its own version, removes the apps you left out, renames every
-`@stack88` package to your scope, and offers to write `.env` files, install dependencies and make
-the first commit.
+It asks which apps to keep, the project's npm scope and a few more questions. It then copies the
+template to `../my-app`, removes the apps you left out, renames every `@stack88` package to your
+scope, and offers to write `.env` files, install dependencies and make the first commit.
 
 Every question has a flag, so the same project can be created without prompts:
 
 ```sh
-pnpm create @stack88 my-app --apps api,web --no-desktop -y --env --install --git
+node tooling/create/bin/create.js ../my-app --template . \
+  --apps api,web --no-desktop -y --env --install --git
 ```
 
 The template has a worked example, posts filed under categories, that shows a finished feature in
@@ -36,14 +42,15 @@ this structure. New projects start without it; add `--example` to keep it, and r
 
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
 
-[Creating a project](/docs/create-project/) goes through every question with example output, and shows
-how to run the scaffolder from a clone while the package is not on npm yet.
+[Creating a project](/docs/create-project/) goes through every question with example output.
 
 If you created the repository with GitHub's **Use this template** button, run the scaffolder inside
-the clone instead:
+your clone instead, with `--here`:
 
 ```sh
-pnpm dlx @stack88/create --here
+pnpm install
+pnpm --filter @stack88/create build
+node tooling/create/bin/create.js --here
 ```
 
 ## Run it
