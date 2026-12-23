@@ -15,25 +15,55 @@ order: 2
 
 ## Create a project
 
-The scaffolder is not on npm yet, so run it from a clone of the template:
+There are two ways to start, and both run the same scaffolder with the same questions.
+
+:::npm-notice
+**The npm command is not available yet.** The package is not on npm, so use the GitHub template for
+now.
+:::
+
+::::start-routes
+
+:::start-route{#template}
+
+Open [Use this template](https://github.com/HadiHz88/stack88/generate) on GitHub and create your
+repository. Then clone it and run the scaffolder inside, with your repository's address:
 
 ```sh
-git clone https://github.com/HadiHz88/stack88.git
-cd stack88
+git clone https://github.com/you/my-app.git
+cd my-app
 pnpm install
 pnpm --filter @stack88/create build
-node tooling/create/bin/create.js ../my-app --template .
+node tooling/create/bin/create.js --here
 ```
 
-It asks which apps to keep, the project's npm scope and a few more questions. It then copies the
-template to `../my-app`, removes the apps you left out, renames every `@stack88` package to your
-scope, and offers to write `.env` files, install dependencies and make the first commit.
+It turns the clone into your project in place and leaves the result uncommitted, so you can read the
+diff before you commit and push. GitHub copies the `dev` branch, which can be ahead of the last
+release.
 
-Every question has a flag, so the same project can be created without prompts:
+:::
+
+:::start-route{#npm}
 
 ```sh
-node tooling/create/bin/create.js ../my-app --template . \
-  --apps api,web --no-desktop -y --env --install --git
+pnpm create @stack88 my-app
+```
+
+It downloads the release that matches the scaffolder's version, writes the project to `./my-app`,
+and offers to make the first commit. Creating the repository on GitHub is up to you.
+
+:::
+
+::::
+
+The scaffolder asks which apps to keep, the project's npm scope and a few more questions. It then
+removes the apps you left out, renames every `@stack88` package to your scope, and offers to write
+`.env` files and install dependencies.
+
+Every question has a flag, so either command can run without prompts. For example, add:
+
+```text title="Flags"
+--apps api,web --no-desktop -y --env --install
 ```
 
 The template has a worked example, posts filed under categories, that shows a finished feature in
@@ -43,15 +73,6 @@ this structure. New projects start without it; add `--example` to keep it, and r
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
 
 [Creating a project](/docs/create-project/) goes through every question with example output.
-
-If you created the repository with GitHub's **Use this template** button, run the scaffolder inside
-your clone instead, with `--here`:
-
-```sh
-pnpm install
-pnpm --filter @stack88/create build
-node tooling/create/bin/create.js --here
-```
 
 ## Run it
 

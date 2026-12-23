@@ -6,8 +6,10 @@
   "hero": {
     "heading": "Un monorepo TypeScript complet, déjà relié et qui passe ses vérifications.",
     "lede": "Une API, une application web avec sa version de bureau, une application mobile et un site statique partagent les mêmes schémas, la même authentification et les mêmes traductions. Générez le projet, gardez les applications utiles, et passez à votre produit.",
-    "command": "Récupérer le modèle",
-    "next": "Puis créez votre projet depuis le clone",
+    "create": "Créer un projet",
+    "clone": "Récupérer le modèle",
+    "npmNotice": "La commande pnpm create n'est pas encore disponible sur npm. En attendant, partez du modèle GitHub.",
+    "routes": "Voir les deux façons de démarrer",
     "github": "Voir le code source sur GitHub",
     "changelog": "Voir les nouveautés"
   },

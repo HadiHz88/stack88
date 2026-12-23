@@ -10,8 +10,8 @@ desktop shell, an Expo mobile app and an Astro site share Zod contracts, auth, i
 lint rules, dependency boundaries and code generators keep them consistent as the codebase grows,
 whoever (or whatever) writes the code.
 
-Start from a clone, or from GitHub's **Use this template** button.
-[Using this template](#using-this-template) walks through both.
+Start from GitHub's **Use this template** button:
+[Using this template](#using-this-template) walks through it.
 
 <!-- /template-only -->
 
@@ -64,24 +64,29 @@ is the working guide for contributors and coding agents.
 
 ## Using this template
 
-The scaffolder asks which apps to keep, the name and the scope, then renames everything, removes
-what you dropped, and offers to write `.env` files, install and make the first commit. It is not on
-npm yet, so run it from a clone:
+Create your repository with GitHub's
+[**Use this template**](https://github.com/HadiHz88/stack88/generate) button, clone it, and run the
+scaffolder inside:
 
 ```sh
-git clone https://github.com/HadiHz88/stack88.git
-cd stack88
 pnpm install
 pnpm --filter @stack88/create build
-node tooling/create/bin/create.js ../my-app --template .
+node tooling/create/bin/create.js --here
 ```
+
+It asks which apps to keep, the name and the scope, then renames everything, removes what you
+dropped, and offers to write `.env` files and install. The result is left uncommitted for you to
+review.
+
+There is also an npm command, `pnpm create @stack88`.
+[Getting started](https://stack88.hadihz.me/docs/getting-started/) compares the two and says whether
+the command is available yet.
 
 The posts example (posts and categories, in the API and the web app), a finished feature that shows
 the conventions at work, stays out unless you say yes to it or pass `--example`.
 
 Every question has a flag (`--help` lists them); `--dry-run` shows the result without writing
-anything. Made the repository with GitHub's "Use this template" instead? Install and build the same
-way inside your clone, then run `node tooling/create/bin/create.js --here`.
+anything.
 
 ## Getting started
 
