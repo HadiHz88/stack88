@@ -19,9 +19,9 @@ import {
   entityTypesTemplate,
 } from './templates/schemas.template.js';
 import {
+  rowMapperSpecTemplate,
   rowMapperTemplate,
   rowTypesTemplate,
-  tableServiceSpecTemplate,
   tableServiceTemplate,
   tableTemplate,
 } from './templates/table.template.js';
@@ -53,9 +53,9 @@ function serviceFiles(names: ApiDomainNames, table: boolean): GeneratedFile[] {
 
   return [
     { path: `${domain}.service.ts`, content: tableServiceTemplate(names) },
-    { path: `${domain}.service.spec.ts`, content: tableServiceSpecTemplate(names) },
     { path: `${domain}.types.ts`, content: rowTypesTemplate(names) },
     { path: `${domain}.mapper.ts`, content: rowMapperTemplate(names) },
+    { path: `${domain}.mapper.spec.ts`, content: rowMapperSpecTemplate(names) },
     { path: `${DATABASE_SCHEMA_DIR}/${names.domain.kebab}.ts`, content: tableTemplate(names) },
   ];
 }
