@@ -4,6 +4,9 @@ export type AuthMode = 'sign-in' | 'sign-up';
 
 export type AuthValidationKey = Extract<ParseKeys<'auth'>, `validation.${string}`>;
 
-type AuthMessageKey = Extract<ParseKeys<'auth'>, `validation.${string}` | `mobileApp.${string}`>;
+export type AuthMessageKey = Extract<
+  ParseKeys<['auth', 'common']>,
+  `validation.${string}` | `mobileApp.${string}` | `errors.${string}` | `common:errors.${string}`
+>;
 
-export type AuthSubmitResult = { messageKey?: AuthMessageKey; message?: string };
+export type AuthSubmitResult = { messageKey?: AuthMessageKey };
