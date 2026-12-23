@@ -1,4 +1,12 @@
 {
   "extends": ["../../packages/oxlint-config/astro.json"],
-  "ignorePatterns": ["dist", ".astro", "coverage", "src/.generated"]
+  "ignorePatterns": ["dist", ".astro", "coverage", "src/.generated"],
+  "overrides": [
+    {
+      "files": ["**/components/**/*.tsx"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "pascalCase" }]
+      }
+    }
+  ]
 }

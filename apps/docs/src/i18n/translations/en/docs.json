@@ -25,6 +25,10 @@
       "warn": "Watch out"
     }
   },
+  "example": {
+    "code": "Show the code",
+    "noscript": "These examples need JavaScript to respond."
+  },
   "edit": "Edit this page on GitHub",
   "englishOnly": "The documentation is written in English."
 }

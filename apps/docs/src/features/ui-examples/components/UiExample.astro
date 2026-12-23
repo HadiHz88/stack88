@@ -1,0 +1,70 @@
+---
+import { Code } from 'astro:components';
+
+import { CaretRightIcon } from '@stack88/ui/icons';
+
+import { UI_EXAMPLES } from '~/features/ui-examples/ui-examples.constants';
+import type { UiExampleId } from '~/features/ui-examples/ui-examples.types';
+import { getMessages } from '~/i18n/messages.utils';
+import { SHIKI_OPTIONS } from '~/lib/shiki.options';
+
+type Props = {
+  id: UiExampleId;
+  file: string;
+  flush?: boolean;
+};
+
+const { id, file, flush = false } = Astro.props;
+
+// The code shown is the file that runs, so the two cannot drift apart.
+const sources = import.meta.glob<string>('./*Example.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const source = sources[`./${file}`];
+if (source === undefined) {
+  throw new Error(`No example file named ${file}.`);
+}
+
+const t = getMessages('en');
+const { title, description } = UI_EXAMPLES[id];
+---
+
+<section aria-labelledby={id} class="mt-14 border-t border-line pt-10">
+  <div class="max-w-prose">
+    <h2
+      class="scroll-mt-24 font-display text-[1.75rem] leading-tight font-bold tracking-tight"
+      id={id}
+    >
+      {title}
+    </h2>
+    <p class="mt-4 leading-7 text-pretty text-muted">{description}</p>
+  </div>
+  <div
+    class:list={[
+      'mt-6 overflow-hidden rounded-lg border border-line bg-surface',
+      !flush && 'p-5 sm:p-8',
+    ]}
+  >
+    <slot />
+  </div>
+  <details class="group mt-3">
+    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <CaretRightIcon
+        aria-hidden="true"
+        className="size-3.5 transition-transform duration-150 ease-press group-open:rotate-90"
+      />
+      {t['docs:example.code']()}
+    </summary>
+    <div class="mt-2">
+      <Code
+        code={source.trimEnd()}
+        lang="tsx"
+        meta={`title="${file}"`}
+        theme={SHIKI_OPTIONS.theme}
+        transformers={SHIKI_OPTIONS.transformers}
+      />
+    </div>
+  </details>
+</section>
