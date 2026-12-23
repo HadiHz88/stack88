@@ -14,6 +14,7 @@ import {
   TEMPLATE_ONLY_KNIP_WORKSPACES,
   TEMPLATE_ONLY_PATHS,
   TEMPLATE_ONLY_README_EDITS,
+  TEMPLATE_ONLY_SKILL_EDITS,
 } from './template-only.constants.js';
 import {
   asObject,
@@ -88,6 +89,9 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
 
   await editDoc(root, ROOT_README, TEMPLATE_ONLY_README_EDITS);
   await editDoc(root, AGENTS_GUIDE, TEMPLATE_ONLY_GUIDE_EDITS);
+  for (const [skill, edits] of Object.entries(TEMPLATE_ONLY_SKILL_EDITS)) {
+    await editDoc(root, skill, edits);
+  }
   await removeDocsConfig(root);
 
   return { removed: TEMPLATE_ONLY_PATHS.filter((_, index) => present[index]) };
