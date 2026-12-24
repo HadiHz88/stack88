@@ -7,9 +7,9 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import { I18nService } from '@nestjs/i18n';
-import type { NodeResponse } from '@nestjs/platform-node';
+import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 
-import { ERROR_CODES } from '@stack88/schemas';
+import { ERROR_CODES, REQUEST_ID_HEADER } from '@stack88/schemas';
 
 import type { ExceptionBody } from './http-exception.types.js';
 import {
@@ -50,10 +50,12 @@ export class HttpExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    const requestId = host.switchToHttp().getRequest<NodeRequest>().headers[REQUEST_ID_HEADER];
+
     if (exception instanceof Error) {
-      this.logger.error(exception.message, exception.stack);
+      this.logger.error(exception.message, { requestId }, exception.stack);
     } else {
-      this.logger.error('Unhandled exception', formatUnknownException(exception));
+      this.logger.error('Unhandled exception', { requestId }, formatUnknownException(exception));
     }
 
     response

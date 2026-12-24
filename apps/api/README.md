@@ -152,8 +152,8 @@ pnpm --filter @stack88/api dev
   such as an image stream, stays a plain `@Get` with its full path.
 - **URI versioning & security headers:** All domain controllers default to `/v1/...`
   (`VersioningType.URI`), while `/health`, `/health/live`, `/api/auth/*`, and `/docs`
-  stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated)
-  and NestJS 12.6's built-in `useSecurityHeaders()` (`x-content-type-options: nosniff`,
+  stay unversioned. Every response carries `x-request-id` (reused when valid, otherwise generated;
+  CORS exposes it to the web app, and the logs carry it as `requestId`) and NestJS 12.6's built-in `useSecurityHeaders()` (`x-content-type-options: nosniff`,
   `referrer-policy: no-referrer`, `x-frame-options: DENY`, `strict-transport-security` in
   production).
 - **CORS & CSRF protection:** CORS allows the `TRUSTED_ORIGINS` entries that have a host —

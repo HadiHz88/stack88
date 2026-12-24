@@ -24,7 +24,10 @@ function createHost() {
   const json = vi.fn<(payload: unknown) => void>();
   const status = vi.fn<(code: number) => { json: typeof json }>(() => ({ json }));
   const host = {
-    switchToHttp: () => ({ getResponse: () => ({ status }) }),
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { 'x-request-id': 'request-1' } }),
+      getResponse: () => ({ status }),
+    }),
   } as unknown as ArgumentsHost;
 
   return { host, status, json };
@@ -34,6 +37,7 @@ describe('HttpExceptionFilter', () => {
   let context: I18nContext;
   let filter: HttpExceptionFilter;
   let warn: MockInstance;
+  let logError: MockInstance;
 
   function catchIn(locale: string, exception: unknown) {
     const { host, status, json } = createHost();
@@ -53,7 +57,7 @@ describe('HttpExceptionFilter', () => {
   });
 
   beforeEach(() => {
-    vi.spyOn(filter['logger'], 'error').mockImplementation(() => undefined);
+    logError = vi.spyOn(filter['logger'], 'error').mockImplementation(() => undefined);
     warn = vi.spyOn(filter['logger'], 'warn').mockImplementation(() => undefined);
   });
 
@@ -196,6 +200,18 @@ describe('HttpExceptionFilter', () => {
       errorCode: 'INTERNAL_ERROR',
       message: CATALOGS[locale].codes.INTERNAL_ERROR,
     });
+  });
+
+  it('logs an unexpected error with its stack and the id of the request', () => {
+    const error = new Error('connection terminated');
+
+    catchIn('en', error);
+
+    expect(logError).toHaveBeenCalledWith(
+      'connection terminated',
+      { requestId: 'request-1' },
+      error.stack,
+    );
   });
 
   it('translates an explicit 500 HttpException the same way', () => {

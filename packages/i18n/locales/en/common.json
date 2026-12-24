@@ -33,6 +33,7 @@
     "sessionLoadBody": "The API did not answer. Try again in a moment.",
     "pageErrorTitle": "Something went wrong",
     "pageErrorBody": "This page could not be displayed. Try again in a moment.",
+    "requestId": "Include this ID if you report the problem:",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page does not exist or is no longer available."
   },
