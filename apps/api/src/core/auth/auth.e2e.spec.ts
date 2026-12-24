@@ -1,8 +1,7 @@
-import { createHmac } from 'node:crypto';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { Mailer, type MailSendOptions } from '@nestjs/mail';
+import { Mailer } from '@nestjs/mail';
 import { eq } from 'drizzle-orm';
-import { beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { TWO_FACTOR_CHALLENGE, userSchema } from '@stack88/schemas';
 
@@ -10,7 +9,7 @@ import type { DrizzleDb } from '../../database/database.types.js';
 import { sessions } from '../../database/schema/index.js';
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp, TestUser } from '../../test/test-app.types.js';
-import { sessionCookie, signUp } from '../../test/test-auth.utils.js';
+import { lastMailedCode, sessionCookie, signUp, totpFromUri } from '../../test/test-auth.utils.js';
 import {
   DESKTOP_ORIGIN,
   MOBILE_ORIGIN,
@@ -18,35 +17,11 @@ import {
   WEB_JSON_HEADERS,
 } from '../../test/test.constants.js';
 
-const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-
 const ada: TestUser = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
   password: 'super-secure-password',
 };
-
-// RFC 6238 with the authenticator-app defaults better-auth uses (SHA-1, 30 s, 6 digits).
-function totpFromUri(uri: string): string {
-  const secret = new URL(uri).searchParams.get('secret') ?? '';
-  const bits = secret
-    .replace(/=+$/, '')
-    .split('')
-    .map((char) => BASE32_ALPHABET.indexOf(char).toString(2).padStart(5, '0'))
-    .join('');
-  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const digest = createHmac('sha1', key).update(counter).digest();
-  const offset = (digest.at(-1) ?? 0) & 0xf;
-  const code = (digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
-  return code.toString().padStart(6, '0');
-}
-
-function lastMailedCode(send: MockInstance): string {
-  const [message] = (send.mock.lastCall ?? []) as [MailSendOptions?];
-  return /\b(\d{6})\b/.exec(String(message?.text))?.[1] ?? '';
-}
 
 describe('Auth (e2e)', () => {
   let api: TestApp;

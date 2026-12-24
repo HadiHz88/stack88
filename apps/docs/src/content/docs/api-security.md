@@ -24,7 +24,8 @@ something else:
 @Throttle({ default: { limit: 10, ttl: 60_000 } })
 ```
 
-Sign-in routes have their own limiter, from better-auth, which is on in production.
+Sign-in routes have their own limiter, from better-auth, which is on in production. Changing an email
+and deleting an account allow five requests a minute, because they check a password or a code.
 
 ### Behind a proxy, set `TRUSTED_PROXIES`
 

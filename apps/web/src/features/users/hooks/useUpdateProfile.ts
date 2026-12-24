@@ -33,7 +33,6 @@ export function useUpdateProfile(user: ProfileFormUser) {
   });
 
   return {
-    email: user.email,
     register: form.register,
     onSubmit: form.handleSubmit((data) => mutate(data)),
     fieldErrors: { name: fieldError('name') },

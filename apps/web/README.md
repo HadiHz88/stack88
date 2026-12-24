@@ -62,7 +62,7 @@ src/
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
     _app/index.tsx      `/` — prefetches `meQueryOptions`; `ProfileGreeting`, `ProfileCard`, `SignOutButton`
-    _app/settings.tsx   `/settings` — Profile tab (photo, name) and `?tab=security` (password, two-step, passkeys, sessions)
+    _app/settings.tsx   `/settings` — Profile tab (photo, name, email, account deletion) and `?tab=security` (password, two-step, passkeys, sessions)
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _app/posts/         `/posts` — list, reader, editor and the admins' categories (see Posts)
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
@@ -265,6 +265,11 @@ left, the feature's card on the right (one column below `lg`). Forms render as `
 `render={<form />}` and a footer strip for the submit button. Actions that are hard to undo —
 banning a user, changing a role, signing out other devices — go through `ConfirmDialog`; the
 view-model hook owns its open state, and unbanning or signing out one device does not ask.
+
+Changing the email and deleting the account open a `Dialog` that first asks who you are:
+`IdentityGate` (`features/users`) loads what this account has to give, and `IdentityProofFields` draws
+it, a password or an emailed code, plus the second step. A new sensitive change puts its form in the
+same two. Refusals land on their field through `IDENTITY_ERROR_FIELDS`.
 
 ## State boundaries
 

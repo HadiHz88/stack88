@@ -1,7 +1,7 @@
 {
   "profile": {
     "title": "Profil",
-    "description": "Le nom affiché dans l’application. Vous vous connectez avec votre e-mail, qui reste inchangé.",
+    "description": "Le nom et la photo affichés dans l’application, et l’adresse e-mail avec laquelle vous vous connectez.",
     "submit": "Enregistrer",
     "submitting": "Enregistrement…",
     "saved": "Profil mis à jour.",
@@ -28,6 +28,44 @@
         "upload": "La photo n'a pas pu être envoyée. Réessayez.",
         "remove": "La photo n'a pas pu être supprimée. Réessayez."
       }
+    }
+  },
+  "email": {
+    "change": "Changer d’adresse",
+    "title": "Changer d’adresse e-mail",
+    "body": "Nous envoyons un code à la nouvelle adresse. Le changement prend effet dès que vous le saisissez.",
+    "newEmail": "Nouvelle adresse e-mail",
+    "continue": "Envoyer le code",
+    "codeSent": "Si aucun autre compte n’utilise {email}, un code vient d’y être envoyé. Saisissez-le pour terminer.",
+    "back": "Utiliser une autre adresse",
+    "confirm": "Changer d’adresse",
+    "changed": "Votre adresse e-mail est maintenant {email}."
+  },
+  "delete": {
+    "title": "Supprimer le compte",
+    "description": "Fermez votre compte et effacez ce qu’il contient.",
+    "warning": "Votre profil, votre photo et tout ce que vous avez créé sont supprimés immédiatement. Cette action est irréversible.",
+    "open": "Supprimer le compte",
+    "confirmTitle": "Supprimer votre compte ?",
+    "body": "Tout le contenu de votre compte est effacé définitivement et vous êtes déconnecté partout. Confirmez votre identité pour continuer.",
+    "confirm": "Supprimer définitivement",
+    "deleted": "Votre compte a été supprimé."
+  },
+  "identity": {
+    "password": "Mot de passe actuel",
+    "code": "Code reçu par e-mail",
+    "codeDigit": "Chiffre {position} sur {total}",
+    "codeBody": "Pour confirmer votre identité, nous envoyons un code à {email}.",
+    "sendCode": "Recevoir un code",
+    "resendCode": "Envoyer un nouveau code",
+    "codeSent": "Code envoyé. Consultez votre boîte de réception.",
+    "twoFactorCode": "Code de vérification en deux étapes",
+    "twoFactorHint": "Celui de votre application d’authentification, ou l’un de vos codes de secours.",
+    "validation": {
+      "email": "Saisissez une adresse e-mail valide.",
+      "password": "Saisissez votre mot de passe.",
+      "code": "Saisissez le code à 6 chiffres.",
+      "twoFactorCode": "Saisissez un code."
     }
   },
   "admin": {

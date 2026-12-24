@@ -9,6 +9,12 @@
     "TOO_MANY_REQUESTS": "Trop de tentatives. Patientez un instant puis réessayez.",
     "INTERNAL_ERROR": "Une erreur est survenue de notre côté. Veuillez réessayer.",
     "CANNOT_MODIFY_SELF": "Vous ne pouvez pas bannir votre propre compte ni retirer votre propre rôle d'admin.",
+    "INVALID_PASSWORD": "Ce mot de passe est incorrect.",
+    "INVALID_CODE": "Ce code est incorrect ou a expiré.",
+    "INVALID_TWO_FACTOR_CODE": "Ce code de votre application d'authentification, ou ce code de secours, est incorrect.",
+    "EMAIL_UNCHANGED": "C'est déjà l'adresse e-mail de votre compte.",
+    "EMAIL_TAKEN": "Un compte utilise déjà cette adresse e-mail.",
+    "LAST_ADMIN": "Vous êtes le seul admin. Nommez un autre admin avant de supprimer votre compte.",
     "NAME_TAKEN": "Ce nom ou ce titre est déjà utilisé. Choisissez-en un autre.",
     "CATEGORY_NOT_FOUND": "L'une des catégories sélectionnées n'existe plus. Actualisez la liste et réessayez.",
     "COVER_NOT_FOUND": "L'image de couverture n'est plus disponible. Envoyez-la à nouveau."

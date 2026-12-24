@@ -6,8 +6,9 @@ import { render, toPlainText } from 'react-email';
 import { DEFAULT_LOCALE, matchLocale, type Locale } from '@stack88/i18n';
 
 import { MailOutboxService } from './mail-outbox.service.js';
-import { MINUTE_MS, ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
+import { MINUTE_MS, NOTICE_EXPIRES_IN_MINUTES, ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
 import type {
+  AccountNoticeMailInput,
   MagicLinkMailInput,
   MailLayoutText,
   OneTimeCodeMailInput,
@@ -15,6 +16,7 @@ import type {
 } from './mail.types.js';
 import CodeEmail from './templates/code.email.js';
 import LinkEmail from './templates/link.email.js';
+import NoticeEmail from './templates/notice.email.js';
 
 @Injectable()
 export class MailService {
@@ -101,6 +103,27 @@ export class MailService {
             locale,
             args: { minutes: input.expiresInMinutes },
           }),
+        },
+      }),
+    );
+  }
+
+  async sendAccountNotice(input: AccountNoticeMailInput): Promise<void> {
+    const locale = this.resolveLocale(input.locale);
+    const layout = this.layout(locale);
+    const args = { appName: layout.appName };
+
+    await this.send(
+      { to: input.to, expiresInMinutes: NOTICE_EXPIRES_IN_MINUTES },
+      locale,
+      this.i18n.t(`emails.accountNotice.${input.notice}.subject`, { locale, args }),
+      createElement(NoticeEmail, {
+        locale,
+        layout,
+        text: {
+          greeting: this.i18n.t('emails.layout.greeting', { locale }),
+          body: this.i18n.t(`emails.accountNotice.${input.notice}.body`, { locale, args }),
+          notice: this.i18n.t(`emails.accountNotice.${input.notice}.notice`, { locale }),
         },
       }),
     );

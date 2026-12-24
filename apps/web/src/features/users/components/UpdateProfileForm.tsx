@@ -11,13 +11,11 @@ type Props = {
 
 export function UpdateProfileForm({ user }: Props) {
   const { t } = useTranslation('users');
-  const { email, register, onSubmit, fieldErrors, isPending, errorMessage } =
-    useUpdateProfile(user);
+  const { register, onSubmit, fieldErrors, isPending, errorMessage } = useUpdateProfile(user);
 
   return (
     <Card padding="none" render={<form noValidate onSubmit={(event) => void onSubmit(event)} />}>
       <div className="flex flex-col gap-4 p-6">
-        <FormField disabled label={t('profile.email')} type="email" value={email} />
         <FormField
           {...register('name')}
           autoComplete="name"

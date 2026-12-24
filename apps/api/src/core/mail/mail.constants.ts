@@ -5,6 +5,9 @@ export const RESEND_TIMEOUT = '10s';
 
 export const MINUTE_MS = 60_000;
 
+// Nothing in a notice expires, so it only stops being sent once it is old news.
+export const NOTICE_EXPIRES_IN_MINUTES = 3 * 24 * 60;
+
 export const MAIL_TOPIC = 'mail.send';
 export const MAIL_CIPHER = 'aes-256-gcm';
 export const MAIL_CIPHER_KEY_BYTES = 32;
@@ -16,6 +19,7 @@ export const ONE_TIME_CODE_TEMPLATES = {
   'email-verification': 'emailVerification',
   'forget-password': 'forgetPassword',
   'change-email': 'changeEmail',
+  'confirm-identity': 'confirmIdentity',
 } as const satisfies Record<OneTimeCodePurpose, OneTimeCodeTemplateKey>;
 
 // The light role tokens of @stack88/tailwind-config in hex: mail clients read neither oklch nor

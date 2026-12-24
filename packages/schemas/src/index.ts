@@ -36,6 +36,22 @@ export type {
 export { ERROR_CODES } from './error.constants.js';
 export { apiErrorSchema } from './error.schema.js';
 export type { ApiErrorBody, ErrorCode, ValidationError } from './error.types.js';
+export { EMAILED_CODE_PATTERN } from './identity.constants.js';
+export {
+  changeEmailSchema,
+  codeSentSchema,
+  deleteAccountSchema,
+  identityRequirementSchema,
+  requestEmailChangeSchema,
+} from './identity.schema.js';
+export type {
+  ChangeEmail,
+  CodeSent,
+  DeleteAccount,
+  IdentityProof,
+  IdentityRequirement,
+  RequestEmailChange,
+} from './identity.types.js';
 export { IMAGE_CONTENT_TYPES, IMAGE_KEY_MAX_LENGTH } from './image-upload.constants.js';
 export {
   imageContentTypeSchema,

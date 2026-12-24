@@ -6,7 +6,7 @@ order: 6
 lesson: email
 ---
 
-The API can send sign-in codes, magic links and password resets from the first run. The emails are
+The API can send sign-in codes, magic links, password resets and account notices from the first run. The emails are
 [React Email](https://react.email) components, their words come from the same translation catalogs
 as the rest of the project, and each one waits in the database until a provider has taken it.
 
@@ -19,6 +19,7 @@ apps/api/src/core/mail/
   templates/
     code.email.tsx          a one-time code
     link.email.tsx          a button and its link
+    notice.email.tsx        a change to the account
   mail-layout.tsx           the frame around every email
   mail.styles.ts            the inline styles
   mail.constants.ts         the colours and fonts
@@ -35,14 +36,18 @@ French and Arabic have their own `emails.json` beside the English one.
 
 ## The emails you start with
 
-| Email              | `MailService` method | Template         | The code or link lasts |
-| ------------------ | -------------------- | ---------------- | ---------------------- |
-| Sign-in code       | `sendOneTimeCode`    | `code.email.tsx` | 10 minutes             |
-| Email confirmation | `sendOneTimeCode`    | `code.email.tsx` | 10 minutes             |
-| Magic link         | `sendMagicLink`      | `link.email.tsx` | 10 minutes             |
-| Password reset     | `sendResetPassword`  | `link.email.tsx` | 60 minutes             |
+| Email              | `MailService` method | Template           | The code or link lasts |
+| ------------------ | -------------------- | ------------------ | ---------------------- |
+| Sign-in code       | `sendOneTimeCode`    | `code.email.tsx`   | 10 minutes             |
+| Email confirmation | `sendOneTimeCode`    | `code.email.tsx`   | 10 minutes             |
+| Magic link         | `sendMagicLink`      | `link.email.tsx`   | 10 minutes             |
+| Password reset     | `sendResetPassword`  | `link.email.tsx`   | 60 minutes             |
+| Email change       | `sendOneTimeCode`    | `code.email.tsx`   | 10 minutes             |
+| Identity check     | `sendOneTimeCode`    | `code.email.tsx`   | 10 minutes             |
+| Email changed      | `sendAccountNotice`  | `notice.email.tsx` | no code or link        |
+| Account deleted    | `sendAccountNotice`  | `notice.email.tsx` | no code or link        |
 
-Which of them go out depends on the sign-in methods in `AUTH_METHODS`. Magic links are off until
+Which sign-in emails go out depends on the methods in `AUTH_METHODS`. Magic links are off until
 you add them there.
 
 ## See an email while you develop

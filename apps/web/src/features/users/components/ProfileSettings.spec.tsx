@@ -41,7 +41,7 @@ describe('ProfileSettings', () => {
     renderSettings(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
 
     expect(await screen.findByLabelText('Name')).toHaveValue('Ada Lovelace');
-    expect(screen.getByLabelText('Email')).toHaveValue('ada@example.com');
+    expect(screen.getByText('ada@example.com')).toBeInTheDocument();
   });
 
   it('says when the user record could not be loaded', async () => {

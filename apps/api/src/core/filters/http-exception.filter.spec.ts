@@ -112,13 +112,13 @@ describe('HttpExceptionFilter', () => {
   it('forwards an errorCode outside the dictionary unchanged with the generic message', () => {
     const { json } = catchIn(
       'ar',
-      new BadRequestException('Email already in use', { errorCode: 'EMAIL_TAKEN' }),
+      new BadRequestException('Internal wording', { errorCode: 'NOT_IN_THE_DICTIONARY' }),
     );
 
     expect(json).toHaveBeenCalledWith({
       statusCode: 400,
       error: 'Bad Request',
-      errorCode: 'EMAIL_TAKEN',
+      errorCode: 'NOT_IN_THE_DICTIONARY',
       message: arErrors.codes.BAD_REQUEST,
     });
   });

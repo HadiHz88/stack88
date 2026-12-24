@@ -16,7 +16,7 @@ export type ResetPasswordMailInput = {
 };
 
 export type OneTimeCodePurpose =
-  'sign-in' | 'email-verification' | 'forget-password' | 'change-email';
+  'sign-in' | 'email-verification' | 'forget-password' | 'change-email' | 'confirm-identity';
 
 export type OneTimeCodeMailInput = {
   to: string;
@@ -27,12 +27,18 @@ export type OneTimeCodeMailInput = {
 };
 
 export type OneTimeCodeTemplateKey =
-  'signIn' | 'emailVerification' | 'forgetPassword' | 'changeEmail';
+  'signIn' | 'emailVerification' | 'forgetPassword' | 'changeEmail' | 'confirmIdentity';
 
 export type MagicLinkMailInput = {
   to: string;
   url: string;
   expiresInMinutes: number;
+  locale?: string;
+};
+
+export type AccountNoticeMailInput = {
+  to: string;
+  notice: 'emailChanged' | 'accountDeleted';
   locale?: string;
 };
 
@@ -69,5 +75,15 @@ export type CodeEmailProps = {
     greeting: string;
     body: string;
     expiry: string;
+  };
+};
+
+export type NoticeEmailProps = {
+  locale: Locale;
+  layout: MailLayoutText;
+  text: {
+    greeting: string;
+    body: string;
+    notice: string;
   };
 };
