@@ -2,7 +2,7 @@
 title: 'Spinner'
 description: 'A turning circle that says something is on its way.'
 section: 'Display'
-order: 6
+order: 7
 component:
   folder: spinner
   types: [SpinnerProps]

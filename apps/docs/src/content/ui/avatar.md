@@ -2,7 +2,7 @@
 title: 'Avatar'
 description: 'A person’s photo, or their initials when there is none.'
 section: 'Display'
-order: 1
+order: 2
 component:
   folder: avatar
   baseUi: avatar

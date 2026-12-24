@@ -13,7 +13,9 @@ export function IconsExample() {
             <HeartIcon aria-hidden="true" className="size-6" weight={weight} />
             <UserIcon aria-hidden="true" className="size-6" weight={weight} />
           </span>
-          <Text variant="caption">{weight}</Text>
+          <Text tone="muted" variant="small">
+            {weight}
+          </Text>
         </li>
       ))}
     </ul>

@@ -11,7 +11,9 @@ export function DialogFormExample() {
       <Button onClick={() => setOpen(true)} variant="outline">
         Rename project
       </Button>
-      <Text variant="caption">{name}</Text>
+      <Text tone="muted" variant="small">
+        {name}
+      </Text>
       <Dialog
         description="Everyone on the project sees the new name."
         onOpenChange={setOpen}

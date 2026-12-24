@@ -10,12 +10,13 @@ web app, the showcase and `packages/ui` all read them, so a colour is changed in
 
 ```tree
 packages/tailwind-config/
-  theme.css     the entry an app imports
-  fonts.css     the typefaces
-  palette.css   the brand ramp, `primary-50` to `primary-950`
-  colors.css    what each role points at, in light and in dark
-  tokens.css    type scale, spacing, radii, shadows, easing
-  base.css      page defaults and reduced motion
+  theme.css       the entry an app imports
+  fonts.css       the typefaces
+  palette.css     the brand ramp, `primary-50` to `primary-950`
+  colors.css      what each role points at, in light and in dark
+  tokens.css      type scale, spacing, radii, shadows, easing
+  typography.css  how each kind of text looks
+  base.css        page defaults and reduced motion
 ```
 
 ## Rebrand

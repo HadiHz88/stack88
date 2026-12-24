@@ -26,6 +26,7 @@ import { FormFieldActionExample } from '~/features/ui-examples/components/FormFi
 import { FormFieldErrorExample } from '~/features/ui-examples/components/FormFieldErrorExample';
 import { FormFieldExample } from '~/features/ui-examples/components/FormFieldExample';
 import { IconsExample } from '~/features/ui-examples/components/IconsExample';
+import { LinkExample } from '~/features/ui-examples/components/LinkExample';
 import { MenuCheckboxExample } from '~/features/ui-examples/components/MenuCheckboxExample';
 import { MenuExample } from '~/features/ui-examples/components/MenuExample';
 import { NavBarExample } from '~/features/ui-examples/components/NavBarExample';
@@ -53,6 +54,8 @@ import { TableExample } from '~/features/ui-examples/components/TableExample';
 import { TabsExample } from '~/features/ui-examples/components/TabsExample';
 import { TextareaFieldExample } from '~/features/ui-examples/components/TextareaFieldExample';
 import { TextareaFieldLimitExample } from '~/features/ui-examples/components/TextareaFieldLimitExample';
+import { TextExample } from '~/features/ui-examples/components/TextExample';
+import { TextToneExample } from '~/features/ui-examples/components/TextToneExample';
 import { ToasterExample } from '~/features/ui-examples/components/ToasterExample';
 import { ToggleExample } from '~/features/ui-examples/components/ToggleExample';
 import UiExample from '~/features/ui-examples/components/UiExample.astro';
@@ -243,6 +246,21 @@ const t = getMessages('en');
 {ids.includes('toaster') && (
   <UiExample id="toaster">
     <ToasterExample client:visible />
+  </UiExample>
+)}
+{ids.includes('text') && (
+  <UiExample id="text">
+    <TextExample client:visible />
+  </UiExample>
+)}
+{ids.includes('textTone') && (
+  <UiExample id="textTone">
+    <TextToneExample client:visible />
+  </UiExample>
+)}
+{ids.includes('link') && (
+  <UiExample id="link">
+    <LinkExample client:visible />
   </UiExample>
 )}
 {ids.includes('avatar') && (

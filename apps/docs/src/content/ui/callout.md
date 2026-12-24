@@ -2,7 +2,7 @@
 title: 'Callout'
 description: 'A message that stays in the page, for something people should know here.'
 section: 'Display'
-order: 3
+order: 4
 component:
   folder: callout
   types: [CalloutProps, CalloutVariant]

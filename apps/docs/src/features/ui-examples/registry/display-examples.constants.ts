@@ -1,4 +1,23 @@
 export const DISPLAY_EXAMPLES = {
+  text: {
+    page: 'ui/text-and-links',
+    isLead: true,
+    title: 'Text',
+    file: 'TextExample.tsx',
+    description: 'Each line says what it is for, and gets its look from that.',
+  },
+  textTone: {
+    page: 'ui/text-and-links',
+    title: 'Tone',
+    file: 'TextToneExample.tsx',
+    description: 'A tone is a role, so it changes with the theme.',
+  },
+  link: {
+    page: 'ui/text-and-links',
+    title: 'In a sentence, or alone',
+    file: 'LinkExample.tsx',
+    description: 'One inside a sentence, and one on its own.',
+  },
   avatar: {
     page: 'ui/avatar',
     isLead: true,
