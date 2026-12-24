@@ -34,6 +34,22 @@
     "changeEmail": {
       "subject": "Confirmez votre nouvelle adresse e-mail {appName}",
       "body": "Saisissez ce code pour confirmer votre nouvelle adresse e-mail :"
+    },
+    "confirmIdentity": {
+      "subject": "Confirmez votre identité sur {appName}",
+      "body": "Saisissez ce code pour confirmer la modification de votre compte :"
+    }
+  },
+  "accountNotice": {
+    "emailChanged": {
+      "subject": "Votre adresse e-mail {appName} a été modifiée",
+      "body": "Votre compte {appName} utilise désormais une autre adresse e-mail. Vous ne pouvez plus vous connecter avec celle-ci.",
+      "notice": "Si vous n'êtes pas à l'origine de ce changement, contactez l'assistance sans attendre."
+    },
+    "accountDeleted": {
+      "subject": "Votre compte {appName} a été supprimé",
+      "body": "Votre compte {appName} et ses données ont été supprimés. Cette action est définitive.",
+      "notice": "Si vous n'êtes pas à l'origine de cette demande, contactez l'assistance sans attendre."
     }
   }
 }

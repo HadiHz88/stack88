@@ -1,7 +1,7 @@
 {
   "profile": {
     "title": "Profile",
-    "description": "The name people see across the app. You sign in with your email, which stays as it is.",
+    "description": "The name and photo people see across the app, and the email you sign in with.",
     "submit": "Save changes",
     "submitting": "Saving…",
     "saved": "Profile updated.",
@@ -28,6 +28,44 @@
         "upload": "The photo could not be uploaded. Try again.",
         "remove": "The photo could not be removed. Try again."
       }
+    }
+  },
+  "email": {
+    "change": "Change email",
+    "title": "Change your email",
+    "body": "We send a code to the new address. Your email changes once you enter it.",
+    "newEmail": "New email",
+    "continue": "Send the code",
+    "codeSent": "If no other account uses {email}, a code is on its way there. Enter it to finish.",
+    "back": "Use another email",
+    "confirm": "Change email",
+    "changed": "Your email is now {email}."
+  },
+  "delete": {
+    "title": "Delete account",
+    "description": "Close your account and erase what it holds.",
+    "warning": "Your profile, your photo and everything you created are deleted right away. This cannot be undone.",
+    "open": "Delete account",
+    "confirmTitle": "Delete your account?",
+    "body": "Everything in your account is erased for good and you are signed out everywhere. Confirm it is you to continue.",
+    "confirm": "Delete for good",
+    "deleted": "Your account has been deleted."
+  },
+  "identity": {
+    "password": "Current password",
+    "code": "Code from your email",
+    "codeDigit": "Digit {position} of {total}",
+    "codeBody": "To confirm it is you, we send a code to {email}.",
+    "sendCode": "Send me a code",
+    "resendCode": "Send a new code",
+    "codeSent": "Code sent. Check your inbox.",
+    "twoFactorCode": "Two-step verification code",
+    "twoFactorHint": "From your authenticator app, or one of your backup codes.",
+    "validation": {
+      "email": "Enter a valid email address.",
+      "password": "Enter your password.",
+      "code": "Enter the 6-digit code.",
+      "twoFactorCode": "Enter a code."
     }
   },
   "admin": {

@@ -34,6 +34,22 @@
     "changeEmail": {
       "subject": "Confirm your new {appName} email",
       "body": "Enter this code to confirm your new email address:"
+    },
+    "confirmIdentity": {
+      "subject": "Confirm it is you on {appName}",
+      "body": "Enter this code to confirm the change to your account:"
+    }
+  },
+  "accountNotice": {
+    "emailChanged": {
+      "subject": "Your {appName} email was changed",
+      "body": "Your {appName} account now uses another email address. You can no longer sign in with this one.",
+      "notice": "If you did not make this change, contact support right away."
+    },
+    "accountDeleted": {
+      "subject": "Your {appName} account was deleted",
+      "body": "Your {appName} account and its data have been deleted. This cannot be undone.",
+      "notice": "If you did not ask for this, contact support right away."
     }
   }
 }
