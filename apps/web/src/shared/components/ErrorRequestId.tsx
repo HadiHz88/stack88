@@ -18,8 +18,8 @@ export function ErrorRequestId({ error }: ErrorRequestIdProps) {
 
   return (
     <Text variant="caption">
-      {t('errors.requestId')}{' '}
-      <code className="font-mono break-all select-all" dir="ltr">
+      {t('errors.requestId')}
+      <code className="block font-mono break-all select-all" dir="ltr">
         {requestId}
       </code>
     </Text>
