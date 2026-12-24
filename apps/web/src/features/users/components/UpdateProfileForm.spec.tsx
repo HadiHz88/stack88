@@ -34,7 +34,7 @@ function renderForm() {
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <UpdateProfileForm user={{ name: 'Ada', email: 'ada@example.com' }} />
+        <UpdateProfileForm user={{ name: 'Ada' }} />
       </I18nextProvider>
     </QueryClientProvider>,
   );

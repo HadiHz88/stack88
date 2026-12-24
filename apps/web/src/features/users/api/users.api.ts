@@ -1,5 +1,15 @@
 import { usersContract } from '@stack88/contracts';
-import type { ImageUpload, ImageUploadRequest, UpdateProfile, User } from '@stack88/schemas';
+import type {
+  ChangeEmail,
+  CodeSent,
+  DeleteAccount,
+  IdentityRequirement,
+  ImageUpload,
+  ImageUploadRequest,
+  RequestEmailChange,
+  UpdateProfile,
+  User,
+} from '@stack88/schemas';
 
 import { callEndpoint } from '$/lib/api-client';
 
@@ -21,4 +31,24 @@ export function updateImage(key: string): Promise<User> {
 
 export function removeImage(): Promise<User> {
   return callEndpoint(usersContract.removeImage);
+}
+
+export function getIdentityRequirement(signal?: AbortSignal): Promise<IdentityRequirement> {
+  return callEndpoint(usersContract.identity, { signal });
+}
+
+export function sendIdentityCode(): Promise<CodeSent> {
+  return callEndpoint(usersContract.sendIdentityCode);
+}
+
+export function requestEmailChange(body: RequestEmailChange): Promise<CodeSent> {
+  return callEndpoint(usersContract.requestEmailChange, { body });
+}
+
+export function changeEmail(body: ChangeEmail): Promise<User> {
+  return callEndpoint(usersContract.changeEmail, { body });
+}
+
+export function deleteMe(body: DeleteAccount): Promise<User> {
+  return callEndpoint(usersContract.deleteMe, { body });
 }

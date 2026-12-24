@@ -2,6 +2,7 @@ import { MANAGED_USER_DEFAULT_SORT } from '@stack88/schemas';
 
 export const USERS_QUERY_KEYS = {
   ME: ['users', 'me'] as const,
+  IDENTITY: ['users', 'identity'] as const,
   LIST: ['users', 'list'] as const,
 } as const;
 
