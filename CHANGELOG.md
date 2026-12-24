@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.0](https://github.com/HadiHz88/stack88/compare/v0.15.1...v0.16.0) (2026-12-24)
+
+
+### Features
+
+* let people change their email and delete their account ([#205](https://github.com/HadiHz88/stack88/issues/205)) ([0ec3454](https://github.com/HadiHz88/stack88/commit/0ec34543eb2ee16c6b70a5820a79c7c7e715c1a4))
+* **web:** make browser crashes reportable and show the request ID on error pages ([#203](https://github.com/HadiHz88/stack88/issues/203)) ([4d57bb1](https://github.com/HadiHz88/stack88/commit/4d57bb15a43bd1b91f71162affb610b075716d3e))
+
 ## [0.15.1](https://github.com/HadiHz88/stack88/compare/v0.15.0...v0.15.1) (2026-12-24)
 
 
