@@ -125,6 +125,20 @@ describe('scaffold', () => {
     );
   });
 
+  it('points Dependabot at the default branch, with one entry per ecosystem', async () => {
+    const { read } = await scaffolded({});
+    const config = await read('.github/dependabot.yml');
+
+    expect(config).not.toMatch(/target-branch|open-pull-requests-limit|master/);
+    expect(config.match(/package-ecosystem: \S+/g)).toEqual([
+      'package-ecosystem: npm',
+      'package-ecosystem: github-actions',
+    ]);
+    expect(config).toContain(
+      '        update-types: [minor, patch]\n      security:\n        applies-to: security-updates\n',
+    );
+  });
+
   it('cuts what only the template repo needs from the agent guide and README', async () => {
     const { read } = await scaffolded({});
     const guide = await read('AGENTS.md');

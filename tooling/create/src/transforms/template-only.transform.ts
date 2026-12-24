@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { CI_WORKFLOW, LAUNCH_FILE } from './apps.constants.js';
 import {
   AGENTS_GUIDE,
+  DEPENDABOT_CONFIG,
+  DEPENDABOT_SECURITY_ENTRY_HEAD,
+  DEPENDABOT_TARGET_BRANCH,
   DOCS_CI_SNIPPET,
   DOCS_DEPCRUISE_ALIAS,
   DOCS_IMPORT_ORDER,
@@ -93,6 +96,12 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
     await editDoc(root, skill, edits);
   }
   await removeDocsConfig(root);
+  await editText(root, DEPENDABOT_CONFIG, (text) =>
+    cut(text, DEPENDABOT_SECURITY_ENTRY_HEAD, DEPENDABOT_CONFIG).replace(
+      DEPENDABOT_TARGET_BRANCH,
+      '',
+    ),
+  );
 
   return { removed: TEMPLATE_ONLY_PATHS.filter((_, index) => present[index]) };
 }

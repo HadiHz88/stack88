@@ -2,7 +2,7 @@
 
 <!-- template-only -->
 
-[![CI](https://github.com/HadiHz88/stack88/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/HadiHz88/stack88/actions/workflows/ci.yml)
+[![CI](https://github.com/HadiHz88/stack88/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/HadiHz88/stack88/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Full-stack TypeScript: four apps, one set of rules.** A NestJS API, a React web app with a Tauri
