@@ -14,6 +14,7 @@ dist/
 .astro/
 .expo/
 coverage/
+test-results/
 *.tsbuildinfo
 
 # Cargo output and schemas tauri-build regenerates on every build

@@ -163,7 +163,7 @@ hand; it writes the schemas, contract, Nest module and specs and registers them.
 Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at the root:
 `pnpm services:up` starts them, waits until they answer and creates the bucket with its CORS rules
 (`docker/storage-cors.json`); `pnpm services:down` stops them. Storage is S3 in every environment.
-Nothing else in the repo needs Docker, apart from the integration tier below.
+Nothing else in the repo needs Docker, apart from the integration and browser tiers below.
 
 `pnpm test`, and so `pnpm check`, is **Docker-free and network-free**: Vitest 5 across all
 workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin tests). `apps/api`
@@ -180,6 +180,13 @@ splits its tests the way NestJS does, as three Vitest projects:
   Postgres migrations, sessions cached in Redis, presigned uploads to RustFS and its bucket CORS
   rules. Run it after touching storage, the cache, auth or migrations; add a case here only for what
   PGlite or the in-memory disk cannot check.
+
+`apps/web` has one more tier, **`browser`** — `*.browser.spec.ts`, run by Playwright through
+`pnpm test:browser` (its own CI job, not `pnpm check`) against both production images, which
+`pnpm browser:up` builds and starts from `compose.browser.yaml` on ports and data of their own. Run it
+after touching the session cookie, CORS, the Content-Security-Policy, `nginx.conf` or a Dockerfile.
+It holds one journey on purpose: add a step only for what needs a real browser and the real API
+together, and test everything else in Vitest. `pnpm browser:down` stops the containers.
 
 The test environment lives in `apps/api/vitest.config.ts` (`test.env`, overridden per project), so
 specs never write `process.env`, and `config/env.ts` skips `.env` under `NODE_ENV=test`. Never leave a dev server running after verifying something by hand, and bring
