@@ -1,6 +1,6 @@
 ---
 title: 'Users and roles'
-description: 'Create the first admin, limit a route or a page to admins, and ban someone so it takes effect.'
+description: 'Create the first admin, limit a route or a page to admins, ban someone, and let people change their email or delete their account.'
 section: 'Guides'
 order: 25
 ---
@@ -63,6 +63,37 @@ await this.sessions.revoke(user.id); // sign them out everywhere
 
 Admins cannot ban themselves or drop their own role, so the last admin cannot lock everyone out by
 accident.
+
+## Change an email or delete an account
+
+People do both themselves in **Settings › Profile**. Being signed in is not enough: they enter their
+password again, or a code sent to their current address when the account has no password. With two-step
+verification on, they also enter a code from their app.
+
+**A new email** is confirmed before it counts. A code goes to the new address, and the account keeps the
+old one until that code is entered. The old address then gets a notice, and password reset links
+already sent to it stop working. If the address belongs to another account, the page says the same thing
+and no email goes out, so nobody can use it to find out who has an account.
+
+**Deleting an account** happens at once and cannot be undone. It ends every session and removes the
+profile, the photo, the sign-in methods and everything that belongs to the person. The only admin has to
+make someone else an admin first.
+
+When you add a table that points at a user, decide what deletion does to its rows:
+
+```ts title="apps/api/src/database/schema/projects.ts"
+ownerId: uuid()
+  .notNull()
+  .references(() => users.id, { onDelete: 'cascade' }),
+```
+
+`cascade` deletes them with the account. For records you have to keep, such as invoices, make the
+column nullable and use `set null`.
+
+These codes and notices need a [real email provider](/docs/email/#send-real-email) in production. The
+screens are in the web and desktop apps; the mobile app does not have them yet, and
+[Apple](https://developer.apple.com/support/offering-account-deletion-in-your-app/) asks for account
+deletion in apps that let people sign up.
 
 ## Who owns what
 
