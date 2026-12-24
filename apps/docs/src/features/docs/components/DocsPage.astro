@@ -35,14 +35,11 @@ const lesson = page.lesson && (await getLesson(page.lesson));
   <DocsSidebar currentId={page.id} pages={pages} />
   <article class="min-w-0 pt-10 pb-section lg:pt-12">
     <header class="max-w-prose">
-      <p class="text-sm font-medium text-accent">{page.section}</p>
-      <h1
-        class="mt-2 w-fit font-display text-[clamp(2rem,10vw,3rem)]/[1.05] font-bold tracking-tighter text-balance wrap-anywhere hyphens-auto sm:text-5xl"
-        data-page-title
-      >
+      <p class="type-label text-accent">{page.section}</p>
+      <h1 class="mt-2 w-fit type-headline wrap-anywhere hyphens-auto" data-page-title>
         {page.title}
       </h1>
-      <p class="mt-4 text-lg text-pretty text-muted">{page.description}</p>
+      <p class="mt-4 type-lede text-muted">{page.description}</p>
     </header>
     {lesson && <DocsLesson lesson={lesson} />}
     <slot name="lead" />

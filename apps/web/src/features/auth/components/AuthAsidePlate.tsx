@@ -1,4 +1,4 @@
-import { Badge, cn } from '@stack88/ui';
+import { Badge, cn, Text } from '@stack88/ui';
 import type { Icon } from '@stack88/ui/icons';
 
 type Props = {
@@ -31,8 +31,12 @@ export function AuthAsidePlate({ icon: PlateIcon, label, stack, current, classNa
         <PlateIcon aria-hidden="true" className="size-5" weight={isCurrent ? 'fill' : 'regular'} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-display font-semibold tracking-tight">{label}</span>
-        <span className="block truncate text-sm text-muted">{stack}</span>
+        <Text className="block" render={<span />} variant="subheading">
+          {label}
+        </Text>
+        <Text className="block truncate" render={<span />} tone="muted" variant="small">
+          {stack}
+        </Text>
       </span>
       {isCurrent ? <Badge variant="accent">{current}</Badge> : null}
     </li>

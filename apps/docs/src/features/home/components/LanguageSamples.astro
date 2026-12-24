@@ -33,7 +33,7 @@ const t = getMessages(locale);
           ></span>
           {LANGUAGE_SAMPLES.map((sample) => (
             <label
-              class="option relative z-10 flex h-9 cursor-pointer items-center justify-center rounded-md text-sm font-medium text-muted"
+              class="option relative z-10 flex h-9 cursor-pointer items-center justify-center rounded-md type-label text-muted"
               lang={sample.locale}
             >
               <input
@@ -59,13 +59,11 @@ const t = getMessages(locale);
             <div class="flex items-start gap-4">
               <BrandMark />
               <div class="min-w-0 flex-1">
-                <p class="font-display text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-                  {sample.sentence}
-                </p>
+                <p class="type-section">{sample.sentence}</p>
                 <p class="mt-2 text-pretty text-muted">{sample.detail}</p>
               </div>
             </div>
-            <div class="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm">
+            <div class="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5 type-small">
               <code class="font-mono text-muted" dir="ltr">
                 dir="{getTextDirection(sample.locale)}"
               </code>

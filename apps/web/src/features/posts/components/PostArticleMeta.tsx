@@ -20,7 +20,7 @@ export function PostArticleMeta({ post }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <Text className="text-sm" tone="muted">
+      <Text tone="muted" variant="small">
         {t('view.byline', {
           name: post.author.name,
           date: formatLongDate(post.createdAt, locale),
@@ -28,7 +28,7 @@ export function PostArticleMeta({ post }: Props) {
       </Text>
       <PostStatusBadge post={post} />
       {isPostScheduled(post) ? (
-        <Text className="text-sm" tone="muted">
+        <Text tone="muted" variant="small">
           {t('view.scheduledFor', { date: formatPublishDate(post.publishAt, locale) })}
         </Text>
       ) : null}

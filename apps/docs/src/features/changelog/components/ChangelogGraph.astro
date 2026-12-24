@@ -38,7 +38,7 @@ const focusRules = CHANGELOG_LANES.map(
 <style is:inline set:html={focusRules}></style>
 
 <div class="graph" dir="ltr" lang="en">
-  <ul aria-label={lanesLabel} class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+  <ul aria-label={lanesLabel} class="flex flex-wrap gap-x-4 gap-y-2 type-small">
     {CHANGELOG_LANES.map((lane) => (
       <li
         class="inline-flex cursor-default items-center gap-2 font-mono text-muted"
@@ -86,18 +86,13 @@ const focusRules = CHANGELOG_LANES.map(
             </svg>
             <h2 class="flex flex-wrap items-baseline gap-x-3">
               {release.url ? (
-                <a
-                  class="font-display text-2xl font-bold tracking-tight hover:text-accent"
-                  href={release.url}
-                >
+                <a class="type-section hover:text-accent" href={release.url}>
                   v{release.version}
                 </a>
               ) : (
-                <span class="font-display text-2xl font-bold tracking-tight">
-                  v{release.version}
-                </span>
+                <span class="type-section">v{release.version}</span>
               )}
-              <time class="text-sm text-muted" datetime={release.date}>
+              <time class="type-small text-muted" datetime={release.date}>
                 {formatLongDate(new Date(`${release.date}T12:00:00Z`), 'en')}
               </time>
             </h2>
@@ -128,14 +123,16 @@ const focusRules = CHANGELOG_LANES.map(
                 <p class="min-w-0 py-2 text-pretty">
                   {change.scope && (
                     <span
-                      class="me-1.5 font-mono text-sm font-semibold"
+                      class="me-1.5 type-mono font-semibold"
                       style={`color: color-mix(in oklab, ${laneColor(change.lane)} 70%, var(--color-ink))`}
                     >
                       {change.scope}
                     </span>
                   )}
                   {change.type !== 'feat' && (
-                    <span class="me-1.5 font-mono text-xs text-muted uppercase">{change.type}</span>
+                    <span class="me-1.5 type-caption font-mono text-muted uppercase">
+                      {change.type}
+                    </span>
                   )}
                   {codeSegments(change.text).map((segment) =>
                     segment.code ? (
@@ -146,7 +143,7 @@ const focusRules = CHANGELOG_LANES.map(
                   )}
                   {change.pr && (
                     <a
-                      class="ms-2 inline-block font-mono text-sm text-muted hover:text-accent"
+                      class="ms-2 inline-block type-mono text-muted hover:text-accent"
                       href={change.pr.url}
                     >
                       {change.pr.label}
@@ -154,7 +151,7 @@ const focusRules = CHANGELOG_LANES.map(
                   )}
                   {change.commit && (
                     <a
-                      class="ms-2 inline-block font-mono text-sm text-muted hover:text-accent"
+                      class="ms-2 inline-block type-mono text-muted hover:text-accent"
                       href={change.commit.url}
                     >
                       {change.commit.label}

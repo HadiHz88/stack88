@@ -20,7 +20,7 @@ export function DataTableBody<TData extends RowData>({ table, empty }: Props<TDa
       <tbody>
         <tr>
           <td
-            className="text-muted px-6 py-12 text-center text-sm"
+            className="type-small text-muted px-6 py-12 text-center"
             colSpan={table.getVisibleLeafColumns().length}
           >
             {empty}

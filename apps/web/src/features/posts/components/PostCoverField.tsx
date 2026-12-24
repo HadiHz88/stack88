@@ -19,7 +19,7 @@ export function PostCoverField({ form }: Props) {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className="mb-1.5 text-sm font-medium text-ink">{t('form.cover.label')}</legend>
+      <legend className="mb-1.5 type-label text-ink">{t('form.cover.label')}</legend>
       {vm.cover === null && !vm.isUploading ? null : (
         <div className="max-w-md">
           <PostCoverImage alt={t('form.cover.label')} url={vm.cover?.url}>

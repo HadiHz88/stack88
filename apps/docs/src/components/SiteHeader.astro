@@ -28,7 +28,7 @@ const areas = [
 const onChangelog = decodeURI(Astro.url.pathname) === changelogHref;
 
 const navLink = [
-  'relative inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted max-sm:px-1.5',
+  'relative inline-flex h-9 items-center gap-2 rounded-md px-3 type-label text-muted max-sm:px-1.5',
   'transition-colors duration-150 ease-press hover:bg-surface-subtle hover:text-ink',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
   'aria-[current]:text-ink',
@@ -49,9 +49,7 @@ const navMarker = [
       href={getLocalizedPath('/', locale)}
     >
       <BrandMark />
-      <span class="font-display text-lg font-bold tracking-tight max-sm:sr-only">
-        {t['common:brand']()}
-      </span>
+      <span class="type-brand max-sm:sr-only">{t['common:brand']()}</span>
     </a>
     <nav aria-label={t['common:nav.label']()} class="ms-auto">
       <ul class="flex items-center sm:gap-1">

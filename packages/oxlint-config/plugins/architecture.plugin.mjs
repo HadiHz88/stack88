@@ -15,6 +15,11 @@ const TYPES_FILE_PATTERN = /[.]types[.]tsx?$/;
 const SPEC_FILE_PATTERN = /[.](?:spec|test)[.]tsx?$/;
 const ENV_ALLOWED_PATTERN = /(?:^|[/\\])(?:env[.]ts|vite[.]config[.]ts)$/;
 
+// Any variants (`sm:`, `[&>p]:`) in front of a size, line height, tracking, face or weight utility.
+// `font-mono` stays allowed: it marks a machine string inside text whose size is already set.
+const RAW_TYPOGRAPHY_PATTERN =
+  /^(?:\S+:)?!?(?:text-(?:(?:xs|sm|base|lg|[2-9]?xl)(?:\/\S+)?|\[[\d.]\S*\]\S*|\[(?:clamp|calc|min|max)\(\S*)|leading-\S+|tracking-\S+|font-(?:display|sans|thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\d+|\[\S+\]))!?$/;
+
 const ENDPOINT_DECORATOR = 'Endpoint';
 const ROUTE_DECORATORS = new Set(['Get', 'Post', 'Put', 'Patch', 'Delete', 'HttpCode', 'Version']);
 
@@ -381,6 +386,44 @@ const endpointOwnsRoute = {
   },
 };
 
+const noRawTypography = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: 'Keep text styles in the `type-<role>` utilities of `@stack88/tailwind-config`.',
+    },
+    messages: {
+      forbidden:
+        'Replace `{{name}}` with a text role: `<Text variant="…">`, or a `type-<role>` class where `Text` does not fit.',
+    },
+    schema: [],
+  },
+  create(context) {
+    if (isSpecFile(context.filename ?? '')) {
+      return {};
+    }
+
+    function check(node, value) {
+      const name = value.split(/\s+/).find((token) => RAW_TYPOGRAPHY_PATTERN.test(token));
+
+      if (name) {
+        context.report({ node, messageId: 'forbidden', data: { name } });
+      }
+    }
+
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') {
+          check(node, node.value);
+        }
+      },
+      TemplateElement(node) {
+        check(node, node.value.raw);
+      },
+    };
+  },
+};
+
 export default {
   meta: {
     name: 'arch',
@@ -391,5 +434,6 @@ export default {
     'role-file-purity': roleFilePurity,
     'no-inline-defs-in-role-files': noInlineDefsInRoleFiles,
     'endpoint-owns-route': endpointOwnsRoute,
+    'no-raw-typography': noRawTypography,
   },
 };

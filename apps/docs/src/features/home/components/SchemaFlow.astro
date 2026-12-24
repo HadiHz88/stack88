@@ -56,10 +56,10 @@ const arrow =
       {SCHEMA_FLOW_SOURCES.map((source, index) => (
         <>
           <div class={node}>
-            <code class="block font-mono text-sm font-semibold" dir="ltr">
+            <code class="block type-mono font-semibold" dir="ltr">
               {source.path}
             </code>
-            <p class="mt-1 text-sm text-pretty text-muted">{t[source.note]()}</p>
+            <p class="mt-1 type-small text-muted">{t[source.note]()}</p>
           </div>
           <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
         </>
@@ -68,7 +68,7 @@ const arrow =
         {SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
           <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
             <div class="flex items-center justify-between gap-3">
-              <code class="font-mono text-sm font-semibold" dir="ltr">
+              <code class="type-mono font-semibold" dir="ltr">
                 {consumer.path}
               </code>
               <span class="status grid size-5 place-items-center rounded-full">
@@ -76,9 +76,9 @@ const arrow =
                 <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
               </span>
             </div>
-            <div class="swap mt-1 text-sm">
+            <div class="swap mt-1 type-small">
               <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
-              <p class="when-renamed font-mono text-xs leading-5 text-danger" dir="ltr">
+              <p class="when-renamed type-caption font-mono leading-5 text-danger" dir="ltr">
                 <span class="text-muted">{consumer.file}</span> TS2339: 'title' does not exist
               </p>
             </div>

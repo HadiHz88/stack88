@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, SelectField } from '@stack88/ui';
+import { Button, SelectField, Text } from '@stack88/ui';
 
 const COUNTRIES = [
   { value: 'fr', label: 'France' },
@@ -38,9 +38,9 @@ export function SelectFieldFormExample() {
       <Button className="self-start" type="submit">
         Save
       </Button>
-      <p aria-live="polite" className="text-sm text-muted">
+      <Text aria-live="polite" tone="muted" variant="small">
         {sent !== undefined && `Submitted: ${sent}`}
-      </p>
+      </Text>
     </form>
   );
 }

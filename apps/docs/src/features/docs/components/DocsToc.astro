@@ -16,7 +16,7 @@ const entries = headings.filter((heading) => TOC_DEPTHS.some((depth) => depth ==
 
 {entries.length > 0 && (
   <nav aria-labelledby="docs-toc" class="docs-toc sticky top-16 py-12">
-    <p class="text-sm font-semibold text-ink" id="docs-toc">
+    <p class="type-eyebrow text-ink" id="docs-toc">
       {t['docs:toc.label']()}
     </p>
     <div class="relative mt-3">
@@ -26,7 +26,7 @@ const entries = headings.filter((heading) => TOC_DEPTHS.some((depth) => depth ==
         aria-hidden="true"
         class="toc-marker absolute start-0 top-0 w-0.5 rounded-full bg-accent"
       />
-      <ul class="space-y-1 text-sm">
+      <ul class="space-y-1 type-small">
         {entries.map((heading) => (
           <li>
             <a

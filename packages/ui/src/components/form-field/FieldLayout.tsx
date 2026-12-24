@@ -15,7 +15,7 @@ export function FieldLayout({
   return (
     <Field.Root className="flex flex-col gap-1.5" invalid={hasError}>
       <Field.Label
-        className="font-medium text-sm text-ink"
+        className="type-label text-ink"
         nativeLabel={!labelsButton}
         render={labelsButton ? <div /> : undefined}
       >
@@ -23,10 +23,10 @@ export function FieldLayout({
       </Field.Label>
       {children}
       {description === undefined ? null : (
-        <Field.Description className="text-xs text-muted">{description}</Field.Description>
+        <Field.Description className="type-caption text-muted">{description}</Field.Description>
       )}
       {hasError ? (
-        <Field.Error className="font-medium flex items-start gap-1.5 text-sm text-danger" match>
+        <Field.Error className="flex items-start gap-1.5 type-label text-danger" match>
           <WarningCircleIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" weight="fill" />
           {error}
         </Field.Error>

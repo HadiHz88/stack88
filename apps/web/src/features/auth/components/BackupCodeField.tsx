@@ -16,6 +16,8 @@ export function BackupCodeField({ field, error }: Props) {
     <FormField
       {...field}
       autoComplete="off"
+      // Spaced out so each character of the code can be checked against the paper copy.
+      // oxlint-disable-next-line arch/no-raw-typography
       className="text-center font-mono text-lg tracking-[0.2em]"
       dir="ltr"
       error={error}

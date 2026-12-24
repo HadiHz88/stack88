@@ -26,7 +26,7 @@ export const menuItemVariants = tv({
 });
 
 export const menuGroupLabelVariants = tv({
-  base: 'px-2.5 pt-2 pb-1 text-xs font-medium text-muted',
+  base: 'px-2.5 pt-2 pb-1 type-caption font-medium text-muted',
 });
 
 export const menuSeparatorVariants = tv({

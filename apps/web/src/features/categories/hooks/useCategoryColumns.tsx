@@ -22,7 +22,7 @@ export function useCategoryColumns({ onRename, onRemove }: Options) {
     column.accessor('name', {
       header: t('categories.columns.name'),
       enableHiding: false,
-      meta: { className: 'w-full max-w-0 truncate font-medium' },
+      meta: { className: 'w-full max-w-0 truncate type-label' },
     }),
     column.accessor('createdAt', {
       header: t('categories.columns.created'),

@@ -49,10 +49,10 @@ const control = [
     document.currentScript.parentElement.toggleAttribute('data-enhanced', true);
   </script>
   <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-    <h2 class="font-display text-xl font-semibold tracking-tight" id="lesson-title">
+    <h2 class="type-heading" id="lesson-title">
       {lesson.title}
     </h2>
-    <p class="text-sm text-muted">{t['docs:lesson.label']()}</p>
+    <p class="type-small text-muted">{t['docs:lesson.label']()}</p>
   </div>
 
   <div class="mt-4 overflow-hidden rounded-lg border border-line bg-surface shadow-ledge-sm">
@@ -140,14 +140,14 @@ const control = [
         const CalloutIcon = step.callout && calloutIcons[step.callout.kind];
         return (
           <li data-current={index === 0 ? '' : undefined} data-lesson-step>
-            <h3 class="font-display text-lg font-semibold tracking-tight text-ink">{step.title}</h3>
+            <h3 class="type-subheading text-ink">{step.title}</h3>
             <Prose class="mt-2.5">
               {step.body.map((paragraph) => (
                 <p set:html={inlineCode(paragraph)} />
               ))}
             </Prose>
             {step.callout && CalloutIcon && (
-              <Prose class="mt-4 flex gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 shadow-ledge-sm">
+              <Prose class="mt-4 flex gap-3 rounded-lg border border-line bg-surface px-4 py-3 type-small leading-6 shadow-ledge-sm">
                 <CalloutIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
                 <p>
                   <span class="sr-only">{t[`docs:lesson.callout.${step.callout.kind}`]()}: </span>
@@ -157,10 +157,10 @@ const control = [
             )}
             {step.changes.length > 0 && (
               <div class="mt-4">
-                <p class="text-xs font-semibold tracking-wide text-muted uppercase">
+                <p class="type-caption font-semibold text-muted uppercase">
                   {t['docs:lesson.changes']()}
                 </p>
-                <ul class="mt-2 space-y-1.5 text-sm">
+                <ul class="mt-2 space-y-1.5 type-small">
                   {step.changes.map(([sign, text]) => (
                     <li class="flex gap-2.5">
                       <span class="lesson-change" data-sign={sign}>

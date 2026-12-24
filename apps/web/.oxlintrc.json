@@ -1,4 +1,18 @@
 {
   "extends": ["../../packages/oxlint-config/web.json"],
-  "ignorePatterns": ["dist", "coverage", "public", ".tanstack", "src/routeTree.gen.ts"]
+  "ignorePatterns": ["dist", "coverage", "public", ".tanstack", "src/routeTree.gen.ts"],
+  "rules": {
+    "arch/no-raw-typography": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/features/ui-catalog/components/TypographySpecimen.tsx",
+        "src/features/ui-catalog/model/ui-catalog-typography.constants.ts"
+      ],
+      "rules": {
+        "arch/no-raw-typography": "off"
+      }
+    }
+  ]
 }
