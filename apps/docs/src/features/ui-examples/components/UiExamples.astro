@@ -1,7 +1,14 @@
 ---
+import { AvatarExample } from '~/features/ui-examples/components/AvatarExample';
+import { BadgeExample } from '~/features/ui-examples/components/BadgeExample';
+import { BreadcrumbsExample } from '~/features/ui-examples/components/BreadcrumbsExample';
 import { ButtonExample } from '~/features/ui-examples/components/ButtonExample';
 import { ButtonLoadingExample } from '~/features/ui-examples/components/ButtonLoadingExample';
 import { ButtonSizesExample } from '~/features/ui-examples/components/ButtonSizesExample';
+import { CalloutAlertExample } from '~/features/ui-examples/components/CalloutAlertExample';
+import { CalloutExample } from '~/features/ui-examples/components/CalloutExample';
+import { CardExample } from '~/features/ui-examples/components/CardExample';
+import { CardPaddingExample } from '~/features/ui-examples/components/CardPaddingExample';
 import { CheckboxExample } from '~/features/ui-examples/components/CheckboxExample';
 import { CheckboxFormExample } from '~/features/ui-examples/components/CheckboxFormExample';
 import { CheckboxGroupExample } from '~/features/ui-examples/components/CheckboxGroupExample';
@@ -14,18 +21,21 @@ import { DialogExample } from '~/features/ui-examples/components/DialogExample';
 import { DialogFormExample } from '~/features/ui-examples/components/DialogFormExample';
 import { FeedbackExample } from '~/features/ui-examples/components/FeedbackExample';
 import { FieldExample } from '~/features/ui-examples/components/FieldExample';
+import { FiltersExample } from '~/features/ui-examples/components/FiltersExample';
 import { FormFieldActionExample } from '~/features/ui-examples/components/FormFieldActionExample';
 import { FormFieldErrorExample } from '~/features/ui-examples/components/FormFieldErrorExample';
 import { FormFieldExample } from '~/features/ui-examples/components/FormFieldExample';
 import { IconsExample } from '~/features/ui-examples/components/IconsExample';
 import { MenuCheckboxExample } from '~/features/ui-examples/components/MenuCheckboxExample';
 import { MenuExample } from '~/features/ui-examples/components/MenuExample';
+import { NavBarExample } from '~/features/ui-examples/components/NavBarExample';
 import { NavigationExample } from '~/features/ui-examples/components/NavigationExample';
 import { NumberExample } from '~/features/ui-examples/components/NumberExample';
 import { NumberFieldExample } from '~/features/ui-examples/components/NumberFieldExample';
 import { NumberFieldFormatExample } from '~/features/ui-examples/components/NumberFieldFormatExample';
 import { OtpFieldExample } from '~/features/ui-examples/components/OtpFieldExample';
 import { OtpFieldSubmitExample } from '~/features/ui-examples/components/OtpFieldSubmitExample';
+import { PaginationExample } from '~/features/ui-examples/components/PaginationExample';
 import { PasswordFieldExample } from '~/features/ui-examples/components/PasswordFieldExample';
 import { PasswordFieldFormExample } from '~/features/ui-examples/components/PasswordFieldFormExample';
 import { RadioGroupExample } from '~/features/ui-examples/components/RadioGroupExample';
@@ -35,8 +45,12 @@ import { SegmentedControlIconsExample } from '~/features/ui-examples/components/
 import { SelectFieldExample } from '~/features/ui-examples/components/SelectFieldExample';
 import { SelectFieldFormExample } from '~/features/ui-examples/components/SelectFieldFormExample';
 import { SelectFieldStatesExample } from '~/features/ui-examples/components/SelectFieldStatesExample';
+import { SeparatorExample } from '~/features/ui-examples/components/SeparatorExample';
+import { SpinnerExample } from '~/features/ui-examples/components/SpinnerExample';
 import { SwitchExample } from '~/features/ui-examples/components/SwitchExample';
 import { SwitchSaveExample } from '~/features/ui-examples/components/SwitchSaveExample';
+import { TableExample } from '~/features/ui-examples/components/TableExample';
+import { TabsExample } from '~/features/ui-examples/components/TabsExample';
 import { TextareaFieldExample } from '~/features/ui-examples/components/TextareaFieldExample';
 import { TextareaFieldLimitExample } from '~/features/ui-examples/components/TextareaFieldLimitExample';
 import { ToasterExample } from '~/features/ui-examples/components/ToasterExample';
@@ -229,6 +243,81 @@ const t = getMessages('en');
 {ids.includes('toaster') && (
   <UiExample id="toaster">
     <ToasterExample client:visible />
+  </UiExample>
+)}
+{ids.includes('avatar') && (
+  <UiExample id="avatar">
+    <AvatarExample client:visible />
+  </UiExample>
+)}
+{ids.includes('badge') && (
+  <UiExample id="badge">
+    <BadgeExample client:visible />
+  </UiExample>
+)}
+{ids.includes('callout') && (
+  <UiExample id="callout">
+    <CalloutExample client:visible />
+  </UiExample>
+)}
+{ids.includes('calloutAlert') && (
+  <UiExample id="calloutAlert">
+    <CalloutAlertExample client:visible />
+  </UiExample>
+)}
+{ids.includes('card') && (
+  <UiExample id="card">
+    <CardExample client:visible />
+  </UiExample>
+)}
+{ids.includes('cardPadding') && (
+  <UiExample id="cardPadding">
+    <CardPaddingExample client:visible />
+  </UiExample>
+)}
+{ids.includes('separator') && (
+  <UiExample id="separator">
+    <SeparatorExample client:visible />
+  </UiExample>
+)}
+{ids.includes('spinner') && (
+  <UiExample id="spinner">
+    <SpinnerExample client:visible />
+  </UiExample>
+)}
+{ids.includes('navBar') && (
+  <UiExample id="navBar">
+    <NavBarExample client:visible />
+  </UiExample>
+)}
+{ids.includes('tabs') && (
+  <UiExample id="tabs">
+    <TabsExample client:visible />
+  </UiExample>
+)}
+{ids.includes('breadcrumbs') && (
+  <UiExample id="breadcrumbs">
+    <BreadcrumbsExample client:visible />
+  </UiExample>
+)}
+{ids.includes('pagination') && (
+  <UiExample id="pagination">
+    <PaginationExample client:visible />
+  </UiExample>
+)}
+{ids.includes('tableStyles') && (
+  <UiExample flush id="tableStyles">
+    <TableExample client:visible />
+  </UiExample>
+)}
+{ids.includes('filters') && (
+  <UiExample id="filters">
+    <FiltersExample client:visible />
+  </UiExample>
+)}
+{ids.includes('dataTable') && (
+  <UiExample flush id="dataTable">
+    <DataTableExample client:visible />
   </UiExample>
 )}
 {ids.includes('buttons') && (

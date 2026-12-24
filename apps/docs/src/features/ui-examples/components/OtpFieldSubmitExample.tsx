@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { OtpField } from '@stack88/ui';
+import { OtpField, Text } from '@stack88/ui';
 
 import { CODE_LENGTH } from '~/features/ui-examples/ui-examples.constants';
 
@@ -30,9 +30,9 @@ export function OtpFieldSubmitExample() {
         slotLabel={(position, length) => `Digit ${position} of ${length}`}
         value={code}
       />
-      <p aria-live="polite" className="text-sm text-muted">
+      <Text aria-live="polite" variant="caption">
         {result === 'right' && 'Code accepted.'}
-      </p>
+      </Text>
     </form>
   );
 }

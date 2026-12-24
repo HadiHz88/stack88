@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, Dialog, DialogActions, DialogClose, FormField } from '@stack88/ui';
+import { Button, Dialog, DialogActions, DialogClose, FormField, Text } from '@stack88/ui';
 
 export function DialogFormExample() {
   const [isOpen, setOpen] = useState(false);
@@ -11,7 +11,7 @@ export function DialogFormExample() {
       <Button onClick={() => setOpen(true)} variant="outline">
         Rename project
       </Button>
-      <p className="text-sm text-muted">{name}</p>
+      <Text variant="caption">{name}</Text>
       <Dialog
         description="Everyone on the project sees the new name."
         onOpenChange={setOpen}

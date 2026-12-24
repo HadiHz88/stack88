@@ -8,6 +8,7 @@ import {
   MenuGroup,
   MenuGroupLabel,
   MenuTrigger,
+  Text,
 } from '@stack88/ui';
 import { ColumnsIcon } from '@stack88/ui/icons';
 
@@ -42,9 +43,9 @@ export function MenuCheckboxExample() {
           </MenuGroup>
         </MenuContent>
       </Menu>
-      <p className="text-sm text-muted">
+      <Text variant="caption">
         {COLUMNS.filter((column) => visible.includes(column)).join(', ') || 'No columns'}
-      </p>
+      </Text>
     </div>
   );
 }
