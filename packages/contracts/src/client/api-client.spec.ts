@@ -113,6 +113,27 @@ describe('createApiClient', () => {
     await expect(call()).rejects.toMatchObject({ error: 'InvalidResponse', sentByApi: false });
   });
 
+  it('carries the request id of the answer that failed', async () => {
+    const headers = { 'x-request-id': 'request-1' };
+    const client = createApiClient({ baseUrl: 'https://api.example.com' });
+    const call = () => client.apiFetch('/v1/me', { schema: z.string() });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 500, headers })),
+    );
+    await expect(call()).rejects.toMatchObject({ status: 500, requestId: 'request-1' });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockResolvedValue(Response.json({ wrong: true }, { headers })),
+    );
+    await expect(call()).rejects.toMatchObject({
+      error: 'InvalidResponse',
+      requestId: 'request-1',
+    });
+  });
+
   it('wraps network failures and schema mismatches as ApiError', async () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('offline')));
     const client = createApiClient({ baseUrl: 'https://api.example.com' });

@@ -1,6 +1,7 @@
 import { APP_DIRECTORIES } from '../project/project.constants.js';
 import type { AppName } from '../project/project.types.js';
 import { API_ONLY_PATHS, LAUNCH_FILE } from './apps.constants.js';
+import { dropBrowserTests } from './browser-tests.transform.js';
 import {
   editDepcruiseTsconfig,
   editKnip,
@@ -31,6 +32,9 @@ export async function dropApps(
   }
 
   const removed = await removeApps(root, dropped);
+  if (dropped.includes('api') || dropped.includes('web')) {
+    removed.push(...(await dropBrowserTests(root, dropped)));
+  }
   await editKnip(root, dropped);
   await editDepcruiseTsconfig(root, dropped);
   await editPrettierrc(root, dropped);

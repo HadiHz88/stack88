@@ -42,6 +42,9 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "test:browser": {
+      "cache": false
+    },
     "test:gate": {
       "dependsOn": ["^build"],
       "cache": false

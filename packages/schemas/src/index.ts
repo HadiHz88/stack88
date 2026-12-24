@@ -141,6 +141,7 @@ export type {
   PostSummary,
   UpdatePostInput,
 } from './post.types.js';
+export { REQUEST_ID_HEADER } from './request-id.constants.js';
 export { SLUGGABLE_PATTERN } from './slug.constants.js';
 export { USER_IMAGE_MAX_BYTES } from './user-image.constants.js';
 export { userImageUpdateSchema, userImageUploadRequestSchema } from './user-image.schema.js';

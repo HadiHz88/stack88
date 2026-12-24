@@ -1,7 +1,8 @@
 import { Logger } from '@nestjs/common';
 import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 
-import { REQUEST_ID_HEADER } from './request-id.constants.js';
+import { REQUEST_ID_HEADER } from '@stack88/schemas';
+
 import { getRequestPath } from './request.utils.js';
 
 const logger = new Logger('Http');

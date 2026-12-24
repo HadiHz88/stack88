@@ -1,6 +1,8 @@
 import type { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface.js';
 import type { NestNodeApplication, NodeRequest } from '@nestjs/platform-node';
 
+import { REQUEST_ID_HEADER } from '@stack88/schemas';
+
 import { CORS_ALLOWED_METHODS } from './app.constants.js';
 import { getRequestPath } from './core/http/request.utils.js';
 import { AUTH_BASE_PATH } from './lib/better-auth/better-auth.constants.js';
@@ -24,6 +26,8 @@ export function createCorsOptions(originsWithHost: readonly string[]): CorsOptio
       callback(null, origin !== undefined && originsWithHost.includes(origin));
     },
     methods: CORS_ALLOWED_METHODS,
+    // Lets the web app show the id of a failed request.
+    exposedHeaders: [REQUEST_ID_HEADER],
     credentials: true,
   };
 }

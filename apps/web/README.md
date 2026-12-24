@@ -16,16 +16,17 @@ Signing in needs the API on `http://localhost:3000`; run both with
 `pnpm exec turbo run dev --filter='@stack88/web...' --filter=@stack88/api`, or `pnpm dev`
 at the root.
 
-| Script          | What it does                                              |
-| --------------- | --------------------------------------------------------- |
-| `dev`           | Vite dev server on port 5174; exits if the port is taken  |
-| `build`         | Production bundle into `dist/` (with CSP `<meta>` header) |
-| `preview`       | Serves the built bundle                                   |
-| `desktop:dev`   | Tauri window around the Vite dev server (needs Rust)      |
-| `desktop:build` | Native installers into `src-tauri/target/release/bundle/` |
-| `lint`          | oxlint with the shared web + React Compiler rules         |
-| `typecheck`     | `tsc --noEmit`                                            |
-| `test`          | Vitest (`happy-dom` + Testing Library, `src/**/*.spec.*`) |
+| Script          | What it does                                                 |
+| --------------- | ------------------------------------------------------------ |
+| `dev`           | Vite dev server on port 5174; exits if the port is taken     |
+| `build`         | Production bundle into `dist/` (with CSP `<meta>` header)    |
+| `preview`       | Serves the built bundle                                      |
+| `desktop:dev`   | Tauri window around the Vite dev server (needs Rust)         |
+| `desktop:build` | Native installers into `src-tauri/target/release/bundle/`    |
+| `lint`          | oxlint with the shared web + React Compiler rules            |
+| `typecheck`     | `tsc --noEmit`                                               |
+| `test`          | Vitest (`happy-dom` + Testing Library, `src/**/*.spec.*`)    |
+| `test:browser`  | Playwright against the production images (see Browser tests) |
 
 ## Environment
 
@@ -145,6 +146,12 @@ every dev and build run — commit it, never edit it.
 8. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
    rendered by `<HeadContent />` in `__root.tsx`. `router.factory.ts` invalidates the router on a
    locale change, so titles switch language with the page.
+9. Errors all reach `window`, as `error` and `unhandledrejection` events, where an error tracker
+   listens. Those caught by an error page would not, so `defaultOnCatch` in `router.factory.ts`
+   raises them with `window.reportError`; a route that sets its own `onCatch` must do the same. No
+   tracker ships with the app: start one from a `lib/*.setup.ts` imported first in `main.tsx`, and
+   add its origin to `connect-src` in `vite.config.ts`. `ErrorRequestId` shows the failed request's
+   id on both error pages.
 
 ## Tables
 
@@ -359,6 +366,33 @@ when a feature needs one.
 the rest is room for the shadow, so the Dock shows it at the same size as other apps. Regenerate
 with `pnpm --filter @stack88/web exec tauri icon src-tauri/app-icon.svg`, then delete the
 `android/`, `ios/`, `64x64.png` and Windows Store variants it also writes.
+
+## Browser tests
+
+`src/app.browser.spec.ts` opens the app in Chromium and follows one new user: sign up, refresh the
+page, upload a photo. It runs against the production images of this app and the API, because that is
+the only place their settings meet: the session cookie crossing from one origin to the other, the
+API's CORS headers, the Content-Security-Policy written at build time, and the bucket's CORS rules.
+A Vitest spec replaces all of these.
+
+```sh
+pnpm --filter @stack88/web exec playwright install --only-shell chromium   # once
+pnpm browser:up        # builds both images, starts them, and returns when they answer
+pnpm test:browser
+pnpm browser:down
+```
+
+`compose.browser.yaml` gives them a Postgres, Redis and RustFS of their own that keep nothing, on ports
+`15174`, `13000` and `19000`, so `pnpm services:up` and `pnpm dev` can keep running.
+`playwright.config.ts` maps the usual addresses to those ports inside the browser only, which is why the
+test sees `http://localhost:5174`, the origin `docker/storage-cors.json` allows. Run `pnpm browser:up`
+again after a change: it rebuilds what changed.
+
+A failed run leaves a trace in `test-results/`; open it with
+`pnpm --filter @stack88/web exec playwright show-trace <trace.zip>`. There are no retries, so a test
+that passes only sometimes is a bug to fix. The exception is a fourth run within ten seconds: the API
+allows three sign-ups in that time. Keep to the one journey, and add a step only for what
+needs a real browser and the real API together.
 
 ## Docker
 
