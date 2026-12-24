@@ -6,6 +6,7 @@ export const DOCS_SECTIONS = [
   'Tutorial',
   'Fundamentals',
   'Conventions',
+  'Database',
   'Authentication',
   'Security',
   'Features',
