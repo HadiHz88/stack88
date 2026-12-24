@@ -33,16 +33,9 @@ configuration that mentions them.
 
 ## What holds it together
 
-Three things keep the apps consistent as the code grows, whoever writes it:
-
-- **Shared contracts.** A Zod schema validates the API's input, documents it in OpenAPI and types the
-  client the web and mobile apps call. See [Shared contracts](/docs/contracts/).
-- **One quality gate.** `pnpm check` runs formatting, lint, build, typecheck, tests, unused-code
-  detection and import boundaries. CI runs the same steps. See
-  [The quality gate](/docs/quality-gate/).
-- **Generators that pass the gate.** `pnpm kit generate api-domain` writes a schema, a contract, a
-  Nest module and their tests that pass every check as written. See
-  [Code generators](/docs/generators/).
+The apps share one set of schemas and endpoints, one command checks every change, and generators
+write new code that passes it. [Philosophy](/docs/philosophy/) explains these ideas and how the parts
+connect.
 
 ## Problems it already solves
 
