@@ -55,7 +55,7 @@ export function PostArticle({ slug, viewer }: Props) {
       {post.body === '' ? (
         <Text tone="muted">{t('view.noBody')}</Text>
       ) : (
-        <Text className="leading-relaxed wrap-anywhere whitespace-pre-line" dir="auto">
+        <Text className="wrap-anywhere whitespace-pre-line" dir="auto">
           {post.body}
         </Text>
       )}

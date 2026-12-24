@@ -14,11 +14,9 @@ const t = getMessages(locale);
 <RootLayout description={t['errors:notFound.body']()} noindex title={t['errors:notFound.title']()}>
   <section class="mx-auto max-w-page px-gutter py-section">
     <div class="max-w-2xl">
-      <p class="font-mono text-sm font-semibold text-accent">{t['errors:notFound.code']()}</p>
-      <h1 class="mt-4 font-display text-5xl font-bold tracking-tighter text-balance sm:text-6xl">
-        {t['errors:notFound.title']()}
-      </h1>
-      <p class="mt-5 max-w-xl text-lg text-pretty text-muted">{t['errors:notFound.body']()}</p>
+      <p class="type-mono font-semibold text-accent">{t['errors:notFound.code']()}</p>
+      <h1 class="mt-4 type-display">{t['errors:notFound.title']()}</h1>
+      <p class="mt-5 max-w-xl type-lede text-muted">{t['errors:notFound.body']()}</p>
       <a
         class:list={[buttonVariants({ variant: 'outline', size: 'md' }), 'mt-9']}
         href={getLocalizedPath('/', locale)}

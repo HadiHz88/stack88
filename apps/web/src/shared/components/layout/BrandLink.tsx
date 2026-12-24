@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { Text } from '@stack88/ui';
 import { StackIcon } from '@stack88/ui/icons';
 
 export function BrandLink() {
@@ -14,9 +15,9 @@ export function BrandLink() {
       <span className="grid size-8 place-items-center rounded-md bg-accent text-accent-ink shadow-ledge shadow-accent-strong">
         <StackIcon aria-hidden="true" className="size-4.5" weight="fill" />
       </span>
-      <span className="font-display text-lg font-bold tracking-tight max-sm:sr-only">
+      <Text className="max-sm:sr-only" variant="brand">
         {t('appName')}
-      </span>
+      </Text>
     </Link>
   );
 }

@@ -1,0 +1,138 @@
+/*
+ * Every text style, one utility per role. Plain declarations rather than `@apply`, which would need
+ * Tailwind's own theme wherever this file is read alone. `text-wrap-style` rather than the
+ * `text-wrap` shorthand, which would undo a `truncate` on the same element. Arabic marks sit above
+ * and below the letters, so the two largest roles get looser lines there.
+ */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  line-height: var(--text-4xl--line-height);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tighter);
+  text-wrap-style: balance;
+
+  @media (width >= 40rem) {
+    font-size: var(--text-5xl);
+    line-height: var(--text-5xl--line-height);
+  }
+
+  @media (width >= 64rem) {
+    font-size: var(--text-6xl);
+    line-height: var(--text-6xl--line-height);
+  }
+
+  &:lang(ar) {
+    line-height: 1.2;
+  }
+}
+
+@utility type-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 10vw, 3rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tighter);
+  text-wrap-style: balance;
+
+  @media (width >= 40rem) {
+    font-size: var(--text-5xl);
+    line-height: var(--text-5xl--line-height);
+  }
+
+  &:lang(ar) {
+    line-height: 1.2;
+  }
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  text-wrap-style: balance;
+}
+
+@utility type-section {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+  text-wrap-style: balance;
+}
+
+@utility type-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  text-wrap-style: balance;
+}
+
+@utility type-subheading {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+}
+
+@utility type-brand {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+
+@utility type-lede {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  text-wrap-style: pretty;
+}
+
+@utility type-body {
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  text-wrap-style: pretty;
+}
+
+@utility type-small {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  text-wrap-style: pretty;
+}
+
+@utility type-label {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+}
+
+@utility type-eyebrow {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 600;
+}
+
+@utility type-caption {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+
+@utility type-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+@utility type-code {
+  font-family: var(--font-mono);
+  font-size: 0.8125em;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-subtle);
+  padding: 0.125rem 0.25rem;
+}

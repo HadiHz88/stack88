@@ -42,7 +42,7 @@ export function DataTableToolbar<TData extends RowData>({
       <div className="ms-auto flex flex-wrap items-center gap-3">
         {selected.length > 0 ? (
           <>
-            <span aria-live="polite" className="text-ink text-sm font-medium">
+            <span aria-live="polite" className="type-label text-ink">
               {labels.selected(selected.length)}
             </span>
             {selectionActions?.(selected)}

@@ -15,7 +15,7 @@ const { pages, currentId } = Astro.props;
 <div class="space-y-1">
   {groupDocs(pages).map((group) => (
     <details class="group/section" open={group.pages.some((page) => page.id === currentId)}>
-      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md py-2 text-sm font-semibold text-ink outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md py-2 type-eyebrow text-ink outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         {group.section}
         <CaretDownIcon
           aria-hidden="true"
@@ -28,7 +28,7 @@ const { pages, currentId } = Astro.props;
             <a
               aria-current={page.id === currentId ? 'page' : undefined}
               class:list={[
-                'relative -ms-px block border-s-2 border-transparent py-1.5 ps-4 text-sm text-muted',
+                'relative -ms-px block border-s-2 border-transparent py-1.5 ps-4 type-small text-muted',
                 'transition-colors duration-150 ease-press hover:border-line-strong hover:text-ink',
                 'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring',
                 'aria-[current]:font-semibold aria-[current]:text-ink',

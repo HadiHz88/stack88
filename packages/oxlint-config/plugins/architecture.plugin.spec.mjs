@@ -212,3 +212,36 @@ tester.run('endpoint-owns-route', plugin.rules['endpoint-owns-route'], {
     })),
   ],
 });
+
+const COMPONENT_FILE = 'apps/web/src/features/posts/components/PostCard.tsx';
+
+tester.run('no-raw-typography', plugin.rules['no-raw-typography'], {
+  valid: [
+    { code: "const a = 'type-small text-muted text-center font-mono';", filename: COMPONENT_FILE },
+    { code: "const a = 'text-[var(--tint)] text-ink/80 text-balance';", filename: COMPONENT_FILE },
+    { code: "const a = 'text-sm';", filename: 'packages/ui/src/components/x/X.spec.tsx' },
+  ],
+  invalid: [
+    'text-sm',
+    'text-sm/6',
+    'text-[13px]',
+    'text-[clamp(1rem,2vw,2rem)]',
+    'sm:text-2xl',
+    '[&>p]:text-xs',
+    'leading-relaxed',
+    'tracking-[0.2em]',
+    'font-display',
+    'font-semibold',
+  ].flatMap((name) => [
+    {
+      code: `const a = 'mt-2 ${name} text-muted';`,
+      filename: COMPONENT_FILE,
+      errors: [{ messageId: 'forbidden', data: { name } }],
+    },
+    {
+      code: `const a = \`mt-2 ${name} \${b}\`;`,
+      filename: COMPONENT_FILE,
+      errors: [{ messageId: 'forbidden', data: { name } }],
+    },
+  ]),
+});

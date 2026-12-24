@@ -16,7 +16,7 @@ export function BackupCodesList({ codes }: Props) {
   return (
     <div className="space-y-3">
       <ul
-        className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-md border border-line bg-surface-subtle p-4 font-mono text-sm"
+        className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-md border border-line bg-surface-subtle p-4 type-mono"
         dir="ltr"
       >
         {codes.map((code) => (

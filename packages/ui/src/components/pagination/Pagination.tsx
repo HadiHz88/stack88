@@ -19,7 +19,7 @@ export function Pagination({
   return (
     <nav
       aria-label={label}
-      className={cn('flex flex-wrap items-center justify-between gap-3 text-sm', className)}
+      className={cn('flex flex-wrap items-center justify-between gap-3 type-small', className)}
     >
       <div className="flex items-center gap-2">{children}</div>
       <div className="flex items-center gap-3">

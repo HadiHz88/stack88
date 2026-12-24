@@ -7,7 +7,7 @@ export function CatalogNav() {
         {CATALOG_SECTIONS.map((section) => (
           <li key={section.id}>
             <a
-              className="block rounded-sm px-2 py-1 text-sm text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+              className="block rounded-sm px-2 py-1 type-small text-muted transition-colors hover:bg-surface-subtle hover:text-ink"
               href={`#${section.id}`}
             >
               {section.title}

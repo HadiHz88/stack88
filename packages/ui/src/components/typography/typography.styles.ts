@@ -5,16 +5,21 @@ import type { TypographyOptions } from './typography.types.js';
 const typographyRecipe = tv({
   variants: {
     variant: {
-      display:
-        'font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl lg:text-6xl',
-      title: 'font-display text-3xl font-bold tracking-tight text-balance',
-      heading: 'font-display text-xl font-semibold tracking-tight text-balance',
-      subheading: 'font-display text-lg font-semibold tracking-tight',
-      body: 'text-base text-pretty',
-      label: 'text-sm font-medium',
-      caption: 'text-xs',
-      eyebrow: 'text-sm font-semibold',
-      code: 'rounded-xs bg-surface-subtle px-1 py-0.5 font-mono text-[0.8125em]',
+      display: 'type-display',
+      headline: 'type-headline',
+      title: 'type-title',
+      section: 'type-section',
+      heading: 'type-heading',
+      subheading: 'type-subheading',
+      brand: 'type-brand',
+      lede: 'type-lede',
+      body: 'type-body',
+      small: 'type-small',
+      label: 'type-label',
+      eyebrow: 'type-eyebrow',
+      caption: 'type-caption',
+      mono: 'type-mono',
+      code: 'type-code',
     },
     tone: {
       default: 'text-ink',

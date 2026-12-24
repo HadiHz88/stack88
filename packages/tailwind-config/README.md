@@ -11,15 +11,16 @@ An app imports the single entry, `theme.css`, from its own CSS entry after Tailw
 ```
 
 `theme.css` only imports the other files, in this order: `fonts.css`, then `core.css`, which imports
-the remaining four. Each one changes for a different reason:
+the remaining five. Each one changes for a different reason:
 
-| File          | Holds                                                                                                                 | Edit it to…                    |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `fonts.css`   | The `@fontsource-variable/*` imports                                                                                  | change a typeface              |
-| `palette.css` | The `primary-50…950` ramp                                                                                             | rebrand                        |
-| `colors.css`  | The `dark` variant, light and dark role mappings, and their Tailwind colour names                                     | change which step a role uses  |
-| `tokens.css`  | Font stacks, type scale, tracking, spacing, containers, radii, shadows, insets, easing                                | adjust the design scale        |
-| `base.css`    | Page defaults (`scrollbar-gutter`, body font and colours, `::selection`, `touch-action`) and `prefers-reduced-motion` | change global element defaults |
+| File             | Holds                                                                                                                 | Edit it to…                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `fonts.css`      | The `@fontsource-variable/*` imports                                                                                  | change a typeface               |
+| `palette.css`    | The `primary-50…950` ramp                                                                                             | rebrand                         |
+| `colors.css`     | The `dark` variant, light and dark role mappings, and their Tailwind colour names                                     | change which step a role uses   |
+| `tokens.css`     | Font stacks, type scale, tracking, spacing, containers, radii, shadows, insets, easing                                | adjust the design scale         |
+| `typography.css` | The text styles, one `type-<role>` utility per role                                                                   | change how a kind of text looks |
+| `base.css`       | Page defaults (`scrollbar-gutter`, body font and colours, `::selection`, `touch-action`) and `prefers-reduced-motion` | change global element defaults  |
 
 `theme.css` is the entry. `core.css` is exported too, for an app that serves the fonts another way
 and names them in its own `--font-sans` and `--font-display` (`apps/docs` does, through Astro's
@@ -63,6 +64,39 @@ a ramp step written into a component does not switch with the theme.
 
 Tailwind's default type scale is replaced by the classic 12–72 scale; its default colours,
 breakpoints, and the rest of its theme are untouched.
+
+## Text styles
+
+`typography.css` is the one place a text style is written: face, size, line height, weight, tracking
+and wrapping, by role. React code uses `<Text variant="small">` from `@stack88/ui`, which picks the
+element too; Astro markup and class strings use the utility itself, `class="type-small text-muted"`.
+A role carries no colour, except the tint behind `code`.
+
+| Role         | For                                               | Size (px), weight                            |
+| ------------ | ------------------------------------------------- | -------------------------------------------- |
+| `display`    | a hero or a page that is one message, such as 404 | 48, 60 from `sm`, 72 from `lg`, bold         |
+| `headline`   | the title of an article or a documentation page   | 32 to 48 with the screen, 60 from `sm`, bold |
+| `title`      | the title of an app page, a landing page section  | 36, bold                                     |
+| `section`    | a section of an article                           | 28, bold                                     |
+| `heading`    | a card or a group                                 | 21, semibold                                 |
+| `subheading` | a dialog title, a settings section                | 18, semibold                                 |
+| `brand`      | the product name beside its logo                  | 18, bold                                     |
+| `lede`       | the paragraph under a large title                 | 18                                           |
+| `body`       | running text                                      | 16                                           |
+| `small`      | descriptions, metadata, dense lists               | 14                                           |
+| `label`      | field labels, names in a row, navigation          | 14, medium                                   |
+| `eyebrow`    | a short line above a title, a list's own heading  | 14, semibold                                 |
+| `caption`    | hints and the least important text                | 12                                           |
+| `mono`       | a command, a path or a version on its own         | 14, monospace                                |
+| `code`       | code inside a sentence, on a tinted chip          | 0.8125 of the text around it                 |
+
+A weight or a one-off size can still follow a role in Astro markup (`type-caption font-medium`),
+because Tailwind sorts these utilities first. In TypeScript the `arch/no-raw-typography` lint rule
+rejects raw size, weight, line height and tracking classes; oxlint does not read Astro markup, so
+there it is a convention. Controls in `@stack88/ui`, such as buttons and inputs, keep their own
+sizes, which follow their height.
+
+A new role goes in `typography.css` and in the `Text` recipe; a test fails when the two differ.
 
 ## Changing the theme
 

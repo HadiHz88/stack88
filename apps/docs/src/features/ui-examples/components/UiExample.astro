@@ -28,10 +28,7 @@ const isLead = isLeadExample(id);
   class:list={[isLead ? 'mt-8' : 'mt-14 border-t border-line pt-10']}
 >
   <div class="max-w-prose" hidden={isLead}>
-    <h2
-      class="scroll-mt-24 font-display text-[1.75rem] leading-tight font-bold tracking-tight"
-      id={id}
-    >
+    <h2 class="scroll-mt-24 type-section" id={id}>
       {title}
     </h2>
     <p class="mt-4 leading-7 text-pretty text-muted">{description}</p>
@@ -45,7 +42,7 @@ const isLead = isLeadExample(id);
     <slot />
   </div>
   <details class="group mt-3">
-    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 type-label text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
       <CaretRightIcon
         aria-hidden="true"
         className="size-3.5 transition-transform duration-150 ease-press group-open:rotate-90"

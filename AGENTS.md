@@ -128,6 +128,9 @@ ConfigType<typeof fooConfig>`.
   `lucide-react` directly. UI colours come from role tokens (`bg-surface`, `text-accent`); palette
   steps (`bg-primary-600`) are for charts and illustrations only, since they do not switch with
   the theme — see `packages/tailwind-config/README.md`.
+- Text styles are written once, in `packages/tailwind-config/typography.css`. Use `<Text variant>` from
+  `@stack88/ui` in React and the matching `type-<role>` class in Astro, never raw `text-sm`,
+  `font-semibold`, `leading-*` or `tracking-*` (`arch/no-raw-typography`).
 - In `apps/api`:
   - `api/` domains read capabilities from `core/` or official `@nestjs/*` modules, never `lib/` or
     vendor auth SDKs (`@thallesp/nestjs-better-auth`, `better-auth`).

@@ -9,12 +9,9 @@ const { heading, body, id } = Astro.props;
 ---
 
 <div>
-  <h2
-    class="max-w-xl font-display text-3xl font-bold tracking-tight text-balance sm:text-[2.5rem] sm:leading-[1.1]"
-    id={id}
-  >
+  <h2 class="max-w-xl type-title" id={id}>
     {heading}
   </h2>
-  <p class="mt-4 max-w-xl text-lg text-pretty text-muted">{body}</p>
+  <p class="mt-4 max-w-xl type-lede text-muted">{body}</p>
   <slot />
 </div>

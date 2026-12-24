@@ -20,13 +20,10 @@ const t = getMessages(locale);
 <section aria-labelledby="start" class="border-t border-line">
   <div class="mx-auto grid max-w-page gap-10 px-gutter py-section lg:grid-cols-2 lg:items-end">
     <div>
-      <h2
-        class="font-display text-4xl font-bold tracking-tighter text-balance sm:text-5xl"
-        id="start"
-      >
+      <h2 class="type-headline" id="start">
         {t['home:start.heading']()}
       </h2>
-      <p class="mt-4 max-w-md text-lg text-pretty text-muted">{t['home:start.body']()}</p>
+      <p class="mt-4 max-w-md type-lede text-muted">{t['home:start.body']()}</p>
     </div>
     <div>
       <CommandWell locale={locale} />

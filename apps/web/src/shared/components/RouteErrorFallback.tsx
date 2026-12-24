@@ -21,7 +21,7 @@ export function RouteErrorFallback({ error }: ErrorComponentProps) {
       </Text>
       <ErrorRequestId error={error} />
       {env.isDev ? (
-        <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-start text-xs text-muted">
+        <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-start type-caption text-muted">
           {error instanceof Error ? error.message : String(error)}
         </pre>
       ) : null}

@@ -26,7 +26,7 @@ const hrefOf = (alternate: Locale) =>
         <a
           aria-current={alternate === locale ? 'true' : undefined}
           class:list={[
-            'inline-flex h-8 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted sm:px-3',
+            'inline-flex h-8 items-center rounded-md px-2.5 type-label whitespace-nowrap text-muted sm:px-3',
             'transition-[background-color,color,box-shadow] duration-150 ease-press',
             'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
             'hover:text-ink',

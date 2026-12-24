@@ -7,7 +7,7 @@ export const listboxVariants = tv({
       'transition-[opacity,scale] duration-150 ease-enter',
       'data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
     ],
-    empty: 'flex items-center gap-2 px-3.5 py-3 text-sm text-muted',
+    empty: 'flex items-center gap-2 px-3.5 py-3 type-small text-muted',
     list: 'max-h-[min(var(--available-height),18rem)] scroll-py-1 overflow-y-auto overscroll-contain p-1 outline-none data-empty:p-0',
     option: [
       'flex min-h-9 cursor-default items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm outline-none select-none',

@@ -22,6 +22,11 @@ with an `@Endpoint` handler, it rejects a path on `@Controller()`, and it reject
 `@Put`, `@Patch`, `@Delete`, `@HttpCode` and `@Version` on the same handler. A plain Nest route
 beside them is allowed: a file stream has no contract, so it spells out its full path.
 
+A sixth, `arch/no-raw-typography`, is on in the web and Astro apps. It rejects raw
+type classes (`text-sm`, `font-semibold`, `leading-*`, `tracking-*`) in any string, in favour of the
+text roles of `@stack88/tailwind-config`; `font-mono` alone is allowed. Oxlint reads only the
+frontmatter of an `.astro` file, not its markup.
+
 A workspace extends one with a relative path, because oxlint resolves `extends` as a file path, not
 as a package specifier:
 
