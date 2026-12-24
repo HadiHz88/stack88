@@ -13,6 +13,7 @@ export type UiExampleId = keyof typeof UI_EXAMPLES;
 export type UiComponent = {
   folder: string;
   baseUi?: string | undefined;
+  library?: { name: string; url: string } | undefined;
   types: string[];
 };
 
