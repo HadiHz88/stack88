@@ -33,10 +33,14 @@ temporary directory, prints the report and deletes it.
    template" section goes too, and so does every line of the README, `AGENTS.md` and the shipped
    skills about `apps/docs`, `tooling/create` or release-please, each cut by an exact snippet in
    `template-only.constants.ts`. Dependabot and the PR title check stay: they serve any project.
+   `dependabot.yml` loses its `target-branch: dev`, since a new project has no `dev` branch, and its
+   separate security entry folds back into the main one.
 3. **Posts example** — unless `--example` keeps it (see below). It is never offered without the API.
 4. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
+   The browser tests need both `api` and `web`: without either, `browser-tests.transform.ts` removes
+   them, their scripts, `compose.browser.yaml` and their CI job.
    Without `web` and `showcase`, `knip.json` also ignores the theme's fonts, which knip can only
    trace through a Tailwind app.
    Packages always stay. Docs are not edited; the report lists the ones that still mention a dropped
@@ -117,12 +121,14 @@ Squash merges make the pull request title the commit release-please reads, which
 workflows, so CI does not run on the release pull request itself; it holds only the version and
 changelog.
 
-Changes land on `dev`, the default branch, and reach `master` only when promoted, so `master` holds
+Changes land on `dev` and reach `master`, the default branch, only when promoted, so `master` holds
 what is released or about to be. The steps (squash into `dev`, promote and back-merge with a merge
 commit, hotfixes) are in `.agents/skills/git-workflow/SKILL.md`, the one place agents and people
 both read them. The GitHub settings that go with it:
 
-- `dev` is the default branch, so pull requests, Dependabot and its security updates target it.
+- `master` is the default branch, so "Use this template" and a plain `git clone` give released code.
+  Pull requests have to name `dev` as their base, and `dependabot.yml` does so with `target-branch`.
+  Dependabot's security updates ignore that and target `master`, where they are merged by hand.
 - Squash merging and merge commits are allowed, rebase merging is not; squash commits take the pull
   request title.
 - Rulesets on `dev` and `master` require a pull request and block force pushes and deletion, and

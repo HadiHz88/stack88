@@ -17,6 +17,6 @@ jobs:
         run: |
           echo "Title: $TITLE"
           if ! printf '%s' "$TITLE" | grep -Eq '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^()]+\))?!?: [^ ].*'; then
-            echo "::error::A squash merge makes the title the commit on the default branch, so it follows the commit convention: 'type(scope): summary', type one of build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test; the scope is optional and '!' marks a breaking change."
+            echo "::error::A squash merge makes the title the commit on the target branch, so it follows the commit convention: 'type(scope): summary', type one of build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test; the scope is optional and '!' marks a breaking change."
             exit 1
           fi

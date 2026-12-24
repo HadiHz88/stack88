@@ -37,6 +37,13 @@ export const DOCS_CI_SNIPPET = `
           NPM_CREATE_AVAILABLE: 'true'
 `;
 
+export const DEPENDABOT_CONFIG = '.github/dependabot.yml';
+
+export const DEPENDABOT_TARGET_BRANCH = /^ {4}target-branch: dev\n/gm;
+
+export const DEPENDABOT_SECURITY_ENTRY_HEAD =
+  /\n {2}# Security updates always target[\s\S]*?\n {4}groups:\n(?= {6}security:)/;
+
 export const ROOT_README = 'README.md';
 
 export const AGENTS_GUIDE = 'AGENTS.md';

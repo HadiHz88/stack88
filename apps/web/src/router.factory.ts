@@ -18,6 +18,10 @@ export function createAppRouter(queryClient: QueryClient) {
     defaultPendingMs: ROUTER_DEFAULT_PENDING_MS,
     defaultPendingComponent: LoadingScreen,
     defaultErrorComponent: RouteErrorFallback,
+    // An error a boundary caught never reaches `window`, where error trackers listen.
+    defaultOnCatch: (error) => {
+      window.reportError(error);
+    },
     defaultNotFoundComponent: RouteNotFoundFallback,
   });
   // Titles come from each route's head(), which runs only when a route loads.

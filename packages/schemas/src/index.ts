@@ -36,6 +36,22 @@ export type {
 export { ERROR_CODES } from './error.constants.js';
 export { apiErrorSchema } from './error.schema.js';
 export type { ApiErrorBody, ErrorCode, ValidationError } from './error.types.js';
+export { EMAILED_CODE_PATTERN } from './identity.constants.js';
+export {
+  changeEmailSchema,
+  codeSentSchema,
+  deleteAccountSchema,
+  identityRequirementSchema,
+  requestEmailChangeSchema,
+} from './identity.schema.js';
+export type {
+  ChangeEmail,
+  CodeSent,
+  DeleteAccount,
+  IdentityProof,
+  IdentityRequirement,
+  RequestEmailChange,
+} from './identity.types.js';
 export { IMAGE_CONTENT_TYPES, IMAGE_KEY_MAX_LENGTH } from './image-upload.constants.js';
 export {
   imageContentTypeSchema,
@@ -125,6 +141,7 @@ export type {
   PostSummary,
   UpdatePostInput,
 } from './post.types.js';
+export { REQUEST_ID_HEADER } from './request-id.constants.js';
 export { SLUGGABLE_PATTERN } from './slug.constants.js';
 export { USER_IMAGE_MAX_BYTES } from './user-image.constants.js';
 export { userImageUpdateSchema, userImageUploadRequestSchema } from './user-image.schema.js';

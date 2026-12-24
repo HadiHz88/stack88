@@ -19,3 +19,16 @@ export const IN_MEMORY_BUCKET_URL = 'http://localhost:9000/stack88';
 export const IN_MEMORY_SIGNING_KEY = 'test-bucket-signing-key-000000000';
 
 export const MIGRATIONS_FOLDER = resolve(import.meta.dirname, '../../drizzle');
+
+export const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export const BASE32_BITS = 5;
+
+// The authenticator-app defaults better-auth uses, with SHA-1.
+export const TOTP = {
+  PERIOD_MS: 30_000,
+  DIGITS: 6,
+  CODE_LIMIT: 1_000_000,
+  COUNTER_BYTES: 8,
+  OFFSET_MASK: 0xf,
+  POSITIVE_INT_MASK: 0x7fffffff,
+} as const;

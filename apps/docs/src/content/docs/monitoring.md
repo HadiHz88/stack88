@@ -1,6 +1,6 @@
 ---
 title: 'Logs, health and API reference'
-description: 'Follow one request through the logs, tell a load balancer when to wait, and read the API reference.'
+description: 'Follow one request through the logs, see errors from the browser, tell a load balancer when to wait, and read the API reference.'
 section: 'Guides'
 order: 27
 ---
@@ -8,8 +8,7 @@ order: 27
 ## Logs
 
 In development the API writes readable, coloured lines. In production it writes one JSON object per
-line, which any log service can index. Each request that reaches a handler is logged with these
-fields:
+line, which any log service can index. Each request is logged with these fields:
 
 | Field        | Example                                |
 | ------------ | -------------------------------------- |
@@ -18,8 +17,6 @@ fields:
 | `url`        | `/v1/users/me`, without the query      |
 | `statusCode` | `200`                                  |
 | `durationMs` | `12`                                   |
-
-A request turned away earlier, by the rate limit or for having no session, is not in this log.
 
 Write your own with Nest's `Logger`. Pass an object rather than building a sentence, so the values
 stay searchable:
@@ -32,9 +29,32 @@ Fields named `password`, `token`, `secret`, `authorization` or `cookie` are reda
 
 ### Follow one request
 
-Every response carries an `x-request-id` header. When someone reports a problem, that id finds the
-line in the logs. A proxy that already sends one keeps its id, so the same value works across
+Every response carries an `x-request-id` header. The web app shows it on its error page when a
+request failed, so someone reporting a problem can send it to you. That id finds the request in the
+logs, and the stack trace if the API threw. A proxy that already sends one keeps its id, so the same value works across
 services.
+
+## Errors in the browser
+
+The web app sends its errors nowhere until you choose a service. Every crash reaches `window` as an
+`error` or `unhandledrejection` event, including those the error page caught, and that is where
+error trackers listen. With Sentry, for example, install `@sentry/react` in `apps/web` and start it:
+
+```ts title="apps/web/src/lib/error-tracking.setup.ts"
+import * as Sentry from '@sentry/react';
+
+Sentry.init({ dsn: 'https://…' });
+```
+
+1. Import the file first in `main.tsx`, so it also sees errors from startup.
+2. Add the service's origin to `connect-src` in `vite.config.ts`. Production builds block every
+   address that is not listed there.
+3. Decide what may leave the browser. A page's address can hold a secret, as
+   `/reset-password?token=…` does, so remove query strings before sending, and leave the
+   service's options for personal data off.
+
+A failed request that the page handles itself, with a message or a retry, is not reported. Look for
+it in the API's logs.
 
 ## Health
 

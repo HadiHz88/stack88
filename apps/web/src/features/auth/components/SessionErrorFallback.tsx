@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from '@tanstack/react-router';
+import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Text } from '@stack88/ui';
 
 import { AUTH_QUERY_KEYS } from '$/features/auth/model/auth.constants';
+import { ErrorRequestId } from '$/shared/components/ErrorRequestId';
 
-export function SessionErrorFallback() {
+export function SessionErrorFallback({ error }: ErrorComponentProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -25,6 +26,7 @@ export function SessionErrorFallback() {
         <Text tone="muted" variant="body">
           {t('errors.sessionLoadBody')}
         </Text>
+        <ErrorRequestId error={error} />
         <Button onClick={() => void handleRetry()} variant="outline">
           {t('retry')}
         </Button>

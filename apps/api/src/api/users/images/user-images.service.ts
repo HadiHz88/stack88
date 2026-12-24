@@ -60,14 +60,19 @@ export class UserImagesService {
   }
 
   async remove(user: SessionUser): Promise<UserRecord> {
-    const key = storedUserImageKey(this.config.publicUrl, user.id, user.image);
     const updated = await this.users.update(user.id, { image: null });
+    await this.deleteFile(user);
+
+    return updated;
+  }
+
+  // Once the record no longer points at it, whether the image was removed or the user was.
+  async deleteFile(user: Pick<SessionUser, 'id' | 'image'>): Promise<void> {
+    const key = storedUserImageKey(this.config.publicUrl, user.id, user.image);
 
     if (key !== null) {
       await this.uploads.deleteQuietly(key);
     }
-
-    return updated;
   }
 
   serve(

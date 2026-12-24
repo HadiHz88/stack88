@@ -22,9 +22,10 @@ about scope before the code exists than after.
 
 ## Making the change
 
-Fork the repository and branch off `dev`, the default branch, naming the branch after the
-conventional type and the work: `feat/table-filters`, `fix/locale-fallback`. `master` holds
-releases and only takes promotions from `dev`.
+Fork the repository with all its branches (untick "Copy the `master` branch only") and branch off
+`dev`, naming the branch after the conventional type and the work: `feat/table-filters`,
+`fix/locale-fallback`. `master` is the default branch, so it is what a clone checks out, but it
+holds releases and only takes promotions from `dev`.
 
 Keep the change to one concern. If you find an unrelated problem on the way, note it in an issue
 rather than folding it into the same branch.
@@ -59,7 +60,8 @@ pnpm --filter @stack88/web typecheck
 Two things that catch people out. `pnpm build` needs `VITE_API_URL`, so copy `apps/web/.env.example`
 before running the gate. And `pnpm test` is **Docker-free and network-free** — Vitest, including the
 API's in-process PGlite + `NodeAdapter.inject()` e2e tests. Only `*.integration.spec.ts`, run by
-`pnpm test:integration`, may need the `compose.yaml` services; keep everything else free of a live
+`pnpm test:integration`, may need the `compose.yaml` services, and only `*.browser.spec.ts`, run by
+`pnpm test:browser`, the containers `pnpm browser:up` starts; keep everything else free of a live
 database or running server.
 
 If you changed `packages/schemas`, `packages/contracts`, or `packages/i18n`, rebuild them —
@@ -69,7 +71,7 @@ code and runs the gate on it.
 
 ## Opening the PR
 
-Open it against `dev` and title it like a commit subject: `feat(api): add the drizzle client
+Open it against `dev` (GitHub suggests `master`, so change the base) and title it like a commit subject: `feat(api): add the drizzle client
 module`. `pr-title.yml` fails a title that is not a conventional commit. The squash merge turns the
 title into the commit on `dev`, and release-please builds the release notes from the `feat`, `fix`,
 `perf`, `refactor` and `revert` ones, so write those for someone deciding whether to upgrade. A

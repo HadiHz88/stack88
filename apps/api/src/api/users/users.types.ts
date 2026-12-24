@@ -1,3 +1,7 @@
 import type { UpdateProfile } from '@stack88/schemas';
 
-export type UserRecordPatch = Partial<UpdateProfile> & { image?: string | null };
+import type { UserRecord } from '../../database/database.types.js';
+
+export type UserRecordPatch = Partial<
+  UpdateProfile & Pick<UserRecord, 'image' | 'email' | 'emailVerified'>
+>;

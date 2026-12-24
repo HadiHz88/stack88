@@ -35,10 +35,9 @@ export async function readResponsePayload(response: Response): Promise<unknown> 
 }
 
 export function parseResponsePayload<TSchema extends z.ZodType>(
-  path: string,
-  status: number,
   schema: TSchema,
   payload: unknown,
+  { path, status, requestId }: { path: string; status: number; requestId?: string },
 ): z.infer<TSchema> {
   const parsed = schema.safeParse(payload);
 
@@ -47,6 +46,7 @@ export function parseResponsePayload<TSchema extends z.ZodType>(
       status,
       error: API_ERROR_NAMES.INVALID_RESPONSE,
       message: `The API response for ${path} did not match the expected shape.`,
+      requestId,
       cause: parsed.error,
     });
   }

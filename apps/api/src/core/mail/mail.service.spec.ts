@@ -93,6 +93,18 @@ describe('MailService', () => {
     expect(message.text).toContain('042137');
   });
 
+  it('tells about an account change with no link and no code', async () => {
+    const { mail, sent } = await setup();
+
+    await mail.sendAccountNotice({ to: 'ada@example.com', notice: 'accountDeleted', locale: 'fr' });
+
+    const message = sent();
+    expect(message).toMatchObject({ to: 'ada@example.com', locale: 'fr' });
+    expect(message.subject).toContain('stack88');
+    expect(message.text).not.toContain('http');
+    expect(message.html).not.toContain('{');
+  });
+
   it('sends the magic link with its expiry', async () => {
     const { mail, sent } = await setup();
 

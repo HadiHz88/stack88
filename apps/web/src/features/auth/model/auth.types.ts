@@ -12,6 +12,7 @@ export type AuthErrorPayload = {
   message?: string | undefined;
   status?: number | undefined;
   statusText?: string | undefined;
+  requestId?: string | undefined;
 };
 
 export type RedirectTarget = {

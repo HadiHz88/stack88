@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Callout, Card } from '@stack88/ui';
 
+import { DeleteAccountCard } from '$/features/users/components/DeleteAccountCard';
+import { ProfileEmailCard } from '$/features/users/components/ProfileEmailCard';
 import { ProfileImageCard } from '$/features/users/components/ProfileImageCard';
 import { UpdateProfileForm } from '$/features/users/components/UpdateProfileForm';
 import { useMe } from '$/features/users/hooks/useMe';
@@ -30,13 +32,19 @@ export function ProfileSettings() {
       <div className="space-y-4">
         <ProfileImageCard />
         <UpdateProfileForm user={user} />
+        <ProfileEmailCard email={user.email} />
       </div>
     );
   }
 
   return (
-    <SettingsSection description={t('profile.description')} title={t('profile.title')}>
-      {content()}
-    </SettingsSection>
+    <>
+      <SettingsSection description={t('profile.description')} title={t('profile.title')}>
+        {content()}
+      </SettingsSection>
+      <SettingsSection description={t('delete.description')} title={t('delete.title')}>
+        <DeleteAccountCard />
+      </SettingsSection>
+    </>
   );
 }

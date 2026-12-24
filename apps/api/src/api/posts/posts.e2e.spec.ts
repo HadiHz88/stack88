@@ -250,4 +250,27 @@ describe('Posts (e2e)', () => {
     const after = await send('ada', 'GET', slugUrl(post.slug));
     expect(postSchema.parse(after.json()).categories).toEqual([]);
   });
+
+  it('deletes the posts of someone who deletes their account', async () => {
+    const leaver = { name: 'Joan Clarke', email: 'joan@example.com', password: PASSWORD };
+    const headers = { ...WEB_JSON_HEADERS, cookie: await signUp(api.adapter, leaver) };
+    const created = await api.adapter.inject({
+      method: 'POST',
+      url: '/v1/posts',
+      headers,
+      payload: JSON.stringify({ title: 'So long', status: 'published' }),
+    });
+    const { slug } = postSchema.parse(created.json());
+    expect((await send('anyone', 'GET', slugUrl(slug))).statusCode).toBe(200);
+
+    const deleted = await api.adapter.inject({
+      method: 'POST',
+      url: '/v1/users/me/delete',
+      headers,
+      payload: JSON.stringify({ proof: { password: PASSWORD } }),
+    });
+
+    expect(deleted.statusCode).toBe(200);
+    expect((await send('anyone', 'GET', slugUrl(slug))).statusCode).toBe(404);
+  });
 });

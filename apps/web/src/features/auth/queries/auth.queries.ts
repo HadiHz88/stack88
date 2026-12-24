@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import type { AuthConfig } from '@stack88/schemas';
+import { REQUEST_ID_HEADER, type AuthConfig } from '@stack88/schemas';
 
 import { authClient, type AuthSession } from '$/features/auth/api/auth-client';
 import { getAuthConfig } from '$/features/auth/api/auth-config.api';
@@ -12,9 +12,16 @@ import { throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
 export const sessionQueryOptions = queryOptions({
   queryKey: AUTH_QUERY_KEYS.SESSION,
   queryFn: async (): Promise<AuthSession | null> => {
-    const { data, error } = await authClient.getSession();
+    let requestId: string | undefined;
+    const { data, error } = await authClient.getSession({
+      fetchOptions: {
+        onError: ({ response }) => {
+          requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
+        },
+      },
+    });
 
-    throwIfAuthError(error);
+    throwIfAuthError(error && { ...error, requestId });
 
     return data;
   },

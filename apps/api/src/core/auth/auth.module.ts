@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
 
+import { authMethodsConfig } from '../../config/configs/auth-methods.config.js';
 import {
   betterAuthConfig,
   type BetterAuthConfig,
@@ -15,12 +16,17 @@ import { AuthBackgroundTasksModule } from './auth-background-tasks.module.js';
 import { AuthBackgroundTasksService } from './auth-background-tasks.service.js';
 import { isJsonRequest } from './auth-body-parser.utils.js';
 import { forwardClientIp } from './auth-client-ip.utils.js';
+import { AuthCodesService } from './auth-codes.service.js';
+import { AuthEmailChangeService } from './auth-email-change.service.js';
+import { AuthIdentityService } from './auth-identity.service.js';
 import { createAuthSecondaryStorage } from './auth-secondary-storage.factory.js';
 import { AuthSessionsService } from './auth-sessions.service.js';
 import { JSON_BODY_LIMIT } from './auth.constants.js';
 
 @Module({
   imports: [
+    ConfigModule.forFeature(authMethodsConfig),
+    AuthBackgroundTasksModule,
     AuthModule.forRootAsync({
       imports: [ConfigModule.forFeature(betterAuthConfig), AuthBackgroundTasksModule],
       inject: [
@@ -62,7 +68,7 @@ import { JSON_BODY_LIMIT } from './auth.constants.js';
       }),
     }),
   ],
-  providers: [AuthSessionsService],
-  exports: [AuthModule, AuthSessionsService],
+  providers: [AuthSessionsService, AuthCodesService, AuthIdentityService, AuthEmailChangeService],
+  exports: [AuthModule, AuthSessionsService, AuthIdentityService, AuthEmailChangeService],
 })
 export class AppAuthModule {}

@@ -2,7 +2,6 @@ import type { PROFILE_VALIDATION_KEYS } from '$/features/users/model/users.const
 
 export type ProfileFormUser = {
   name: string;
-  email: string;
 };
 
 export type ProfileValidationKey =

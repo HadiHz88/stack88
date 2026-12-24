@@ -32,6 +32,9 @@ One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `u
   are strings: `userSchema.parse(await response.json())` has to work unchanged in a browser.
   `updateProfileSchema` is the body of `PATCH /v1/users/me`, with the name bounds in
   `user.constants.ts`.
+- **`identity.*`** — proving who you are before a sensitive change: `identityRequirementSchema` (what
+  the account has to give), `identityProofSchema` (what the person gave), and the bodies of the email
+  change and account deletion routes.
 - **`error.*`** — `apiErrorSchema`, the one shape every API error arrives in (`statusCode`,
   `error`, optional `errorCode`, `message` and optional `ctx`), and `ERROR_CODES`, the codes
   `errorCode` can carry. `HttpExceptionFilter` type-checks what it emits against it and
@@ -55,6 +58,7 @@ One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `u
 - **`auth-config.*`** — `authConfigSchema`, the answer of `GET /v1/auth/config` (the enabled sign-in
   methods out of `AUTH_METHODS` and the email verification mode), so clients draw the matching
   pages.
+- **`request-id.*`** — `REQUEST_ID_HEADER`, the response header that carries a request's id.
 
 The session user inside `apps/web` and `apps/mobile` is typed from the better-auth client's
 inference instead — that shape is better-auth's to define, and the client follows the API's plugins
