@@ -30,6 +30,11 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: '@keyv/*'
         update-types: [version-update:semver-major]
+      # @better-auth/passkey verifies passkeys with its own @simplewebauthn/server 13; apps/api lists
+      # the package only so TypeScript can name its types, and a newer major breaks that. Lift this
+      # once the installed @better-auth/passkey depends on 14.
+      - dependency-name: '@simplewebauthn/*'
+        update-types: [version-update:semver-major]
       # The Node types follow the runtime pinned in .nvmrc; a major lands with a Node upgrade.
       - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
