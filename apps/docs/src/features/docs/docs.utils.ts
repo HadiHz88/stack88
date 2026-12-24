@@ -1,4 +1,6 @@
-import { DOCS_INDEX_ID, DOCS_SECTIONS } from './docs.constants';
+import { DOCS_PATH, UI_PATH } from '~/lib/site.constants';
+
+import { ALL_SECTIONS, DOCS_INDEX_ID, UI_ID_PREFIX } from './docs.constants';
 import type { DocsGroup, DocsPageMeta } from './docs.types';
 
 export function docsSlug(id: string): string | undefined {
@@ -6,20 +8,22 @@ export function docsSlug(id: string): string | undefined {
 }
 
 export function docsPath(id: string): string {
-  const slug = docsSlug(id);
-  return slug === undefined ? '/docs/' : `/docs/${slug}/`;
+  const inUi = id.startsWith(UI_ID_PREFIX);
+  const root = inUi ? UI_PATH : DOCS_PATH;
+  const slug = docsSlug(inUi ? id.slice(UI_ID_PREFIX.length) : id);
+  return slug === undefined ? root : `${root}${slug}/`;
 }
 
 export function sortDocs<Page extends DocsPageMeta>(pages: readonly Page[]): Page[] {
   return pages.toSorted(
     (a, b) =>
-      DOCS_SECTIONS.indexOf(a.section) - DOCS_SECTIONS.indexOf(b.section) || a.order - b.order,
+      ALL_SECTIONS.indexOf(a.section) - ALL_SECTIONS.indexOf(b.section) || a.order - b.order,
   );
 }
 
 export function groupDocs<Page extends DocsPageMeta>(pages: readonly Page[]): DocsGroup<Page>[] {
   const sorted = sortDocs(pages);
-  return DOCS_SECTIONS.map((section) => ({
+  return ALL_SECTIONS.map((section) => ({
     section,
     pages: sorted.filter((page) => page.section === section),
   })).filter((group) => group.pages.length > 0);

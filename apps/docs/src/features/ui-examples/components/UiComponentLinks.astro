@@ -1,0 +1,31 @@
+---
+import { linkVariants } from '@stack88/ui';
+
+import { BASE_UI_COMPONENTS_URL } from '~/features/ui-examples/ui-examples.constants';
+import type { UiComponent } from '~/features/ui-examples/ui-examples.types';
+import { REPOSITORY_URL } from '~/lib/site.constants';
+
+type Props = {
+  component: UiComponent;
+};
+
+const { component } = Astro.props;
+---
+
+<ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+  {component.baseUi && (
+    <li>
+      <a class={linkVariants({ size: 'md' })} href={`${BASE_UI_COMPONENTS_URL}${component.baseUi}`}>
+        Base UI documentation
+      </a>
+    </li>
+  )}
+  <li>
+    <a
+      class={linkVariants({ size: 'md' })}
+      href={`${REPOSITORY_URL}/tree/master/packages/ui/src/components/${component.folder}`}
+    >
+      Source in packages/ui
+    </a>
+  </li>
+</ul>

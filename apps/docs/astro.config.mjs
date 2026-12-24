@@ -8,7 +8,7 @@ import localizedRoutes from 'astro-localized-routes';
 import { defineConfig } from 'astro/config';
 
 import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from './src/i18n/i18n.constants';
-import { ENGLISH_ONLY_ROUTE_PREFIX, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
+import { ENGLISH_ONLY_ROUTE_PREFIXES, LOCALIZED_ROUTES } from './src/i18n/routes.constants';
 import { env } from './src/lib/env';
 import { FILE_TREE_PLUGIN } from './src/lib/file-tree/file-tree.plugin';
 import { FONT_FAMILIES } from './src/lib/fonts/fonts.options';
@@ -40,7 +40,8 @@ export default defineConfig({
       defaultLocale: DEFAULT_SITE_LOCALE,
       routes: LOCALIZED_ROUTES,
       missingRouteBehavior: (route, locale) =>
-        route.startsWith(ENGLISH_ONLY_ROUTE_PREFIX) && locale !== DEFAULT_SITE_LOCALE
+        ENGLISH_ONLY_ROUTE_PREFIXES.some((prefix) => route.startsWith(prefix)) &&
+        locale !== DEFAULT_SITE_LOCALE
           ? 'ignore'
           : 'use_default',
     }),

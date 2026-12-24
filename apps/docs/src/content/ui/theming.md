@@ -1,7 +1,7 @@
 ---
 title: 'Theming and dark mode'
 description: 'Rebrand by replacing one colour ramp. Dark mode, fonts and Arabic follow from the same stylesheet.'
-section: 'UI'
+section: 'Overview'
 order: 2
 ---
 

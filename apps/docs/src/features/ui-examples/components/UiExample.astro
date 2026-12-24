@@ -6,6 +6,7 @@ import { CaretRightIcon } from '@stack88/ui/icons';
 import { UI_EXAMPLES } from '~/features/ui-examples/ui-examples.constants';
 import { getUiExampleSource } from '~/features/ui-examples/ui-examples.data';
 import type { UiExampleId } from '~/features/ui-examples/ui-examples.types';
+import { isLeadExample } from '~/features/ui-examples/ui-examples.utils';
 import { getMessages } from '~/i18n/messages.utils';
 import { SHIKI_OPTIONS } from '~/lib/shiki.options';
 
@@ -18,10 +19,15 @@ const { id, flush = false } = Astro.props;
 
 const t = getMessages('en');
 const { title, description, file } = UI_EXAMPLES[id];
+const isLead = isLeadExample(id);
 ---
 
-<section aria-labelledby={id} class="mt-14 border-t border-line pt-10">
-  <div class="max-w-prose">
+<section
+  aria-label={isLead ? title : undefined}
+  aria-labelledby={isLead ? undefined : id}
+  class:list={[isLead ? 'mt-8' : 'mt-14 border-t border-line pt-10']}
+>
+  <div class="max-w-prose" hidden={isLead}>
     <h2
       class="scroll-mt-24 font-display text-[1.75rem] leading-tight font-bold tracking-tight"
       id={id}

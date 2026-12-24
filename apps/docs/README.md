@@ -28,9 +28,10 @@ pnpm --filter @stack88/docs run clean  # dist, .astro, generated output, inlang 
 src/
   i18n/                      as in the showcase: locales, routes, getMessages, catalogs
                              (common, home, docs, changelog, privacy, errors)
-  content.config.ts          docs, lessons, legal (markdown per locale) and changelog (the
+  content.config.ts          docs, ui, lessons, legal (markdown per locale) and changelog (the
                              repository CHANGELOG.md)
   content/docs/              one markdown file per docs page, English only
+  content/ui/                one markdown file per page of the UI area, English only
   content/lessons/           one YAML file per illustrated walkthrough
   content/legal/{en,fr,ar}/  privacy.md
   features/home/             home.constants.ts (the tree, stack logos, flow, check steps, language
@@ -39,9 +40,10 @@ src/
                              components/ (DocsPage, DocsSidebar, DocsNav, DocsToc, DocsPager,
                              DocsLesson), and lesson.schema.ts with the lesson-*.utils.ts that turn
                              a lesson and a moment into a scene
-  features/ui-examples/      the live examples on the UI components page: ui-examples.constants.ts
-                             (titles, sample data), components/ (one *Example.tsx each, the
-                             UiExample frame and UiExamples, which lists them)
+  features/ui-examples/      the live examples of the UI area: ui-examples.constants.ts (pages,
+                             titles, sample data), ui-examples.data.ts (code, props and files read
+                             from source), components/ (one *Example.tsx each, the UiExample frame,
+                             UiExamples, which lists them, and the parts of a component page)
   features/changelog/        the loader that reads ../../CHANGELOG.md, the parser and lanes in
                              changelog.utils.ts / changelog.constants.ts, components/ChangelogGraph
   features/legal/            legal.schema.ts, legal.data.ts
@@ -55,15 +57,15 @@ src/
   lib/start-routes/          the npm notice and the two ways to start, a markdown plugin
   lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
                              scene and its clock
-  pages/                     index, docs/[...slug], changelog, privacy, 404, robots.txt, llms.txt and
+  pages/                     index, docs/[...slug], ui/[...slug], changelog, privacy, 404, robots.txt, llms.txt and
                              llms-full.txt
 ```
 
 ## Static only
 
-One page aside, the site ships no framework runtime. `@astrojs/react` renders the Phosphor icons
+The UI area aside, the site ships no framework runtime. `@astrojs/react` renders the Phosphor icons
 from `@stack88/ui/icons` and the `buttonVariants` / `linkVariants` recipes at build time. The
-exception is the UI components page, whose examples hydrate (see UI examples);
+exception is the UI area, whose examples hydrate (see UI area);
 `src/static-only.spec.ts` fails the run if a `client:*` directive appears in any other file.
 
 Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
@@ -185,36 +187,51 @@ plugin in `src/lib/start-routes/`. `:::npm-notice` holds text that shows only wh
 on npm. `::::start-routes` holds one `:::start-route{#template}` and one `:::start-route{#npm}`; the
 variable decides which comes first and is open. Any other container directive fails the build.
 
-The docs exist in English alone: `missingRouteBehavior` in `astro.config.mjs` skips the French and
-Arabic copies of every route under `ENGLISH_ONLY_ROUTE_PREFIX`, so `/fr/docs/` is a 404, the header
-links every locale to `/docs/` with `hreflang="en"`, and the language switcher on a docs page leads
+The docs and the UI area exist in English alone: `missingRouteBehavior` in `astro.config.mjs` skips the French and
+Arabic copies of every route under `ENGLISH_ONLY_ROUTE_PREFIXES`, so `/fr/docs/` is a 404, the header
+links every locale to `/docs/` and `/ui/` with `hreflang="en"`, and the language switcher on a docs page leads
 to the other locales' home pages. Translating them means adding the locale's copies of the markdown
-and dropping the prefix.
+and dropping its prefix.
 
 Headings have ids but no self-links; a small rehype plugin after Astro's heading ids is the upgrade
 path if readers ask for them.
 
-## UI examples
+## UI area
 
-`/docs/ui-components/` runs the real `@stack88/ui` and `@stack88/table` components. A page asks for
-them with `examples: true` in its frontmatter, and `[...slug].astro` puts `UiExamples.astro` under
-its text and their titles in the table of contents.
+One markdown file in `src/content/ui/` is one page, at `/ui/<file name>/`; `index.md` is `/ui/`. It
+is a collection of its own with its own sidebar groups (`UI_SECTIONS`), and otherwise works like the
+docs. A page about one component names it in the frontmatter:
 
-To add one, write `features/ui-examples/components/<Name>Example.tsx`, give it a title, file and
-description in `UI_EXAMPLES`, and add a `<UiExample>` to `UiExamples.astro` in the same order. The
-code under an example is read from the file that runs. Each island is `client:visible`, so it loads
-when it scrolls into view and the reader pays only for what they reach.
+```yaml
+component:
+  folder: select-field # under packages/ui/src/components
+  baseUi: select # the page's name on base-ui.com; leave out when it is not built on Base UI
+  types: [SelectFieldProps, SelectOption] # the exported types to print, in order
+```
 
-They live here rather than in a shared package on purpose: created projects drop this app, so they
-never receive the examples. The web app's own `/ui` catalogue, which they do receive, stays the full
+That adds the links under the title, the props and the list of files to edit. Both are read from the
+source of `packages/ui` at build time, so they cannot go out of date, and a folder or type that does
+not exist fails the build.
+
+To add an example, write `features/ui-examples/components/<Name>Example.tsx`, give it a page, title,
+file and description in `UI_EXAMPLES`, and add a `<UiExample>` to `UiExamples.astro` in the same
+order. The one marked `isLead` runs above the page's text; the rest follow it, in the table of
+contents. The code under an example is read from the file that runs. Each island is `client:visible`,
+so it loads when it scrolls into view and the reader pays only for what they reach.
+
+The examples live here rather than in a shared package on purpose: created projects drop this app,
+so they never receive them. The web app's own `/ui` catalogue, which they do receive, stays the full
 list of variants.
+
+`public/_redirects` sends the old addresses of moved pages to the new ones. Add a line when a page
+moves.
 
 ## Text for language models
 
 `/llms.txt` indexes the docs in the [llmstxt.org](https://llmstxt.org) format and `/llms-full.txt`
-holds every page's text. Both are endpoints built from the `docs` collection, so a new page joins
+holds every page's text. Both are endpoints built from the `docs` and `ui` collections, so a new page joins
 them by existing. `docs-text.utils.ts` turns what is not markdown into text: a lesson becomes its
-numbered steps, the UI examples their code, and the `:::` directives follow `NPM_CREATE_AVAILABLE` as
+numbered steps, a UI page its examples' code, props and files, and the `:::` directives follow `NPM_CREATE_AVAILABLE` as
 on the site. A new directive or page extra needs its text there too; an unknown directive fails the
 build. A markdown copy of each page, which the format also suggests, is the upgrade path.
 
