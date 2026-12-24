@@ -12,7 +12,7 @@ structure, so that the rest of the documentation reads as one system rather than
 
 People meet a product in more than one place: a web app, a phone, a public site. Each of those is
 its own app here, built and deployed alone. What makes them one product is in `packages/`: the shape
-of the data, the endpoints and the translations. Sign-in comes from one API that they all call.
+of the data, the endpoints and the translations. Sign-in comes from one API, for every app that needs it.
 
 That is the reason for a monorepo. A change to something shared, and to every app that uses it, is
 one commit that is checked as a whole.
