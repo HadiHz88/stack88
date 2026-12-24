@@ -7,11 +7,14 @@ description: Branches, pull requests and releases in the stack88 template repo �
 
 Two long-lived branches, and every change reaches them through a pull request:
 
-- **`dev`** — the default branch and the integration line. Topic branches, Dependabot and outside
+- **`dev`** — the integration line. Topic branches, Dependabot's version updates and outside
   contributions all land here. Dependabot's npm patch and minor pull requests merge themselves once
   CI passes; review its majors and GitHub Actions updates, and merge those by hand.
-- **`master`** — the release line. Only three things merge into it: a promotion from `dev`, the
-  release pull request release-please opens, and a hotfix.
+- **`master`** — the release line and the default branch, so a clone or a copy of the template gets
+  released code. Only three things merge into it: a promotion from `dev`, the release pull request
+  release-please opens, and a hotfix, which includes Dependabot's security updates.
+
+GitHub and `gh` suggest `master` as the base of every new pull request: always pass `--base`.
 
 Two merge styles, chosen by what the commits on `master` must say:
 
@@ -70,6 +73,10 @@ Done when the tag exists, the npm version matches it, and `dev` contains the rel
 
 For a fix that cannot wait for the next promotion: branch `fix/<slug>` from `master`, open the pull
 request with `--base master`, squash it, then run steps 2–4 of a release.
+
+Dependabot opens its security updates against `master`, whatever `dependabot.yml` says, and they
+never merge themselves. Treat each as a hotfix: wait for CI, which `master` does not require, then
+squash it by hand and back-merge.
 
 ## Gotchas
 

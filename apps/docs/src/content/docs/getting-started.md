@@ -38,8 +38,8 @@ node tooling/create/bin/create.js --here
 ```
 
 It turns the clone into your project in place and leaves the result uncommitted, so you can read the
-diff before you commit and push. GitHub copies the `dev` branch, which can be ahead of the last
-release.
+diff before you commit and push. GitHub copies the `master` branch, which holds the
+released code.
 
 :::
 

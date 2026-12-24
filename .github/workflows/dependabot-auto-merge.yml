@@ -8,8 +8,10 @@ jobs:
   auto-merge:
     name: Auto-merge
     # fetch-metadata fails once a pull request holds a commit Dependabot did not sign, so skip a run
-    # that someone else's push started instead of failing it.
+    # that someone else's push started instead of failing it. Security updates target `master`, which
+    # requires no checks, so auto-merge would not wait for CI there: those are merged by hand.
     if: >-
+      github.event.pull_request.base.ref == 'dev' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest

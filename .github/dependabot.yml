@@ -5,6 +5,7 @@ updates:
   # updates the single lockfile.
   - package-ecosystem: npm
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     cooldown:
@@ -37,18 +38,37 @@ updates:
       # each of them supports 7.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
-    groups:
-      minor-and-patch:
-        update-types: [minor, patch]
-      security:
-        applies-to: security-updates
-        patterns: ['*']
     commit-message:
       prefix: chore
       include: scope
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Security updates always target the default branch, `master`, and ignore every option of an entry
+  # that sets `target-branch`. This entry holds theirs; the limit of 0 keeps version updates out.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-native
+      - dependency-name: '@types/react'
+      - dependency-name: '@types/react-dom'
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ['*']
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
