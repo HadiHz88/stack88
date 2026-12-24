@@ -12,8 +12,19 @@ export class ApiError extends Error {
   // True when `message` is the API's, written in the language the client asked for. Otherwise it
   // is this client's own English, which is for logs: show the app's translated copy instead.
   readonly sentByApi: boolean;
+  // Finds the call in the API's logs. Missing when the API never answered.
+  readonly requestId?: string;
 
-  constructor({ status, error, errorCode, message, ctx, sentByApi = false, cause }: ApiErrorInit) {
+  constructor({
+    status,
+    error,
+    errorCode,
+    message,
+    ctx,
+    sentByApi = false,
+    requestId,
+    cause,
+  }: ApiErrorInit) {
     super(message, { cause });
     this.name = 'ApiError';
     this.status = status;
@@ -21,9 +32,15 @@ export class ApiError extends Error {
     this.errorCode = errorCode;
     this.ctx = ctx;
     this.sentByApi = sentByApi;
+    this.requestId = requestId;
   }
 
-  static fromResponse(status: number, statusText: string, body: unknown): ApiError {
+  static fromResponse(
+    status: number,
+    statusText: string,
+    body: unknown,
+    requestId?: string,
+  ): ApiError {
     const parsed = apiErrorSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -31,6 +48,7 @@ export class ApiError extends Error {
         status,
         error: statusText || API_ERROR_NAMES.HTTP,
         message: `Request failed with status ${status}.`,
+        requestId,
       });
     }
 
@@ -41,6 +59,7 @@ export class ApiError extends Error {
       message: parsed.data.message,
       ctx: parsed.data.ctx,
       sentByApi: true,
+      requestId,
     });
   }
 }

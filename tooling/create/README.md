@@ -39,6 +39,8 @@ temporary directory, prints the report and deletes it.
 4. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
+   The browser tests need both `api` and `web`: without either, `browser-tests.transform.ts` removes
+   them, their scripts, `compose.browser.yaml` and their CI job.
    Without `web` and `showcase`, `knip.json` also ignores the theme's fonts, which knip can only
    trace through a Tailwind app.
    Packages always stay. Docs are not edited; the report lists the ones that still mention a dropped

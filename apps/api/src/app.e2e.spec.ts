@@ -4,7 +4,7 @@ import { ERROR_CODES } from '@stack88/schemas';
 
 import { createInMemoryTestApp } from './test/test-app.factory.js';
 import type { TestApp } from './test/test-app.types.js';
-import { UNTRUSTED_ORIGIN } from './test/test.constants.js';
+import { UNTRUSTED_ORIGIN, WEB_ORIGIN } from './test/test.constants.js';
 
 describe('HTTP pipeline (e2e)', () => {
   let api: TestApp;
@@ -26,6 +26,20 @@ describe('HTTP pipeline (e2e)', () => {
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['x-frame-options']).toBe('DENY');
   });
+
+  it.each(['/v1/users/me', '/api/auth/get-session'])(
+    'lets the web app read the request id of %s',
+    async (url) => {
+      const response = await api.adapter.inject({
+        method: 'GET',
+        url,
+        headers: { origin: WEB_ORIGIN },
+      });
+
+      expect(response.headers['x-request-id']).toBeDefined();
+      expect(response.headers['access-control-expose-headers']).toContain('x-request-id');
+    },
+  );
 
   it('refuses non-safe cross-origin writes from untrusted origins', async () => {
     const response = await api.adapter.inject({

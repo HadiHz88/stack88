@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 
+import { REQUEST_ID_HEADER } from '@stack88/schemas';
+
 import type { EndpointContract, EndpointResponse } from '../endpoint.types.js';
 import {
   buildRequestHeaders,
@@ -56,11 +58,13 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       deadline.clear();
     }
 
+    const requestId = response.headers.get(REQUEST_ID_HEADER) ?? undefined;
+
     if (!response.ok) {
-      throw ApiError.fromResponse(response.status, response.statusText, payload);
+      throw ApiError.fromResponse(response.status, response.statusText, payload, requestId);
     }
 
-    return parseResponsePayload(path, response.status, schema, payload);
+    return parseResponsePayload(schema, payload, { path, status: response.status, requestId });
   }
 
   function callEndpoint<T extends EndpointContract>(

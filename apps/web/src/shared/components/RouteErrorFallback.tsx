@@ -5,6 +5,8 @@ import { Button, Text } from '@stack88/ui';
 
 import { env } from '$/lib/env';
 
+import { ErrorRequestId } from './ErrorRequestId';
+
 export function RouteErrorFallback({ error }: ErrorComponentProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -17,6 +19,7 @@ export function RouteErrorFallback({ error }: ErrorComponentProps) {
       <Text tone="muted" variant="body">
         {t('errors.pageErrorBody')}
       </Text>
+      <ErrorRequestId error={error} />
       {env.isDev ? (
         <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-start text-xs text-muted">
           {error instanceof Error ? error.message : String(error)}

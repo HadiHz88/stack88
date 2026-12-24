@@ -33,6 +33,7 @@
     "sessionLoadBody": "L'API n'a pas répondu. Réessayez dans un instant.",
     "pageErrorTitle": "Une erreur est survenue",
     "pageErrorBody": "Cette page n'a pas pu être affichée. Réessayez dans un instant.",
+    "requestId": "Si vous signalez le problème, indiquez cet identifiant :",
     "notFoundTitle": "Page introuvable",
     "notFoundBody": "Cette page n'existe pas ou n'est plus disponible."
   },
