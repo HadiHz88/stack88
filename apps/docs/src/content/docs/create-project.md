@@ -1,8 +1,8 @@
 ---
 title: 'Creating a project'
 description: 'Every question the scaffolder asks, the flag that answers it, and what three different projects look like.'
-section: 'Start'
-order: 3
+section: 'Scaffolder'
+order: 1
 ---
 
 `@stack88/create` turns the template into your project. It copies the template, removes what you do

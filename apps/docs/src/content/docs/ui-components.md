@@ -1,8 +1,8 @@
 ---
 title: 'UI components'
 description: 'The components every project starts with, live on this page: press, type and open them.'
-section: 'Guides'
-order: 6
+section: 'UI'
+order: 1
 examples: true
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: 'Shared contracts'
 description: 'One Zod schema validates the API, documents it, and types every client that calls it.'
-section: 'Guides'
+section: 'Fundamentals'
 order: 1
 lesson: contracts
 ---

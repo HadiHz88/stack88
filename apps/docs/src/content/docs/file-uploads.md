@@ -1,8 +1,8 @@
 ---
 title: 'File uploads'
 description: 'Files go straight from the browser to the bucket, checked on both sides and cleaned up when nobody saves them.'
-section: 'Guides'
-order: 23
+section: 'Features'
+order: 3
 lesson: uploads
 ---
 

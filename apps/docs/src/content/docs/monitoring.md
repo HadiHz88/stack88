@@ -1,8 +1,8 @@
 ---
 title: 'Logs, health and API reference'
 description: 'Follow one request through the logs, see errors from the browser, tell a load balancer when to wait, and read the API reference.'
-section: 'Guides'
-order: 27
+section: 'Deployment'
+order: 4
 ---
 
 ## Logs

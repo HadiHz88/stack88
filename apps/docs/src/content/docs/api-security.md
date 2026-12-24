@@ -1,8 +1,8 @@
 ---
 title: 'API security'
 description: 'What the API refuses before your code runs: anonymous requests, floods, forged forms and unknown origins.'
-section: 'Guides'
-order: 26
+section: 'Security'
+order: 1
 ---
 
 A new endpoint is protected without a line from you. This page lists what is in place, so you know

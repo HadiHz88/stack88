@@ -1,8 +1,8 @@
 ---
 title: 'Scheduled jobs'
 description: 'Run code on a clock inside the API, once across all instances, and test it without waiting.'
-section: 'Guides'
-order: 22
+section: 'Features'
+order: 4
 ---
 
 Some work happens on a clock rather than on a request: cleaning up files, sending a digest,

@@ -1,8 +1,8 @@
 ---
 title: 'Code generators'
 description: 'kit writes new API domains the way the repository expects, and its output passes every check.'
-section: 'Guides'
-order: 2
+section: 'CLI'
+order: 1
 lesson: generators
 ---
 
