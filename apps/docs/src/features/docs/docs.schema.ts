@@ -20,6 +20,8 @@ export const uiSchema = pageSchema.extend({
       folder: z.string(),
       // The page's name on base-ui.com, for a component built on Base UI.
       baseUi: z.string().optional(),
+      // Another library's page, for a component built on that instead.
+      library: z.object({ name: z.string(), url: z.url() }).optional(),
       // The exported types to print, in order.
       types: z.array(z.string()).min(1),
     })

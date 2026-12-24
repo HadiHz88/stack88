@@ -46,4 +46,13 @@ const files = getComponentFiles(component);
       <a href={`${BASE_UI_COMPONENTS_URL}${component.baseUi}`}>its Base UI page</a>.
     </p>
   )}
+  {component.library && (
+    <p>
+      It is built on <a href={component.library.url}>{component.library.name}</a>, whose
+      documentation covers every option.
+    </p>
+  )}
+  {!component.baseUi && !component.library && (
+    <p>It is plain React and Tailwind, with no library underneath.</p>
+  )}
 </Prose>
