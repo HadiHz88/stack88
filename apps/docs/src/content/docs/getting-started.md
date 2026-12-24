@@ -72,7 +72,7 @@ this structure. New projects start without it; add `--example` to keep it, and r
 
 `--dry-run` shows what would be created and leaves the disk untouched. `--help` lists every flag.
 
-[Creating a project](/docs/create-project/) goes through every question with example output.
+[Creating a project](/docs/create-project/) goes through every question.
 
 ## Run it
 
