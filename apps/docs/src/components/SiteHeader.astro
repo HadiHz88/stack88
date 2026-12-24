@@ -9,7 +9,7 @@ import ThemeToggle from '~/components/ThemeToggle.astro';
 import { DEFAULT_SITE_LOCALE } from '~/i18n/i18n.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
-import { DOCS_PATH, REPOSITORY_URL } from '~/lib/site.constants';
+import { DOCS_PATH, REPOSITORY_URL, UI_PATH } from '~/lib/site.constants';
 
 type Props = {
   locale: Locale;
@@ -19,12 +19,16 @@ const { locale } = Astro.props;
 
 const t = getMessages(locale);
 const changelogHref = getLocalizedPath('/changelog', locale);
-const onDocs = Astro.url.pathname.startsWith(DOCS_PATH);
+// English only, so both keep one address in every locale.
+const areas = [
+  { href: DOCS_PATH, label: t['common:nav.docs']() },
+  { href: UI_PATH, label: t['common:nav.ui']() },
+].map((area) => ({ ...area, isCurrent: Astro.url.pathname.startsWith(area.href) }));
 // The Arabic path reaches Astro.url percent-encoded.
 const onChangelog = decodeURI(Astro.url.pathname) === changelogHref;
 
 const navLink = [
-  'relative inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted',
+  'relative inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-muted max-sm:px-1.5',
   'transition-colors duration-150 ease-press hover:bg-surface-subtle hover:text-ink',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
   'aria-[current]:text-ink',
@@ -32,13 +36,13 @@ const navLink = [
 // On the header's bottom border, under the current link; a page change slides it to the next one
 // (src/styles/transitions.css).
 const navMarker = [
-  'absolute inset-x-3 -bottom-3.75 h-0.5 bg-accent',
+  'absolute inset-x-3 -bottom-3.75 h-0.5 bg-accent max-sm:inset-x-1.5',
   '[view-transition-name:site-nav-marker] rtl:[view-transition-name:site-nav-marker-rtl]',
 ];
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
-  <div class="mx-auto flex h-16 max-w-page items-center gap-2 px-gutter sm:gap-3">
+  <div class="mx-auto flex h-16 max-w-page items-center gap-1 px-gutter sm:gap-3">
     <a
       aria-label={t['common:homeLink']()}
       class="flex shrink-0 items-center gap-2.5 rounded-md outline-2 outline-offset-4 outline-transparent focus-visible:outline-ring"
@@ -50,18 +54,20 @@ const navMarker = [
       </span>
     </a>
     <nav aria-label={t['common:nav.label']()} class="ms-auto">
-      <ul class="flex items-center gap-1">
-        <li>
-          <a
-            aria-current={onDocs ? 'page' : undefined}
-            class:list={navLink}
-            href={DOCS_PATH}
-            hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
-          >
-            {t['common:nav.docs']()}
-            {onDocs && <span aria-hidden="true" class:list={navMarker} />}
-          </a>
-        </li>
+      <ul class="flex items-center sm:gap-1">
+        {areas.map(({ href, label, isCurrent }) => (
+          <li class:list={[href === UI_PATH && 'max-[22.5rem]:hidden']}>
+            <a
+              aria-current={isCurrent ? 'page' : undefined}
+              class:list={navLink}
+              href={href}
+              hreflang={locale === DEFAULT_SITE_LOCALE ? undefined : DEFAULT_SITE_LOCALE}
+            >
+              {label}
+              {isCurrent && <span aria-hidden="true" class:list={navMarker} />}
+            </a>
+          </li>
+        ))}
         <li class="max-sm:hidden">
           <a
             aria-current={onChangelog ? 'page' : undefined}

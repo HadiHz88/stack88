@@ -1,0 +1,49 @@
+---
+import { Code } from 'astro:components';
+
+import Prose from '~/components/Prose.astro';
+import { BASE_UI_COMPONENTS_URL } from '~/features/ui-examples/ui-examples.constants';
+import { getComponentFiles, getComponentTypes } from '~/features/ui-examples/ui-examples.data';
+import type { UiComponent } from '~/features/ui-examples/ui-examples.types';
+import { SHIKI_OPTIONS } from '~/lib/shiki.options';
+
+type Props = {
+  component: UiComponent;
+};
+
+const { component } = Astro.props;
+const files = getComponentFiles(component);
+---
+
+<Prose class="mt-14 max-w-prose border-t border-line pt-10">
+  <h2 id="props">Props</h2>
+  <p>Read from the component's own types when this site is built.</p>
+  <Code
+    code={getComponentTypes(component)}
+    lang="ts"
+    theme={SHIKI_OPTIONS.theme}
+    transformers={SHIKI_OPTIONS.transformers}
+  />
+  <h2 id="change-it">Change it</h2>
+  <p>
+    The component is in your repository, in{' '}
+    <code>packages/ui/src/components/{component.folder}</code>, so edit it there:
+  </p>
+  <ul>
+    {files.map(({ name, role, url }) => (
+      <li>
+        <a href={url}>
+          <code>{name}</code>
+        </a>{' '}
+        holds {role}.
+      </li>
+    ))}
+  </ul>
+  {component.baseUi && (
+    <p>
+      The keyboard, focus and screen reader behaviour comes from Base UI. To use a part or an option
+      this component does not pass on, start from{' '}
+      <a href={`${BASE_UI_COMPONENTS_URL}${component.baseUi}`}>its Base UI page</a>.
+    </p>
+  )}
+</Prose>

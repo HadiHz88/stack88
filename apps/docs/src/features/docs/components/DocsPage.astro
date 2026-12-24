@@ -45,6 +45,7 @@ const lesson = page.lesson && (await getLesson(page.lesson));
       <p class="mt-4 text-lg text-pretty text-muted">{page.description}</p>
     </header>
     {lesson && <DocsLesson lesson={lesson} />}
+    <slot name="lead" />
     <Prose class="mt-10 max-w-prose">
       <Content />
     </Prose>

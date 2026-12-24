@@ -9,6 +9,7 @@ import {
   ROOT_LINK_PATTERN,
 } from './docs-text.constants';
 import type { DocsIndexPage, DocsTextPage, DocsTextSite } from './docs-text.types';
+import { UI_ID_PREFIX } from './docs.constants';
 import { docsPath, groupDocs, sortDocs } from './docs.utils';
 import type { Lesson, LessonStep } from './lesson.types';
 
@@ -53,7 +54,8 @@ export function renderLlmsIndex(site: DocsTextSite, pages: readonly DocsIndexPag
     const links = grouped.map(
       ({ id, title, description }) => `- [${title}](${SITE_URL}${docsPath(id)}): ${description}`,
     );
-    return joinBlocks([`## ${section}`, links.join('\n')]);
+    const area = grouped.some(({ id }) => id.startsWith(UI_ID_PREFIX)) ? 'UI: ' : '';
+    return joinBlocks([`## ${area}${section}`, links.join('\n')]);
   });
   const text = joinBlocks([
     `# ${site.name}`,

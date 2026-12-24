@@ -8,46 +8,92 @@ import { FieldExample } from '~/features/ui-examples/components/FieldExample';
 import { MenuExample } from '~/features/ui-examples/components/MenuExample';
 import { NavigationExample } from '~/features/ui-examples/components/NavigationExample';
 import { NumberExample } from '~/features/ui-examples/components/NumberExample';
+import { SelectFieldExample } from '~/features/ui-examples/components/SelectFieldExample';
+import { SelectFieldFormExample } from '~/features/ui-examples/components/SelectFieldFormExample';
+import { SelectFieldStatesExample } from '~/features/ui-examples/components/SelectFieldStatesExample';
 import { ToggleExample } from '~/features/ui-examples/components/ToggleExample';
 import UiExample from '~/features/ui-examples/components/UiExample.astro';
+import type { UiExampleId } from '~/features/ui-examples/ui-examples.types';
 import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  ids: UiExampleId[];
+};
+
+const { ids } = Astro.props;
 
 const t = getMessages('en');
 
 // The only islands on the site. Each one loads when it scrolls into view, and Astro needs the
-// directive on a component it can name, so they are written out rather than looped over.
+// directive on a component it can name, so they are written out rather than looped over. A page is
+// sent the scripts of its own `ids` and no others.
 ---
 
 <noscript>
   <p class="mt-10 max-w-prose text-muted">{t['docs:example.noscript']()}</p>
 </noscript>
-<UiExample id="buttons">
-  <ButtonExample client:visible />
-</UiExample>
-<UiExample id="fields">
-  <FieldExample client:visible />
-</UiExample>
-<UiExample id="choices">
-  <ChoiceExample client:visible />
-</UiExample>
-<UiExample id="numbers">
-  <NumberExample client:visible />
-</UiExample>
-<UiExample id="toggles">
-  <ToggleExample client:visible />
-</UiExample>
-<UiExample id="menus">
-  <MenuExample client:visible />
-</UiExample>
-<UiExample id="dialogs">
-  <DialogExample client:visible />
-</UiExample>
-<UiExample id="feedback">
-  <FeedbackExample client:visible />
-</UiExample>
-<UiExample id="navigation">
-  <NavigationExample client:visible />
-</UiExample>
-<UiExample flush id="table">
-  <DataTableExample client:visible />
-</UiExample>
+{ids.includes('selectField') && (
+  <UiExample id="selectField">
+    <SelectFieldExample client:visible />
+  </UiExample>
+)}
+{ids.includes('selectFieldForm') && (
+  <UiExample id="selectFieldForm">
+    <SelectFieldFormExample client:visible />
+  </UiExample>
+)}
+{ids.includes('selectFieldStates') && (
+  <UiExample id="selectFieldStates">
+    <SelectFieldStatesExample client:visible />
+  </UiExample>
+)}
+{ids.includes('buttons') && (
+  <UiExample id="buttons">
+    <ButtonExample client:visible />
+  </UiExample>
+)}
+{ids.includes('fields') && (
+  <UiExample id="fields">
+    <FieldExample client:visible />
+  </UiExample>
+)}
+{ids.includes('choices') && (
+  <UiExample id="choices">
+    <ChoiceExample client:visible />
+  </UiExample>
+)}
+{ids.includes('numbers') && (
+  <UiExample id="numbers">
+    <NumberExample client:visible />
+  </UiExample>
+)}
+{ids.includes('toggles') && (
+  <UiExample id="toggles">
+    <ToggleExample client:visible />
+  </UiExample>
+)}
+{ids.includes('menus') && (
+  <UiExample id="menus">
+    <MenuExample client:visible />
+  </UiExample>
+)}
+{ids.includes('dialogs') && (
+  <UiExample id="dialogs">
+    <DialogExample client:visible />
+  </UiExample>
+)}
+{ids.includes('feedback') && (
+  <UiExample id="feedback">
+    <FeedbackExample client:visible />
+  </UiExample>
+)}
+{ids.includes('navigation') && (
+  <UiExample id="navigation">
+    <NavigationExample client:visible />
+  </UiExample>
+)}
+{ids.includes('table') && (
+  <UiExample flush id="table">
+    <DataTableExample client:visible />
+  </UiExample>
+)}

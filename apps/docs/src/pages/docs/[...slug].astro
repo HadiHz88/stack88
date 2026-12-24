@@ -4,8 +4,6 @@ import type { GetStaticPaths } from 'astro';
 import DocsPage from '~/features/docs/components/DocsPage.astro';
 import { getDocs, type DocsPage as DocsPageData } from '~/features/docs/docs.data';
 import { docsSlug } from '~/features/docs/docs.utils';
-import UiExamples from '~/features/ui-examples/components/UiExamples.astro';
-import { uiExampleHeadings } from '~/features/ui-examples/ui-examples.utils';
 import { getMessages } from '~/i18n/messages.utils';
 import RootLayout from '~/layouts/RootLayout.astro';
 
@@ -25,11 +23,5 @@ const t = getMessages('en');
 ---
 
 <RootLayout description={page.description} title={`${page.title} | ${t['common:brand']()}`}>
-  <DocsPage
-    page={page}
-    pages={pages}
-    slotHeadings={page.examples ? uiExampleHeadings() : undefined}
-  >
-    {page.examples && <UiExamples />}
-  </DocsPage>
+  <DocsPage page={page} pages={pages} />
 </RootLayout>
