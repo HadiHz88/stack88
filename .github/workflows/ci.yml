@@ -126,3 +126,35 @@ jobs:
 
       - name: Build the API image
         run: docker build --file apps/api/Dockerfile --tag stack88-api .
+
+  browser:
+    # The web app's image in a real browser, talking to the API's image across origins: the only job
+    # that sees the session cookie, CORS and the Content-Security-Policy work together. Needs both
+    # apps, and stays last in the file so the scaffolder can cut it when either is left out.
+    name: test:browser
+    if: *not-a-repeat
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @stack88/web exec playwright install --only-shell chromium
+
+      - name: Build and start the apps
+        run: pnpm browser:up
+
+      - name: test:browser
+        run: pnpm test:browser
+
+      - name: Show the container logs
+        if: failure()
+        run: docker compose -f compose.browser.yaml logs --no-color

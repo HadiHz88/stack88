@@ -1,0 +1,73 @@
+# The stack `pnpm test:browser` opens in a browser: the production images of the web app and the
+# API, with services of their own. A separate project on other host ports that keeps nothing on
+# disk, so it runs beside `pnpm services:up` and never touches the development data.
+name: stack88-browser
+
+services:
+  postgres:
+    extends: { file: compose.yaml, service: postgres }
+    restart: !reset null
+    ports: !reset []
+    volumes: !reset []
+    tmpfs: [/var/lib/postgresql/data]
+
+  redis:
+    extends: { file: compose.yaml, service: redis }
+    restart: !reset null
+    ports: !reset []
+
+  # The API signs uploads for http://rustfs:9000 and the browser sends them there: the signature
+  # covers the host, so both must use one name. playwright.config.ts resolves it for the browser.
+  rustfs:
+    extends: { file: compose.yaml, service: rustfs }
+    restart: !reset null
+    ports: !override ['127.0.0.1:19000:9000']
+    volumes: !reset []
+
+  rustfs-setup:
+    extends: { file: compose.yaml, service: rustfs-setup }
+    profiles: !reset []
+
+  migrate:
+    image: stack88-browser-api
+    command: ['node', 'dist/database/migrate.js']
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/stack88_db
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    image: stack88-browser-api
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment:
+      API_PUBLIC_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/stack88_db
+      BETTER_AUTH_SECRET: browser-test-secret-with-32-characters
+      TRUSTED_ORIGINS: http://localhost:5174
+      S3_BUCKET: stack88
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: stack88-dev
+      S3_SECRET_ACCESS_KEY: stack88-dev-secret-key
+      S3_ENDPOINT: http://rustfs:9000
+      CACHE_PROVIDER: redis
+      REDIS_URL: redis://redis:6379
+    ports: ['127.0.0.1:13000:3000']
+    healthcheck: { interval: 2s, start_period: 30s }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      rustfs-setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: http://localhost:3000
+        VITE_STORAGE_URL: http://rustfs:9000
+    ports: ['127.0.0.1:15174:80']
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--spider', 'http://127.0.0.1/']
+      interval: 2s
+      timeout: 3s
+      retries: 10

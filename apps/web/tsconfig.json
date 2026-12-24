@@ -5,5 +5,5 @@
       "$/*": ["./src/*"]
     }
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "playwright.config.ts", "vite.config.ts", "vitest.config.ts"]
 }

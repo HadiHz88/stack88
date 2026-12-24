@@ -214,6 +214,39 @@ describe('scaffold', () => {
     );
   });
 
+  it('keeps the browser tests while a project has both the API and the web app', async () => {
+    const { root, read } = await scaffolded({ apps: ['api', 'web'] });
+
+    expect(await read('.github/workflows/ci.yml')).toContain('name: test:browser');
+    expect(await read('package.json')).toContain('"browser:up"');
+    expect(await read('apps/web/package.json')).toContain('@playwright/test');
+    expect(await read('compose.browser.yaml')).toContain('name: acme-app-browser\n');
+    expect(await exists(root, 'apps/web/src/app.browser.spec.ts')).toBe(true);
+  });
+
+  it.each([{ apps: ['api'] }, { apps: ['web'] }, { apps: ['showcase'] }] as const)(
+    'leaves no trace of the browser tests without both apps: $apps',
+    async ({ apps }) => {
+      const { root, read } = await scaffolded({ apps });
+      const config = (await listFiles(root)).filter((file) =>
+        /^(?:\.github|apps\/(?:api|web))\/|^[^/]+\.(?:json|ya?ml)$/.test(file),
+      );
+      const traces = await Promise.all(
+        config
+          .filter((file) => file !== 'pnpm-lock.yaml')
+          .map(async (file) =>
+            /playwright|browser:up|test:browser|browser\.spec/.test(await read(file)) ? [file] : [],
+          ),
+      );
+
+      expect(traces.flat()).toEqual([]);
+      expect(await exists(root, 'compose.browser.yaml')).toBe(false);
+      expect(await read('.github/workflows/ci.yml')).toMatch(
+        apps[0] === 'api' ? /docker build [^\n]*\n$/ : /pnpm \$\{\{ matrix\.task \}\}/,
+      );
+    },
+  );
+
   it.each([
     { apps: ['api'], ignored: ['@fontsource-variable/*'] },
     { apps: ['api', 'web'], ignored: undefined },

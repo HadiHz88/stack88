@@ -5,6 +5,7 @@ dist/
 .expo/
 .tanstack/
 coverage/
+test-results/
 .pulumi/
 .vscode/
 *.tsbuildinfo

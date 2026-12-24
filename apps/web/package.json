@@ -11,6 +11,7 @@
     "desktop:build": "tauri build",
     "lint": "pnpm exec oxlint --type-aware .",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
@@ -36,6 +37,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@stack88/oxlint-config": "workspace:*",
     "@stack88/tailwind-config": "workspace:*",
