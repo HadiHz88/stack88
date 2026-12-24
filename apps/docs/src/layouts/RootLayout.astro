@@ -35,6 +35,7 @@ const locale = getLocale(Astro);
       cssVariable="--font-noto-sans-arabic"
       preload={locale === 'ar' ? [{ subset: 'arabic' }] : false}
     />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
     <Seo description={description} noindex={noindex} title={title} />
   </head>
   <body class="flex min-h-dvh flex-col">
