@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.15.1](https://github.com/HadiHz88/stack88/compare/v0.15.0...v0.15.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **api:** log every request and make the Redis counter atomic ([#188](https://github.com/HadiHz88/stack88/issues/188)) ([9ffc047](https://github.com/HadiHz88/stack88/commit/9ffc047b741fe99cb92248904b6695b97d33432c))
+* **web:** stop when the dev port is taken, and document busy ports ([#192](https://github.com/HadiHz88/stack88/issues/192)) ([fdab112](https://github.com/HadiHz88/stack88/commit/fdab1129618989afb878403c41be8a8d6f750a0e))
+
+
+### Code Refactoring
+
+* **api:** remove duplicated helpers and checks that cannot fail ([#190](https://github.com/HadiHz88/stack88/issues/190)) ([025f27d](https://github.com/HadiHz88/stack88/commit/025f27d207fdbaf5b977bf5107ae077032166b43))
+* **cli:** generate a mapper spec, not a spec that fakes the database ([#189](https://github.com/HadiHz88/stack88/issues/189)) ([98ae84c](https://github.com/HadiHz88/stack88/commit/98ae84c99a2b8c6ac3390a491ae64012b6d928db))
+
 ## [0.15.0](https://github.com/HadiHz88/stack88/compare/v0.14.0...v0.15.0) (2026-12-23)
 
 
