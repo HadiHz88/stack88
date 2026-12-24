@@ -1,8 +1,13 @@
 import {
   bulkResultSchema,
+  changeEmailSchema,
+  codeSentSchema,
+  deleteAccountSchema,
+  identityRequirementSchema,
   imageUploadSchema,
   managedUserListQuerySchema,
   managedUserPageSchema,
+  requestEmailChangeSchema,
   setUsersRoleSchema,
   updateProfileSchema,
   userImageUpdateSchema,
@@ -67,6 +72,38 @@ export const usersContract = {
   removeImage: defineEndpoint({
     method: 'DELETE',
     path: '/v1/users/me/image',
+    response: userSchema,
+  }),
+  identity: defineEndpoint({
+    method: 'GET',
+    path: '/v1/users/me/identity',
+    response: identityRequirementSchema,
+  }),
+  sendIdentityCode: defineEndpoint({
+    method: 'POST',
+    path: '/v1/users/me/identity/code',
+    status: 200,
+    response: codeSentSchema,
+  }),
+  requestEmailChange: defineEndpoint({
+    method: 'POST',
+    path: '/v1/users/me/email/code',
+    status: 200,
+    body: requestEmailChangeSchema,
+    response: codeSentSchema,
+  }),
+  changeEmail: defineEndpoint({
+    method: 'PUT',
+    path: '/v1/users/me/email',
+    body: changeEmailSchema,
+    response: userSchema,
+  }),
+  // A POST, since a DELETE body is dropped by some proxies and the proof must not go in the URL.
+  deleteMe: defineEndpoint({
+    method: 'POST',
+    path: '/v1/users/me/delete',
+    status: 200,
+    body: deleteAccountSchema,
     response: userSchema,
   }),
 } as const;
