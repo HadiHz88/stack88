@@ -4,31 +4,20 @@ import { Code } from 'astro:components';
 import { CaretRightIcon } from '@stack88/ui/icons';
 
 import { UI_EXAMPLES } from '~/features/ui-examples/ui-examples.constants';
+import { getUiExampleSource } from '~/features/ui-examples/ui-examples.data';
 import type { UiExampleId } from '~/features/ui-examples/ui-examples.types';
 import { getMessages } from '~/i18n/messages.utils';
 import { SHIKI_OPTIONS } from '~/lib/shiki.options';
 
 type Props = {
   id: UiExampleId;
-  file: string;
   flush?: boolean;
 };
 
-const { id, file, flush = false } = Astro.props;
-
-// The code shown is the file that runs, so the two cannot drift apart.
-const sources = import.meta.glob<string>('./*Example.tsx', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
-const source = sources[`./${file}`];
-if (source === undefined) {
-  throw new Error(`No example file named ${file}.`);
-}
+const { id, flush = false } = Astro.props;
 
 const t = getMessages('en');
-const { title, description } = UI_EXAMPLES[id];
+const { title, description, file } = UI_EXAMPLES[id];
 ---
 
 <section aria-labelledby={id} class="mt-14 border-t border-line pt-10">
@@ -59,7 +48,7 @@ const { title, description } = UI_EXAMPLES[id];
     </summary>
     <div class="mt-2">
       <Code
-        code={source.trimEnd()}
+        code={getUiExampleSource(id)}
         lang="tsx"
         meta={`title="${file}"`}
         theme={SHIKI_OPTIONS.theme}

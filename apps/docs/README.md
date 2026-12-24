@@ -55,7 +55,8 @@ src/
   lib/start-routes/          the npm notice and the two ways to start, a markdown plugin
   lib/iso/                   the isometric drawing kit: boxes, pucks, cables, packets, labels, the
                              scene and its clock
-  pages/                     index, docs/[...slug], changelog, privacy, 404 and robots.txt
+  pages/                     index, docs/[...slug], changelog, privacy, 404, robots.txt, llms.txt and
+                             llms-full.txt
 ```
 
 ## Static only
@@ -196,7 +197,7 @@ path if readers ask for them.
 them with `examples: true` in its frontmatter, and `[...slug].astro` puts `UiExamples.astro` under
 its text and their titles in the table of contents.
 
-To add one, write `features/ui-examples/components/<Name>Example.tsx`, give it a title and
+To add one, write `features/ui-examples/components/<Name>Example.tsx`, give it a title, file and
 description in `UI_EXAMPLES`, and add a `<UiExample>` to `UiExamples.astro` in the same order. The
 code under an example is read from the file that runs. Each island is `client:visible`, so it loads
 when it scrolls into view and the reader pays only for what they reach.
@@ -204,6 +205,15 @@ when it scrolls into view and the reader pays only for what they reach.
 They live here rather than in a shared package on purpose: created projects drop this app, so they
 never receive the examples. The web app's own `/ui` catalogue, which they do receive, stays the full
 list of variants.
+
+## Text for language models
+
+`/llms.txt` indexes the docs in the [llmstxt.org](https://llmstxt.org) format and `/llms-full.txt`
+holds every page's text. Both are endpoints built from the `docs` collection, so a new page joins
+them by existing. `docs-text.utils.ts` turns what is not markdown into text: a lesson becomes its
+numbered steps, the UI examples their code, and the `:::` directives follow `NPM_CREATE_AVAILABLE` as
+on the site. A new directive or page extra needs its text there too; an unknown directive fails the
+build. A markdown copy of each page, which the format also suggests, is the upgrade path.
 
 ## Lessons
 

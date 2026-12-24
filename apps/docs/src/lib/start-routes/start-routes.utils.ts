@@ -5,7 +5,7 @@ export function isStartRoute(name: string | null | undefined): name is StartRout
   return typeof name === 'string' && Object.hasOwn(START_ROUTES, name);
 }
 
-function startRouteOrder(npmAvailable: boolean): readonly StartRoute[] {
+export function startRouteOrder(npmAvailable: boolean): readonly StartRoute[] {
   return npmAvailable ? ['npm', 'template'] : ['template', 'npm'];
 }
 
