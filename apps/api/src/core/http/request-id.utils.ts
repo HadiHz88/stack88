@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { NodeRequest, NodeResponse } from '@nestjs/platform-node';
 
-import { REQUEST_ID_HEADER, VALID_REQUEST_ID_PATTERN } from './request-id.constants.js';
+import { REQUEST_ID_HEADER } from '@stack88/schemas';
+
+import { VALID_REQUEST_ID_PATTERN } from './request-id.constants.js';
 
 export function applyRequestId(
   req: NodeRequest,

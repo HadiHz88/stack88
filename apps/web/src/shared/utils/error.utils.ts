@@ -5,3 +5,10 @@ import { ApiError } from '@stack88/contracts/client';
 export function apiErrorMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError && error.sentByApi ? error.message : fallback;
 }
+
+// Read by shape: sign-in calls fail with an error class of `features/auth`, not with `ApiError`.
+export function errorRequestId(error: unknown): string | undefined {
+  return error instanceof Error && 'requestId' in error && typeof error.requestId === 'string'
+    ? error.requestId
+    : undefined;
+}

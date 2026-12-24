@@ -145,6 +145,12 @@ every dev and build run — commit it, never edit it.
 8. Every route sets its document title via `head: () => pageTitle(...)` (`lib/router.utils.ts`),
    rendered by `<HeadContent />` in `__root.tsx`. `router.factory.ts` invalidates the router on a
    locale change, so titles switch language with the page.
+9. Errors all reach `window`, as `error` and `unhandledrejection` events, where an error tracker
+   listens. Those caught by an error page would not, so `defaultOnCatch` in `router.factory.ts`
+   raises them with `window.reportError`; a route that sets its own `onCatch` must do the same. No
+   tracker ships with the app: start one from a `lib/*.setup.ts` imported first in `main.tsx`, and
+   add its origin to `connect-src` in `vite.config.ts`. `ErrorRequestId` shows the failed request's
+   id on both error pages.
 
 ## Tables
 

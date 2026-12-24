@@ -42,7 +42,7 @@ from SecureStore there), and `timeoutMs`, 30 seconds by default.
 and show `message` when `sentByApi` is true: the API wrote it in the `Accept-Language` the client
 sent, which `createApiClient` sets from `getLocale`. Never match on `message`. When `sentByApi` is
 false the message is the client's own English, for a network failure, a timeout or an answer it
-could not read: show copy from the app's own catalog instead.
+could not read: show copy from the app's own catalog instead. `requestId` finds the call in the API's logs.
 
 A call that never reached the API has `status` 0: `error` is `Timeout` when it outlasted
 `timeoutMs` and `NetworkError` otherwise. A call stopped through its own `signal` rejects with that

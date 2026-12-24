@@ -1,9 +1,10 @@
 import { Logger } from '@nestjs/common';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { REQUEST_ID_HEADER } from '@stack88/schemas';
+
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
-import { REQUEST_ID_HEADER } from './request-id.constants.js';
 
 describe('Request logging (e2e)', () => {
   let api: TestApp;
