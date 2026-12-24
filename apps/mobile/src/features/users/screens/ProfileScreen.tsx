@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { useProfile } from '@/features/users/hooks/useProfile';
-import { authClient } from '@/lib/auth-client';
+import { useSignOut } from '@/features/users/hooks/useSignOut';
 import { LocaleSwitcher } from '@/shared/components/LocaleSwitcher';
 
 import { profileScreenStyles } from './profile-screen.styles';
@@ -11,17 +10,7 @@ import { profileScreenStyles } from './profile-screen.styles';
 export function ProfileScreen() {
   const { t } = useTranslation(['auth', 'common']);
   const { profile, error, isLoading } = useProfile(t('profile.loadError', { ns: 'common' }));
-  const [isSigningOut, setIsSigningOut] = useState(false);
-
-  async function handleSignOut(): Promise<void> {
-    setIsSigningOut(true);
-
-    try {
-      await authClient.signOut();
-    } finally {
-      setIsSigningOut(false);
-    }
-  }
+  const { signOut, isSigningOut } = useSignOut();
 
   return (
     <View style={profileScreenStyles.container}>
@@ -49,7 +38,7 @@ export function ProfileScreen() {
         accessibilityRole="button"
         accessibilityState={{ disabled: isSigningOut }}
         disabled={isSigningOut}
-        onPress={() => void handleSignOut()}
+        onPress={() => void signOut()}
         style={profileScreenStyles.signOutButton}
       >
         <Text style={profileScreenStyles.signOutText}>
