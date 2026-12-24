@@ -1,18 +1,24 @@
 ---
 import { ButtonExample } from '~/features/ui-examples/components/ButtonExample';
+import { ButtonLoadingExample } from '~/features/ui-examples/components/ButtonLoadingExample';
+import { ButtonSizesExample } from '~/features/ui-examples/components/ButtonSizesExample';
 import { CheckboxExample } from '~/features/ui-examples/components/CheckboxExample';
 import { CheckboxFormExample } from '~/features/ui-examples/components/CheckboxFormExample';
 import { CheckboxGroupExample } from '~/features/ui-examples/components/CheckboxGroupExample';
 import { ChoiceExample } from '~/features/ui-examples/components/ChoiceExample';
 import { ComboboxFieldExample } from '~/features/ui-examples/components/ComboboxFieldExample';
 import { ComboboxFieldServerExample } from '~/features/ui-examples/components/ComboboxFieldServerExample';
+import { ConfirmDialogExample } from '~/features/ui-examples/components/ConfirmDialogExample';
 import { DataTableExample } from '~/features/ui-examples/components/DataTableExample';
 import { DialogExample } from '~/features/ui-examples/components/DialogExample';
+import { DialogFormExample } from '~/features/ui-examples/components/DialogFormExample';
 import { FeedbackExample } from '~/features/ui-examples/components/FeedbackExample';
 import { FieldExample } from '~/features/ui-examples/components/FieldExample';
 import { FormFieldActionExample } from '~/features/ui-examples/components/FormFieldActionExample';
 import { FormFieldErrorExample } from '~/features/ui-examples/components/FormFieldErrorExample';
 import { FormFieldExample } from '~/features/ui-examples/components/FormFieldExample';
+import { IconsExample } from '~/features/ui-examples/components/IconsExample';
+import { MenuCheckboxExample } from '~/features/ui-examples/components/MenuCheckboxExample';
 import { MenuExample } from '~/features/ui-examples/components/MenuExample';
 import { NavigationExample } from '~/features/ui-examples/components/NavigationExample';
 import { NumberExample } from '~/features/ui-examples/components/NumberExample';
@@ -33,6 +39,7 @@ import { SwitchExample } from '~/features/ui-examples/components/SwitchExample';
 import { SwitchSaveExample } from '~/features/ui-examples/components/SwitchSaveExample';
 import { TextareaFieldExample } from '~/features/ui-examples/components/TextareaFieldExample';
 import { TextareaFieldLimitExample } from '~/features/ui-examples/components/TextareaFieldLimitExample';
+import { ToasterExample } from '~/features/ui-examples/components/ToasterExample';
 import { ToggleExample } from '~/features/ui-examples/components/ToggleExample';
 import UiExample from '~/features/ui-examples/components/UiExample.astro';
 import type { UiExampleId } from '~/features/ui-examples/ui-examples.types';
@@ -177,6 +184,51 @@ const t = getMessages('en');
 {ids.includes('segmentedControlIcons') && (
   <UiExample id="segmentedControlIcons">
     <SegmentedControlIconsExample client:visible />
+  </UiExample>
+)}
+{ids.includes('button') && (
+  <UiExample id="button">
+    <ButtonExample client:visible />
+  </UiExample>
+)}
+{ids.includes('buttonSizes') && (
+  <UiExample id="buttonSizes">
+    <ButtonSizesExample client:visible />
+  </UiExample>
+)}
+{ids.includes('buttonLoading') && (
+  <UiExample id="buttonLoading">
+    <ButtonLoadingExample client:visible />
+  </UiExample>
+)}
+{ids.includes('menu') && (
+  <UiExample id="menu">
+    <MenuExample client:visible />
+  </UiExample>
+)}
+{ids.includes('menuCheckbox') && (
+  <UiExample id="menuCheckbox">
+    <MenuCheckboxExample client:visible />
+  </UiExample>
+)}
+{ids.includes('icons') && (
+  <UiExample id="icons">
+    <IconsExample client:visible />
+  </UiExample>
+)}
+{ids.includes('dialog') && (
+  <UiExample id="dialog">
+    <DialogFormExample client:visible />
+  </UiExample>
+)}
+{ids.includes('confirmDialog') && (
+  <UiExample id="confirmDialog">
+    <ConfirmDialogExample client:visible />
+  </UiExample>
+)}
+{ids.includes('toaster') && (
+  <UiExample id="toaster">
+    <ToasterExample client:visible />
   </UiExample>
 )}
 {ids.includes('buttons') && (

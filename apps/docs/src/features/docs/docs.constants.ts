@@ -15,7 +15,7 @@ export const DOCS_SECTIONS = [
   'Deployment',
 ] as const;
 
-export const UI_SECTIONS = ['Overview', 'Forms'] as const;
+export const UI_SECTIONS = ['Overview', 'Actions', 'Forms', 'Overlays and messages'] as const;
 
 export const ALL_SECTIONS = [...DOCS_SECTIONS, ...UI_SECTIONS] as const;
 

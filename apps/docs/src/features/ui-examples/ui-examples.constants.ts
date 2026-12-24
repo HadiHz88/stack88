@@ -1,7 +1,9 @@
 import { REPOSITORY_URL } from '~/lib/site.constants';
 
+import { ACTION_EXAMPLES } from './registry/action-examples.constants';
 import { CHOICE_EXAMPLES } from './registry/choice-examples.constants';
 import { GALLERY_EXAMPLES } from './registry/gallery-examples.constants';
+import { OVERLAY_EXAMPLES } from './registry/overlay-examples.constants';
 import { TEXT_FIELD_EXAMPLES } from './registry/text-field-examples.constants';
 
 // One file for each group of pages, in page order. English only, like the rest of the docs. `page` is
@@ -10,6 +12,8 @@ import { TEXT_FIELD_EXAMPLES } from './registry/text-field-examples.constants';
 export const UI_EXAMPLES = {
   ...TEXT_FIELD_EXAMPLES,
   ...CHOICE_EXAMPLES,
+  ...ACTION_EXAMPLES,
+  ...OVERLAY_EXAMPLES,
   ...GALLERY_EXAMPLES,
 } as const;
 

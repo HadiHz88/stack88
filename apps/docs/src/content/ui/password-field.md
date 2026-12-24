@@ -5,6 +5,7 @@ section: 'Forms'
 order: 2
 component:
   folder: password-field
+  baseUi: field
   types: [PasswordFieldProps, FormFieldProps, FieldTextProps]
 ---
 
