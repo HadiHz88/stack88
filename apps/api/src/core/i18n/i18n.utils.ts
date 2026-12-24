@@ -1,10 +1,7 @@
 import type { I18nCatalog, I18nCatalogs } from '@nestjs/i18n';
 
+import { isRecord } from '../record.utils.js';
 import { PLURAL_KEY_PATTERN } from './i18n.constants.js';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 // The shared catalogs write plurals the i18next way (`key_one`, `key_other`) for web and mobile;
 // @nestjs/i18n only reads them as one `key: { one, other }` leaf.

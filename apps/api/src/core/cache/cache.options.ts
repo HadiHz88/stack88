@@ -14,8 +14,8 @@ import {
 const cacheLogger = new Logger(CACHE_LOGGER_CONTEXT);
 
 export function createCacheModuleOptions(config: CacheConfig): CacheOptions {
-  if (config.provider === 'redis' && config.redis.url) {
-    const store = createKeyvNonBlocking(config.redis.url, {
+  if (config.redisUrl) {
+    const store = createKeyvNonBlocking(config.redisUrl, {
       namespace: CACHE_NAMESPACE,
       connectionTimeout: REDIS_CONNECT_TIMEOUT_MS,
     });

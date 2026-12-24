@@ -20,11 +20,10 @@ src/
     configs/*.config.ts    narrow injectable registerAs slices
   core/                    framework concerns and Nest module bindings; no domain knowledge
     auth/                  AppAuthModule, session types, and better-auth OpenAPI merger
-    cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheHealthProbe
+    cache/                 AppCacheModule (@nestjs/cache-manager + @keyv/redis) + CacheKvService (Redis only)
     filters/               HttpExceptionFilter (localized ApiErrorBody + errorCode + Terminus 503 pass-through)
-    http/                  @Endpoint (routes from contracts), x-request-id middleware and getRequestPath
+    http/                  @Endpoint (routes from contracts), x-request-id and request log middleware
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
-    interceptors/          RequestLoggingInterceptor (structured log params)
     locks/                 AppLocksModule (@nestjs/locks) + LocksStoreService, the locks in Postgres
     mail/                  AppMailModule (@nestjs/mail) + MailService, MailOutboxService; React Email templates in templates/
     outbox/                AppOutboxModule (@nestjs/outbox) on its Postgres store, purge of old dead letters
@@ -194,7 +193,8 @@ pnpm --filter @stack88/api dev
   12's `HttpExceptionOptions` `errorCode` while preserving Terminus 503 health reports untouched.
   See [Errors](#errors).
 - **Structured logging & route diagnostics:** `ConsoleLogger` switches to compact JSON with field
-  redaction in production, `RequestLoggingInterceptor` logs structured params, and
+  redaction in production, the `logRequest` middleware logs one line per request (every status,
+  the auth routes included), and
   `routeConflictPolicy: { duplicate: 'error', shadow: 'warn' }` fails fast on duplicate routes.
 
 ## Lists and paging

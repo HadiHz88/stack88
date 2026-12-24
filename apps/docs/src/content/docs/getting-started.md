@@ -90,11 +90,12 @@ app:
 pnpm dev
 ```
 
-| App      | Address                                                |
-| -------- | ------------------------------------------------------ |
-| API      | `http://localhost:3000`, with its reference at `/docs` |
-| Web      | `http://localhost:5174`                                |
-| Showcase | `http://localhost:4321`                                |
+| App      | Address                                                                  |
+| -------- | ------------------------------------------------------------------------ |
+| API      | `http://localhost:3000`, with its reference at `/docs`                   |
+| Web      | `http://localhost:5174`                                                  |
+| Showcase | `http://localhost:4321`                                                  |
+| Mobile   | `http://localhost:8081`, the Expo server a phone or simulator loads from |
 
 `pnpm dev` starts every workspace with a `dev` script, and watches the shared packages so a change
 to a schema reaches the apps at once. To run one app and the packages it uses:
@@ -105,6 +106,32 @@ pnpm exec turbo run dev --filter='@my-app/web...'
 
 `pnpm services:down` stops the services and keeps the data. `pnpm services:reset` drops the
 database and the bucket as well, the quickest way back to a clean migration run.
+
+### If a port is taken
+
+Another project may already use one of these ports. What happens depends on the app:
+
+- **Web and mobile** exit, and `pnpm dev` then stops every app. In a terminal, Expo first offers the
+  next port.
+- **API** prints `EADDRINUSE` and waits, while the other apps keep running without it.
+- **Showcase** moves to the next free port and prints the new address.
+
+Stop the other project, or leave an app out:
+
+```sh
+pnpm exec turbo run dev --filter='!@my-app/mobile'
+```
+
+To move an app to another port for good, change it in every place that names it:
+
+| App    | Its port                                                   | What else to change                                                                                        |
+| ------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| API    | `PORT` in `apps/api/.env`                                  | `API_PUBLIC_URL` beside it, `VITE_API_URL` in `apps/web/.env`, `EXPO_PUBLIC_API_URL` in `apps/mobile/.env` |
+| Web    | the `dev` script in `apps/web/package.json`                | `TRUSTED_ORIGINS` in `apps/api/.env`, and `docker/storage-cors.json`, applied by `pnpm services:up`        |
+| Mobile | `--port` on the `dev` script in `apps/mobile/package.json` | nothing                                                                                                    |
+
+The desktop app also reads the web address from `devUrl` in `apps/web/src-tauri/tauri.conf.json`. For
+Postgres, Redis and RustFS, see [Docker](/docs/docker/#if-a-port-is-taken).
 
 ## Next steps
 

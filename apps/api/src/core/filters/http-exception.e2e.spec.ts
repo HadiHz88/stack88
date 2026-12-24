@@ -14,7 +14,7 @@ import { AllowAnonymous } from '../auth/auth.decorators.js';
 
 const postSchema = z.object({ title: z.string().min(3), email: z.email() });
 
-// No API route validates a body yet, so this one exercises the real global pipe and filter.
+// A route of the test's own, so these cases depend on no domain's schema or sign-in.
 @Controller('validation-probe')
 class ValidationProbeController {
   @Post()

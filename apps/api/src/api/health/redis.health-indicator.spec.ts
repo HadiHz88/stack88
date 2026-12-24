@@ -2,15 +2,15 @@ import { HealthIndicatorService } from '@nestjs/terminus';
 import { Test } from '@nestjs/testing';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CacheHealthProbe } from '../../core/cache/cache-health.probe.js';
+import { CacheKvService } from '../../core/cache/cache-kv.service.js';
 import { RedisHealthIndicator } from './redis.health-indicator.js';
 
-async function createIndicator(probe: Pick<CacheHealthProbe, 'isRedisConfigured' | 'ping'>) {
+async function createIndicator(probe: Pick<CacheKvService, 'isRedisEnabled' | 'ping'>) {
   const moduleRef = await Test.createTestingModule({
     providers: [
       RedisHealthIndicator,
       HealthIndicatorService,
-      { provide: CacheHealthProbe, useValue: probe },
+      { provide: CacheKvService, useValue: probe },
     ],
   }).compile();
 
@@ -20,7 +20,7 @@ async function createIndicator(probe: Pick<CacheHealthProbe, 'isRedisConfigured'
 describe('RedisHealthIndicator', () => {
   it('reports up with configured=false when Redis is not enabled', async () => {
     const indicator = await createIndicator({
-      isRedisConfigured: false,
+      isRedisEnabled: false,
       ping: vi.fn<() => Promise<void>>(),
     });
 
@@ -31,7 +31,7 @@ describe('RedisHealthIndicator', () => {
 
   it('reports down with reason "unreachable" when Redis ping fails', async () => {
     const indicator = await createIndicator({
-      isRedisConfigured: true,
+      isRedisEnabled: true,
       ping: vi.fn<() => Promise<void>>().mockRejectedValue(new Error('ECONNREFUSED 10.0.0.9:6379')),
     });
     vi.spyOn(indicator['logger'], 'error').mockImplementation(() => undefined);

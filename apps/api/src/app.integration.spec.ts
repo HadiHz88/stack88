@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
+import { createClient } from '@keyv/redis';
 import { lockStoreContract } from '@nestjs/locks/testing';
 import { StorageDisk } from '@nestjs/storage';
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -115,6 +117,25 @@ describe('API against Postgres, Redis and RustFS (integration)', () => {
     });
     expect(me.statusCode).toBe(200);
     expect(userSchema.parse(me.json()).email).toBe('ada@example.com');
+  });
+
+  it('counts in Redis, and the counter expires a fixed time after its first increment', async () => {
+    const kv = api.app.get(CacheKvService);
+    const key = `integration:counter:${randomUUID()}`;
+    const redis = createClient({ url: process.env['REDIS_URL'] });
+    await redis.connect();
+
+    try {
+      expect(await kv.increment(key, 60)).toBe(1);
+      expect(await kv.increment(key, 600)).toBe(2);
+
+      const ttl = await redis.ttl(key);
+      expect(ttl).toBeGreaterThan(0);
+      expect(ttl).toBeLessThanOrEqual(60);
+    } finally {
+      await kv.delete(key);
+      await redis.close();
+    }
   });
 
   it('keeps sessions cached in Redis in step with what the users module writes', async () => {

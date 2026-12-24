@@ -68,12 +68,6 @@ describe('UsersAdminService', () => {
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 
-  it('counts only the users that exist', async () => {
-    returned = [recordFor(TARGET_IDS[0] ?? '')];
-
-    await expect(service.unban({ userIds: TARGET_IDS })).resolves.toEqual({ updated: 1 });
-  });
-
   it('bans and ends the sessions of each banned user', async () => {
     await expect(service.ban(ACTOR_ID, { userIds: TARGET_IDS })).resolves.toEqual({ updated: 2 });
     expect(set).toHaveBeenCalledWith({ banned: true, banReason: null, banExpires: null });

@@ -60,12 +60,26 @@ export class MailOutboxService {
   }
 
   private open(sealed: string): QueuedMail {
+    let text: string;
     try {
-      return queuedMailSchema.parse(JSON.parse(openMail(sealed, this.key)));
+      text = openMail(sealed, this.key);
     } catch (error) {
-      throw new NonRetryableMessageError('This mail was sealed with another BETTER_AUTH_SECRET', {
-        cause: error,
-      });
+      throw new NonRetryableMessageError(
+        'This mail was changed, or sealed with another BETTER_AUTH_SECRET',
+        { cause: error },
+      );
     }
+
+    const mail = queuedMailSchema.safeParse(JSON.parse(text));
+    if (!mail.success) {
+      throw new NonRetryableMessageError(
+        'This mail was queued with fields this version cannot read',
+        {
+          cause: mail.error,
+        },
+      );
+    }
+
+    return mail.data;
   }
 }

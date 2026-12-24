@@ -34,7 +34,7 @@ the file name (`*.controller.ts`, `*.service.ts`, `*.health-indicator.ts`, …).
 once a second use case brings its own controller, each use case gets a folder (`users/images/`,
 `users/admin/`) beside the files they share, still under one Nest module per domain; `core/` framework
 concerns and Nest module bindings with no domain knowledge (`auth/`, `cache/`, `http/`, `i18n/`,
-`locks/`, `mail/`, `outbox/`, `storage/`, `filters/`, `interceptors/`, `pipes/`); `lib/<vendor>/` third-party
+`locks/`, `mail/`, `outbox/`, `storage/`, `filters/`, `pipes/`); `lib/<vendor>/` third-party
 integrations, one folder per SDK (`better-auth/`, `observe/`, `swagger/`); `database/`
 `DatabaseModule`, the Drizzle factory, relations, schema (`schema/columns.ts`, `schema/users.ts`,
 `schema/auth.ts`, `schema/index.ts`), and standalone migrator; `config/` the validated environment
