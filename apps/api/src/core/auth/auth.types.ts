@@ -29,3 +29,8 @@ export type AuthOpenApiFragment = {
   schemas: Record<string, unknown>;
   sessionCookieName: string;
 };
+
+export type EmailChangeCodeOptions = {
+  isTaken: boolean;
+  locale: string | undefined;
+};

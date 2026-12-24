@@ -49,6 +49,7 @@ src/
     auth-config/           GET /v1/auth/config: the enabled sign-in methods and email verification mode
     health/                GET /health (readiness) and GET /health/live (liveness), VERSION_NEUTRAL
     users/                 the user record and GET/PATCH /v1/users/me (see Users)
+      account/             changing your email and deleting your account (see Users)
       images/              the profile image routes (see Profile images)
       admin/               listing, roles and bans, for admins only
     posts/                 the example domain: drafts, ownership and categories (see Posts)
@@ -315,8 +316,8 @@ them, so a field a domain needs is added there first.
   `config/configs/better-auth.config.ts` and `BETTER_AUTH_SECRET`, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
   the two decorators, a global guard that rejects anonymous requests, and the `AuthSession` shape.
-  It also implements `AuthSessionsService`'s `refresh` and `revoke` and refuses sign-in to banned
-  users. Nothing in `api/users`, the contracts or the web's `features/users` changes. The web and
+  It also implements `AuthSessionsService`'s `refresh` and `revoke`, `AuthIdentityService` and
+  `AuthEmailChangeService` (see Users), and refuses sign-in to banned users. Nothing in `api/users`, the contracts or the web's `features/users` changes. The web and
   mobile apps call better-auth's client for sign-in and sessions (web's `features/auth/`, mobile's
   `lib/auth-client.ts` and `features/auth/`); rewriting those is the larger part of the job.
 
@@ -348,6 +349,33 @@ docker compose exec postgres psql -U postgres -d stack88_db \
 ```
 
 Sign out and back in so the session carries the new role.
+
+### Changing your email, deleting your account
+
+`users/account` holds both. A session is not enough for either: the person proves who they are again
+(`AuthIdentityService`), so an unlocked laptop cannot take the account over or erase it.
+
+- **The proof** is the password, or a code mailed to the current address when the account has none.
+  With two-step verification on, it is also a code from the app or a backup code, checked last so a
+  wrong password never spends a backup code. `GET /v1/users/me/identity` says which ones an account
+  needs, and `POST /v1/users/me/identity/code` mails the code. A refusal is a 400 with
+  `INVALID_PASSWORD`, `INVALID_CODE` or `INVALID_TWO_FACTOR_CODE`.
+- **Email:** `POST /v1/users/me/email/code` takes the new address and the proof, and mails a code to
+  that address. `PUT /v1/users/me/email` with the code makes the change; until then nothing moves. An
+  address that already has an account gets the same answer and no email, so the route cannot tell who
+  signed up. After the change the old address gets a notice, and reset links already mailed there stop
+  working. Other devices stay signed in.
+- **Deletion:** `POST /v1/users/me/delete` takes the proof (a `POST`, because some proxies drop the
+  body of a `DELETE`). It is immediate and permanent. Sessions, sign-in methods and every table that
+  references `users` with `onDelete: 'cascade'` go with the row, cached sessions are revoked, the
+  profile image is deleted, and a notice is mailed. The only admin who is not banned gets a 409
+  `LAST_ADMIN`. A new table that points at a user decides here what happens to its rows: cascade, or
+  `set null` for what must outlive the person, such as invoices.
+
+Codes come from `AuthCodesService`: hashed, `AUTH_OTP_EXPIRES_IN_MINUTES` long, five attempts. All of
+these routes but the `GET` allow `IDENTITY_THROTTLE` requests a minute. With `EMAIL_PROVIDER=log`
+nobody receives a code, so changing an email in production needs a real provider. A grace period
+before deletion is the upgrade path: a `deletedAt` column, a sign-in check and a nightly job.
 
 ## Posts
 
@@ -486,8 +514,8 @@ them to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, wi
   default-export the component and set `PreviewProps` from the English catalog because
   `email:preview` requires both. `mail-layout.tsx` is the shared frame; colours are the light role
   tokens in hex (`MAIL_COLORS`), since mail clients read neither oklch nor CSS variables.
-- **A new email:** add its copy to `emails.json` in every locale, a template (or reuse `link` or
-  `code`), and a `MailService` method that translates and renders it.
+- **A new email:** add its copy to `emails.json` in every locale, a template (or reuse `link`,
+  `code` or `notice`), and a `MailService` method that translates and renders it.
 - **JSX:** `.swcrc` switches SWC to the automatic JSX runtime; Nest's defaults compile `.tsx` to
   `React.createElement` without importing React.
 
