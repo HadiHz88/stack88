@@ -30,7 +30,7 @@ export function OtpFieldSubmitExample() {
         slotLabel={(position, length) => `Digit ${position} of ${length}`}
         value={code}
       />
-      <Text aria-live="polite" variant="caption">
+      <Text aria-live="polite" tone="muted" variant="small">
         {result === 'right' && 'Code accepted.'}
       </Text>
     </form>

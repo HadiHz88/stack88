@@ -2,7 +2,7 @@
 title: 'Separator'
 description: 'A thin line between two groups, with or without a word in it.'
 section: 'Display'
-order: 5
+order: 6
 component:
   folder: separator
   baseUi: separator

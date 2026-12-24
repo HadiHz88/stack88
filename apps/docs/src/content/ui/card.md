@@ -2,7 +2,7 @@
 title: 'Card'
 description: 'A raised surface that groups what belongs together.'
 section: 'Display'
-order: 4
+order: 5
 component:
   folder: card
   types: [CardProps]

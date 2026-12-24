@@ -6,7 +6,9 @@ export function CardPaddingExample() {
   return (
     <div className="grid items-start gap-4 sm:grid-cols-2">
       <Card padding="sm">
-        <Text variant="caption">Small padding, for a card among many.</Text>
+        <Text tone="muted" variant="small">
+          Small padding, for a card among many.
+        </Text>
       </Card>
       <Card className="overflow-hidden" padding="none" render={<ul />}>
         {FILES.map((file) => (

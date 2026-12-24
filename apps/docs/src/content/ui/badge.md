@@ -2,7 +2,7 @@
 title: 'Badge'
 description: 'A small label for the state or the kind of a record.'
 section: 'Display'
-order: 2
+order: 3
 component:
   folder: badge
   types: [BadgeProps]

@@ -33,7 +33,7 @@ export function NumberFieldFormatExample() {
         step={0.05}
         value={discount}
       />
-      <Text variant="caption">
+      <Text tone="muted" variant="small">
         Your code gets {String(price)} and {String(discount)}.
       </Text>
     </div>

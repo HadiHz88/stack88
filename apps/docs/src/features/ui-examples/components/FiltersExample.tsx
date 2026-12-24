@@ -35,7 +35,7 @@ export function FiltersExample() {
           value={person}
         />
       </div>
-      <Text aria-live="polite" variant="caption">
+      <Text aria-live="polite" tone="muted" variant="small">
         {matches.length} of {MEMBERS.length} members
       </Text>
     </div>

@@ -43,7 +43,7 @@ export function MenuCheckboxExample() {
           </MenuGroup>
         </MenuContent>
       </Menu>
-      <Text variant="caption">
+      <Text tone="muted" variant="small">
         {COLUMNS.filter((column) => visible.includes(column)).join(', ') || 'No columns'}
       </Text>
     </div>
