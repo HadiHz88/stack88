@@ -106,7 +106,8 @@ along with the containers, which is the fastest way back to a clean migration ru
 That gives you the API on `http://localhost:3000` (Scalar reference at `/docs`), the web app on
 `http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` builds the packages
 once, so every app finds their `dist/`, then starts _every_ workspace with a `dev` script; filter down
-when you only want part of it.
+when you only want part of it. The mobile app's Expo server takes port 8081. If the web or
+mobile port is in use, that app exits and `pnpm dev` stops them all.
 
 ## Removing an app you don't need
 
