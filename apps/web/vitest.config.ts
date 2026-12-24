@@ -23,6 +23,7 @@ export default defineConfig({
     environment: 'happy-dom',
     setupFiles: ['./src/test/vitest.setup.ts'],
     include: ['src/**/*.spec.{ts,tsx}'],
+    exclude: ['src/**/*.browser.spec.ts'],
     passWithNoTests: true,
     env: { VITE_API_URL: 'http://localhost:3000' },
   },

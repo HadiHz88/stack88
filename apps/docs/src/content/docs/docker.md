@@ -80,8 +80,9 @@ What you get:
   serves staging and production.
 - The same image applies the migrations, with `node dist/database/migrate.js`.
 
-CI builds this image on every pull request, so a change that breaks the Dockerfile fails there
-rather than on the day you deploy.
+CI builds this image and the web image on every pull request, so a change that breaks a Dockerfile
+fails there rather than on the day you deploy. It also opens them in a browser: see
+[A test in a real browser](/docs/quality-gate/#a-test-in-a-real-browser).
 
 ## The web image
 

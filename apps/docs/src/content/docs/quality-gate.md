@@ -64,6 +64,29 @@ pnpm test:integration
 pnpm services:down
 ```
 
+## A test in a real browser
+
+Some mistakes only show when the finished web app talks to the finished API: a session cookie the
+browser refuses, a cross-origin rule that leaves the web app out, or a Content-Security-Policy that
+blocks an upload. `pnpm test:browser` opens the production image of the web app in Chromium, signs up
+a new user, refreshes the page and uploads a photo.
+
+```sh
+pnpm --filter @my-app/web exec playwright install --only-shell chromium   # once
+pnpm browser:up
+pnpm test:browser
+pnpm browser:down
+```
+
+`pnpm browser:up` builds both images and starts them beside a database and storage of their own, on
+other ports than `pnpm dev` and `pnpm services:up` use, so your development data is never touched.
+The first build takes a few minutes.
+
+The test stays out of `pnpm check` and runs as its own CI job. It follows one user on purpose: a small
+test that always passes when the app works is worth more than many that sometimes fail. Test the rest of
+a feature with Vitest, beside its code. A project created without the API or without the web app does not
+have this test.
+
 ## The generator gate
 
 `pnpm test:gate` is the eighth CI job. It generates code with `kit` into a copy of the repository

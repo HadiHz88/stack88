@@ -140,6 +140,9 @@ Run these from the repo root.
 | `pnpm typecheck`                    | `tsc --noEmit`; `astro check` in `apps/showcase` and `apps/docs`                   |
 | `pnpm test`                         | Vitest 5, unit and in-process e2e tests — no database, no network                  |
 | `pnpm test:integration`             | the API against the services `pnpm services:up` starts (Postgres, Redis, RustFS)   |
+| `pnpm browser:up`                   | builds the web and API images and starts them with services of their own           |
+| `pnpm test:browser`                 | the web app in Chromium against the images `pnpm browser:up` starts                |
+| `pnpm browser:down`                 | stops them; they keep no data                                                      |
 | `pnpm format` / `pnpm format:check` | Prettier over the whole workspace                                                  |
 | `pnpm knip`                         | unused files, exports and dependencies                                             |
 | `pnpm depcruise`                    | the dependency rules in `.dependency-cruiser.js`                                   |
@@ -210,7 +213,10 @@ migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:
 second test tier: `apps/api` against real Postgres, Redis and RustFS, for what PGlite and an
 in-memory disk cannot check, such as presigned upload signatures and the bucket's CORS rules. A
 tenth, `docker:api`, builds the API's production image from `apps/api/Dockerfile` without pushing
-it, so the image deploys run cannot break unnoticed. Every job stops after ten minutes. A pull
+it, so the image deploys run cannot break unnoticed. An eleventh, `test:browser`, builds and starts
+both production images with `pnpm browser:up` and runs `pnpm test:browser`: one journey in Chromium
+(sign up, refresh, upload a photo), which fails when the session cookie, CORS or the
+Content-Security-Policy keeps the web app from working with the API. Every job stops after ten minutes. A pull
 request whose head is `master` (a back-merge) skips these jobs, since the push run on the same commit
 already reports them and GitHub counts the skipped ones as passed. A promotion from `dev` runs them:
 a commit merged by a workflow's token, as Dependabot's auto-merges are, starts no push run.
@@ -231,6 +237,7 @@ left out: the Expo SDK pins them, so they move with an SDK upgrade (`npx expo in
   apps genuinely share.
 - **No external database required by `pnpm check`.** Tests run under Vitest 5; the `apps/api` e2e
   tests boot the app in process on PGlite through `NodeAdapter.inject()`, with zero Docker or network
-  dependencies. Only `pnpm test:integration` needs the containers.
+  dependencies. Only `pnpm test:integration` and `pnpm test:browser` need
+  containers.
 - **Nest Observe reports nothing without credentials.** `apps/api` registers the SDK only when
   `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` are both set.
