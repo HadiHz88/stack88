@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { SearchInput } from '@stack88/ui';
+import { SearchInput, Text } from '@stack88/ui';
 
 import { MEMBERS } from '~/features/ui-examples/ui-examples.constants';
 
@@ -16,9 +16,9 @@ export function SearchInputExample() {
         placeholder="Search members…"
         value={query}
       />
-      <p aria-live="polite" className="text-sm text-muted">
+      <Text aria-live="polite" variant="caption">
         {matches.length} of {MEMBERS.length} members
-      </p>
+      </Text>
     </div>
   );
 }

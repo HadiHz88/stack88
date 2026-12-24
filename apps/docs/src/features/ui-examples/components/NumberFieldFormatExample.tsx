@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { NumberField } from '@stack88/ui';
+import { NumberField, Text } from '@stack88/ui';
 
 const STARTING_PRICE = 1499.5;
 const STARTING_DISCOUNT = 0.15;
@@ -33,9 +33,9 @@ export function NumberFieldFormatExample() {
         step={0.05}
         value={discount}
       />
-      <p className="text-sm text-muted">
+      <Text variant="caption">
         Your code gets {String(price)} and {String(discount)}.
-      </p>
+      </Text>
     </div>
   );
 }

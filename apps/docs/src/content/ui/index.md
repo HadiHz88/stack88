@@ -25,8 +25,8 @@ a component is an edit rather than an override.
   is written twice for right to left.
 - **They carry no copy.** Labels such as `revealLabel` come in as props, already translated.
 
-A component with its own page, such as [Select field](/ui/select-field/), shows how to use it, every
-prop, and which file to edit. The other groups follow.
+Every component has a page here, with live examples, its props and the file to edit. The examples below
+show them together.
 
 Your project has a wider catalogue than this page: run `pnpm dev` and open
 `http://localhost:5174/ui` for every variant, size and colour. It exists only in development.
