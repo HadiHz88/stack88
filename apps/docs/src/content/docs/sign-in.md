@@ -1,8 +1,8 @@
 ---
 title: 'Sign-in methods'
 description: 'Passwords, email codes, magic links, passkeys and two-step verification, chosen with one environment variable.'
-section: 'Guides'
-order: 6
+section: 'Authentication'
+order: 1
 lesson: sign-in
 ---
 

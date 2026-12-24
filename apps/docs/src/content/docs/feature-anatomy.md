@@ -1,8 +1,8 @@
 ---
 title: 'Anatomy of a feature'
 description: 'A finished feature, read from the schema to the screen: posts filed under categories, and the decisions behind them.'
-section: 'Guides'
-order: 5
+section: 'Fundamentals'
+order: 4
 lesson: feature-anatomy
 ---
 

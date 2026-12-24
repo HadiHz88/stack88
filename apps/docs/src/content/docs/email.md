@@ -1,8 +1,8 @@
 ---
 title: 'Email'
 description: 'How an email goes from a method call to an inbox, and how to change one, preview it and add your own.'
-section: 'Guides'
-order: 6
+section: 'Features'
+order: 2
 lesson: email
 ---
 

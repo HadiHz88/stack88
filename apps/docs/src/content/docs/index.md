@@ -1,7 +1,7 @@
 ---
 title: 'Introduction'
 description: 'What stack88 is, what a new project contains, and when it is the right starting point.'
-section: 'Start'
+section: 'Start here'
 order: 1
 ---
 

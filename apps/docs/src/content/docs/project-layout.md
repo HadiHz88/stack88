@@ -1,8 +1,8 @@
 ---
 title: 'Project layout'
 description: 'Where each kind of code goes, and the rules that keep the layers apart.'
-section: 'Start'
-order: 4
+section: 'Start here'
+order: 3
 lesson: boundaries
 ---
 

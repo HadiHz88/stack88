@@ -1,8 +1,8 @@
 ---
 title: 'Theming and dark mode'
 description: 'Rebrand by replacing one colour ramp. Dark mode, fonts and Arabic follow from the same stylesheet.'
-section: 'Guides'
-order: 20
+section: 'UI'
+order: 2
 ---
 
 The whole design system is a handful of Tailwind v4 stylesheets in `packages/tailwind-config`. The

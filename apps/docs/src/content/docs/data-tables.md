@@ -1,8 +1,8 @@
 ---
 title: 'Data tables'
 description: 'Paging, sorting, search, filters and bulk actions, run by the API and kept in the URL.'
-section: 'Guides'
-order: 21
+section: 'Features'
+order: 1
 ---
 
 A list that outgrows one page needs the same things every time: paging, sorting, a search that

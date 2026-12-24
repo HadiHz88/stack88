@@ -1,5 +1,19 @@
 // Sidebar groups, in order. The docs are English only, so these are their labels too.
-export const DOCS_SECTIONS = ['Start', 'Tutorial', 'Guides', 'Deployment'] as const;
+export const DOCS_SECTIONS = [
+  'Start here',
+  'Scaffolder',
+  'Building with AI',
+  'Tutorial',
+  'Fundamentals',
+  'Conventions',
+  'Authentication',
+  'Security',
+  'Features',
+  'UI',
+  'Apps',
+  'CLI',
+  'Deployment',
+] as const;
 
 export const DOCS_INDEX_ID = 'index';
 

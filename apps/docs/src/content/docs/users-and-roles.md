@@ -1,8 +1,8 @@
 ---
 title: 'Users and roles'
 description: 'Create the first admin, limit a route or a page to admins, ban someone, and let people change their email or delete their account.'
-section: 'Guides'
-order: 25
+section: 'Security'
+order: 2
 ---
 
 Every account is a plain user or an admin. Admins get a screen at `/admin` that lists everyone,

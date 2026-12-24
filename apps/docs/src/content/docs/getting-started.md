@@ -1,7 +1,7 @@
 ---
 title: 'Getting started'
 description: 'Create a project, choose its apps, and run everything locally.'
-section: 'Start'
+section: 'Start here'
 order: 2
 ---
 

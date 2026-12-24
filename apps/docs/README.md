@@ -150,9 +150,12 @@ One markdown file in `src/content/docs/` is one page, at `/docs/<file name>/`; `
 ```yaml
 title: 'Shared contracts'
 description: 'One line under the title, and the meta description.'
-section: 'Guides' # one of DOCS_SECTIONS in features/docs/docs.constants.ts
+section: 'Fundamentals' # one of DOCS_SECTIONS in features/docs/docs.constants.ts
 order: 1 # position within the section; previous and next follow the same order
 ```
+
+A sidebar group is a native `<details>`: the one that holds the current page is open and the rest
+fold, without a script.
 
 The table of contents lists the page's `##` and `###` headings. A fenced block's caption shows its
 language, or a file name given as `title`: ` ```ts title="apps/api/src/main.ts" `. Code colours come

@@ -1,8 +1,8 @@
 ---
 title: 'Desktop app'
 description: 'Ship the web app as a native window on macOS, Windows and Linux, with sign-in that works there.'
-section: 'Guides'
-order: 28
+section: 'Apps'
+order: 1
 ---
 
 `apps/web/src-tauri` wraps the web app in a native window with [Tauri 2](https://v2.tauri.app). It
