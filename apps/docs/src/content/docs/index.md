@@ -59,7 +59,7 @@ Each of these works in a new project, and has a page on how it is done and how t
 | Local services and production images             | [Docker](/docs/docker/)                             |
 | Settings checked before an app starts            | [Environment variables](/docs/environment/)         |
 | A path from your machine to production           | [Deploying](/docs/deploying/)                       |
-| Coding agents that follow the conventions        | [Agent skills](/docs/agent-skills/)                 |
+| Coding agents that follow the conventions        | [Build with an agent](/docs/building-with-ai/)      |
 
 ## When to use it
 

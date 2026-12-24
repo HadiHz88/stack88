@@ -2,7 +2,7 @@
 title: 'Agent skills'
 description: 'Fifteen guides that teach a coding agent how this repository works, committed with the code.'
 section: 'Building with AI'
-order: 1
+order: 2
 ---
 
 A coding agent that does not know your repository writes code that works and still fails
