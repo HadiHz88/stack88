@@ -18,7 +18,7 @@ at the root.
 
 | Script          | What it does                                              |
 | --------------- | --------------------------------------------------------- |
-| `dev`           | Vite dev server on port 5174                              |
+| `dev`           | Vite dev server on port 5174; exits if the port is taken  |
 | `build`         | Production bundle into `dist/` (with CSP `<meta>` header) |
 | `preview`       | Serves the built bundle                                   |
 | `desktop:dev`   | Tauri window around the Vite dev server (needs Rust)      |
@@ -322,7 +322,7 @@ pnpm --filter @stack88/web desktop:dev    # API on :3000 must be running for sig
 pnpm --filter @stack88/web desktop:build  # VITE_API_URL is baked into the bundle
 ```
 
-`desktop:dev` starts Vite on 5174 (`--strictPort`) and points the window at it; `desktop:build` runs
+`desktop:dev` starts Vite on 5174 and points the window at it; `desktop:build` runs
 the web build through turbo and bundles `dist/`. The window loads from `tauri://localhost` (macOS,
 Linux) or `http://tauri.localhost` (Windows), so both must be in the API's `TRUSTED_ORIGINS`.
 

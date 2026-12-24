@@ -43,9 +43,20 @@ machine only and not to your network. Do not deploy this file.
 
 After a reset, run `pnpm services:up` and `pnpm --filter @my-app/api db:migrate` again.
 
-If `services:up` says a port is already in use, another Postgres or Redis is running on your
-machine. Stop it, or change the port on the left-hand side in `compose.yaml` and the matching URL in
-`apps/api/.env`.
+### If a port is taken
+
+`services:up` fails with `port is already allocated` when another project's services, or a Postgres
+or Redis of your own, hold one of these ports. Stop the other one, or change the port on the
+left-hand side in `compose.yaml` and the address everywhere it is used:
+
+| Service  | Address to change                                                       |
+| -------- | ----------------------------------------------------------------------- |
+| Postgres | `DATABASE_URL` in `apps/api/.env`                                       |
+| Redis    | `REDIS_URL` in `apps/api/.env`, if you set it                           |
+| RustFS   | `S3_ENDPOINT` in `apps/api/.env`, `VITE_STORAGE_URL` in `apps/web/.env` |
+
+`pnpm test:integration` reads its own addresses from `apps/api/vitest.config.ts`. Change them there
+too, or the tests connect to whatever is listening on the default ports.
 
 ## The API image
 
