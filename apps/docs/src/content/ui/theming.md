@@ -122,6 +122,16 @@ request goes to a font service. To change a family, swap its import and its name
 Keep the Arabic family in both stacks. Its files load only on pages that contain Arabic, and
 `base.css` turns letter spacing off there, since it would pull joined letters apart.
 
+## The tab icon
+
+Each web app has its own, in `public/favicon.svg`. To use your logo, replace that file in `apps/web`
+and `apps/showcase`. Keep the name and nothing else changes. A square with few details reads best, since
+browsers show it at about 16 pixels.
+
+The desktop app's icon is separate: replace `apps/web/src-tauri/app-icon.svg` and run
+`pnpm --filter @stack88/web exec tauri icon src-tauri/app-icon.svg`. The web app's README says which of
+the files it writes to keep.
+
 ## What does not read the stylesheet
 
 Three places cannot use CSS variables and keep their own copy of a few colours. The emails hold the

@@ -24,6 +24,7 @@ origin is a constant, `SITE_URL` in `src/lib/site.constants.ts`: set it before t
 
 ```text
 astro.config.mjs             astro-localized-routes, tailwind + paraglide vite plugins
+public/favicon.svg           the tab icon
 project.inlang/settings.json inlang project: locales and the catalog path pattern
 vitest.config.ts             Astro's `getViteConfig`, so tests resolve the same aliases as a build
 src/
