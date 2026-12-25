@@ -1,0 +1,237 @@
+---
+import { CheckIcon, SealCheckIcon, XCircleIcon, XIcon } from '@stack88/ui/icons';
+
+import { CHECK_COMMAND, CHECK_STEPS, GATE_SCENARIOS } from '~/features/home/quality-gate.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+{/* The dark roles in both themes: a terminal, and the one dark surface on a light page. */}
+<div
+  class="dark gate-terminal overflow-hidden rounded-xl border border-line bg-canvas text-ink shadow-overlay"
+  data-gate-terminal
+  data-reveal
+>
+  <p class="border-b border-line px-5 py-4 font-mono type-body font-semibold sm:px-6" dir="ltr">
+    <span aria-hidden="true" class="text-accent select-none">
+      ${' '}
+    </span>
+    {CHECK_COMMAND}
+  </p>
+  <ol class="py-2">
+    {CHECK_STEPS.map((step, index) => (
+      <li
+        class="step relative grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)] sm:grid-cols-[1.5rem_7.5rem_minmax(0,1fr)] items-center gap-x-3 px-5 py-1.5 sm:px-6"
+        data-script={step.script}
+        data-state="pass"
+        style={`--i: ${index}`}
+      >
+        <span aria-hidden="true" class="sweep absolute inset-0" />
+        <span aria-hidden="true" class="relative grid size-6 place-items-center">
+          <span class="spinner col-start-1 row-start-1 size-4 rounded-full" />
+          <span class="mark mark-pass col-start-1 row-start-1 grid size-6 place-items-center rounded-full bg-success text-canvas">
+            <CheckIcon className="size-3.5" weight="bold" />
+          </span>
+          <span class="mark mark-fail col-start-1 row-start-1 grid size-6 place-items-center rounded-full bg-danger text-canvas">
+            <XIcon className="size-3.5" weight="bold" />
+          </span>
+          <span class="dash col-start-1 row-start-1 h-0.5 w-2.5 rounded-full bg-line-strong" />
+        </span>
+        <code class="name relative justify-self-start type-mono font-semibold" dir="ltr">
+          {step.script}
+        </code>
+        <span class="relative type-small text-muted max-sm:col-start-2">
+          <span class="when-run">{t[step.note]()}</span>
+          <span class="when-skipped">{t['home:gate.skipped']()}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+  <div aria-live="polite" class="border-t border-line" data-gate-verdicts>
+    {GATE_SCENARIOS.map((scenario, index) => (
+      <div
+        class:list={[
+          'verdict flex min-h-24 items-center gap-4 px-5 py-4 sm:px-6',
+          !('stopsAt' in scenario) && 'is-ready',
+        ]}
+        data-verdict={scenario.id}
+        hidden={index > 0}
+      >
+        {'stopsAt' in scenario ? (
+          <>
+            <XCircleIcon aria-hidden="true" className="size-9 shrink-0 text-danger" weight="fill" />
+            <div class="min-w-0">
+              <p class="type-heading">
+                {t['home:gate.stopped']()} <span dir="ltr">{scenario.stopsAt}</span>
+              </p>
+              <p class="mt-1 font-mono type-caption text-danger wrap-anywhere" dir="ltr">
+                {scenario.output}
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <SealCheckIcon
+              aria-hidden="true"
+              className="size-9 shrink-0 text-success"
+              weight="fill"
+            />
+            <div>
+              <p class="type-heading">{t['home:gate.ready']()}</p>
+              <p class="mt-1 type-small text-muted">{t['home:gate.readyDetail']()}</p>
+            </div>
+          </>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  /*
+   * Colours are read from the role variables, not their --color-* aliases: those are resolved once on
+   * :root, so they would keep the page's light values inside this dark panel.
+   *
+   * The steps run one after the other, --i of them before each. A row's script name lights up, a
+   * wash sweeps it while its spinner turns, then its mark lands. The verdict waits for --ran steps.
+   */
+  .gate-terminal {
+    --step: 300ms;
+    --ran: 7;
+  }
+
+  .step,
+  .verdict {
+    --start: calc(200ms + var(--i, 0) * var(--step));
+    --end: calc(var(--start) + var(--step));
+  }
+
+  .sweep {
+    transform-origin: left;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklab, var(--accent) 30%, transparent)
+    );
+    animation: sweep calc(var(--step) * 2.4) var(--ease-enter) var(--start) both;
+  }
+
+  .sweep:dir(rtl) {
+    transform-origin: right;
+    background: linear-gradient(
+      to left,
+      transparent,
+      color-mix(in oklab, var(--accent) 30%, transparent)
+    );
+  }
+
+  .name {
+    animation: wake 160ms linear var(--start) both;
+  }
+
+  .spinner {
+    border: 2px solid var(--line-strong);
+    border-top-color: var(--accent);
+    animation:
+      turn var(--step) linear var(--start) both,
+      hold var(--step) linear var(--start) both;
+  }
+
+  .mark {
+    animation: pop 280ms var(--ease-enter) var(--end) both;
+  }
+
+  .verdict {
+    animation: rise 420ms var(--ease-enter) calc(300ms + var(--ran) * var(--step)) both;
+  }
+
+  .verdict[hidden],
+  .step:not([data-state='pass']) .mark-pass,
+  .step:not([data-state='fail']) .mark-fail,
+  .step:not([data-state='skip']) :is(.dash, .when-skipped),
+  .step[data-state='skip'] :is(.sweep, .spinner, .when-run) {
+    display: none;
+  }
+
+  /* What went wrong shows only once the run gets there. */
+  .step[data-state='fail']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--danger) 16%, transparent);
+    animation: appear 200ms linear var(--end) both;
+  }
+
+  .step[data-state='skip'] :is(.dash, .when-skipped) {
+    animation: appear 200ms linear calc(300ms + var(--ran) * var(--step)) both;
+  }
+
+  .step[data-state='skip'] .name {
+    color: var(--muted);
+    animation: none;
+  }
+
+  .is-ready {
+    background: color-mix(in oklab, var(--success) 12%, transparent);
+  }
+
+  /* Set for one reflow by the script in QualityGate.astro, so the next run starts from the top. */
+  .gate-terminal[data-rewind] *,
+  .gate-terminal[data-rewind] *::before {
+    animation: none !important;
+  }
+
+  @keyframes sweep {
+    0% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+
+    50% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes wake {
+    from {
+      color: var(--muted);
+    }
+  }
+
+  @keyframes turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes hold {
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    1%,
+    99% {
+      opacity: 1;
+    }
+  }
+</style>

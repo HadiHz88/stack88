@@ -1,0 +1,197 @@
+---
+import { getTextDirection } from '$paraglide/runtime.js';
+import LocalePhone from '~/features/home/components/LocalePhone.astro';
+import LocaleScreen from '~/features/home/components/LocaleScreen.astro';
+import SectionIntro from '~/features/home/components/SectionIntro.astro';
+import { LOCALE_SAMPLES } from '~/features/home/locale-samples.constants';
+import { LOCALE_NAMES } from '~/i18n/i18n.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<section aria-labelledby="languages" class="locale-demo border-t border-line" data-locale-demo>
+  <div class="mx-auto max-w-page px-gutter py-section">
+    <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
+      <SectionIntro
+        body={t['home:languages.body']()}
+        heading={t['home:languages.heading']()}
+        id="languages"
+      />
+      <fieldset class="w-full sm:w-96">
+        <legend class="sr-only">{t['home:languages.pick']()}</legend>
+        <div class="relative grid grid-cols-3 rounded-lg border border-line-strong bg-surface-subtle p-1 inset-shadow-well">
+          <span
+            aria-hidden="true"
+            class="pill absolute inset-y-1 start-1 rounded-md bg-accent shadow-ledge shadow-accent-strong"
+          ></span>
+          {LOCALE_SAMPLES.map((sample) => (
+            <label
+              class="option relative z-10 flex h-10 cursor-pointer items-center justify-center rounded-md type-label text-muted"
+              lang={sample.locale}
+            >
+              <input
+                checked={sample.locale === locale}
+                class="sr-only"
+                name="language-sample"
+                type="radio"
+                value={sample.locale}
+              />
+              {LOCALE_NAMES[sample.locale]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+    <div class="frame relative mt-10 grid rounded-xl border border-line-strong bg-surface shadow-raised md:h-100">
+      {LOCALE_SAMPLES.map((sample) => (
+        <div
+          class="pane col-start-1 row-start-1 min-w-0"
+          data-locale={sample.locale}
+          dir={getTextDirection(sample.locale)}
+          lang={sample.locale}
+        >
+          <LocaleScreen sample={sample} />
+          <LocalePhone signUp={sample.signUp} />
+        </div>
+      ))}
+    </div>
+    <p class="mt-10 type-label text-muted md:mt-14">{t['home:languages.plurals']()}</p>
+    <div class="mt-3 grid">
+      {LOCALE_SAMPLES.map((sample) => (
+        <ul
+          class="pane col-start-1 row-start-1 flex flex-wrap content-start gap-2"
+          data-locale={sample.locale}
+          lang={sample.locale}
+        >
+          {sample.plurals.map((plural) => (
+            <li class="flex items-center gap-2.5 rounded-md border border-line bg-surface py-1.5 ps-2.5 pe-3 type-label">
+              <code class="font-mono type-caption text-accent" dir="ltr">
+                _{plural.form}
+              </code>
+              <span dir={getTextDirection(sample.locale)}>{plural.text}</span>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The checked radio picks the panes and slides the pill, so switching needs no script. */
+  .pill {
+    width: calc((100% - 0.5rem) / 3);
+    transition: translate 260ms var(--ease-enter);
+  }
+
+  .locale-demo:has([value='fr']:checked) .pill {
+    translate: 100%;
+  }
+
+  .locale-demo:has([value='ar']:checked) .pill {
+    translate: 200%;
+  }
+
+  .locale-demo:dir(rtl):has([value='fr']:checked) .pill {
+    translate: -100%;
+  }
+
+  .locale-demo:dir(rtl):has([value='ar']:checked) .pill {
+    translate: -200%;
+  }
+
+  .option {
+    transition: color 150ms var(--ease-press);
+  }
+
+  .option:has(:checked) {
+    color: var(--color-accent-ink);
+  }
+
+  .option:has(:focus-visible) {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  /* The screen and the phone measure their way across in cqw. */
+  .frame {
+    container-type: inline-size;
+  }
+
+  /* Every pane shares one grid cell, so the tallest sets the height and switching never shifts. */
+  .pane {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-press),
+      visibility 0s 180ms;
+  }
+
+  .locale-demo:has([value='en']:checked) .pane[data-locale='en'],
+  .locale-demo:has([value='fr']:checked) .pane[data-locale='fr'],
+  .locale-demo:has([value='ar']:checked) .pane[data-locale='ar'] {
+    visibility: visible;
+    opacity: 1;
+    transition-duration: 320ms, 0s;
+    transition-delay: 0s;
+  }
+</style>
+
+<script>
+  /*
+   * Once, when the screen is first in full view, it goes through the other languages by itself and
+   * stops at the last, so the mirroring is seen without a click. Any touch of the section ends it.
+   */
+  const TOUR_STEP_MS = 1800;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-locale-demo]')) {
+    const frame = demo.querySelector('.frame');
+    const others = [
+      ...demo.querySelectorAll<HTMLInputElement>('input[type="radio"]:not(:checked)'),
+    ];
+    let timer: number | undefined;
+
+    const advance = () => {
+      const next = others.shift();
+      if (next) {
+        next.checked = true;
+        timer = window.setTimeout(advance, TOUR_STEP_MS);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          observer.disconnect();
+          timer = window.setTimeout(advance, TOUR_STEP_MS);
+        }
+      },
+      { threshold: 0.6 },
+    );
+
+    if (frame && !reduced.matches) {
+      observer.observe(frame);
+    }
+
+    for (const type of ['pointerdown', 'keydown', 'focusin'] as const) {
+      demo.addEventListener(
+        type,
+        () => {
+          observer.disconnect();
+          window.clearTimeout(timer);
+        },
+        { once: true },
+      );
+    }
+  }
+</script>

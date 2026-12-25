@@ -1,0 +1,89 @@
+---
+type Props = {
+  width: number;
+  height: number;
+  paths: readonly string[];
+  leg: 'first' | 'second';
+};
+
+const { width, height, paths, leg } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class="beam h-full max-lg:hidden rtl:-scale-x-100"
+  data-leg={leg}
+  fill="none"
+  stroke-linecap="round"
+  viewBox={`0 0 ${width} ${height}`}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  {paths.map((path, index) => (
+    <g style={`--i: ${leg === 'first' ? 0 : index + 1}`}>
+      <path class="beam-track" d={path} stroke-width="1.5" />
+      <path class="beam-glow" d={path} pathLength="100" stroke-width="7" />
+      <path class="beam-pulse" d={path} pathLength="100" stroke-width="2.5" />
+    </g>
+  ))}
+</svg>
+
+<style>
+  .beam {
+    overflow: visible;
+  }
+
+  .beam-track {
+    stroke: color-mix(in oklab, var(--beam) 32%, var(--color-line-strong));
+    transition: stroke 260ms var(--ease-press) calc(var(--i) * 90ms);
+  }
+
+  /* One dash of 22 on a path of 100: it starts just before the path and leaves past its end. */
+  .beam-glow,
+  .beam-pulse {
+    stroke: var(--beam);
+    stroke-dasharray: 22 200;
+    stroke-dashoffset: 23;
+    animation: beam-first var(--cycle) linear infinite;
+    transition: stroke 260ms var(--ease-press) calc(var(--i) * 90ms);
+  }
+
+  .beam-glow {
+    opacity: 0.18;
+  }
+
+  [data-leg='second'] :is(.beam-glow, .beam-pulse) {
+    animation-name: beam-second;
+  }
+
+  @keyframes beam-first {
+    0% {
+      stroke-dashoffset: 23;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    26%,
+    100% {
+      stroke-dashoffset: -101;
+    }
+  }
+
+  @keyframes beam-second {
+    0%,
+    26% {
+      stroke-dashoffset: 23;
+      animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    }
+
+    56%,
+    100% {
+      stroke-dashoffset: -101;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .beam-glow,
+    .beam-pulse {
+      display: none;
+    }
+  }
+</style>

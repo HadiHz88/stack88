@@ -33,19 +33,17 @@
   "contracts": {
     "heading": "Écrivez un schéma une fois, utilisez-le partout",
     "body": "Un schéma Zod valide la requête de l'API, la documente dans OpenAPI et type le client qu'appellent le web et le mobile. Modifiez-le, et chaque application en désaccord cesse de compiler.",
-    "schema": "la forme des données",
-    "contract": "l'endpoint qui les transporte",
     "api": "le valide et le documente",
     "web": "l'appelle, entièrement typé",
     "mobile": "l'appelle, entièrement typé",
     "rename": "Renommer title en name",
     "undo": "Annuler le renommage",
-    "broken": "Le renommage casse la compilation de l'API, du web et du mobile."
+    "broken": "L'API, le web et le mobile ne compilent plus",
+    "apps": "Toutes les applications compilent"
   },
   "gate": {
     "heading": "Une commande décide quand un changement est prêt",
     "body": "pnpm check exécute sept étapes, et la CI exécute les mêmes sept en parallèle. Rien n'est commité tant qu'elles ne passent pas toutes.",
-    "generators": "Les générateurs kit respectent la même exigence : un nouveau domaine d'API arrive avec ses schémas, son contrat, son module Nest et ses tests, et passe les sept.",
     "steps": {
       "format": "la mise en forme, par Prettier",
       "lint": "oxlint, avec les informations de type",
@@ -54,12 +52,25 @@
       "test": "Vitest, sans Docker ni réseau",
       "knip": "aucun fichier, export ou dépendance inutilisé",
       "depcruise": "les frontières d'import entre les couches"
-    }
+    },
+    "try": {
+      "label": "Essayez d'y faire passer une erreur",
+      "clean": "Un changement propre",
+      "lint": "Un await oublié",
+      "knip": "Un export inutilisé",
+      "depcruise": "Un import entre features"
+    },
+    "ready": "Prêt à commiter",
+    "readyDetail": "Les sept étapes sont passées.",
+    "stopped": "Arrêt à l'étape",
+    "skipped": "non exécuté",
+    "generators": "Les générateurs kit respectent la même exigence : un nouveau domaine d'API arrive avec ses schémas, son contrat, son module Nest et ses tests, et passe les sept."
   },
   "languages": {
-    "heading": "Trois langues, dont une de droite à gauche",
-    "body": "Le web, le mobile, les e-mails de l'API et ce site lisent des catalogues de traductions qui portent toutes les formes du pluriel dont l'arabe a besoin. Les mises en page utilisent du CSS logique : l'arabe s'affiche en miroir sans seconde feuille de style.",
-    "pick": "Choisissez une langue"
+    "heading": "Démarrez avec trois langues et la prise en charge du RTL",
+    "body": "L'anglais, le français et l'arabe sont là dès le premier lancement. L'application web, l'application mobile, les erreurs et les e-mails de l'API partagent leurs traductions, et chaque mise en page s'inverse d'elle-même en arabe.",
+    "pick": "Choisissez une langue",
+    "plurals": "Les textes avec un nombre ont toutes les formes de pluriel de leur langue"
   },
   "start": {
     "heading": "Démarrer un projet",
