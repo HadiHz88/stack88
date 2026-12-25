@@ -53,6 +53,7 @@ triggers an `unsafe-eval` violation under the strict CSP.
 
 ```text
 public/
+  favicon.svg           The tab icon
   theme.js              Pre-paint theme script (no inline <script> for CSP compliance)
 src/
   main.tsx              Zod jitless setup, i18n, CSS, query client, router, React root
