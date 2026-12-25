@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "astro-localized-routes": "^0.4.0"
   },
   "devDependencies": {
