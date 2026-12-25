@@ -1,0 +1,120 @@
+---
+import { Badge } from '@stack88/ui';
+import { ArticleIcon, GearSixIcon, PlusIcon, TagIcon } from '@stack88/ui/icons';
+
+import BrandMark from '~/components/BrandMark.astro';
+import type { LocaleSample } from '~/features/home/home.types';
+import { formatLongDate } from '~/lib/date.utils';
+
+type Props = {
+  sample: LocaleSample;
+};
+
+const { sample } = Astro.props;
+
+const nav = [
+  { label: sample.nav.posts, Icon: ArticleIcon },
+  { label: sample.nav.categories, Icon: TagIcon },
+  { label: sample.nav.settings, Icon: GearSixIcon },
+];
+const badgeVariant = { published: 'success', scheduled: 'accent', draft: 'neutral' } as const;
+---
+
+<div class="screen grid h-full">
+  <div class="side relative z-10 rounded-s-xl border-e border-line bg-surface p-2 lg:p-4">
+    <div class="flex justify-center lg:justify-start lg:px-1">
+      <BrandMark />
+    </div>
+    <ul class="mt-5 grid gap-1">
+      {nav.map(({ label, Icon }, index) => (
+        <li
+          class:list={[
+            'flex h-10 items-center justify-center gap-2.5 rounded-md type-label lg:justify-start lg:px-2.5',
+            index === 0 ? 'bg-accent-subtle text-accent' : 'text-muted',
+          ]}
+        >
+          <Icon
+            aria-hidden="true"
+            className="size-5 shrink-0"
+            weight={index === 0 ? 'fill' : 'regular'}
+          />
+          <span class="max-lg:sr-only">{label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="main min-w-0 p-4 sm:p-6 md:pe-72">
+    <div class="flex min-h-10 flex-wrap items-center justify-between gap-3">
+      <p class="type-section">{sample.nav.posts}</p>
+      <span class="inline-flex h-9 items-center gap-1.5 rounded-md bg-accent px-3.5 type-label text-accent-ink shadow-ledge shadow-accent-strong">
+        <PlusIcon aria-hidden="true" className="size-4" weight="bold" />
+        {sample.action}
+      </span>
+    </div>
+    <ul class="mt-4 divide-y divide-line">
+      {sample.posts.map((post) => (
+        <li class="flex items-center gap-3 py-3.5">
+          <span
+            aria-hidden="true"
+            class="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface-subtle type-label text-muted max-sm:hidden"
+          >
+            {post.author.charAt(0)}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate type-label">{post.title}</p>
+            <p class="truncate type-small text-muted">
+              {post.author}
+              <span class="ms-2">{formatLongDate(new Date(post.date), sample.locale)}</span>
+            </p>
+          </div>
+          <Badge className="shrink-0" variant={badgeVariant[post.status]}>
+            {sample.status[post.status]}
+          </Badge>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .screen {
+    --side: 3.5rem;
+    grid-template-columns: var(--side) minmax(0, 1fr);
+  }
+
+  @media (width >= 64rem) {
+    .screen {
+      --side: 12rem;
+    }
+  }
+
+  .side,
+  .main {
+    transition: translate 520ms var(--ease-enter);
+  }
+
+  /*
+   * The mirroring. Each language is its own copy of the screen, so while Arabic shows, the hidden
+   * left-to-right copies wait with their sidebar on the right, and the other way round. Whichever
+   * copy fades in or out then slides between the two sides as if there were only one.
+   */
+  :global(.locale-demo:has([value='ar']:checked)) .screen:dir(ltr) {
+    & .side {
+      translate: calc(100cqw - var(--side));
+    }
+
+    & .main {
+      translate: calc(-1 * var(--side));
+    }
+  }
+
+  :global(.locale-demo:not(:has([value='ar']:checked))) .screen:dir(rtl) {
+    & .side {
+      translate: calc(var(--side) - 100cqw);
+    }
+
+    & .main {
+      translate: var(--side);
+    }
+  }
+</style>

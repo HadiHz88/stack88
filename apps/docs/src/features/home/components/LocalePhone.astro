@@ -1,0 +1,45 @@
+---
+import { WarningCircleIcon } from '@stack88/ui/icons';
+
+import type { LocaleSample } from '~/features/home/home.types';
+
+type Props = {
+  signUp: LocaleSample['signUp'];
+};
+
+const { signUp } = Astro.props;
+---
+
+<div class="phone absolute z-20 end-8 top-10 w-56 rounded-[1.75rem] border border-line-strong bg-canvas p-1.5 shadow-overlay max-md:hidden">
+  <div class="flex h-90 flex-col rounded-2xl border border-line bg-surface px-4 pt-3 pb-4">
+    <span aria-hidden="true" class="mx-auto h-1 w-12 rounded-full bg-line-strong"></span>
+    <p class="mt-7 type-heading">{signUp.title}</p>
+    <p class="mt-6 type-label">{signUp.password}</p>
+    <p class="mt-1.5 flex h-10 items-center rounded-md border border-danger bg-canvas px-3 inset-shadow-well">
+      <span aria-hidden="true">•••••</span>
+    </p>
+    <p class="mt-1.5 flex gap-1.5 type-caption text-danger">
+      <WarningCircleIcon aria-hidden="true" className="size-4 shrink-0" weight="fill" />
+      {signUp.error}
+    </p>
+    <span class="mt-auto grid h-10 place-items-center rounded-md bg-accent type-label text-accent-ink shadow-ledge shadow-accent-strong">
+      {signUp.submit}
+    </span>
+  </div>
+</div>
+
+<style>
+  .phone {
+    --travel: calc(100cqw - 14rem - 4rem);
+    transition: translate 600ms var(--ease-enter);
+  }
+
+  /* The phone sits at the end of the line, so it crosses the other way: see LocaleScreen.astro. */
+  :global(.locale-demo:has([value='ar']:checked)) .phone:dir(ltr) {
+    translate: calc(-1 * var(--travel));
+  }
+
+  :global(.locale-demo:not(:has([value='ar']:checked))) .phone:dir(rtl) {
+    translate: var(--travel);
+  }
+</style>

@@ -1,5 +1,4 @@
-import type { BrandLogo, FlowNode, TreeFolder } from '~/features/home/home.types';
-import type { Locale, MessageKey } from '~/i18n/i18n.types';
+import type { BrandLogo, TreeFolder } from '~/features/home/home.types';
 import { REPOSITORY_URL } from '~/lib/site.constants';
 
 export const NPM_CREATE_COMMAND = 'pnpm create @stack88 my-app';
@@ -29,56 +28,6 @@ export const PROJECT_TREE = [
   { folder: 'tooling', entries: [{ name: 'cli', note: 'home:tree.kit' }] },
   { folder: 'infra', note: 'home:tree.infra', icon: 'pulumi', entries: [] },
 ] as const satisfies readonly TreeFolder[];
-
-export const SCHEMA_FLOW_SOURCES = [
-  { path: 'packages/schemas', note: 'home:contracts.schema' },
-  { path: 'packages/contracts', note: 'home:contracts.contract' },
-] as const satisfies readonly FlowNode[];
-
-export const SCHEMA_FLOW_CONSUMERS = [
-  { path: 'apps/api', note: 'home:contracts.api', file: 'notes.service.ts' },
-  { path: 'apps/web', note: 'home:contracts.web', file: 'NoteRow.tsx' },
-  { path: 'apps/mobile', note: 'home:contracts.mobile', file: 'NoteRow.tsx' },
-] as const satisfies readonly (FlowNode & { file: string })[];
-
-export const SCHEMA_DEMO_FILE = 'packages/schemas/src/note.schema.ts';
-
-export const CHECK_STEPS = [
-  { script: 'format:check', note: 'home:gate.steps.format' },
-  { script: 'lint', note: 'home:gate.steps.lint' },
-  { script: 'build', note: 'home:gate.steps.build' },
-  { script: 'typecheck', note: 'home:gate.steps.typecheck' },
-  { script: 'test', note: 'home:gate.steps.test' },
-  { script: 'knip', note: 'home:gate.steps.knip' },
-  { script: 'depcruise', note: 'home:gate.steps.depcruise' },
-] as const satisfies readonly { script: string; note: MessageKey }[];
-
-// Shown as written in every locale: the point is seeing the three side by side.
-export const LANGUAGE_SAMPLES = [
-  {
-    locale: 'en',
-    sentence: 'Your project is ready.',
-    detail: 'Four apps, nine packages, every check green.',
-    action: 'Open',
-  },
-  {
-    locale: 'fr',
-    sentence: 'Votre projet est prêt.',
-    detail: 'Quatre applications, neuf paquets, tout est au vert.',
-    action: 'Ouvrir',
-  },
-  {
-    locale: 'ar',
-    sentence: 'مشروعك جاهز.',
-    detail: 'أربعة تطبيقات وتسع حزم، وجميع الفحوصات ناجحة.',
-    action: 'فتح',
-  },
-] as const satisfies readonly {
-  locale: Locale;
-  sentence: string;
-  detail: string;
-  action: string;
-}[];
 
 export const STACK_LOGOS = [
   { name: 'TypeScript', icon: 'typescript', color: '#3178C6' },

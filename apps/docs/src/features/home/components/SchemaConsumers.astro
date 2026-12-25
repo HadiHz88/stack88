@@ -1,0 +1,160 @@
+---
+import { CheckIcon, XIcon } from '@stack88/ui/icons';
+
+import BrandIcon from '~/components/BrandIcon.astro';
+import { SCHEMA_CONSUMERS } from '~/features/home/schema-flow.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<ul class="grid grid-cols-[minmax(0,1fr)] gap-4 max-lg:ps-8 lg:h-full lg:grid-rows-3">
+  {SCHEMA_CONSUMERS.map((consumer, index) => (
+    <li
+      class="consumer relative flex flex-col justify-center rounded-lg border border-line bg-surface px-4 py-3.5 shadow-ledge"
+      style={`--i: ${index + 1}`}
+    >
+      <span aria-hidden="true" class="rail lg:hidden" />
+      <span aria-hidden="true" class="elbow lg:hidden" />
+      <div class="flex items-center gap-2.5">
+        <BrandIcon class="size-5 shrink-0" name={consumer.icon} />
+        <code class="type-mono font-semibold" dir="ltr">
+          {consumer.path}
+        </code>
+        <span class="status ms-auto grid size-6 shrink-0 place-items-center rounded-full">
+          <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
+          <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
+        </span>
+      </div>
+      <code
+        class="mt-2.5 block w-fit type-mono max-sm:text-xs text-start whitespace-nowrap"
+        dir="ltr"
+      >
+        {consumer.code.before}
+        <span class="usage">title</span>
+        {consumer.code.after}
+      </code>
+      <div class="swap mt-1.5 type-small">
+        <p class="when-intact text-muted">{t[consumer.note]()}</p>
+        <p class="when-renamed type-caption leading-5.5 font-mono text-danger" dir="ltr">
+          TS2339: 'title' does not exist
+        </p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .consumer {
+    transition: border-color 220ms var(--ease-press) calc(var(--i) * 110ms);
+  }
+
+  /* The ring each app gives off as a pulse arrives, on the same clock as the beams. */
+  .consumer::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--beam);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: beam-arrive var(--cycle) linear infinite;
+  }
+
+  .status {
+    color: var(--color-success);
+    background: color-mix(in oklab, currentcolor 14%, transparent);
+    transition: color 220ms var(--ease-press) calc(var(--i) * 110ms);
+  }
+
+  .usage {
+    border-radius: var(--radius-xs);
+    text-decoration: underline wavy transparent 1.5px;
+    text-underline-offset: 0.25rem;
+    transition:
+      color 220ms var(--ease-press) calc(var(--i) * 110ms),
+      text-decoration-color 220ms var(--ease-press) calc(var(--i) * 110ms);
+  }
+
+  :global(.schema-demo:has([aria-pressed='true'])) {
+    & .consumer {
+      border-color: color-mix(in oklab, var(--color-danger) 60%, var(--color-line));
+    }
+
+    & .status {
+      color: var(--color-danger);
+    }
+
+    & .usage {
+      color: var(--color-danger);
+      text-decoration-color: var(--color-danger);
+    }
+
+    & .swap > .when-renamed {
+      animation: rise 260ms var(--ease-enter) calc(var(--i) * 110ms) both;
+    }
+  }
+
+  /* On narrow screens the beams become one line down the side with a branch into each card. */
+  .rail,
+  .elbow {
+    position: absolute;
+    inset-inline-start: -1.3125rem;
+    top: calc(-1rem - 1px);
+    border-color: color-mix(in oklab, var(--beam) 32%, var(--color-line-strong));
+    transition: border-color 260ms var(--ease-press) calc(var(--i) * 90ms);
+  }
+
+  .rail {
+    height: calc(100% + 1rem + 2px);
+    border-inline-start-width: 1.5px;
+  }
+
+  .consumer:last-child .rail {
+    display: none;
+  }
+
+  .elbow {
+    width: 1.25rem;
+    height: calc(50% + 1rem + 1px);
+    border-width: 0;
+    border-inline-start-width: 1.5px;
+    border-block-end-width: 1.5px;
+    border-end-start-radius: var(--radius-lg);
+  }
+
+  @keyframes beam-arrive {
+    0%,
+    50% {
+      opacity: 0;
+    }
+
+    56% {
+      opacity: 0.75;
+    }
+
+    76%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (width < 64rem) {
+    .consumer::after {
+      animation-delay: calc(var(--i) * 180ms);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .consumer::after {
+      display: none;
+    }
+  }
+</style>

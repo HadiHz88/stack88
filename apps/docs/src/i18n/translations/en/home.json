@@ -33,19 +33,17 @@
   "contracts": {
     "heading": "Write a schema once, use it everywhere",
     "body": "A Zod schema validates the API's request, documents it in OpenAPI, and types the client that web and mobile call. Change it, and every app that disagrees stops compiling.",
-    "schema": "the shape of the data",
-    "contract": "the endpoint that carries it",
     "api": "validates and documents it",
     "web": "calls it, fully typed",
     "mobile": "calls it, fully typed",
     "rename": "Rename title to name",
     "undo": "Undo the rename",
-    "broken": "The rename broke the API, web and mobile builds."
+    "broken": "The API, web and mobile builds fail",
+    "apps": "Every app compiles"
   },
   "gate": {
     "heading": "One command decides when a change is ready",
     "body": "pnpm check runs seven steps, and CI runs the same seven in parallel. Nothing is committed until all of them pass.",
-    "generators": "The kit generators meet the same bar: a new API domain arrives with its schemas, contract, Nest module and tests, and passes all seven.",
     "steps": {
       "format": "formatting, by Prettier",
       "lint": "oxlint, with type information",
@@ -54,12 +52,25 @@
       "test": "Vitest, with no Docker or network",
       "knip": "no unused files, exports or dependencies",
       "depcruise": "the import boundaries between layers"
-    }
+    },
+    "try": {
+      "label": "Try to get a mistake past it",
+      "clean": "A clean change",
+      "lint": "A forgotten await",
+      "knip": "An export nothing uses",
+      "depcruise": "An import across features"
+    },
+    "ready": "Ready to commit",
+    "readyDetail": "All seven steps passed.",
+    "stopped": "Stopped at",
+    "skipped": "not run",
+    "generators": "The kit generators meet the same bar: a new API domain arrives with its schemas, contract, Nest module and tests, and passes all seven."
   },
   "languages": {
-    "heading": "Three languages, one of them right to left",
-    "body": "Web, mobile, the API's emails and this site read from translation catalogs that carry every plural form Arabic needs. Layouts use logical CSS, so Arabic mirrors without a second stylesheet.",
-    "pick": "Pick a language"
+    "heading": "Start with three languages and RTL support",
+    "body": "English, French and Arabic are there from the first run. The web app, the mobile app and the API's errors and emails share their translations, and every layout mirrors itself for Arabic.",
+    "pick": "Pick a language",
+    "plurals": "Counted text carries every plural form its language needs"
   },
   "start": {
     "heading": "Start a project",

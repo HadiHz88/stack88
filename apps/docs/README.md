@@ -34,8 +34,8 @@ src/
   content/ui/                one markdown file per page of the UI area, English only
   content/lessons/           one YAML file per illustrated walkthrough
   content/legal/{en,fr,ar}/  privacy.md
-  features/home/             home.constants.ts (the tree, stack logos, flow, check steps, language
-                             samples) and the landing page sections in components/
+  features/home/             one *.constants.ts per section (home, schema-flow, quality-gate,
+                             locale-samples) and the landing page sections in components/
   features/docs/             docs.schema.ts, docs.data.ts, docs.utils.ts (order, groups, paths),
                              components/ (DocsPage, DocsSidebar, DocsNav, DocsToc, DocsPager,
                              DocsLesson), and lesson.schema.ts with the lesson-*.utils.ts that turn
@@ -71,11 +71,14 @@ exception is the UI area, whose examples hydrate (see UI area);
 Behaviour comes from a few small inline scripts, each optional: `ThemeScript.astro` and
 `ThemeToggle.astro` set and switch the theme, `CodeCopy.astro` reveals and wires the copy button on
 code blocks, `DocsToc.astro` marks the section being read, `SchemaFlow.astro`
-runs the rename demo, `DocsLesson.astro` animates a walkthrough and steps through it,
+runs the rename demo, `QualityGate.astro` replays the checks with a chosen mistake,
+`LocaleShowcase.astro` tours the languages once, `DocsLesson.astro` animates a walkthrough and
+steps through it,
 `RevealScript.astro` starts the home and changelog sequences when they scroll in, and
 `TransitionScript.astro` picks the link a docs title grows out of. Every control a script drives is
 rendered `hidden` or still, so a page without scripts reads as a plain page rather than one with
-dead buttons. The language switcher is pure CSS (radios and `:has()`). Astro's `prefetch` adds one
+dead buttons. The language switcher is pure CSS (radios and `:has()`), and
+so is the mirroring it shows. Astro's `prefetch` adds one
 more script, which fetches a link's page on hover or focus.
 
 ## Theme
@@ -122,7 +125,9 @@ Motion follows Emil Kowalski's rules (https://github.com/emilkowalski/skills): i
 something or answers an action, it never decorates text people come to read, and it uses
 `transform`, `opacity`, `clip-path` and `--ease-enter` from `@stack88/tailwind-config`. The
 shared keyframes and the `[data-reveal]` hold live in `src/styles/global.css`. A sequence plays
-once; an interactive one uses transitions so a quick second click reverses it mid-way. Under
+once; an interactive one uses transitions so a quick second click reverses it mid-way. Two loops are
+the exception, the logo strip and the pulses of the schema diagram: both pause under the pointer, and
+the pulses rest off screen. Under
 `prefers-reduced-motion` the theme cuts durations and this app also drops the delays, so content
 shows at once.
 
@@ -156,8 +161,9 @@ section: 'Fundamentals' # one of DOCS_SECTIONS in features/docs/docs.constants.t
 order: 1 # position within the section; previous and next follow the same order
 ```
 
-A sidebar group is a native `<details>`: the one that holds the current page is open and the rest
-fold, without a script.
+A sidebar group is a native `<details>`, and the one that holds the current page starts open. A small
+script in `DocsSidebar.astro` keeps the groups the reader opened, and the sidebar's scroll, from one
+page to the next in the same tab. Groups slide only when they are clicked, never on page load.
 
 The table of contents lists the page's `##` and `###` headings. A fenced block's caption shows its
 language, or a file name given as `title`: ` ```ts title="apps/api/src/main.ts" `. Code colours come
