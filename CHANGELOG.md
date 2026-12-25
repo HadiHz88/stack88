@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.17.0](https://github.com/HadiHz88/stack88/compare/v0.16.0...v0.17.0) (2026-12-25)
+
+
+### Features
+
+* add a browser tab icon to the web apps ([#229](https://github.com/HadiHz88/stack88/issues/229)) ([0b6c133](https://github.com/HadiHz88/stack88/commit/0b6c1330d417fe8878b84bcf31baa5640f20b34e))
+* **docs:** open a ui area with a page per component ([#212](https://github.com/HadiHz88/stack88/issues/212)) ([3389d47](https://github.com/HadiHz88/stack88/commit/3389d47d4dc540c3cf36163d528a18a10486e373))
+* **ui:** write every text style once, by role ([#222](https://github.com/HadiHz88/stack88/issues/222)) ([af64fb5](https://github.com/HadiHz88/stack88/commit/af64fb5b0c816a18682ffb49b674a937dbd7039b))
+
+
+### Code Refactoring
+
+* **mobile:** move sign-out into a hook ([#214](https://github.com/HadiHz88/stack88/issues/214)) ([c3eba86](https://github.com/HadiHz88/stack88/commit/c3eba867dbda98cb9779caee800053badfa5a744))
+
 ## [0.16.0](https://github.com/HadiHz88/stack88/compare/v0.15.1...v0.16.0) (2026-12-24)
 
 
