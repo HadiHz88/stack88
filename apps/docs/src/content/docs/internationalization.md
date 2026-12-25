@@ -1,8 +1,8 @@
 ---
 title: 'Internationalization'
 description: 'One set of dictionaries for error codes, messages and emails, read by the API, the web app and the mobile app in three languages.'
-section: 'Guides'
-order: 4
+section: 'Fundamentals'
+order: 3
 lesson: i18n
 ---
 

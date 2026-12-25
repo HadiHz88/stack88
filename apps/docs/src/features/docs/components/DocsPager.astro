@@ -23,7 +23,7 @@ const card = [
 <nav aria-label={t['docs:pager.label']()} class="grid gap-3 sm:grid-cols-2">
   {previous && (
     <a class:list={card} href={docsPath(previous.id)} rel="prev">
-      <span class="inline-flex items-center gap-1.5 text-sm text-muted">
+      <span class="inline-flex items-center gap-1.5 type-small text-muted">
         <ArrowIcon class="size-3.5" direction="back" />
         {t['docs:pager.previous']()}
       </span>
@@ -38,7 +38,7 @@ const card = [
       href={docsPath(next.id)}
       rel="next"
     >
-      <span class="inline-flex items-center gap-1.5 text-sm text-muted">
+      <span class="inline-flex items-center gap-1.5 type-small text-muted">
         {t['docs:pager.next']()}
         <ArrowIcon class="size-3.5" direction="forward" />
       </span>

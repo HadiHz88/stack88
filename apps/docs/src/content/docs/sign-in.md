@@ -1,8 +1,8 @@
 ---
 title: 'Sign-in methods'
 description: 'Passwords, email codes, magic links, passkeys and two-step verification, chosen with one environment variable.'
-section: 'Guides'
-order: 6
+section: 'Authentication'
+order: 1
 lesson: sign-in
 ---
 
@@ -70,54 +70,15 @@ for an hour, and choosing a new password signs out every device.
 Confirmation uses a code rather than a link, because a link would open the browser instead of the
 desktop or mobile app. Signing in with a code or a magic link confirms the address by itself.
 
-## Email codes
+## The other methods
 
-A code lasts 10 minutes, allows five attempts, and is stored hashed. The API gives the same answer
-whether or not the address has an account, so the form cannot be used to find out who does.
+Each has a page with its limits, its settings and what people see:
 
-## Magic links
+- [Codes and magic links](/docs/email-codes/): signing in from an inbox
+- [Passkeys](/docs/passkeys/): a fingerprint, a face or a device PIN
+- [Two-step verification](/docs/two-step-verification/): a second code from a phone
 
-A link lasts 10 minutes, works once, and is stored hashed too. It is off by default because it
-signs in the browser that opens it. That suits a website and not the desktop or mobile app, so the
-desktop app hides it.
-
-## Passkeys
-
-People add a passkey in **Settings › Security** once they are signed in, and use it from the sign-in
-page after that. A passkey cannot create an account, so it always sits beside a method that can.
-
-A passkey belongs to a domain. By default that is the host of the first `http(s)` address in
-`TRUSTED_ORIGINS`. If the web app is on a subdomain, set the parent domain before launch:
-
-```sh title="apps/api/.env"
-TRUSTED_ORIGINS=https://app.example.com
-AUTH_PASSKEY_RP_ID=example.com
-```
-
-Passkeys then keep working if the app moves to another subdomain. Changing this value later makes
-every existing passkey useless.
-
-## Two-step verification
-
-Each person turns it on in **Settings › Security**: they confirm their password, scan a QR code with
-an authenticator app, and save ten backup codes. From then on, signing in with
-a password, an email code or a magic link also asks for a code from the app. They can trust a
-browser for 30 days, and ten wrong codes in a row lock the second step for 15 minutes.
-
-A backup code replaces the app when the phone is lost, and each one works once. The second code
-never comes by email: whoever holds the inbox could reset the password and then receive it, and
-would pass both steps alone. A passkey skips the second step, because it already proves the device.
-
-Someone who loses the phone and every backup code cannot get in by themselves. Once you are sure who
-they are, turn it off for them in the database, and they can set it up again:
-
-```sql
-delete from two_factors where user_id = (select id from users where email = 'ada@example.com');
-update users set two_factor_enabled = false where email = 'ada@example.com';
-```
-
-Taking `two-factor` out of the list stops new enrolments. People who already use it are still asked,
-until they turn it off themselves.
+[Sessions in your code](/docs/sessions/) covers what comes after: finding out who is signed in.
 
 ## What each app supports
 
@@ -131,31 +92,6 @@ until they turn it off themselves.
 | Where the session is  | a cookie | a token, sent as `Bearer`       | the device's secure store |
 
 The mobile app signs in with a password only, so keep `password` on while you ship it as it is.
-
-## Use the session in your code
-
-Every API route is private unless you say otherwise. Two decorators cover most of it, and a third
-limits a route to a role:
-
-```ts
-import { AllowAnonymous, Roles, Session } from '../../core/auth/auth.decorators.js';
-import type { AuthSession } from '../../core/auth/auth.types.js';
-```
-
-`@Session()` hands a handler the signed-in user, and `@AllowAnonymous()` opens a route to everyone:
-
-```ts title="apps/api/src/api/users/users.controller.ts"
-@Endpoint(usersContract.me, {
-  summary: 'The signed-in user',
-  response: 'The session user.',
-})
-me(@Session() session: AuthSession) {
-  return toUser(session.user);
-}
-```
-
-In the web app, a page under `routes/_app/` already requires a session, and `useSession()` returns
-it.
 
 ## Change how it works
 

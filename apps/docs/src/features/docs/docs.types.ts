@@ -1,6 +1,6 @@
-import type { DOCS_SECTIONS } from './docs.constants';
+import type { ALL_SECTIONS } from './docs.constants';
 
-type DocsSection = (typeof DOCS_SECTIONS)[number];
+type DocsSection = (typeof ALL_SECTIONS)[number];
 
 export type DocsPageMeta = {
   id: string;

@@ -24,7 +24,7 @@ export function SettingsSection({ title, description, children }: Props) {
         >
           {title}
         </Text>
-        <Text className="max-w-prose text-sm" tone="muted" variant="body">
+        <Text className="max-w-prose" tone="muted" variant="small">
           {description}
         </Text>
       </div>

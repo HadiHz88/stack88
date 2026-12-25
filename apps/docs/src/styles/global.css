@@ -39,7 +39,7 @@
   }
 
   .code-frame figcaption {
-    @apply flex min-h-10 items-center justify-between gap-3 border-b border-line ps-4 pe-1.5 text-xs font-medium text-muted;
+    @apply flex min-h-10 items-center justify-between gap-3 border-b border-line ps-4 pe-1.5 type-caption font-medium text-muted;
   }
 
   .code-frame figcaption > span {
@@ -83,7 +83,7 @@
   }
 
   .prose h2 {
-    @apply mt-14 scroll-mt-24 border-t border-line pt-10 font-display text-[1.75rem] leading-tight font-bold tracking-tight;
+    @apply mt-14 scroll-mt-24 border-t border-line pt-10 type-section;
   }
 
   .prose > h2:first-child {
@@ -91,7 +91,7 @@
   }
 
   .prose h3 {
-    @apply mt-10 scroll-mt-24 font-display text-xl font-semibold tracking-tight;
+    @apply mt-10 scroll-mt-24 type-heading;
   }
 
   .prose :is(h2, h3) + * {

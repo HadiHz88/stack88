@@ -1,8 +1,8 @@
 ---
 title: 'Error handling'
 description: 'One error shape from the API, stable codes to branch on, and a message people can read in their language.'
-section: 'Guides'
-order: 24
+section: 'Fundamentals'
+order: 2
 ---
 
 Every failure the API reports has one shape, whether a rule refused the request, a field was

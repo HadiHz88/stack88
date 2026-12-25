@@ -23,7 +23,7 @@ export function IdentityProofFields({ requirement }: IdentityFormProps) {
         />
       ) : (
         <div className="flex flex-col items-start gap-3">
-          <Text className="text-sm" tone="muted">
+          <Text tone="muted" variant="small">
             {t('identity.codeBody', { email: vm.email })}
           </Text>
           <Button loading={vm.isSendingCode} onClick={vm.sendCode} size="sm" variant="outline">

@@ -17,7 +17,7 @@ export function PostStatusField({ form }: Props) {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-4">
-      <legend className="mb-1.5 text-sm font-medium text-ink">{t('status.label')}</legend>
+      <legend className="mb-1.5 type-label text-ink">{t('status.label')}</legend>
       <RadioGroup
         aria-label={t('status.label')}
         className="sm:grid-cols-3"

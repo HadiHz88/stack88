@@ -7,6 +7,7 @@
   "nav": {
     "label": "Principal",
     "docs": "Docs",
+    "ui": "UI",
     "changelog": "Notes de version",
     "github": "GitHub"
   },

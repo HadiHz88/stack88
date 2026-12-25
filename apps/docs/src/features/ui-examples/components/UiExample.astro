@@ -6,6 +6,7 @@ import { CaretRightIcon } from '@stack88/ui/icons';
 import { UI_EXAMPLES } from '~/features/ui-examples/ui-examples.constants';
 import { getUiExampleSource } from '~/features/ui-examples/ui-examples.data';
 import type { UiExampleId } from '~/features/ui-examples/ui-examples.types';
+import { isLeadExample } from '~/features/ui-examples/ui-examples.utils';
 import { getMessages } from '~/i18n/messages.utils';
 import { SHIKI_OPTIONS } from '~/lib/shiki.options';
 
@@ -18,14 +19,16 @@ const { id, flush = false } = Astro.props;
 
 const t = getMessages('en');
 const { title, description, file } = UI_EXAMPLES[id];
+const isLead = isLeadExample(id);
 ---
 
-<section aria-labelledby={id} class="mt-14 border-t border-line pt-10">
-  <div class="max-w-prose">
-    <h2
-      class="scroll-mt-24 font-display text-[1.75rem] leading-tight font-bold tracking-tight"
-      id={id}
-    >
+<section
+  aria-label={isLead ? title : undefined}
+  aria-labelledby={isLead ? undefined : id}
+  class:list={[isLead ? 'mt-8' : 'mt-14 border-t border-line pt-10']}
+>
+  <div class="max-w-prose" hidden={isLead}>
+    <h2 class="scroll-mt-24 type-section" id={id}>
       {title}
     </h2>
     <p class="mt-4 leading-7 text-pretty text-muted">{description}</p>
@@ -39,7 +42,7 @@ const { title, description, file } = UI_EXAMPLES[id];
     <slot />
   </div>
   <details class="group mt-3">
-    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 text-sm font-medium text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+    <summary class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-1 type-label text-muted outline-2 outline-offset-2 outline-transparent hover:text-ink focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
       <CaretRightIcon
         aria-hidden="true"
         className="size-3.5 transition-transform duration-150 ease-press group-open:rotate-90"

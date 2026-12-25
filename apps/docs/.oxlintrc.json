@@ -1,6 +1,9 @@
 {
   "extends": ["../../packages/oxlint-config/astro.json"],
   "ignorePatterns": ["dist", ".astro", "coverage", "src/.generated"],
+  "rules": {
+    "arch/no-raw-typography": "error"
+  },
   "overrides": [
     {
       "files": ["**/components/**/*.tsx"],

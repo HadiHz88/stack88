@@ -47,32 +47,6 @@ export const COLOR_TOKEN_GROUPS = [
   },
 ] as const;
 
-export const TYPE_SPECIMENS = [
-  { variant: 'display', sample: 'Everything in one stack' },
-  { variant: 'title', sample: 'Account settings' },
-  { variant: 'heading', sample: 'Active sessions' },
-  { variant: 'subheading', sample: 'Your profile' },
-  {
-    variant: 'body',
-    sample: 'Sign-in links expire after one hour. Request a new one if yours has.',
-  },
-  { variant: 'label', sample: 'Email address' },
-  { variant: 'caption', sample: 'Last active 3 minutes ago' },
-  { variant: 'eyebrow', sample: 'Signed in' },
-  { variant: 'code', sample: 'pnpm services:up' },
-] as const;
-
-export const TYPE_SCALE = [
-  { step: 'xs', className: 'text-xs', size: '12' },
-  { step: 'sm', className: 'text-sm', size: '14' },
-  { step: 'base', className: 'text-base', size: '16' },
-  { step: 'lg', className: 'text-lg', size: '18' },
-  { step: 'xl', className: 'text-xl', size: '21' },
-  { step: '2xl', className: 'text-2xl', size: '24' },
-  { step: '3xl', className: 'text-3xl', size: '36' },
-  { step: '4xl', className: 'text-4xl', size: '48' },
-] as const;
-
 export const BUTTON_VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'danger'] as const;
 
 export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const;

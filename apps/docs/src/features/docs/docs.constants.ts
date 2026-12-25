@@ -1,5 +1,34 @@
-// Sidebar groups, in order. The docs are English only, so these are their labels too.
-export const DOCS_SECTIONS = ['Start', 'Tutorial', 'Guides', 'Deployment'] as const;
+// Sidebar groups, in order. Both areas are English only, so these are their labels too.
+export const DOCS_SECTIONS = [
+  'Start here',
+  'Scaffolder',
+  'Building with AI',
+  'Tutorial',
+  'Fundamentals',
+  'Conventions',
+  'Database',
+  'Authentication',
+  'Security',
+  'Features',
+  'Apps',
+  'CLI',
+  'Deployment',
+] as const;
+
+export const UI_SECTIONS = [
+  'Overview',
+  'Actions',
+  'Forms',
+  'Overlays and messages',
+  'Display',
+  'Navigation',
+  'Tables',
+] as const;
+
+export const ALL_SECTIONS = [...DOCS_SECTIONS, ...UI_SECTIONS] as const;
+
+// Starts the id of every page of the UI area, which has its own collection and its own sidebar.
+export const UI_ID_PREFIX = 'ui/';
 
 export const DOCS_INDEX_ID = 'index';
 

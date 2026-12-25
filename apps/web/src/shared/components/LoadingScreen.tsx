@@ -6,7 +6,7 @@ export function LoadingScreen() {
   const { t } = useTranslation();
 
   return (
-    <main className="grid min-h-svh place-items-center bg-canvas text-sm text-muted">
+    <main className="grid min-h-svh place-items-center bg-canvas type-small text-muted">
       <div className="flex items-center gap-2.5">
         <Spinner size="sm" />
         <span>{t('loading')}</span>

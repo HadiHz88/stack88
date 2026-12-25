@@ -1,66 +1,40 @@
-// The order of the page and of its table of contents. English only, like the rest of the docs.
+import { REPOSITORY_URL } from '~/lib/site.constants';
+
+import { ACTION_EXAMPLES } from './registry/action-examples.constants';
+import { CHOICE_EXAMPLES } from './registry/choice-examples.constants';
+import { DISPLAY_EXAMPLES } from './registry/display-examples.constants';
+import { GALLERY_EXAMPLES } from './registry/gallery-examples.constants';
+import { NAVIGATION_EXAMPLES } from './registry/navigation-examples.constants';
+import { OVERLAY_EXAMPLES } from './registry/overlay-examples.constants';
+import { TABLE_EXAMPLES } from './registry/table-examples.constants';
+import { TEXT_FIELD_EXAMPLES } from './registry/text-field-examples.constants';
+
+// One file for each group of pages, in page order. English only, like the rest of the docs. `page` is
+// the id of the page that runs the example, and the one marked `isLead` opens it, above the text and
+// without a heading.
 export const UI_EXAMPLES = {
-  buttons: {
-    title: 'Buttons',
-    file: 'ButtonExample.tsx',
-    description:
-      'A raised button sinks into its ledge when pressed. Ghost buttons stay flat, for actions that should not compete.',
-  },
-  fields: {
-    title: 'Text fields',
-    file: 'FieldExample.tsx',
-    description:
-      'A field carries its label, description and error, and reads them out as one. Submit the form with a short password to see the error.',
-  },
-  choices: {
-    title: 'Selects and comboboxes',
-    file: 'ChoiceExample.tsx',
-    description:
-      'A select suits a short, fixed list. A combobox filters as you type, keeps several choices as chips, and can search a server.',
-  },
-  numbers: {
-    title: 'Numbers and codes',
-    file: 'NumberExample.tsx',
-    description:
-      'A number field shows and reads numbers the way the locale writes them. A code field takes a whole code pasted into any box.',
-  },
-  toggles: {
-    title: 'Toggles and options',
-    file: 'ToggleExample.tsx',
-    description:
-      'A switch takes effect as soon as it moves, a checkbox waits for its form. A segmented control or radio cards keep exactly one option selected.',
-  },
-  menus: {
-    title: 'Menus',
-    file: 'MenuExample.tsx',
-    description:
-      'Arrow keys, typing a letter and Escape all work. Radio items stay open, so a choice can be changed twice.',
-  },
-  dialogs: {
-    title: 'Dialogs',
-    file: 'DialogExample.tsx',
-    description:
-      'Focus stays inside the dialog and returns to the button that opened it. A confirm dialog names what will happen, and its danger tone turns the button red.',
-  },
-  feedback: {
-    title: 'Feedback',
-    file: 'FeedbackExample.tsx',
-    description:
-      'A callout explains a state in place, a badge labels a record, and a toast confirms something that finished, with a way to undo it.',
-  },
-  navigation: {
-    title: 'Tabs and breadcrumbs',
-    file: 'NavigationExample.tsx',
-    description:
-      'The marker slides to the tab you open. Breadcrumbs stay on one line and shorten long names first.',
-  },
-  table: {
-    title: 'Data table',
-    file: 'DataTableExample.tsx',
-    description:
-      'This one comes from @stack88/table, which wires TanStack Table to the components above: search, sorting, column visibility, selection and pages. Here the state lives in memory; in the web app it lives in the URL.',
-  },
+  ...TEXT_FIELD_EXAMPLES,
+  ...CHOICE_EXAMPLES,
+  ...ACTION_EXAMPLES,
+  ...OVERLAY_EXAMPLES,
+  ...DISPLAY_EXAMPLES,
+  ...NAVIGATION_EXAMPLES,
+  ...TABLE_EXAMPLES,
+  ...GALLERY_EXAMPLES,
 } as const;
+
+export const BASE_UI_COMPONENTS_URL = 'https://base-ui.com/react/components/';
+
+export const UI_SOURCE_URL = `${REPOSITORY_URL}/blob/master/packages/ui/src/components/`;
+
+// What each kind of file in a component's folder is for, in the order the page lists them.
+export const UI_FILE_ROLES = [
+  { ending: '.styles.ts', role: 'the look: spacing, colours and states' },
+  { ending: '.tsx', role: 'the parts and how they behave' },
+  { ending: '.types.ts', role: 'the props' },
+  { ending: '.utils.ts', role: 'helpers' },
+  { ending: '.constants.ts', role: 'fixed values' },
+] as const;
 
 export const ACCESS_OPTIONS = [
   { value: 'private', label: 'Only you', description: 'Nobody else can open the project.' },

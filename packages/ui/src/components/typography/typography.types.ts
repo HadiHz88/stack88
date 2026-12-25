@@ -2,13 +2,19 @@ import type { useRender } from '@base-ui/react/use-render';
 
 export type TypographyVariant =
   | 'display'
+  | 'headline'
   | 'title'
+  | 'section'
   | 'heading'
   | 'subheading'
+  | 'brand'
+  | 'lede'
   | 'body'
+  | 'small'
   | 'label'
-  | 'caption'
   | 'eyebrow'
+  | 'caption'
+  | 'mono'
   | 'code';
 
 export type TypographyTone =

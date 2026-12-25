@@ -50,9 +50,9 @@ unprefixed URLs), `fr` and `ar` (right to left), set in `src/i18n/i18n.constants
    in `apps/<site>/project.inlang/settings.json`.
 6. Never hand-edit `apps/<site>/src/.generated/`; Paraglide rewrites it on `dev` and `build`.
 
-In `apps/docs` the docs pages' markdown (`src/content/docs/`, served under `/docs`) is English
-only and is not catalog copy. Every catalog key, the `docs` namespace's navigation labels included,
-still goes in all three locales.
+In `apps/docs` the docs pages' markdown (`src/content/docs/` and `src/content/ui/`, served under
+`/docs` and `/ui`) is English only and is not catalog copy. Every catalog key, the `docs`
+namespace's navigation labels included, still goes in all three locales.
 
 `src/i18n/translations.spec.ts` fails when a locale misses a namespace, a key or a plural form,
 and `src/i18n/settings.spec.ts` when `settings.json` and `i18n.constants.ts` disagree on locales.

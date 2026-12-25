@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import DocsPage from '~/features/docs/components/DocsPage.astro';
+import { getUiPages, type UiPage } from '~/features/docs/docs.data';
+import { docsSlug } from '~/features/docs/docs.utils';
+import UiComponentLinks from '~/features/ui-examples/components/UiComponentLinks.astro';
+import UiComponentReference from '~/features/ui-examples/components/UiComponentReference.astro';
+import UiExamples from '~/features/ui-examples/components/UiExamples.astro';
+import {
+  isLeadExample,
+  pageExampleIds,
+  uiPageHeadings,
+} from '~/features/ui-examples/ui-examples.utils';
+import { getMessages } from '~/i18n/messages.utils';
+import RootLayout from '~/layouts/RootLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const pages = await getUiPages();
+  return pages.map((page) => ({
+    params: { slug: docsSlug(page.entry.id) },
+    props: { page, pages },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = {
+  page: UiPage;
+  pages: UiPage[];
+};
+
+const { page, pages } = Astro.props;
+
+const t = getMessages('en');
+const { component } = page;
+const exampleIds = pageExampleIds(page.id);
+const leadIds = exampleIds.filter((id) => isLeadExample(id));
+const otherIds = exampleIds.filter((id) => !isLeadExample(id));
+---
+
+<RootLayout description={page.description} title={`${page.title} | ${t['common:brand']()}`}>
+  <DocsPage
+    page={page}
+    pages={pages}
+    slotHeadings={uiPageHeadings(page.id, component !== undefined)}
+  >
+    <Fragment slot="lead">
+      {component && <UiComponentLinks component={component} />}
+      {leadIds.length > 0 && <UiExamples ids={leadIds} />}
+    </Fragment>
+    {otherIds.length > 0 && <UiExamples ids={otherIds} />}
+    {component && <UiComponentReference component={component} />}
+  </DocsPage>
+</RootLayout>

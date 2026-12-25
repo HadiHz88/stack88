@@ -7,11 +7,11 @@ export const choiceLayoutVariants = tv({
     control: 'flex h-5.5 shrink-0 items-center',
     text: 'min-w-0 flex-1',
     label: [
-      'block cursor-pointer text-sm text-pretty text-ink',
+      'block cursor-pointer type-small text-ink',
       'data-disabled:cursor-not-allowed data-disabled:opacity-60',
     ],
-    description: 'mt-0.5 text-sm text-pretty text-muted',
-    error: 'mt-1 flex items-start gap-1.5 text-sm font-medium text-danger',
+    description: 'mt-0.5 type-small text-muted',
+    error: 'mt-1 flex items-start gap-1.5 type-label text-danger',
   },
   variants: {
     controlSide: {

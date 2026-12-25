@@ -19,7 +19,7 @@ export const radioCardVariants = tv({
       'outline-2 outline-offset-2 outline-transparent focus-visible:outline-ring',
     ],
     indicator: 'size-1.5 rounded-full bg-accent-ink',
-    label: 'block text-sm font-medium text-ink',
-    description: 'mt-0.5 block text-sm text-pretty text-muted',
+    label: 'block type-label text-ink',
+    description: 'mt-0.5 block type-small text-muted',
   },
 });

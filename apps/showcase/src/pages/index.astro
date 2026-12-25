@@ -19,24 +19,22 @@ const posts = await getPosts(locale);
     ></div>
     <div class="relative mx-auto max-w-page px-gutter py-section">
       <div class="max-w-2xl">
-        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-muted shadow-ledge-sm">
+        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 type-label text-muted shadow-ledge-sm">
           <span aria-hidden="true" class="size-1.5 rounded-full bg-accent"></span>
           {t['common:tagline']()}
         </p>
-        <h1 class="mt-6 font-display text-5xl font-bold tracking-tighter text-balance sm:text-6xl">
-          {t['home:heading']()}
-        </h1>
-        <p class="mt-5 max-w-xl text-lg text-pretty text-muted">{t['home:intro']()}</p>
+        <h1 class="mt-6 type-display">{t['home:heading']()}</h1>
+        <p class="mt-5 max-w-xl type-lede text-muted">{t['home:intro']()}</p>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="posts-heading" class="mx-auto max-w-page px-gutter py-section">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-      <h2 class="font-display text-3xl font-bold tracking-tight" id="posts-heading">
+      <h2 class="type-title" id="posts-heading">
         {t['home:posts.heading']()}
       </h2>
-      <p class="text-sm text-muted">{t['home:posts.count']({ count: posts.length })}</p>
+      <p class="type-small text-muted">{t['home:posts.count']({ count: posts.length })}</p>
     </div>
     {posts.length === 0 ? (
       <p class="mt-8 rounded-xl border border-dashed border-line-strong px-6 py-12 text-center text-muted">

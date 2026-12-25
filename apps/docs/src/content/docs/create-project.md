@@ -1,8 +1,8 @@
 ---
 title: 'Creating a project'
-description: 'Every question the scaffolder asks, the flag that answers it, and what three different projects look like.'
-section: 'Start'
-order: 3
+description: 'Every question the scaffolder asks, what each answer keeps, and what it leaves out.'
+section: 'Scaffolder'
+order: 1
 ---
 
 `@stack88/create` turns the template into your project. It copies the template, removes what you do
@@ -16,7 +16,7 @@ from a copy of the template for now.
 :::
 
 [Getting started](/docs/getting-started/#create-a-project) shows the two ways to start: the npm
-command, and a repository made from the GitHub template. The examples on this page come from a third,
+command, and a repository made from the GitHub template. The commands on this page use a third,
 which writes the project to a new folder and leaves the template as it was:
 
 ```sh
@@ -88,174 +88,8 @@ keep the API. The example is a finished feature to read, explained in
 - **Git** gets a repository and one commit of the starting point. If git has no `user.email`, the
   repository is created without the commit.
 
-## Examples
-
-The output below comes from real runs. The home directory is shortened, and `…` marks lines left
-out.
-
-### Everything
-
-Run with no directory and no flags but the template, and press Enter at every question:
-
-```text title="node tooling/create/bin/create.js --template ."
-◆ @stack88/create v0.14.0
-? Project name: my-app
-? npm scope: @my-app
-? Apps to keep (space toggles, enter confirms): api, web, mobile, showcase, infra
-? Keep the Tauri desktop shell? Yes
-? Include the posts example, a finished feature to read? No
-? Write .env files with a fresh auth secret? Yes
-? Install dependencies with pnpm? Yes
-? Initialize git and commit? Yes
-
-~/stack88/my-app
-  name my-app, scope @my-app, from .
-  keeps api, web, mobile, showcase, infra
-  desktop shell kept
-  posts example left out
-  then .env files, pnpm install, git
-? Create it? Yes
-✔ Downloading the template 13.2s
-✔ Shaping the project 40.8s
-✔ Initializing git 0.2s
-✔ Installed 1413 packages 2m 57s
-  1413 reused · 0 downloaded
-✔ Committing the starting point 10.0s
-
-Removed
-  apps/docs
-  …
-  the posts example (--example keeps it)
-Renamed the project in 329 files.
-Wrote
-  apps/api/.env
-  apps/web/.env
-  apps/mobile/.env
-Initialized git and committed the starting point.
-
-Ready. Next:
-  cd my-app
-  pnpm services:up
-  pnpm --filter @my-app/api db:migrate
-  pnpm dev
-```
-
-With no directory, the project lands inside the folder you ran it from, here the clone, so move it out
-before you delete the clone.
-
-Under `Removed`, `apps/docs` is this site. It goes from every new project, with the template's own
-changelog, release workflow and contribution files.
-
-### API and web only
-
-No questions, no desktop shell, and nothing set up:
-
-```sh
-node tooling/create/bin/create.js ../api-web --template . --apps api,web --no-desktop -y
-```
-
-```text title="Output"
-~/api-web
-  name api-web, scope @api-web, from .
-  keeps api, web, drops mobile, showcase, infra
-  desktop shell dropped
-  posts example left out
-  then nothing else
-…
-Removed
-  …
-  the posts example (--example keeps it)
-  apps/mobile
-  apps/showcase
-  infra
-  apps/web/src-tauri
-Edited
-  knip.json
-  tsconfig.depcruise.json
-  .prettierrc.json
-  turbo.json
-  package.json
-  .github/workflows/ci.yml
-  pnpm-workspace.yaml
-  .claude/launch.json
-  apps/web/package.json
-  apps/web/README.md
-Renamed the project in 299 files.
-These docs still mention a dropped app; trim them when you are ready:
-  .agents/skills/add-feature/SKILL.md
-  …
-
-Ready. Next:
-  cd ../api-web
-  pnpm install
-  cp apps/api/.env.example apps/api/.env   # then set BETTER_AUTH_SECRET
-  cp apps/web/.env.example apps/web/.env
-  pnpm services:up
-  pnpm --filter @api-web/api db:migrate
-  pnpm dev
-```
-
-The steps nobody ran, such as the install and the `.env` files, move to the list at the end. The
-scaffolder edits configuration but not prose, so it lists the documents that still mention an app
-you dropped.
-
-```tree
-api-web/
-  apps/
-    api/
-    web/              without `src-tauri/`
-  packages/           all nine, whichever apps you keep
-  tooling/
-    cli/              `kit`, the code generators
-  docker/
-  compose.yaml        Postgres, Redis and RustFS
-  AGENTS.md           the conventions, for people and coding agents
-  package.json
-```
-
-### The Astro site only
-
-```sh
-node tooling/create/bin/create.js ../site --template . --apps showcase -y
-```
-
-```text title="Output"
-~/site
-  name site, scope @site, from .
-  keeps showcase, drops api, web, mobile, infra
-  then nothing else
-…
-Removed
-  …
-  apps/api
-  apps/web
-  apps/mobile
-  infra
-  compose.yaml
-  docker
-…
-Renamed the project in 74 files.
-…
-Ready. Next:
-  cd ../site
-  pnpm install
-  pnpm dev
-```
-
-Without the API there are no services to start and no database to migrate, so `compose.yaml` and the
-`services:*` scripts are gone and three commands are left.
-
-## Other flags
-
-- `--dry-run` does the whole job in a temporary directory, prints the report and deletes it. Your
-  disk is left as it was.
-- `--here` turns the current directory into the project instead of creating a new one. It is for a
-  repository made with GitHub's **Use this template** button.
-- `--template <source>` starts from somewhere else: a local checkout, as above, or a repository such
-  as `github:you/your-fork`.
-- `--help` lists every flag.
-
 The scaffolder refuses to write into a directory that is not empty.
 
-Next, [run the project](/docs/getting-started/#run-it), or write your first endpoint with
+Next, see [what three projects look like](/docs/scaffolder-flags/), [run the
+project](/docs/getting-started/#run-it), or write your first endpoint with
 [the code generators](/docs/generators/).

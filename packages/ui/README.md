@@ -74,6 +74,16 @@ import {
 } from '@stack88/ui';
 ```
 
+## Text
+
+`Text` writes a piece of text by what it is, not by its size: `<Text variant="small" tone="muted">`.
+The variant also picks the element (`title` is an `h1`, `lede` a `p`); `render` swaps it without
+losing the style, `<Text render={<dt />} variant="label">`. `tone` sets the colour, and `lede`,
+`eyebrow` and `caption` are muted unless told otherwise. `weight` overrides the role's weight.
+`typography()` returns the same classes for an element `Text` cannot render, such as a router link.
+
+The styles live in `@stack88/tailwind-config`'s `typography.css`, whose README lists every role.
+
 ## Icons
 
 Apps get icons from `@stack88/ui/icons`, never from an icon library directly (the
@@ -194,8 +204,8 @@ answer in a dialog, since a toast leaves on its own.
 Things you press are raised: buttons sit on a hard `shadow-ledge` and drop onto it (`active:
 translate-y-0.5 active:shadow-none`), and the selected segment of a segmented control is lifted
 the same way. Things you type into are recessed: inputs use `inset-shadow-well`. Cards carry the
-soft `shadow-raised`; menus float on `shadow-overlay`; ghost buttons and plain text stay flat. Headings (`display`, `title`,
-`heading`, `subheading`) use `font-display`; everything else uses the body face. Every primitive is
+soft `shadow-raised`; menus float on `shadow-overlay`; ghost buttons and plain text stay flat. Headings
+(`display` to `subheading`) and `brand` use `font-display`; everything else uses the body face. Every primitive is
 rendered at `/ui` in the web app's dev server — add a new primitive there too.
 
 ## Boundaries

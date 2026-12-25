@@ -1,9 +1,8 @@
 ---
 title: 'UI components'
-description: 'The components every project starts with, live on this page: press, type and open them.'
-section: 'Guides'
-order: 6
-examples: true
+description: 'The components every project starts with, live: press, type and open them.'
+section: 'Overview'
+order: 1
 ---
 
 The web app does not start from bare HTML. `packages/ui` holds its components, built on
@@ -25,6 +24,9 @@ a component is an edit rather than an override.
 - **They mirror for Arabic.** Spacing and position use logical utilities such as `ps-4`, so nothing
   is written twice for right to left.
 - **They carry no copy.** Labels such as `revealLabel` come in as props, already translated.
+
+Every component has a page here, with live examples, its props and the file to edit. The examples below
+show them together.
 
 Your project has a wider catalogue than this page: run `pnpm dev` and open
 `http://localhost:5174/ui` for every variant, size and colour. It exists only in development.

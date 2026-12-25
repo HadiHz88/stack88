@@ -1,8 +1,8 @@
 ---
 title: 'The quality gate'
 description: 'pnpm check runs seven steps, CI runs the same seven, and nothing is committed until they pass.'
-section: 'Guides'
-order: 3
+section: 'Conventions'
+order: 6
 lesson: gate
 ---
 

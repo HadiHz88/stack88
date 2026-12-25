@@ -52,7 +52,8 @@ src/
     users/
       api/users.api.ts             getMe() via usersContract.me
       hooks/useProfile.ts          loads the signed-in user for ProfileScreen
-      screens/ProfileScreen.tsx    displays the profile and signs out
+      hooks/useSignOut.ts          ends the session, and says while it runs
+      screens/ProfileScreen.tsx    displays the profile and the sign-out button
 ```
 
 ## Intentionally deferred

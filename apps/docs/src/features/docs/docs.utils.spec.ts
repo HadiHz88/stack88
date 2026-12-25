@@ -4,10 +4,10 @@ import type { DocsPageMeta } from './docs.types';
 import { docsPath, docsSlug, groupDocs, neighbours, sortDocs } from './docs.utils';
 
 const pages: DocsPageMeta[] = [
-  { id: 'generators', title: 'Generators', section: 'Guides', order: 2 },
-  { id: 'getting-started', title: 'Getting started', section: 'Start', order: 2 },
-  { id: 'contracts', title: 'Contracts', section: 'Guides', order: 1 },
-  { id: 'index', title: 'Introduction', section: 'Start', order: 1 },
+  { id: 'generators', title: 'Generators', section: 'Fundamentals', order: 2 },
+  { id: 'getting-started', title: 'Getting started', section: 'Start here', order: 2 },
+  { id: 'contracts', title: 'Contracts', section: 'Fundamentals', order: 1 },
+  { id: 'index', title: 'Introduction', section: 'Start here', order: 1 },
 ];
 
 describe('docs utils', () => {
@@ -28,10 +28,10 @@ describe('docs utils', () => {
 
   it('groups pages under their section and drops empty sections', () => {
     expect(groupDocs(pages).map((group) => [group.section, group.pages.length])).toEqual([
-      ['Start', 2],
-      ['Guides', 2],
+      ['Start here', 2],
+      ['Fundamentals', 2],
     ]);
-    expect(groupDocs(pages.filter((page) => page.section === 'Guides'))).toHaveLength(1);
+    expect(groupDocs(pages.filter((page) => page.section === 'Fundamentals'))).toHaveLength(1);
   });
 
   it('finds the previous and next page across sections', () => {

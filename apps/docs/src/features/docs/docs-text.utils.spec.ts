@@ -27,7 +27,7 @@ const pages: DocsTextPage[] = [
     id: 'gate',
     title: 'The gate',
     description: 'Seven steps.',
-    section: 'Guides',
+    section: 'Fundamentals',
     order: 1,
     body: 'See [Introduction](/docs/).',
     lesson,
@@ -37,7 +37,7 @@ const pages: DocsTextPage[] = [
     id: 'index',
     title: 'Introduction',
     description: 'What it is.',
-    section: 'Start',
+    section: 'Start here',
     order: 1,
     body: ':::npm-notice\nNot on npm yet.\n:::\n\nWelcome.',
   },
@@ -49,7 +49,7 @@ describe('renderLlmsIndex', () => {
 
     expect(text).toMatch(/^# stack88\n\n> A template\.\n\n/);
     expect(text).toContain(
-      '## Start\n\n- [Introduction](https://stack88.hadihz.me/docs/): What it is.\n\n## Guides\n\n- [The gate](https://stack88.hadihz.me/docs/gate/): Seven steps.',
+      '## Start here\n\n- [Introduction](https://stack88.hadihz.me/docs/): What it is.\n\n## Fundamentals\n\n- [The gate](https://stack88.hadihz.me/docs/gate/): Seven steps.',
     );
     expect(text).toContain('(https://stack88.hadihz.me/llms-full.txt)');
   });
