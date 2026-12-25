@@ -1,14 +1,13 @@
 ---
-import { buttonVariants } from '@stack88/ui';
-import { CheckIcon, XIcon } from '@stack88/ui/icons';
-
-import ArrowIcon from '~/components/ArrowIcon.astro';
+import SchemaBeam from '~/features/home/components/SchemaBeam.astro';
+import SchemaConsumers from '~/features/home/components/SchemaConsumers.astro';
+import SchemaSource from '~/features/home/components/SchemaSource.astro';
 import SectionIntro from '~/features/home/components/SectionIntro.astro';
 import {
-  SCHEMA_DEMO_FILE,
-  SCHEMA_FLOW_CONSUMERS,
-  SCHEMA_FLOW_SOURCES,
-} from '~/features/home/home.constants';
+  CONTRACT_DEMO_ENDPOINTS,
+  CONTRACT_DEMO_PATH,
+  SCHEMA_BEAMS,
+} from '~/features/home/schema-flow.constants';
 import type { Locale } from '~/i18n/i18n.types';
 import { getMessages } from '~/i18n/messages.utils';
 
@@ -19,76 +18,39 @@ type Props = {
 const { locale } = Astro.props;
 
 const t = getMessages(locale);
-
-const node = 'rounded-lg border border-line bg-surface px-4 py-3 shadow-ledge-sm';
-const arrow =
-  'flow-arrow size-5 self-center justify-self-center text-muted max-lg:rotate-90 rtl:max-lg:-rotate-90';
 ---
 
 <section aria-labelledby="schema-flow" class="schema-demo border-t border-line">
-  <div class="mx-auto grid max-w-page gap-12 px-gutter py-section">
-    <div class="grid gap-10 lg:grid-cols-2 lg:items-end lg:gap-16">
-      <SectionIntro
-        body={t['home:contracts.body']()}
-        heading={t['home:contracts.heading']()}
-        id="schema-flow"
-      />
-      <figure class="code-frame">
-        <figcaption>
-          <span class="code-frame-file" dir="ltr">
-            {SCHEMA_DEMO_FILE}
-          </span>
-          <button
-            aria-pressed="false"
-            class={buttonVariants({ variant: 'secondary', size: 'sm' })}
-            data-schema-toggle
-            hidden
-            type="button"
-          >
-            <span class="when-intact">{t['home:contracts.rename']()}</span>
-            <span class="when-renamed">{t['home:contracts.undo']()}</span>
-          </button>
-        </figcaption>
-        <pre dir="ltr"><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-(--code-literal)">1</span>{'),\n});'}</code></pre>
-      </figure>
+  <div class="mx-auto max-w-page px-gutter py-section">
+    <SectionIntro
+      body={t['home:contracts.body']()}
+      heading={t['home:contracts.heading']()}
+      id="schema-flow"
+    />
+    <div class="stage mt-12 rounded-2xl border border-line p-4 sm:p-6" data-flow-stage>
+      <div class="grid grid-cols-[minmax(0,1fr)] lg:h-110 lg:grid-cols-[18.5rem_4rem_12.5rem_5rem_minmax(0,1fr)] xl:grid-cols-[21.5rem_4rem_12.5rem_5rem_minmax(0,1fr)] lg:items-center">
+        <SchemaSource locale={locale} />
+        <SchemaBeam {...SCHEMA_BEAMS.toContract} leg="first" />
+        <span aria-hidden="true" class="drop lg:hidden"></span>
+        <div class="contract rounded-lg border bg-surface shadow-ledge">
+          <code class="block px-4 pt-3.5 type-mono font-semibold" dir="ltr">
+            {CONTRACT_DEMO_PATH}
+          </code>
+          <ul class="mt-2.5 grid gap-1.5 border-t border-line px-4 py-3 type-caption" dir="ltr">
+            {CONTRACT_DEMO_ENDPOINTS.map((endpoint) => (
+              <li class="flex gap-2 font-mono">
+                <span class="w-10 font-semibold text-accent">{endpoint.method}</span>
+                {endpoint.path}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <SchemaBeam {...SCHEMA_BEAMS.toApps} leg="second" />
+        <span aria-hidden="true" class="h-4 lg:hidden"></span>
+        <SchemaConsumers locale={locale} />
+      </div>
     </div>
-    <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.4fr)] lg:items-center lg:gap-5">
-      {SCHEMA_FLOW_SOURCES.map((source, index) => (
-        <>
-          <div class={node}>
-            <code class="block type-mono font-semibold" dir="ltr">
-              {source.path}
-            </code>
-            <p class="mt-1 type-small text-muted">{t[source.note]()}</p>
-          </div>
-          <ArrowIcon class={arrow} direction="forward" style={`--i: ${index}`} />
-        </>
-      ))}
-      <ul class="grid gap-2.5">
-        {SCHEMA_FLOW_CONSUMERS.map((consumer, index) => (
-          <li class:list={[node, 'consumer']} style={`--i: ${index + 2}`}>
-            <div class="flex items-center justify-between gap-3">
-              <code class="type-mono font-semibold" dir="ltr">
-                {consumer.path}
-              </code>
-              <span class="status grid size-5 place-items-center rounded-full">
-                <CheckIcon aria-hidden="true" className="when-intact size-3.5" weight="bold" />
-                <XIcon aria-hidden="true" className="when-renamed size-3.5" weight="bold" />
-              </span>
-            </div>
-            <div class="swap mt-1 type-small">
-              <p class="when-intact text-pretty text-muted">{t[consumer.note]()}</p>
-              <p class="when-renamed type-caption font-mono leading-5 text-danger" dir="ltr">
-                <span class="text-muted">{consumer.file}</span> TS2339: 'title' does not exist
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <p aria-live="polite" class="sr-only" data-schema-status>
-      <span class="when-renamed">{t['home:contracts.broken']()}</span>
-    </p>
+    <p aria-live="polite" class="sr-only" data-schema-status></p>
   </div>
 </section>
 
@@ -97,6 +59,15 @@ const arrow =
    * Everything keys off the button's aria-pressed. Transitions rather than keyframes, so toggling
    * fast reverses mid-way instead of restarting. --i staggers the break outward from the schema.
    */
+  .schema-demo {
+    --beam: var(--color-accent);
+    --cycle: 3.6s;
+  }
+
+  .schema-demo:has([aria-pressed='true']) {
+    --beam: var(--color-danger);
+  }
+
   .schema-demo .when-renamed {
     display: none;
   }
@@ -120,62 +91,100 @@ const arrow =
 
   .schema-demo .swap > .when-renamed,
   .schema-demo:has([aria-pressed='true']) .swap > .when-intact {
-    display: block;
+    display: flex;
     visibility: hidden;
   }
 
+  .schema-demo .swap > .when-intact,
   .schema-demo:has([aria-pressed='true']) .swap > .when-renamed {
+    display: flex;
     visibility: visible;
   }
 
-  .field {
-    display: inline-block;
-    border-radius: var(--radius-xs);
-    transition: background-color 200ms var(--ease-press);
+  .schema-demo:has([aria-pressed='true']) .swap > .when-intact {
+    visibility: hidden;
   }
 
-  .schema-demo:has([aria-pressed='true']) .field {
-    background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+  /* The pulses rest off screen and while a pointer reads the diagram, unless it is on the button. */
+  .schema-demo
+    [data-flow-stage]:is(:not([data-visible]), :hover:not(:has(button:hover)))
+    :is(.beam-glow, .beam-pulse),
+  .schema-demo
+    [data-flow-stage]:is(:not([data-visible]), :hover:not(:has(button:hover)))
+    .consumer::after {
+    animation-play-state: paused;
+  }
+</style>
+
+<style>
+  .stage {
+    background-image: radial-gradient(var(--color-line-strong) 1px, transparent 1px);
+    background-position: center;
+    background-size: 1.25rem 1.25rem;
   }
 
-  .flow-arrow,
-  .consumer,
-  .status {
-    transition-property: color, border-color, background-color;
-    transition-duration: 220ms;
-    transition-timing-function: var(--ease-press);
-    transition-delay: calc(var(--i, 0) * 110ms);
+  .contract {
+    border-color: color-mix(in oklab, var(--beam) 45%, var(--color-line));
+    transition: border-color 260ms var(--ease-press);
   }
 
-  .status {
-    color: var(--color-success);
+  .drop {
+    position: relative;
+    overflow: clip;
+    height: 2.5rem;
+    width: 3px;
+    margin-inline-start: 0.6875rem;
+    border-inline-start: 1.5px solid color-mix(in oklab, var(--beam) 32%, var(--color-line-strong));
   }
 
-  .schema-demo:has([aria-pressed='true']) .flow-arrow {
-    color: var(--color-danger);
+  /* The narrow layout's pulse: it falls from the schema to the contract, then the apps light up. */
+  .drop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent, var(--beam));
+    animation: drop var(--cycle) var(--ease-press) infinite;
   }
 
-  .schema-demo:has([aria-pressed='true']) .consumer {
-    border-color: color-mix(in oklab, var(--color-danger) 55%, var(--color-line));
+  @keyframes drop {
+    0% {
+      transform: translateY(-100%);
+    }
+
+    40%,
+    100% {
+      transform: translateY(100%);
+    }
   }
 
-  .schema-demo:has([aria-pressed='true']) .status {
-    color: var(--color-danger);
-  }
-
-  .schema-demo:has([aria-pressed='true']) .consumer .swap > .when-renamed {
-    animation: rise 260ms var(--ease-enter) both;
-    animation-delay: calc(var(--i, 0) * 110ms);
+  @media (prefers-reduced-motion: reduce) {
+    .drop::after {
+      display: none;
+    }
   }
 </style>
 
 <script>
   // Without scripting the button stays hidden and the section reads as the plain diagram.
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-schema-toggle]')) {
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      const renamed = button.getAttribute('aria-pressed') !== 'true';
-      button.setAttribute('aria-pressed', String(renamed));
-    });
+  for (const demo of document.querySelectorAll<HTMLElement>('.schema-demo')) {
+    const button = demo.querySelector<HTMLButtonElement>('[data-schema-toggle]');
+    const status = demo.querySelector('[data-schema-status]');
+    const broken = demo.querySelector('.swap .when-renamed')?.textContent.trim() ?? '';
+
+    if (button && status) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        const renamed = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(renamed));
+        status.textContent = renamed ? broken : '';
+      });
+    }
+
+    const stage = demo.querySelector('[data-flow-stage]');
+    if (stage) {
+      new IntersectionObserver(([entry]) => {
+        stage.toggleAttribute('data-visible', entry?.isIntersecting);
+      }).observe(stage);
+    }
   }
 </script>

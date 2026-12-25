@@ -1,0 +1,66 @@
+---
+import { buttonVariants } from '@stack88/ui';
+import { CheckCircleIcon, XCircleIcon } from '@stack88/ui/icons';
+
+import { getTextDirection } from '$paraglide/runtime.js';
+import { SCHEMA_DEMO_FILE } from '~/features/home/schema-flow.constants';
+import type { Locale } from '~/i18n/i18n.types';
+import { getMessages } from '~/i18n/messages.utils';
+
+type Props = {
+  locale: Locale;
+};
+
+const { locale } = Astro.props;
+
+const t = getMessages(locale);
+---
+
+<figure class="code-frame flex flex-col lg:h-full shadow-raised">
+  <figcaption>
+    <span class="code-frame-file" dir="ltr">
+      {SCHEMA_DEMO_FILE}
+    </span>
+  </figcaption>
+  <pre
+    class="max-sm:text-xs lg:max-xl:text-xs"
+    dir="ltr"
+  ><code><span class="text-accent">export const</span>{' noteSchema = z.object({\n  id: z.uuid(),\n  '}<span class="field"><span class="when-intact">title</span><span class="when-renamed">name</span></span>{': z.string().min('}<span class="text-(--code-literal)">1</span>{'),\n  body: z.string(),\n  createdAt: z.iso.datetime(),\n});\n\n'}<span class="text-accent">export type</span>{' Note =\n  z.infer<'}<span class="text-accent">typeof</span>{' noteSchema>;'}</code></pre>
+  <div class="mt-auto grid gap-3 border-t border-line p-4" dir={getTextDirection(locale)}>
+    <p class="swap type-label">
+      <span class="when-intact items-center gap-2">
+        <CheckCircleIcon
+          aria-hidden="true"
+          className="size-5 shrink-0 text-success"
+          weight="fill"
+        />
+        {t['home:contracts.apps']()}
+      </span>
+      <span class="when-renamed items-center gap-2 text-danger">
+        <XCircleIcon aria-hidden="true" className="size-5 shrink-0" weight="fill" />
+        {t['home:contracts.broken']()}
+      </span>
+    </p>
+    <button
+      aria-pressed="false"
+      class={buttonVariants({ variant: 'primary', size: 'md' })}
+      data-schema-toggle
+      hidden
+      type="button"
+    >
+      <span class="when-intact">{t['home:contracts.rename']()}</span>
+      <span class="when-renamed">{t['home:contracts.undo']()}</span>
+    </button>
+  </div>
+</figure>
+
+<style>
+  .field {
+    display: inline-block;
+    margin-inline: -0.25rem;
+    border-radius: var(--radius-xs);
+    padding-inline: 0.25rem;
+    background: color-mix(in oklab, var(--beam) 16%, transparent);
+    transition: background-color 200ms var(--ease-press);
+  }
+</style>
