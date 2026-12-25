@@ -37,3 +37,6 @@ export const TOC_DEPTHS = [2, 3] as const;
 
 // The table of contents marks the last heading above this fraction of the viewport's height.
 export const TOC_READING_LINE = 0.25;
+
+// Which sidebar sections are open, and how far the sidebar is scrolled, for this browser tab.
+export const SIDEBAR_STORAGE_KEY = 'docs-sidebar';

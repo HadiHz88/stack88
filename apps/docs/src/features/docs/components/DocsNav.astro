@@ -14,40 +14,71 @@ const { pages, currentId } = Astro.props;
 
 <div class="space-y-1">
   {groupDocs(pages).map((group) => (
-    <details class="group/section" open={group.pages.some((page) => page.id === currentId)}>
+    <details
+      class="docs-section group/section"
+      data-docs-section={group.section}
+      open={group.pages.some((page) => page.id === currentId)}
+    >
       <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-md py-2 type-eyebrow text-ink outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
         {group.section}
         <CaretDownIcon
           aria-hidden="true"
-          className="size-3.5 shrink-0 text-muted transition-transform duration-150 ease-press group-open/section:rotate-180"
+          className="size-3.5 shrink-0 text-muted transition-transform duration-220 ease-enter group-open/section:rotate-180"
         />
       </summary>
-      <ul class="mt-1 mb-4 border-s border-line">
-        {group.pages.map((page) => (
-          <li>
-            <a
-              aria-current={page.id === currentId ? 'page' : undefined}
-              class:list={[
-                'relative -ms-px block border-s-2 border-transparent py-1.5 ps-4 type-small text-muted',
-                'transition-colors duration-150 ease-press hover:border-line-strong hover:text-ink',
-                'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring',
-                'aria-[current]:font-semibold aria-[current]:text-ink',
-              ]}
-              href={docsPath(page.id)}
-            >
-              {page.id === currentId && (
-                <span
-                  aria-hidden="true"
-                  class="absolute inset-y-0 -start-0.5 w-0.5 bg-accent [view-transition-name:docs-nav-marker]"
-                />
-              )}
-              <span class="inline-block" data-title-label>
-                {page.title}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div>
+        <ul class="mt-1 mb-4 border-s border-line">
+          {group.pages.map((page) => (
+            <li>
+              <a
+                aria-current={page.id === currentId ? 'page' : undefined}
+                class:list={[
+                  'relative -ms-px block border-s-2 border-transparent py-1.5 ps-4 type-small text-muted',
+                  'transition-colors duration-150 ease-press hover:border-line-strong hover:text-ink',
+                  'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-ring',
+                  'aria-[current]:font-semibold aria-[current]:text-ink',
+                ]}
+                href={docsPath(page.id)}
+              >
+                {page.id === currentId && (
+                  <span
+                    aria-hidden="true"
+                    class="absolute inset-y-0 -start-0.5 w-0.5 bg-accent [view-transition-name:docs-nav-marker]"
+                  />
+                )}
+                <span class="inline-block" data-title-label>
+                  {page.title}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </details>
   ))}
 </div>
+
+<style>
+  /* A row growing from 0fr to 1fr reaches the list's own height, which `height` cannot. */
+  .docs-section::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+
+  .docs-section[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .docs-section > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .docs-section::details-content {
+      transition:
+        grid-template-rows 220ms var(--ease-enter),
+        content-visibility 220ms allow-discrete;
+    }
+  }
+</style>
