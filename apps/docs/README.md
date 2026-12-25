@@ -156,8 +156,9 @@ section: 'Fundamentals' # one of DOCS_SECTIONS in features/docs/docs.constants.t
 order: 1 # position within the section; previous and next follow the same order
 ```
 
-A sidebar group is a native `<details>`: the one that holds the current page is open and the rest
-fold, without a script.
+A sidebar group is a native `<details>`, and the one that holds the current page starts open. A small
+script in `DocsSidebar.astro` keeps the groups the reader opened, and the sidebar's scroll, from one
+page to the next in the same tab. Groups slide only when they are clicked, never on page load.
 
 The table of contents lists the page's `##` and `###` headings. A fenced block's caption shows its
 language, or a file name given as `title`: ` ```ts title="apps/api/src/main.ts" `. Code colours come

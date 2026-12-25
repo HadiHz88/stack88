@@ -2,6 +2,7 @@
 import { CaretDownIcon } from '@stack88/ui/icons';
 
 import DocsNav from '~/features/docs/components/DocsNav.astro';
+import { SIDEBAR_STORAGE_KEY } from '~/features/docs/docs.constants';
 import type { DocsPage } from '~/features/docs/docs.data';
 import { getMessages } from '~/i18n/messages.utils';
 
@@ -29,7 +30,78 @@ const t = getMessages('en');
 </details>
 <nav
   aria-label={t['docs:nav.label']()}
+  data-docs-sidebar
   class="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto py-12 max-lg:hidden"
 >
   <DocsNav currentId={currentId} pages={pages} />
 </nav>
+<script is:inline define:vars={{ storageKey: SIDEBAR_STORAGE_KEY }}>
+  // Keeps the sections the reader opened, and the sidebar's scroll, from one page to the next.
+  // Inline and right after the sidebar, so it runs before the first paint and nothing moves.
+  const sidebar = document.querySelector('[data-docs-sidebar]');
+  const sections = [...document.querySelectorAll('[data-docs-section]')];
+  const area = location.pathname.split('/')[1];
+
+  const read = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(storageKey)) ?? {};
+    } catch {
+      return {};
+    }
+  };
+  const write = (change) => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ ...read(), ...change }));
+    } catch {}
+  };
+
+  const restore = () => {
+    const { open = [], scroll = {} } = read();
+    for (const section of sections) {
+      section.open ||= open.includes(section.dataset.docsSection);
+    }
+    // The current page's section opens in the markup, maybe before anything listens for `toggle`.
+    const names = sections
+      .filter((section) => section.open)
+      .map((item) => item.dataset.docsSection);
+    write({ open: [...new Set([...open, ...names])] });
+    sidebar.scrollTop = scroll[area] ?? 0;
+    const link = sidebar.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+    const view = sidebar.getBoundingClientRect();
+    if (link && (link.top < view.top || link.bottom > view.bottom)) {
+      sidebar.scrollTop += link.top - view.top - view.height / 2;
+    }
+  };
+  restore();
+
+  // `toggle` does not bubble. The phone menu and the sidebar are two copies, kept the same.
+  document.addEventListener(
+    'toggle',
+    ({ target }) => {
+      const name = target.dataset.docsSection;
+      if (!name) {
+        return;
+      }
+      for (const section of sections) {
+        if (section.dataset.docsSection === name) {
+          section.open = target.open;
+        }
+      }
+      const others = (read().open ?? []).filter((item) => item !== name);
+      write({ open: target.open ? [...others, name] : others });
+    },
+    true,
+  );
+  addEventListener('pagehide', () => {
+    write({ scroll: { ...read().scroll, [area]: sidebar.scrollTop } });
+  });
+  // The back/forward cache brings a page back as it was left, without what was opened since.
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      restore();
+      for (const animation of sidebar.getAnimations({ subtree: true })) {
+        animation.finish();
+      }
+    }
+  });
+</script>
