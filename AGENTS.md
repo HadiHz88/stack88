@@ -243,7 +243,8 @@ leave them alone.
   register one narrow object each through `@nestjs/config`'s `registerAs`; the owning module imports
   `ConfigModule.forFeature(...)` and the constructor injects the exported `FooConfig` type. Only
   `config/`, `lib/observe/`, and `main.ts` may import `config/env.ts` directly (`database/migrate.ts`
-  reads only `process.env.DATABASE_URL` directly so migrations run without app secrets).
+  and `database/make-admin.ts` read only `process.env.DATABASE_URL`, so both run without app
+  secrets).
 - **Cross-app contracts live in `@stack88/schemas` and `@stack88/contracts`**, not in an
   app. Consumers resolve their `dist/`, so rebuild after changing them (`pnpm dev` at the root
   watches them). The exception is the session user in `apps/web` and `apps/mobile`, which is typed
