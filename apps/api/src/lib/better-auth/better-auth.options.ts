@@ -1,4 +1,4 @@
-import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { expo } from '@better-auth/expo';
 import { passkey } from '@better-auth/passkey';
 
@@ -74,6 +74,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
       provider: 'pg',
       usePlural: true,
       schema,
+      transaction: true,
     }),
     disabledPaths: [...disabledAuthPaths(options.methods), ...userRecordPaths(adminPlugin)],
     ...buildEmailAuthOptions(options),
@@ -93,7 +94,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     databaseHooks: { user: { create: { before: withNewUserName } } },
     // Keeps `userSchema.id` a `z.uuid()` for every app parsing this user.
     advanced: {
-      database: { generateId: 'uuid' },
+      database: { generateId: 'uuid', joins: true },
       ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
       // Unset, better-auth awaits its emails, so a known address answers slower than an unknown.
       ...(options.runInBackground ? { backgroundTasks: { handler: options.runInBackground } } : {}),

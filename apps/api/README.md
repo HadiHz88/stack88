@@ -340,7 +340,9 @@ them, so a field a domain needs is added there first.
   `role`, `banned`, `banReason` and `banExpires` are the users module's (see Users): the plugin only
   reads them, to refuse a banned sign-in and put `role` on the session. After upgrading
   better-auth or adding a plugin, diff them against the output of
-  `pnpm --filter @stack88/api auth:generate`.
+  `pnpm --filter @stack88/api auth:generate`. The adapter is `@better-auth/drizzle-adapter/relations-v2`,
+  the one for `defineRelations`. It reads a session and its user in one query (`joins`), and writes
+  what belongs together, such as a new user and their password, in one transaction.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
   `config/configs/better-auth.config.ts` and `BETTER_AUTH_SECRET`, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
