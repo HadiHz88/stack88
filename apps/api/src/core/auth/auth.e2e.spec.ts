@@ -346,9 +346,22 @@ describe('Auth (e2e)', () => {
         user: { email: annie.email },
       });
 
-      const signedOut = await verifyEmail(annie.email);
+      const joan: TestUser = {
+        name: 'Joan Clarke',
+        email: 'joan@example.com',
+        password: 'hut-eight-password',
+      };
+      await enrol(joan);
+
+      const signedOut = await verifyEmail(joan.email);
       expect(signedOut.json()).toEqual(challenge);
       expect(sessionCookie(signedOut.headers['set-cookie'])).not.toMatch(SESSION_COOKIE_PATTERN);
+
+      const alreadyVerified = await verifyEmail(annie.email);
+      expect(alreadyVerified.json()).toMatchObject({ token: null });
+      expect(sessionCookie(alreadyVerified.headers['set-cookie'])).not.toMatch(
+        SESSION_COOKIE_PATTERN,
+      );
     });
 
     it('still asks after a password reset, and a backup code gets the person back in', async () => {
