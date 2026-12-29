@@ -36,7 +36,7 @@
     "@base-ui/react": "^1.10.0",
     "@phosphor-icons/react": "^2.1.10",
     "sonner": "^2.0.8",
-    "tailwind-variants": "^4.1.0"
+    "tailwind-variants": "^4.2.1"
   },
   "devDependencies": {
     "@stack88/oxlint-config": "workspace:*",
