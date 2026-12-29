@@ -135,8 +135,8 @@ ConfigType<typeof fooConfig>`.
   - `api/` domains read capabilities from `core/` or official `@nestjs/*` modules, never `lib/` or
     vendor auth SDKs (`@thallesp/nestjs-better-auth`, `better-auth`).
   - `api/users` owns the user record (profile, role, ban) and writes it with Drizzle, then tells
-    auth through `core/auth`'s `AuthSessionsService`; it never calls the auth library. Auth keeps
-    identity only: sign-in methods, sessions, passwords, 2FA and passkeys.
+    auth through `core/auth`'s `AuthSessionsService`; it never calls the auth library. For anything
+    else a better-auth plugin offers, such as organizations, use the plugin rather than writing it.
   - `api/<domainA>/` does not import sibling `api/<domainB>/`, and `*.controller.ts` never imports
     `database/` or `drizzle-orm`.
   - `core/` never imports `api/`. `lib/` never imports `core/`, `api/`, or sibling `lib/<vendor>/`.
