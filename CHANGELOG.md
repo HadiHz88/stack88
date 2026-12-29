@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.18.0](https://github.com/HadiHz88/stack88/compare/v0.17.1...v0.18.0) (2026-12-29)
+
+
+### Features
+
+* **api:** add a command that makes the first admin ([#245](https://github.com/HadiHz88/stack88/issues/245)) ([2c6a7f7](https://github.com/HadiHz88/stack88/commit/2c6a7f721e3df6e4185e7cf29b6522457f164850))
+* give coding agents the better-auth docs server ([#248](https://github.com/HadiHz88/stack88/issues/248)) ([5a2ef36](https://github.com/HadiHz88/stack88/commit/5a2ef3630b1b57856513887292ae836856fab565))
+* let people sign in with Apple ([#249](https://github.com/HadiHz88/stack88/issues/249)) ([28beb01](https://github.com/HadiHz88/stack88/commit/28beb013001b742abe87b82ab4d8da59f06d7f4d))
+* let people sign in with Google or GitHub ([#243](https://github.com/HadiHz88/stack88/issues/243)) ([8afe0ce](https://github.com/HadiHz88/stack88/commit/8afe0cec73d598c26c1e4efb16779e8066fdf836))
+* refuse passwords found in known data leaks ([#252](https://github.com/HadiHz88/stack88/issues/252)) ([1fab879](https://github.com/HadiHz88/stack88/commit/1fab8796e7d2a9b5773ae4f9656957517b4c7047))
+
+
+### Bug Fixes
+
+* **api:** leave no half-made account when a sign-up fails ([#250](https://github.com/HadiHz88/stack88/issues/250)) ([86c4fe1](https://github.com/HadiHz88/stack88/commit/86c4fe159fd227d0b00a1c5fb28019ebc4e6122a))
+* **create:** keep the files the API needs when the posts example is left out ([#244](https://github.com/HadiHz88/stack88/issues/244)) ([7dcdb1c](https://github.com/HadiHz88/stack88/commit/7dcdb1c7cdbf4823556e175f55d2163c43c63e92))
+
 ## [0.17.1](https://github.com/HadiHz88/stack88/compare/v0.17.0...v0.17.1) (2026-12-29)
 
 
