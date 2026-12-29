@@ -10,6 +10,7 @@ export const DOCS_SECTIONS = [
   'Authentication',
   'Security',
   'Features',
+  'Adding to your app',
   'Apps',
   'CLI',
   'Deployment',
