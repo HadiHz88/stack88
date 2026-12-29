@@ -90,12 +90,12 @@ app:
 pnpm dev
 ```
 
-| App      | Address                                                                  |
-| -------- | ------------------------------------------------------------------------ |
-| API      | `http://localhost:3000`, with its reference at `/docs`                   |
-| Web      | `http://localhost:5174`                                                  |
-| Showcase | `http://localhost:4321`                                                  |
-| Mobile   | `http://localhost:8081`, the Expo server a phone or simulator loads from |
+| App                   | Address                                                                  |
+| --------------------- | ------------------------------------------------------------------------ |
+| API                   | `http://localhost:3000`, with its reference at `/docs`                   |
+| Web                   | `http://localhost:5174`                                                  |
+| Showcase              | `http://localhost:4321`                                                  |
+| Mobile (experimental) | `http://localhost:8081`, the Expo server a phone or simulator loads from |
 
 `pnpm dev` starts every workspace with a `dev` script, and watches the shared packages so a change
 to a schema reaches the apps at once. To run one app and the packages it uses:

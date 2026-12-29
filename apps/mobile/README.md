@@ -1,8 +1,8 @@
 # @stack88/mobile
 
-Expo 57 + React Native app wired to the same backend as `apps/web`: a Better Auth session
-(`@better-auth/expo` with `expo-secure-store`), REST contracts (`@stack88/contracts`), Zod schemas
-(`@stack88/schemas`) and shared translations (`@stack88/i18n`).
+An experimental Expo 57 + React Native app wired to the same backend as `apps/web`: a Better Auth
+session (`@better-auth/expo` with `expo-secure-store`), REST contracts (`@stack88/contracts`), Zod
+schemas (`@stack88/schemas`) and shared translations (`@stack88/i18n`).
 
 There is no `build` script — a native binary build is an EAS concern, and EAS is deferred until an
 Expo account is configured, so the root `pnpm build` skips this workspace.

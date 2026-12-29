@@ -9,6 +9,9 @@ order: 2
 point rather than a finished app: sign-in, a profile and a language picker, wired the way the rest of
 your screens should be.
 
+**The app is experimental.** It has not been run in a simulator yet, and it has no screen for deleting
+an account, which Apple requires in any app with sign-up.
+
 ## What is in it
 
 | It has                                    | It does not have yet                             |

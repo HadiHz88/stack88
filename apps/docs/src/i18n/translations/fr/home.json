@@ -1,11 +1,11 @@
 {
   "seo": {
     "title": "stack88 : un modèle de monorepo TypeScript complet",
-    "description": "Une API NestJS, une application web React avec une version de bureau, une application mobile Expo et un site Astro, qui partagent contrats Zod, authentification, traductions et générateurs de code."
+    "description": "Une API NestJS, une application web React avec une version de bureau, une application mobile Expo expérimentale et un site Astro, qui partagent contrats Zod, authentification, traductions et générateurs de code."
   },
   "hero": {
     "heading": "Un monorepo TypeScript complet, déjà relié et qui passe ses vérifications.",
-    "lede": "Une API, une application web avec sa version de bureau, une application mobile et un site statique partagent les mêmes schémas, la même authentification et les mêmes traductions. Générez le projet, gardez les applications utiles, et passez à votre produit.",
+    "lede": "Une API, une application web avec sa version de bureau, une application mobile expérimentale et un site statique partagent les mêmes schémas, la même authentification et les mêmes traductions. Générez le projet, gardez les applications utiles, et passez à votre produit.",
     "create": "Créer un projet",
     "clone": "Récupérer le modèle",
     "npmNotice": "La commande pnpm create n'est pas encore disponible sur npm. En attendant, partez du modèle GitHub.",
@@ -17,7 +17,7 @@
     "label": "Le contenu d'un nouveau projet",
     "api": "NestJS 12, Drizzle et better-auth",
     "web": "React 19 et Vite 8, avec une version de bureau Tauri",
-    "mobile": "Expo 57 et React Native",
+    "mobile": "Expo 57 et React Native, expérimental",
     "showcase": "Astro 7, en trois langues",
     "infra": "Pulumi, prêt pour votre cloud",
     "schemas": "Des schémas Zod 4 partagés par toutes les applications",
