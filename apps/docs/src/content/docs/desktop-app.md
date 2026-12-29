@@ -47,8 +47,9 @@ token instead: the API returns it in a header, the app stores it and sends it as
 This needs nothing from you except that both addresses stay in the API's `TRUSTED_ORIGINS`, and in
 the bucket's [CORS rules](/docs/file-uploads/) for uploads.
 
-Two sign-in methods are hidden there, since neither can work: passkeys, which refuse the window's
-address, and magic links, which open the browser and sign that in instead.
+Some sign-in methods are hidden there, since they cannot work: passkeys, which refuse the window's
+address, magic links, which open the browser and sign that in instead, and Google and GitHub, which
+need a real browser too.
 
 The token is kept in the web view's `localStorage`. If your app holds sensitive data, move it to the
 system keychain with a Tauri plugin.

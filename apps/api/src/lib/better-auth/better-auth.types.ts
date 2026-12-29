@@ -1,6 +1,6 @@
 import type { SecondaryStorage } from 'better-auth';
 
-import type { AuthMethod, EmailVerificationMode } from '@stack88/schemas';
+import type { AuthMethod, EmailVerificationMode, SocialProvider } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 
@@ -40,6 +40,11 @@ type PasskeyFactoryOptions = {
   origins: readonly string[];
 };
 
+type SocialProviderFactoryOptions = {
+  clientId: string;
+  clientSecret: string;
+};
+
 export type RequestLike = {
   request?: Request | undefined;
   headers?: Headers | undefined;
@@ -56,5 +61,6 @@ export type BetterAuthFactoryOptions = {
   trustedOrigins: readonly string[];
   methods: readonly AuthMethod[];
   emailVerification: EmailVerificationMode;
+  socialProviders: Partial<Record<SocialProvider, SocialProviderFactoryOptions>>;
   passkey: PasskeyFactoryOptions;
 };

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { ActiveSessionsCard } from '$/features/auth/components/ActiveSessionsCard';
-import { ChangePasswordForm } from '$/features/auth/components/ChangePasswordForm';
 import { PasskeysCard } from '$/features/auth/components/PasskeysCard';
+import { PasswordSettings } from '$/features/auth/components/PasswordSettings';
 import { TwoFactorCard } from '$/features/auth/components/TwoFactorCard';
 import { useSecuritySettings } from '$/features/auth/hooks/useSecuritySettings';
 import { SettingsSection } from '$/shared/components/layout/SettingsSection';
@@ -15,10 +15,14 @@ export function SecuritySettings() {
     <>
       {vm.showPassword ? (
         <SettingsSection
-          description={t('account.password.description')}
+          description={
+            vm.hasPassword
+              ? t('account.password.description')
+              : t('account.password.setDescription')
+          }
           title={t('account.password.title')}
         >
-          <ChangePasswordForm />
+          <PasswordSettings />
         </SettingsSection>
       ) : null}
       {vm.showTwoFactor ? (

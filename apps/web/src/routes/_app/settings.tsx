@@ -6,7 +6,11 @@ import { ShieldCheckIcon, UserIcon } from '@stack88/ui/icons';
 
 import { SecuritySettings } from '$/features/auth/components/SecuritySettings';
 import { settingsSearchSchema } from '$/features/auth/model/settings.schema';
-import { passkeysQueryOptions, sessionsQueryOptions } from '$/features/auth/queries/auth.queries';
+import {
+  accountsQueryOptions,
+  passkeysQueryOptions,
+  sessionsQueryOptions,
+} from '$/features/auth/queries/auth.queries';
 import { ProfileSettings } from '$/features/users/components/ProfileSettings';
 import { meQueryOptions } from '$/features/users/queries/users.queries';
 import { i18n } from '$/lib/i18n/i18n';
@@ -22,6 +26,7 @@ export const Route = createFileRoute('/_app/settings')({
     Promise.all([
       prefetchQueryQuietly(context.queryClient, meQueryOptions),
       prefetchQueryQuietly(context.queryClient, sessionsQueryOptions),
+      prefetchQueryQuietly(context.queryClient, accountsQueryOptions),
       context.authConfig.methods.includes('passkey')
         ? prefetchQueryQuietly(context.queryClient, passkeysQueryOptions)
         : undefined,

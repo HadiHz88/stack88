@@ -2,7 +2,7 @@
 
 React 19 + Vite 8 single-page application with React Compiler enabled. TanStack Router for routing,
 TanStack Query for server state, Zustand for client UI state, React Hook Form + Zod 4 for forms,
-better-auth for sessions (password, emailed code, magic link, passkey, two-step verification), the API's users routes for profile and admin management, `@stack88/ui` (Base UI +
+better-auth for sessions (password, emailed code, magic link, passkey, Google, GitHub, two-step verification), the API's users routes for profile and admin management, `@stack88/ui` (Base UI +
 Tailwind v4 + Sonner toasts) for primitives, and shared light/dark theme tokens.
 
 ## Running it
@@ -131,14 +131,17 @@ every dev and build run — commit it, never edit it.
    (`requireAuthMethod`). `/sign-in` leads with a password, else a code, else a magic link, and
    offers the rest below; settings show password, two-step verification and passkeys only when they
    are on. Magic links are hidden in the desktop app, whose links open the system browser, and
-   `requireAuthMethod` turns `/sign-in/link` away there too (`isAuthMethodAvailable`).
+   `requireAuthMethod` turns `/sign-in/link` away there too (`isAuthMethodAvailable`). Google and
+   GitHub are hidden there as well. An account without a password (`useHasPassword`) gets
+   `SetPasswordCard`, which mails the reset link, so `/reset-password` also opens while signed in.
 6. Sign-in has several entries and one finish. A sign-in that answers `twoFactorRedirect`
    continues at `/sign-in/two-factor` (authenticator or backup code), a magic link gets there through
-   `/sign-in/link?error=two_factor_required`, and a password sign-in
+   `/sign-in/link?error=two_factor_required`, Google and GitHub through `/sign-in` with the same
+   error, and a password sign-in
    refused with `EMAIL_NOT_VERIFIED` continues at `/verify-email`. Every path ends in
    `useCompleteSignIn`, which clears the previous identity's cache, primes the session and follows
    `redirect`; a magic link ends there too, by sending the browser back to `redirect` as a full URL
-   (`magicLinkCallbacks`). A signed-in password account with an unconfirmed email sees
+   (`signInCallbacks`). A signed-in password account with an unconfirmed email sees
    `EmailVerificationBanner` in the `_app` shell unless `AUTH_EMAIL_VERIFICATION=off`. Passkeys are hidden in the desktop app (`canUsePasskeys`): WebAuthn refuses its
    `tauri://` origin.
 7. `QueryCache` and `MutationCache` in `lib/query-client.factory.ts` share one `onError` that listens

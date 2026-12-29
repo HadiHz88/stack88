@@ -51,6 +51,7 @@ describe('createAuth without passwords', () => {
       trustedOrigins: [WEB_ORIGIN],
       methods: ['email-code', 'magic-link'],
       emailVerification: 'optional',
+      socialProviders: {},
       passkey: { rpID: 'localhost', origins: [WEB_ORIGIN] },
     });
   }, 30_000);
@@ -131,7 +132,7 @@ describe('createAuth without passwords', () => {
 
     expect(verify.status).toBe(302);
     expect(verify.headers.get('location')).toBe(
-      `${WEB_ORIGIN}/sign-in/link?redirect=%2Fsettings&error=${TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR}`,
+      `${WEB_ORIGIN}/sign-in/link?redirect=%2Fsettings&error=${TWO_FACTOR_CHALLENGE.REDIRECT_ERROR}`,
     );
     expect(verify.headers.get('set-cookie')).toMatch(/better-auth\.two_factor=[^;]/);
     const cookie = verify.headers

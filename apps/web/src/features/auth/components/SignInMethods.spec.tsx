@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -17,12 +18,22 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => vi.fn<() => Promise<void>>(),
 }));
 
-vi.mock('$/features/auth/api/auth-client', () => ({ authClient: {} }));
+const social = vi.fn<(input: unknown) => Promise<{ error: null }>>(() =>
+  Promise.resolve({ error: null }),
+);
 
-function renderWith(methods: AuthConfig['methods']) {
+vi.mock('$/features/auth/api/auth-client', () => ({
+  authClient: { signIn: { social: (input: unknown) => social(input) } },
+}));
+
+function renderWith(
+  methods: AuthConfig['methods'],
+  socialProviders: AuthConfig['socialProviders'] = [],
+) {
   const queryClient = new QueryClient();
   queryClient.setQueryData<AuthConfig>(AUTH_QUERY_KEYS.CONFIG, {
     methods,
+    socialProviders,
     emailVerification: 'optional',
   });
 
@@ -56,5 +67,19 @@ describe('SignInMethods', () => {
     renderWith(['magic-link']);
 
     expect(screen.getByRole('button', { name: 'Email me a link' })).toBeInTheDocument();
+  });
+
+  it('offers only the social providers the API has keys for, and starts there', async () => {
+    renderWith(['password'], ['github']);
+
+    expect(screen.queryByRole('button', { name: 'Continue with Google' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
+
+    expect(social).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'github',
+        errorCallbackURL: `${globalThis.location.origin}/sign-in`,
+      }),
+    );
   });
 });

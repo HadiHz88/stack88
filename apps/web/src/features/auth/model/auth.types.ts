@@ -1,5 +1,7 @@
 import type { ParseKeys } from 'i18next';
 
+import type { SocialProvider } from '@stack88/schemas';
+
 export type AuthValidationKey = Extract<ParseKeys<'auth'>, `validation.${string}`>;
 
 export type AuthMessageKey = Extract<
@@ -42,10 +44,11 @@ export type AuthMethodFlags = {
   passkey: boolean;
   twoFactor: boolean;
   confirmsEmail: boolean;
+  socialProviders: SocialProvider[];
   primary: SignInPrimaryMethod | null;
 };
 
-export type MagicLinkCallbacks = {
+export type SignInCallbacks = {
   callbackURL: string;
   newUserCallbackURL: string;
   errorCallbackURL: string;
@@ -69,6 +72,11 @@ export type UserPasskey = {
   id: string;
   name?: string | null;
   createdAt: Date;
+};
+
+export type LinkedAccount = {
+  id: string;
+  providerId: string;
 };
 
 export type QrCodeMatrix = {

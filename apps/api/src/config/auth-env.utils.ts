@@ -1,4 +1,4 @@
-import type { AuthEnv, AuthEnvIssue } from './auth-env.types.js';
+import type { AuthEnv, AuthEnvIssue, SocialProvidersCredentials } from './auth-env.types.js';
 
 const HTTP_ORIGIN = /^https?:\/\//;
 
@@ -15,6 +15,24 @@ export function originMatchesRpId(origin: string, rpId: string): boolean {
   const { hostname } = new URL(origin);
 
   return hostname === rpId || hostname.endsWith(`.${rpId}`);
+}
+
+export function socialProvidersCredentials(env: AuthEnv): SocialProvidersCredentials {
+  const {
+    AUTH_GOOGLE_CLIENT_ID: googleId,
+    AUTH_GOOGLE_CLIENT_SECRET: googleSecret,
+    AUTH_GITHUB_CLIENT_ID: githubId,
+    AUTH_GITHUB_CLIENT_SECRET: githubSecret,
+  } = env;
+
+  return {
+    ...(googleId && googleSecret
+      ? { google: { clientId: googleId, clientSecret: googleSecret } }
+      : {}),
+    ...(githubId && githubSecret
+      ? { github: { clientId: githubId, clientSecret: githubSecret } }
+      : {}),
+  };
 }
 
 function methodIssues({ AUTH_METHODS: methods }: AuthEnv): AuthEnvIssue[] {
@@ -73,6 +91,25 @@ function passkeyIssues(env: AuthEnv): AuthEnvIssue[] {
       ];
 }
 
+function socialProviderIssues(env: AuthEnv): AuthEnvIssue[] {
+  const pairs = [
+    ['AUTH_GOOGLE_CLIENT_ID', 'AUTH_GOOGLE_CLIENT_SECRET'],
+    ['AUTH_GITHUB_CLIENT_ID', 'AUTH_GITHUB_CLIENT_SECRET'],
+  ] as const;
+
+  return pairs
+    .filter(([id, secret]) => (env[id] === undefined) !== (env[secret] === undefined))
+    .map(([id, secret]) => ({
+      path: env[id] === undefined ? id : secret,
+      message: `${id} and ${secret} must be set together, or both left unset`,
+    }));
+}
+
 export function authEnvIssues(env: AuthEnv): AuthEnvIssue[] {
-  return [...methodIssues(env), ...mailerIssues(env), ...passkeyIssues(env)];
+  return [
+    ...methodIssues(env),
+    ...mailerIssues(env),
+    ...passkeyIssues(env),
+    ...socialProviderIssues(env),
+  ];
 }

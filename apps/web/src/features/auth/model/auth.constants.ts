@@ -1,3 +1,5 @@
+import type { SocialProvider } from '@stack88/schemas';
+
 import type { AuthMessageKey, SignInPrimaryMethod } from './auth.types';
 import { TOTP_UNAVAILABLE_CODE } from './two-factor.constants';
 
@@ -23,6 +25,27 @@ export const SIGN_IN_PRIMARY_METHODS = [
 // Where a magic link that has expired or was already used lands, with `?error=`.
 export const MAGIC_LINK_ERROR_PATH = '/sign-in/link';
 
+export const RESET_PASSWORD_PATH = '/reset-password';
+
+export const SOCIAL_ERROR_PATH = '/sign-in';
+
+export const SOCIAL_PROVIDER_NAMES = {
+  google: 'Google',
+  github: 'GitHub',
+} as const satisfies Record<SocialProvider, string>;
+
+// What Google and GitHub answer when the person changes their mind there: nothing went wrong.
+export const SOCIAL_CANCELLED_ERROR = 'access_denied';
+
+export const SOCIAL_ERROR_KEYS = {
+  account_not_linked: 'errors.accountNotLinked',
+  provider_email_not_verified: 'errors.providerEmailNotVerified',
+  BANNED_USER: 'errors.banned',
+} as const satisfies Record<string, AuthMessageKey>;
+
+// better-auth's name for the password among a person's accounts.
+export const CREDENTIAL_PROVIDER_ID = 'credential';
+
 export const AUTH_HOME_REDIRECT = {
   pathname: '/',
   search: {},
@@ -32,6 +55,7 @@ export const AUTH_QUERY_KEYS = {
   SESSION: ['auth', 'session'] as const,
   SESSIONS: ['auth', 'sessions'] as const,
   PASSKEYS: ['auth', 'passkeys'] as const,
+  ACCOUNTS: ['auth', 'accounts'] as const,
   CONFIG: ['auth', 'config'] as const,
 } as const;
 

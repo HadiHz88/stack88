@@ -81,7 +81,7 @@ export const verifyEmailSearchSchema = z.object({
   email: z.email().optional().catch(undefined),
 });
 
-export const magicLinkSearchSchema = z.object({
+export const signInErrorSearchSchema = z.object({
   error: z.string().optional().catch(undefined),
 });
 
