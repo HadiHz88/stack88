@@ -735,7 +735,8 @@ EMAIL_VERIFICATION_REQUIRED_FOR_INVITATION: 'errors.invitationUnverified',
 ## What to decide next
 
 - **Someone new** has no team yet. Send them to a page that creates one, or call `create` after sign-up.
-- **Payments:** a subscription belongs to the organization, not to the person who paid.
+- **Payments:** a subscription can belong to the organization instead of a person. See
+  [Payments](/docs/payments/#a-subscription-for-an-organization).
 - **Finer permissions and groups inside a team** are options of the plugin. Its
   [documentation](https://better-auth.com/docs/plugins/organization) covers both.
 - **The mobile app** needs `organizationClient()` in its own `auth-client.ts`.
