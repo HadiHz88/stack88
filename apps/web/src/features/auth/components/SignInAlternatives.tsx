@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, buttonVariants, Callout, LabelledSeparator } from '@stack88/ui';
 import { EnvelopeSimpleIcon, FingerprintIcon, LinkSimpleIcon } from '@stack88/ui/icons';
 
+import { SocialSignInButtons } from '$/features/auth/components/SocialSignInButtons';
 import { usePasskeySignIn } from '$/features/auth/hooks/usePasskeySignIn';
 import type { AuthMethodFlags } from '$/features/auth/model/auth.types';
 import { signInAlternatives } from '$/features/auth/utils/auth-config.utils';
@@ -18,13 +19,17 @@ export function SignInAlternatives({ methods, redirect }: Props) {
   const passkey = usePasskeySignIn(redirect);
   const shown = signInAlternatives(methods, passkey.isSupported);
 
-  if (!shown.passkey && !shown.code && !shown.link) {
+  const { socialProviders } = methods;
+
+  if (socialProviders.length === 0 && !shown.passkey && !shown.code && !shown.link) {
     return null;
   }
 
   return (
     <div className="flex flex-col gap-3">
       <LabelledSeparator>{t('signIn.or')}</LabelledSeparator>
+
+      <SocialSignInButtons providers={socialProviders} redirect={redirect} />
 
       {shown.passkey ? (
         <Button loading={passkey.isPending} onClick={passkey.signIn} variant="outline">

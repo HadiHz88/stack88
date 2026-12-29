@@ -3,14 +3,21 @@ export {
   DEFAULT_AUTH_METHODS,
   DEFAULT_EMAIL_VERIFICATION,
   EMAIL_VERIFICATION_MODES,
+  SOCIAL_PROVIDERS,
   TWO_FACTOR_CHALLENGE,
 } from './auth-config.constants.js';
 export {
   authConfigSchema,
   authMethodSchema,
   emailVerificationModeSchema,
+  socialProviderSchema,
 } from './auth-config.schema.js';
-export type { AuthConfig, AuthMethod, EmailVerificationMode } from './auth-config.types.js';
+export type {
+  AuthConfig,
+  AuthMethod,
+  EmailVerificationMode,
+  SocialProvider,
+} from './auth-config.types.js';
 export {
   CATEGORY_DEFAULT_SORT,
   CATEGORY_NAME_MAX_LENGTH,

@@ -82,15 +82,17 @@ limited, and browsers are told to use HTTPS only.
 
 ### Optional
 
-| Variable                                | Default                                     | What it changes                                        |
-| --------------------------------------- | ------------------------------------------- | ------------------------------------------------------ |
-| `PORT`                                  | `3000`                                      | the port the API listens on                            |
-| `S3_ENDPOINT`                           | none, which means AWS                       | the address of another S3-compatible store, such as R2 |
-| `API_DOCS`                              | on in development, off in production        | `true` publishes the API reference at `/docs`          |
-| `AUTH_METHODS`                          | `password,email-code,passkey,two-factor`    | the ways people can sign in                            |
-| `AUTH_EMAIL_VERIFICATION`               | `optional`                                  | `off`, `optional` or `required`                        |
-| `AUTH_PASSKEY_RP_ID`                    | the host of the first web address you trust | the domain passkeys belong to                          |
-| `OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET` | none                                        | turn on NestJS Observe; set both or neither            |
+| Variable                                             | Default                                     | What it changes                                        |
+| ---------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------ |
+| `PORT`                                               | `3000`                                      | the port the API listens on                            |
+| `S3_ENDPOINT`                                        | none, which means AWS                       | the address of another S3-compatible store, such as R2 |
+| `API_DOCS`                                           | on in development, off in production        | `true` publishes the API reference at `/docs`          |
+| `AUTH_METHODS`                                       | `password,email-code,passkey,two-factor`    | the ways people can sign in                            |
+| `AUTH_EMAIL_VERIFICATION`                            | `optional`                                  | `off`, `optional` or `required`                        |
+| `AUTH_PASSKEY_RP_ID`                                 | the host of the first web address you trust | the domain passkeys belong to                          |
+| `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET` | none                                        | turn on signing in with Google; set both or neither    |
+| `AUTH_GITHUB_CLIENT_ID`, `AUTH_GITHUB_CLIENT_SECRET` | none                                        | the same for GitHub                                    |
+| `OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`              | none                                        | turn on NestJS Observe; set both or neither            |
 
 Decide on `AUTH_PASSKEY_RP_ID` before anyone creates a passkey. With the web app at
 `app.example.com`, the default ties passkeys to that exact host. Setting `example.com` lets you move

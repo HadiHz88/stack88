@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
-import { RESET_PASSWORD_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
+import { AUTH_QUERY_KEYS, RESET_PASSWORD_ERROR_FIELDS } from '$/features/auth/model/auth.constants';
 import { resetPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import type { ResetPasswordInput } from '$/features/auth/model/auth.types';
 import {
@@ -17,6 +17,7 @@ import { useLocale } from '$/shared/hooks/useLocale';
 
 export function useResetPassword(token: string) {
   const locale = useLocale();
+  const queryClient = useQueryClient();
   const form = useForm({
     resolver: zodResolver(resetPasswordFormSchema),
     defaultValues: { newPassword: '' },
@@ -27,6 +28,10 @@ export function useResetPassword(token: string) {
       const { error: authError } = await authClient.resetPassword(input);
 
       throwIfAuthError(authError);
+    },
+    // The API has just signed out every device, this one included.
+    onSuccess: () => {
+      queryClient.setQueryData(AUTH_QUERY_KEYS.SESSION, null);
     },
     onError: (mutationError) => {
       const field = authErrorField(mutationError, RESET_PASSWORD_ERROR_FIELDS);

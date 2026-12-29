@@ -6,6 +6,8 @@ import {
   AUTH_FETCH_ERROR_TEXT,
   AUTH_HTTP_SERVER_ERROR_MIN,
   AUTH_HTTP_TOO_MANY_REQUESTS,
+  SOCIAL_CANCELLED_ERROR,
+  SOCIAL_ERROR_KEYS,
 } from '$/features/auth/model/auth.constants';
 import type { AuthErrorPayload, AuthMessageKey } from '$/features/auth/model/auth.types';
 import { i18n } from '$/lib/i18n/i18n';
@@ -20,6 +22,10 @@ function readErrorProperty(error: unknown, key: string): unknown {
 
 function isKnownCode(code: unknown): code is keyof typeof AUTH_ERROR_KEYS {
   return typeof code === 'string' && Object.hasOwn(AUTH_ERROR_KEYS, code);
+}
+
+function isSocialErrorCode(code: string): code is keyof typeof SOCIAL_ERROR_KEYS {
+  return Object.hasOwn(SOCIAL_ERROR_KEYS, code);
 }
 
 export function throwIfAuthError(
@@ -44,6 +50,15 @@ export function authErrorKey(error: unknown): AuthMessageKey | undefined {
   const code = readErrorProperty(error, 'code');
 
   return isKnownCode(code) ? AUTH_ERROR_KEYS[code] : undefined;
+}
+
+// For the `?error=` Google or GitHub, or the API after them, sends back.
+export function socialErrorKey(error: string | undefined): AuthMessageKey | undefined {
+  if (error === undefined || error === SOCIAL_CANCELLED_ERROR) {
+    return undefined;
+  }
+
+  return isSocialErrorCode(error) ? SOCIAL_ERROR_KEYS[error] : 'errors.socialFailed';
 }
 
 export function authErrorField<TField extends string>(

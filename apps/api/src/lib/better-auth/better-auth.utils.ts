@@ -31,18 +31,14 @@ export function isTwoFactorChallenge(response: unknown): boolean {
   return typeof response === 'object' && response !== null && 'twoFactorRedirect' in response;
 }
 
-// better-auth has already checked both addresses against the trusted origins.
-export function magicLinkChallengeUrl(
-  query: Record<string, unknown> | undefined,
-  baseURL: string,
-): string | undefined {
-  const target = query?.['errorCallbackURL'] ?? query?.['callbackURL'];
+// better-auth has already checked the target against the trusted origins.
+export function challengeRedirectUrl(target: unknown, baseURL: string): string | undefined {
   if (typeof target !== 'string') {
     return undefined;
   }
 
   const url = new URL(target, baseURL);
-  url.searchParams.set('error', TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR);
+  url.searchParams.set('error', TWO_FACTOR_CHALLENGE.REDIRECT_ERROR);
   return url.href;
 }
 

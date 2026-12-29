@@ -51,11 +51,14 @@ describe('Auth (e2e)', () => {
     expect(config.statusCode).toBe(200);
     expect(config.json()).toEqual({
       methods: ['password', 'email-code', 'passkey', 'two-factor'],
+      socialProviders: [],
       emailVerification: 'optional',
     });
 
     const magicLink = await post('/api/auth/sign-in/magic-link', { email: ada.email });
     expect(magicLink.statusCode).toBe(404);
+    const google = await post('/api/auth/sign-in/social', { provider: 'google' });
+    expect(google.statusCode).toBe(404);
   });
 
   it('records the address the connection came from, not one the client claims', async () => {

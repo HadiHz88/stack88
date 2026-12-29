@@ -44,11 +44,15 @@ export function TwoFactorCard() {
               {t('account.twoFactor.disable')}
             </Button>
           </>
-        ) : (
+        ) : null}
+        {!vm.isEnabled && vm.needsPassword ? (
+          <Text variant="caption">{t('account.twoFactor.needsPassword')}</Text>
+        ) : null}
+        {!vm.isEnabled && !vm.needsPassword ? (
           <Button onClick={vm.enable.open} size="sm">
             {t('account.twoFactor.enable')}
           </Button>
-        )}
+        ) : null}
       </div>
       <TwoFactorEnableDialog vm={vm.enable} />
       <TwoFactorDisableDialog vm={vm.disable} />

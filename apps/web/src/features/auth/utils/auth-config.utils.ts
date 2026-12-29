@@ -22,6 +22,9 @@ export function authMethodFlags(config: AuthConfig, desktop: boolean): AuthMetho
     passkey: has('passkey'),
     twoFactor: has('two-factor'),
     confirmsEmail: has('password') && config.emailVerification !== 'off',
+    // Google refuses to open inside an app's own window, and the desktop webview would drop the
+    // cookie that ties its answer to the request.
+    socialProviders: desktop ? [] : config.socialProviders,
     primary: SIGN_IN_PRIMARY_METHODS.find((method) => has(method)) ?? null,
   };
 }
