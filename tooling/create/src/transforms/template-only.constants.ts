@@ -3,6 +3,7 @@ export const TEMPLATE_ONLY_PATHS = [
   'apps/docs',
   '.github/workflows/release.yml',
   '.github/workflows/dependabot-auto-merge.yml',
+  '.github/workflows/new-project.yml',
   'release-please-config.json',
   '.release-please-manifest.json',
   'CHANGELOG.md',

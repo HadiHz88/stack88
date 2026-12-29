@@ -25,7 +25,7 @@ temporary directory, prints the report and deletes it.
 1. **Fetch** — `github:HadiHz88/stack88#v<version>` through giget, skipping `tooling/create`.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
-2. **Template-only files** — `tooling/create`, the release and Dependabot auto-merge workflows, the
+2. **Template-only files** — `tooling/create`, the release, Dependabot auto-merge and new-project workflows, the
    release-please config and manifest, `CHANGELOG.md`, `ROADMAP.md`, `SECURITY.md`,
    `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
    with the knip entry, the root `version` and the root README's `<!-- template-only -->` block
@@ -87,8 +87,10 @@ picks the new one up with `db:migrate`, since Drizzle applies whichever it has n
 
 The transforms name exact files, keys and snippets, and fail with "The template changed" when one is
 missing instead of silently skipping it. `scaffold.transform.spec.ts` runs them against this
-checkout, so a template change that breaks a transform fails `pnpm test` in the same commit. Turbo
-never caches this package's tests (`turbo.json` here), since a change anywhere in the checkout can
+checkout, so a template change that breaks a transform fails `pnpm test` in the same commit. It only
+reads the files, so `.github/workflows/new-project.yml` goes further: it creates a project from the
+checkout with every default taken, installs it and runs its `pnpm check`. Other choices of apps are
+left to the spec, to keep CI short; a matrix over `--apps` is the way to add one. Turbo never caches this package's tests (`turbo.json` here), since a change anywhere in the checkout can
 break them.
 
 The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own
