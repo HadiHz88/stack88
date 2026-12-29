@@ -1,0 +1,52 @@
+name: New project
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  new-project:
+    # What `pnpm create` gives with every default taken: all the apps, without the posts example. The
+    # template's own checks cover the example, so only this sees code break when it is cut.
+    name: new project
+    # As in ci.yml: a back-merge from master would repeat the push run on the same commit.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      github.head_ref != 'master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT: ${{ github.workspace }}/../acme
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Build the scaffolder
+        run: |
+          pnpm install --frozen-lockfile --filter '@stack88/create...'
+          pnpm --filter @stack88/create build
+
+      - name: Create a project from this checkout
+        run: node tooling/create/bin/create.js "$PROJECT" --template . --env --yes
+
+      # pnpm freezes the lockfile in CI, and the first install of a new project has to rewrite it.
+      - name: Install
+        run: pnpm install --no-frozen-lockfile
+        working-directory: ${{ env.PROJECT }}
+
+      - name: pnpm check
+        run: pnpm check
+        working-directory: ${{ env.PROJECT }}
