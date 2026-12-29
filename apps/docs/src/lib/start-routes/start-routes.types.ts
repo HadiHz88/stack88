@@ -5,7 +5,7 @@ import type { START_ROUTES } from './start-routes.constants';
 // Astro's package does not export Sätteri's plugin types, only functions that return them.
 type MdastPlugin = ReturnType<typeof satteriCollectImagesPlugin>;
 
-type DirectiveVisitor = NonNullable<MdastPlugin['containerDirective']>;
+type DirectiveVisitor = Extract<MdastPlugin, { containerDirective: unknown }>['containerDirective'];
 
 export type StartRoute = keyof typeof START_ROUTES;
 
