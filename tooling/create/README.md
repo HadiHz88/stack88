@@ -136,8 +136,8 @@ both read them. The GitHub settings that go with it:
 - Squash merging and merge commits are allowed, rebase merging is not; squash commits take the pull
   request title.
 - Rulesets on `dev` and `master` require a pull request and block force pushes and deletion, and
-  `dev` requires every CI check by name, `test:integration` and `docker:api` included, since
-  Dependabot's auto-merge waits only for required checks. `master` cannot require them, since the
+  `dev` requires every CI check by name, `test:integration`, `docker:api` and `new project`
+  included, since Dependabot's auto-merge waits only for required checks. `master` cannot require them, since the
   release pull request never runs CI.
 - Actions may create pull requests (Settings › Actions › General), which release-please needs.
 - Auto-merge is allowed. `dependabot-auto-merge.yml` turns it on for Dependabot's npm patch and
