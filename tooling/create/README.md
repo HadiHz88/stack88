@@ -1,7 +1,7 @@
 # @stack88/create
 
-The scaffolder for this template. The commands below need the package on npm, and
-[Getting started](https://stack88.hadihz.me/docs/getting-started/) says whether it is there yet; from
+The scaffolder for the [stack88](https://stack88.hadihz.me) template.
+[Getting started](https://stack88.hadihz.me/docs/getting-started/) walks through a first project. From
 a checkout, build it and run `node tooling/create/bin/create.js` with the same flags.
 It downloads the template at the tag that matches its own version, removes the apps you do not want,
 renames the workspace, and optionally writes `.env` files, installs and commits. It never ships
@@ -140,10 +140,15 @@ both read them. The GitHub settings that go with it:
   minor pull requests, so they merge into `dev` once CI passes; majors and GitHub Actions updates
   wait for a review, and promotion is still the gate before a release.
 
-Trusted publishing is configured on npmjs.com for a package that already exists, so the very first
-version is published by hand: merge the first release pull request (its publish job fails), then
-from the new tag run `pnpm pack` and `npm publish <tarball>`, and name `HadiHz88/stack88` and
-`release.yml` as the package's trusted publisher. Then set
-`NPM_CREATE_AVAILABLE=true` on the docs site's Cloudflare Pages project (Settings › Variables and
-Secrets, production) and redeploy it: the variable is read at build time, so nothing changes until
-Pages rebuilds. The site then drops its "not available yet" notices and leads with the npm command.
+Trusted publishing is set up on npmjs.com, in the package's settings: the publisher is GitHub Actions,
+with the repository `HadiHz88/stack88` and the workflow `release.yml`. Two things to know when adding
+it again, after renaming the workflow for example:
+
+- A new publisher allows only `npm stage publish`. Tick `npm publish` too, since that is what
+  `release.yml` runs.
+- It expires unless a publish through it succeeds within two days, and a publish by hand does not
+  count. Add it when a release is about to go out.
+
+A trusted publisher can only be added to a package that already exists, so a package under a new name
+needs its first version published by hand: from the release tag, run `pnpm pack`, then
+`npm publish <tarball>`.
