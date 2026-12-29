@@ -11,7 +11,8 @@ lint rules, dependency boundaries and code generators keep them consistent as th
 whoever (or whatever) writes the code.
 
 Start from GitHub's **Use this template** button:
-[Using this template](#using-this-template) walks through it.
+[Using this template](#using-this-template) walks through it. [`ROADMAP.md`](ROADMAP.md) lists
+what is planned next.
 
 <!-- /template-only -->
 

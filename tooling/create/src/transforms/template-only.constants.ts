@@ -6,6 +6,7 @@ export const TEMPLATE_ONLY_PATHS = [
   'release-please-config.json',
   '.release-please-manifest.json',
   'CHANGELOG.md',
+  'ROADMAP.md',
   '.agents/skills/git-workflow',
   'SECURITY.md',
   'CONTRIBUTING.md',
