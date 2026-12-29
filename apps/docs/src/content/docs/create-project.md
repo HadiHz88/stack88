@@ -66,7 +66,7 @@ scope replaces `@stack88` in every package name and import, so `@stack88/schemas
 | ---------- | ---------------------------------------------------- |
 | `api`      | The NestJS API, with Postgres, Redis and better-auth |
 | `web`      | The React app, with an optional desktop shell        |
-| `mobile`   | The Expo app                                         |
+| `mobile`   | The Expo app, still experimental                     |
 | `showcase` | The Astro static site                                |
 | `infra`    | The Pulumi program                                   |
 

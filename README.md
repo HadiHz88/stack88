@@ -6,9 +6,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Full-stack TypeScript: four apps, one set of rules.** A NestJS API, a React web app with a Tauri
-desktop shell, an Expo mobile app and an Astro site share Zod contracts, auth, i18n and UI, while
-lint rules, dependency boundaries and code generators keep them consistent as the codebase grows,
-whoever (or whatever) writes the code.
+desktop shell, an experimental Expo mobile app and an Astro site share Zod contracts, auth, i18n and
+UI, while lint rules, dependency boundaries and code generators keep them consistent as the codebase
+grows, whoever (or whatever) writes the code.
 
 Start from GitHub's **Use this template** button:
 [Using this template](#using-this-template) walks through it. [`ROADMAP.md`](ROADMAP.md) lists
@@ -29,7 +29,7 @@ apps/
   api/        NestJS 12.6 (@nestjs/platform-node), SWC, Drizzle 1.0 RC, better-auth — port 3000
   web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @stack88/ui — port 5174
               Tauri 2 desktop shell in src-tauri/
-  mobile/     Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
+  mobile/     experimental: Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
   showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
   docs/       this template's own site, built like the showcase; not in created projects — port 4322
 infra/        Pulumi program; declares no resources yet
@@ -185,8 +185,8 @@ The working apps and packages document their own conventions:
 - [`apps/web/README.md`](apps/web/README.md) — file-based routing, `features/<domain>`, MVVM
   ViewModel hooks, `$/*`, auth/settings/admin flows, `@stack88/ui`, `@stack88/i18n`,
   contract-typed `callEndpoint`, the Tauri desktop app, and Docker.
-- [`apps/mobile/README.md`](apps/mobile/README.md) — Expo 57 + `@better-auth/expo` (`SecureStore`),
-  shared contracts, `@stack88/i18n`, and auth/profile screens.
+- [`apps/mobile/README.md`](apps/mobile/README.md) — experimental: Expo 57 +
+  `@better-auth/expo` (`SecureStore`), shared contracts, `@stack88/i18n`, and auth/profile screens.
 - [`apps/showcase/README.md`](apps/showcase/README.md) — Paraglide i18n, translated routes,
   and localized content collections.
 - [`packages/contracts/README.md`](packages/contracts/README.md) — REST endpoint descriptors over

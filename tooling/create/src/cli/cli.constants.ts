@@ -7,7 +7,8 @@ asks for the project name and creates ./<name>.
 Options:
   --name <name>          Project name, kebab-case (default: the directory name)
   --scope <@scope>       npm scope for the workspaces (default: @<name>)
-  --apps <list>          Apps to keep, comma-separated: api,web,mobile,showcase,infra (default: all)
+  --apps <list>          Apps to keep, comma-separated: api,web,mobile,showcase,infra (default: all;
+                         mobile is experimental)
   --no-desktop           Drop the Tauri desktop shell from apps/web
   --example              Keep the posts example, a finished feature to read (needs the API)
   --env                  Write .env files from each app's .env.example, with a fresh auth secret

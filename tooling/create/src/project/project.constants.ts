@@ -11,7 +11,7 @@ export const APP_DIRECTORIES = {
 export const APP_DESCRIPTIONS = {
   api: 'NestJS API with Postgres, Redis and better-auth',
   web: 'React + Vite SPA (optional Tauri desktop shell)',
-  mobile: 'Expo + React Native app',
+  mobile: 'Expo + React Native app (experimental)',
   showcase: 'Astro static site, en/fr',
   infra: 'Pulumi program',
 } as const;

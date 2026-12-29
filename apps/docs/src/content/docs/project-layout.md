@@ -15,7 +15,7 @@ the detail.
 apps/                one folder per deployable app
   api/               the NestJS API
   web/               the React app, with its Tauri desktop shell
-  mobile/            the Expo app
+  mobile/            the Expo app, experimental
   showcase/          the Astro site
 packages/            code more than one app uses, and the shared tool presets
   schemas/           Zod schemas

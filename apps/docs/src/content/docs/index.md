@@ -18,7 +18,7 @@ database, cache, mail, storage and translations are in place, and the rest is up
 | -------------------- | --------------------------------------------------------------------- |
 | `apps/api`           | NestJS 12 with Drizzle, better-auth, and an OpenAPI reference         |
 | `apps/web`           | React 19 and Vite 8, TanStack Router and Query, a Tauri desktop shell |
-| `apps/mobile`        | Expo 57 and React Native, signed in through the same better-auth      |
+| `apps/mobile`        | Experimental: Expo 57 and React Native, on the same better-auth       |
 | `apps/showcase`      | An Astro 7 static site in English, French and Arabic                  |
 | `infra`              | A Pulumi program, ready for the cloud you choose                      |
 | `packages/schemas`   | Zod 4 schemas every app shares                                        |
