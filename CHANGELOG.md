@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/HadiHz88/stack88/compare/v0.17.0...v0.17.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** bump node-forge to 1.5.0 and refresh minor versions ([#235](https://github.com/HadiHz88/stack88/issues/235)) ([a8c1d74](https://github.com/HadiHz88/stack88/commit/a8c1d74b43d097c465f2d5f52ad94aff52bb7f04))
+
 ## [0.17.0](https://github.com/HadiHz88/stack88/compare/v0.16.0...v0.17.0) (2026-12-25)
 
 
