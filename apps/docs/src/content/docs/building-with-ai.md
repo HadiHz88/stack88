@@ -14,14 +14,15 @@ build the wrong thing, so the last part of this page is about what to check your
 
 ## What the agent already has
 
-| It needs to know         | It finds it in                                               |
-| ------------------------ | ------------------------------------------------------------ |
-| the rules of the project | `AGENTS.md` at the root, which most agents read on their own |
-| how to do a common task  | the [agent skills](/docs/agent-skills/)                      |
-| what one app expects     | the README in that app or package                            |
-| how new code should look | [the generators](/docs/generators/), and the code beside it  |
-| whether it is finished   | `pnpm check`, [the quality gate](/docs/quality-gate/)        |
-| how a feature works      | this site, as [text for agents](/docs/docs-for-agents/)      |
+| It needs to know         | It finds it in                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| the rules of the project | `AGENTS.md` at the root, which most agents read on their own                              |
+| how to do a common task  | the [agent skills](/docs/agent-skills/)                                                   |
+| what a library offers    | the docs servers in [`.mcp.json`](/docs/agent-skills/#look-things-up-in-the-current-docs) |
+| what one app expects     | the README in that app or package                                                         |
+| how new code should look | [the generators](/docs/generators/), and the code beside it                               |
+| whether it is finished   | `pnpm check`, [the quality gate](/docs/quality-gate/)                                     |
+| how a feature works      | this site, as [text for agents](/docs/docs-for-agents/)                                   |
 
 So there is no need to paste conventions into a prompt. If you find yourself doing it, the rule
 belongs in `AGENTS.md`.
