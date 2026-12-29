@@ -1,6 +1,6 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ProjectOptions } from '../project/project.types.js';
@@ -113,6 +113,28 @@ describe('scaffold', () => {
       expect(text).toContain('CANNOT_MODIFY_SELF');
       expect(EXAMPLE_ERROR_CODES.filter((errorCode) => text.includes(errorCode))).toEqual([]);
     }
+  });
+
+  it('leaves no import pointing at a file it removed with the example', async () => {
+    const { root, read } = await scaffolded({});
+    const files = await listFiles(root);
+    const sources = files.filter((file) => /^(?:apps\/(?:api|web)|packages)\/.*\.tsx?$/.test(file));
+    const modules = new Set(files.map((file) => file.replace(/\.[jt]sx?$/, '')));
+    const broken = await Promise.all(
+      sources.map(async (file) =>
+        [...(await read(file)).matchAll(/(?:from|import) '(\.{1,2}\/[^']+|\$\/[^']+)'/g)]
+          .map(([, specifier = '']) => specifier)
+          .filter((specifier) => {
+            const target = specifier.startsWith('$/')
+              ? join('apps/web/src', specifier.slice(2))
+              : join(dirname(file), specifier);
+            return !modules.has(target.replace(/\.[jt]sx?$/, ''));
+          })
+          .map((specifier) => `${file} imports ${specifier}`),
+      ),
+    );
+
+    expect(broken.flat()).toEqual([]);
   });
 
   // A later migration's snapshot would hold the example's tables and point back at a migration

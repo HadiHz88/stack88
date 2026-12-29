@@ -10,9 +10,6 @@ export const EXAMPLE_PATHS = [
   ...EXAMPLE_MIGRATIONS,
   'apps/api/src/api/categories',
   'apps/api/src/api/posts',
-  'apps/api/src/database/constraints.constants.ts',
-  'apps/api/src/database/constraints.utils.spec.ts',
-  'apps/api/src/database/constraints.utils.ts',
   'apps/api/src/database/schema/categories.ts',
   'apps/api/src/database/schema/posts.ts',
   'apps/api/src/database/slug.utils.spec.ts',
@@ -42,6 +39,13 @@ export const EXAMPLE_SNIPPETS = {
     "import { PostsModule } from './api/posts/posts.module.js';\n",
     '    CategoriesModule,\n',
     '    PostsModule,\n',
+  ],
+  'apps/api/src/database/constraints.constants.ts': [
+    /export const CATEGORY_NAME_CONSTRAINT .*\n/,
+    /export const CATEGORY_SLUG_CONSTRAINT .*\n/,
+    /export const POST_SLUG_CONSTRAINT .*\n/,
+    /export const POST_COVER_CONSTRAINT .*\n/,
+    /export const POST_CATEGORY_CONSTRAINT .*\n/,
   ],
   'apps/api/src/database/relations.ts': [
     "import { postRelations } from './schema/posts.js';\n",
