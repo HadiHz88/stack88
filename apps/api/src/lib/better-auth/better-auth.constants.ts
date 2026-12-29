@@ -37,6 +37,16 @@ export const AUTH_UNVERIFIED_SOCIAL_EMAIL_ERROR = 'provider_email_not_verified';
 export const AUTH_APPLE_ORIGIN = 'https://appleid.apple.com';
 export const AUTH_APPLE_SECRET_EXPIRES_IN_SECONDS = 5 * 60;
 
+// Every route that sets a password. A new one belongs here too, or it accepts a breached password.
+export const AUTH_NEW_PASSWORD_PATHS = [
+  '/sign-up/email',
+  '/change-password',
+  '/reset-password',
+  '/email-otp/reset-password',
+] as const;
+export const AUTH_BREACHED_PASSWORD_ERROR = 'PASSWORD_COMPROMISED';
+export const AUTH_BREACHED_PASSWORD_TIMEOUT_MS = 2000;
+
 // better-auth's own name for the cookie that carries a pending challenge; it does not export it.
 export const AUTH_TWO_FACTOR_COOKIE_NAME = 'two_factor';
 

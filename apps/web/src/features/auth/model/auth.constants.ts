@@ -84,6 +84,7 @@ export const AUTH_ERROR_KEYS = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'errors.emailTaken',
   PASSWORD_TOO_SHORT: 'validation.passwordMin',
   PASSWORD_TOO_LONG: 'errors.passwordTooLong',
+  PASSWORD_COMPROMISED: 'errors.passwordBreached',
   INVALID_TOKEN: 'errors.invalidToken',
   BANNED_USER: 'errors.banned',
   EMAIL_NOT_VERIFIED: 'errors.emailNotVerified',
@@ -109,11 +110,13 @@ export const SIGN_UP_ERROR_FIELDS = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'email',
   PASSWORD_TOO_SHORT: 'password',
   PASSWORD_TOO_LONG: 'password',
+  PASSWORD_COMPROMISED: 'password',
 } as const;
 
 export const RESET_PASSWORD_ERROR_FIELDS = {
   PASSWORD_TOO_SHORT: 'newPassword',
   PASSWORD_TOO_LONG: 'newPassword',
+  PASSWORD_COMPROMISED: 'newPassword',
 } as const;
 
 // The browser reports these when the person dismisses its passkey prompt: nothing went wrong.
@@ -135,4 +138,5 @@ export const CHANGE_PASSWORD_ERROR_FIELDS = {
   INVALID_PASSWORD: 'currentPassword',
   PASSWORD_TOO_SHORT: 'newPassword',
   PASSWORD_TOO_LONG: 'newPassword',
+  PASSWORD_COMPROMISED: 'newPassword',
 } as const;

@@ -14,6 +14,7 @@ export const AUTH_ERROR_KEYS = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'errors.emailTaken',
   PASSWORD_TOO_SHORT: 'validation.passwordMin',
   PASSWORD_TOO_LONG: 'errors.passwordTooLong',
+  PASSWORD_COMPROMISED: 'errors.passwordBreached',
   BANNED_USER: 'errors.banned',
   // The app has no screen for the emailed code, so it points to the web.
   EMAIL_NOT_VERIFIED: 'mobileApp.confirmEmailOnWeb',

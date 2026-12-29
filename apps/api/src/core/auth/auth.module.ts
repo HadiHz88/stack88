@@ -59,6 +59,7 @@ import { JSON_BODY_LIMIT } from './auth.constants.js';
           socialProviders: config.socialProviders,
           passkey: config.passkey,
           describeRoutes: config.describeRoutes,
+          refuseBreachedPasswords: config.refuseBreachedPasswords,
         }),
         disableTrustedOriginsCors: true,
         middleware: forwardClientIp,

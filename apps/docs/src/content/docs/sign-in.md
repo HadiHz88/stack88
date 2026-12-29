@@ -140,6 +140,12 @@ allows images from your API only.
 A password has at least 8 characters. Someone who forgets theirs gets a link by email that works
 for an hour, and choosing a new password signs out every device.
 
+In production, a new password that appears in a known data leak is refused, and the person is asked
+for another. The API checks with [Have I Been Pwned](https://haveibeenpwned.com/Passwords), which
+receives five characters of the password's hash and never the password. If the service does not
+answer within two seconds, the password is accepted. To turn the check off, set
+`refuseBreachedPasswords` to `false` in `better-auth.config.ts`.
+
 `AUTH_EMAIL_VERIFICATION` decides what happens until a password account confirms its address:
 
 | Value      | At sign-up                             | Until it is confirmed                      |

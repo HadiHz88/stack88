@@ -283,6 +283,9 @@ them, so a field a domain needs is added there first.
 - **Sign-in methods:** `AUTH_METHODS` picks them from `password`, `email-code`, `magic-link`,
   `passkey` and `two-factor`. Left blank it means `password,email-code,passkey,two-factor`:
   - **`password`** (`emailAndPassword`), with reset by emailed link; a reset signs out every device.
+    In production a new password found in a known data leak is refused (`PASSWORD_COMPROMISED`).
+    `better-auth-breached-passwords.options.ts` asks Have I Been Pwned with the first five characters
+    of the password's hash, and accepts the password when the service does not answer in two seconds.
   - **`email-code`** (`emailOTP`): a 6-digit code by email instead of a password. Codes last
     `AUTH_OTP_EXPIRES_IN_MINUTES`, are stored hashed, and allow five attempts.
   - **`magic-link`** (`magicLink`): a link by email that signs in once. Off by default because the
