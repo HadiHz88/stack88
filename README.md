@@ -78,9 +78,8 @@ It asks which apps to keep, the name and the scope, then renames everything, rem
 dropped, and offers to write `.env` files and install. The result is left uncommitted for you to
 review.
 
-There is also an npm command, `pnpm create @stack88`.
-[Getting started](https://stack88.hadihz.me/docs/getting-started/) compares the two and says whether
-the command is available yet.
+There is also an npm command, `pnpm create @stack88`, which needs no copy of the template first.
+[Getting started](https://stack88.hadihz.me/docs/getting-started/) compares the two.
 
 The posts example (posts and categories, in the API and the web app), a finished feature that shows
 the conventions at work, stays out unless you say yes to it or pass `--example`.
