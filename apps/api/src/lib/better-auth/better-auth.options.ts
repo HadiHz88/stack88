@@ -9,6 +9,7 @@ import type { BetterAuthOptions } from 'better-auth';
 import { admin, bearer, openAPI } from 'better-auth/plugins';
 
 import * as schema from '../../database/schema/index.js';
+import { buildBreachedPasswordsPlugin } from './better-auth-breached-passwords.options.js';
 import { buildEmailOtpPlugin, buildMagicLinkPlugin } from './better-auth-plugins.options.js';
 import { buildSocialProviders, refuseUnverifiedSocialEmail } from './better-auth-social.options.js';
 import { buildTwoFactorPlugin } from './better-auth-two-factor.options.js';
@@ -112,6 +113,7 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
         rpName: AUTH_APP_NAME,
         origin: [...options.passkey.origins],
       }),
+      ...(options.refuseBreachedPasswords ? [buildBreachedPasswordsPlugin()] : []),
       // Only for the schema handed to /docs; its Scalar page stays off.
       ...(options.describeRoutes ? [openAPI({ disableDefaultReference: true })] : []),
     ],

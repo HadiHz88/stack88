@@ -59,6 +59,7 @@ export type RequestLike = {
 
 export type BetterAuthFactoryOptions = {
   describeRoutes: boolean;
+  refuseBreachedPasswords?: boolean;
   db: DrizzleDb;
   secondaryStorage?: SecondaryStorage;
   mail?: AuthMailSender;
