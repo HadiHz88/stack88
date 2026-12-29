@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { socialProvidersCredentials } from './auth-env.utils.js';
 import { envSchema } from './env.schema.js';
 import { parseEnv } from './env.utils.js';
 
@@ -208,6 +209,18 @@ describe('sign-in methods', () => {
       /EMAIL_PROVIDER/,
     );
     expect(parseEnv(production).EMAIL_PROVIDER).toBe('log');
+  });
+
+  it('turns a social provider on with both of its keys, and refuses one alone', () => {
+    const google = { AUTH_GOOGLE_CLIENT_ID: 'id', AUTH_GOOGLE_CLIENT_SECRET: 'secret' };
+
+    expect(socialProvidersCredentials(parseEnv(valid))).toEqual({});
+    expect(socialProvidersCredentials(parseEnv({ ...valid, ...google }))).toEqual({
+      google: { clientId: 'id', clientSecret: 'secret' },
+    });
+    expect(() => parseEnv({ ...valid, AUTH_GITHUB_CLIENT_ID: 'id' })).toThrow(
+      /AUTH_GITHUB_CLIENT_SECRET must be set together/,
+    );
   });
 });
 

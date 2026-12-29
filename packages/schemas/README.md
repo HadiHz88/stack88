@@ -56,8 +56,8 @@ One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `u
 - **`user-image.*`** — the profile image: its upload request, capped at `USER_IMAGE_MAX_BYTES`, and
   the `{ key }` that confirms it.
 - **`auth-config.*`** — `authConfigSchema`, the answer of `GET /v1/auth/config` (the enabled sign-in
-  methods out of `AUTH_METHODS` and the email verification mode), so clients draw the matching
-  pages.
+  methods out of `AUTH_METHODS`, the `SOCIAL_PROVIDERS` with keys and the email verification mode),
+  so clients draw the matching pages.
 - **`request-id.*`** — `REQUEST_ID_HEADER`, the response header that carries a request's id.
 
 The session user inside `apps/web` and `apps/mobile` is typed from the better-auth client's

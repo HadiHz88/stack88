@@ -14,6 +14,7 @@ export class AuthConfigService {
   current(): AuthConfig {
     return {
       methods: [...this.config.methods],
+      socialProviders: [...this.config.socialProviders],
       emailVerification: this.config.emailVerification,
     };
   }

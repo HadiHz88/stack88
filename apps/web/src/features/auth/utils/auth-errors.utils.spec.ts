@@ -4,10 +4,19 @@ import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { TOTP_UNAVAILABLE_CODE } from '$/features/auth/model/two-factor.constants';
 import { i18n } from '$/lib/i18n/i18n';
 
-import { authErrorField, authErrorMessage } from './auth-errors.utils';
+import { authErrorField, authErrorMessage, socialErrorKey } from './auth-errors.utils';
 
 afterEach(async () => {
   await i18n.changeLanguage('en');
+});
+
+describe('socialErrorKey', () => {
+  it('explains a refusal, and says nothing when the person cancelled', () => {
+    expect(socialErrorKey('account_not_linked')).toBe('errors.accountNotLinked');
+    expect(socialErrorKey('state_mismatch')).toBe('errors.socialFailed');
+    expect(socialErrorKey('access_denied')).toBeUndefined();
+    expect(socialErrorKey(undefined)).toBeUndefined();
+  });
 });
 
 describe('authErrorMessage', () => {

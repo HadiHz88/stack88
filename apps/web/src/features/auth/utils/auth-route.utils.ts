@@ -14,13 +14,13 @@ export function requireAuthMethod(config: AuthConfig, method: AuthMethod): void 
   }
 }
 
-// The API sends an opened magic link back with this error when the account has two-step
+// The API sends an opened magic link, or a Google or GitHub sign-in, back with this error when the account has two-step
 // verification on; the challenge itself is already in a cookie.
 export function continueToTwoFactor(search: {
   error?: string | undefined;
   redirect?: string | undefined;
 }): void {
-  if (search.error === TWO_FACTOR_CHALLENGE.MAGIC_LINK_ERROR) {
+  if (search.error === TWO_FACTOR_CHALLENGE.REDIRECT_ERROR) {
     // oxlint-disable-next-line @typescript-eslint/only-throw-error
     throw redirect({
       to: '/sign-in/two-factor',

@@ -15,7 +15,11 @@ describe('AuthConfigService', () => {
         AuthConfigService,
         {
           provide: authMethodsConfig.KEY,
-          useValue: { methods: ['magic-link', 'passkey'], emailVerification: 'off' },
+          useValue: {
+            methods: ['magic-link', 'passkey'],
+            socialProviders: ['github'],
+            emailVerification: 'off',
+          },
         },
       ],
     }).compile();
@@ -23,10 +27,14 @@ describe('AuthConfigService', () => {
     service = moduleRef.get(AuthConfigService);
   });
 
-  it('exposes the methods and verification mode', () => {
+  it('exposes the methods, social providers and verification mode', () => {
     const current = service.current();
 
-    expect(current).toEqual({ methods: ['magic-link', 'passkey'], emailVerification: 'off' });
+    expect(current).toEqual({
+      methods: ['magic-link', 'passkey'],
+      socialProviders: ['github'],
+      emailVerification: 'off',
+    });
     expect(authConfigSchema.parse(current)).toEqual(current);
   });
 });

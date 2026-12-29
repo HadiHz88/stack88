@@ -9,6 +9,7 @@ const config = (
   emailVerification: AuthConfig['emailVerification'] = 'optional',
 ): AuthConfig => ({
   methods,
+  socialProviders: ['google', 'github'],
   emailVerification,
 });
 
@@ -21,6 +22,7 @@ describe('authMethodFlags', () => {
       passkey: true,
       twoFactor: true,
       confirmsEmail: true,
+      socialProviders: ['google', 'github'],
       primary: 'password',
     });
   });
@@ -40,6 +42,10 @@ describe('authMethodFlags', () => {
 
     expect(flags.magicLink).toBe(false);
     expect(flags.primary).toBeNull();
+  });
+
+  it('drops Google and GitHub in the desktop app, which they cannot return to', () => {
+    expect(authMethodFlags(config(['password']), true).socialProviders).toEqual([]);
   });
 });
 

@@ -4,10 +4,11 @@ import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
+import { MAGIC_LINK_ERROR_PATH } from '$/features/auth/model/auth.constants';
 import { passwordlessSignUpFormSchema } from '$/features/auth/model/auth.schema';
 import type { PasswordlessSignUpInput } from '$/features/auth/model/auth.types';
 import { authErrorMessage, throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
-import { magicLinkCallbacks } from '$/features/auth/utils/magic-link.utils';
+import { signInCallbacks } from '$/features/auth/utils/sign-in-callbacks.utils';
 import { useLocale } from '$/shared/hooks/useLocale';
 
 // Code and link sign-ins create the account when the address is new, keeping the name given here.
@@ -28,7 +29,7 @@ export function usePasswordlessSignUp(
           ? await authClient.emailOtp.sendVerificationOtp({ email: input.email, type: 'sign-in' })
           : await authClient.signIn.magicLink({
               ...input,
-              ...magicLinkCallbacks(redirect, globalThis.location.origin),
+              ...signInCallbacks(redirect, globalThis.location.origin, MAGIC_LINK_ERROR_PATH),
             });
 
       throwIfAuthError(authError);

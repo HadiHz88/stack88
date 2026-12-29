@@ -13,7 +13,8 @@ export class AuthConfigController {
 
   @Endpoint(authContract.config, {
     summary: 'The sign-in methods this deployment offers',
-    response: 'Methods from AUTH_METHODS and the AUTH_EMAIL_VERIFICATION mode.',
+    response:
+      'Methods from AUTH_METHODS, the social providers with keys, and AUTH_EMAIL_VERIFICATION.',
   })
   config() {
     return this.authConfigService.current();

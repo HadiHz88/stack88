@@ -1,6 +1,11 @@
 import { registerAs, type ConfigType } from '@nestjs/config';
 
-import { defaultPasskeyRpId, httpOrigins, originMatchesRpId } from '../auth-env.utils.js';
+import {
+  defaultPasskeyRpId,
+  httpOrigins,
+  originMatchesRpId,
+  socialProvidersCredentials,
+} from '../auth-env.utils.js';
 import { apiDocsEnabled, env } from '../env.js';
 
 const passkeyRpId =
@@ -12,6 +17,7 @@ export const betterAuthConfig = registerAs('betterAuth', () => ({
   trustedOrigins: env.TRUSTED_ORIGINS,
   methods: env.AUTH_METHODS,
   emailVerification: env.AUTH_EMAIL_VERIFICATION,
+  socialProviders: socialProvidersCredentials(env),
   passkey: {
     rpID: passkeyRpId,
     origins: httpOrigins(env.TRUSTED_ORIGINS).filter((origin) =>

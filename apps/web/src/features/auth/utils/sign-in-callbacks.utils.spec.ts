@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { magicLinkCallbacks } from './magic-link.utils';
+import { signInCallbacks } from './sign-in-callbacks.utils';
 
 const ORIGIN = 'https://app.example.com';
 
-describe('magicLinkCallbacks', () => {
+describe('signInCallbacks', () => {
   it('returns to the page that asked for sign-in, with its query', () => {
-    expect(magicLinkCallbacks('/settings?tab=security', ORIGIN)).toEqual({
+    expect(signInCallbacks('/settings?tab=security', ORIGIN, '/sign-in/link')).toEqual({
       callbackURL: 'https://app.example.com/settings?tab=security',
       newUserCallbackURL: 'https://app.example.com/settings?tab=security',
       errorCallbackURL:
@@ -15,7 +15,7 @@ describe('magicLinkCallbacks', () => {
   });
 
   it('falls back to home for a target on another site', () => {
-    expect(magicLinkCallbacks('https://evil.example/', ORIGIN).callbackURL).toBe(
+    expect(signInCallbacks('https://evil.example/', ORIGIN, '/sign-in').callbackURL).toBe(
       'https://app.example.com/',
     );
   });

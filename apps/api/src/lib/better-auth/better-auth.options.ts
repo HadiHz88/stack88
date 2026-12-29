@@ -10,6 +10,7 @@ import { admin, bearer, openAPI } from 'better-auth/plugins';
 
 import * as schema from '../../database/schema/index.js';
 import { buildEmailOtpPlugin, buildMagicLinkPlugin } from './better-auth-plugins.options.js';
+import { buildSocialProviders, refuseUnverifiedSocialEmail } from './better-auth-social.options.js';
 import { buildTwoFactorPlugin } from './better-auth-two-factor.options.js';
 import {
   AUTH_APP_NAME,
@@ -72,6 +73,9 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     }),
     disabledPaths: [...disabledAuthPaths(options.methods), ...userRecordPaths(adminPlugin)],
     ...buildEmailAuthOptions(options),
+    socialProviders: buildSocialProviders(options),
+    account: { encryptOAuthTokens: true },
+    user: { validateUserInfo: refuseUnverifiedSocialEmail },
     ...(options.secondaryStorage ? { secondaryStorage: options.secondaryStorage } : {}),
     // Keep Postgres as the source of truth even when Redis secondary storage is
     // enabled, so losing the cache costs one database read rather than signing

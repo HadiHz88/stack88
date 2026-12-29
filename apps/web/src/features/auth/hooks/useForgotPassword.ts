@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 
 import { authClient } from '$/features/auth/api/auth-client';
 import { useAuthFieldErrors } from '$/features/auth/hooks/useAuthFieldErrors';
+import { RESET_PASSWORD_PATH } from '$/features/auth/model/auth.constants';
 import { forgotPasswordFormSchema } from '$/features/auth/model/auth.schema';
 import { authErrorMessage, throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
 import { env } from '$/lib/env';
@@ -21,7 +22,7 @@ export function useForgotPassword() {
     mutationFn: async (email: string) => {
       const { error: authError } = await authClient.requestPasswordReset({
         email,
-        redirectTo: webPageUrl('/reset-password', env.VITE_WEB_URL, window.location.origin),
+        redirectTo: webPageUrl(RESET_PASSWORD_PATH, env.VITE_WEB_URL, window.location.origin),
       });
 
       throwIfAuthError(authError);
