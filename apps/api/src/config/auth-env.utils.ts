@@ -1,3 +1,5 @@
+import { createPrivateKey } from 'node:crypto';
+
 import type { AuthEnv, AuthEnvIssue, SocialProvidersCredentials } from './auth-env.types.js';
 
 const HTTP_ORIGIN = /^https?:\/\//;
@@ -21,6 +23,10 @@ export function socialProvidersCredentials(env: AuthEnv): SocialProvidersCredent
   const {
     AUTH_GOOGLE_CLIENT_ID: googleId,
     AUTH_GOOGLE_CLIENT_SECRET: googleSecret,
+    AUTH_APPLE_CLIENT_ID: appleId,
+    AUTH_APPLE_TEAM_ID: teamId,
+    AUTH_APPLE_KEY_ID: keyId,
+    AUTH_APPLE_PRIVATE_KEY: privateKey,
     AUTH_GITHUB_CLIENT_ID: githubId,
     AUTH_GITHUB_CLIENT_SECRET: githubSecret,
   } = env;
@@ -28,6 +34,9 @@ export function socialProvidersCredentials(env: AuthEnv): SocialProvidersCredent
   return {
     ...(googleId && googleSecret
       ? { google: { clientId: googleId, clientSecret: googleSecret } }
+      : {}),
+    ...(appleId && teamId && keyId && privateKey
+      ? { apple: { clientId: appleId, teamId, keyId, privateKey } }
       : {}),
     ...(githubId && githubSecret
       ? { github: { clientId: githubId, clientSecret: githubSecret } }
@@ -92,17 +101,44 @@ function passkeyIssues(env: AuthEnv): AuthEnvIssue[] {
 }
 
 function socialProviderIssues(env: AuthEnv): AuthEnvIssue[] {
-  const pairs = [
+  const groups = [
     ['AUTH_GOOGLE_CLIENT_ID', 'AUTH_GOOGLE_CLIENT_SECRET'],
+    ['AUTH_APPLE_CLIENT_ID', 'AUTH_APPLE_TEAM_ID', 'AUTH_APPLE_KEY_ID', 'AUTH_APPLE_PRIVATE_KEY'],
     ['AUTH_GITHUB_CLIENT_ID', 'AUTH_GITHUB_CLIENT_SECRET'],
   ] as const;
 
-  return pairs
-    .filter(([id, secret]) => (env[id] === undefined) !== (env[secret] === undefined))
-    .map(([id, secret]) => ({
-      path: env[id] === undefined ? id : secret,
-      message: `${id} and ${secret} must be set together, or both left unset`,
-    }));
+  return groups.flatMap((names) => {
+    const missing = names.filter((name) => env[name] === undefined);
+    const [path] = missing;
+
+    return path === undefined || missing.length === names.length
+      ? []
+      : [
+          {
+            path,
+            message: `${names.slice(0, -1).join(', ')} and ${names.at(-1)} must be set together, or all left unset`,
+          },
+        ];
+  });
+}
+
+function isP256PrivateKey(pem: string): boolean {
+  try {
+    return createPrivateKey(pem).asymmetricKeyDetails?.namedCurve === 'prime256v1';
+  } catch {
+    return false;
+  }
+}
+
+function appleKeyIssues({ AUTH_APPLE_PRIVATE_KEY: key }: AuthEnv): AuthEnvIssue[] {
+  return key === undefined || isP256PrivateKey(key)
+    ? []
+    : [
+        {
+          path: 'AUTH_APPLE_PRIVATE_KEY',
+          message: 'AUTH_APPLE_PRIVATE_KEY must be the whole content of the .p8 file from Apple',
+        },
+      ];
 }
 
 export function authEnvIssues(env: AuthEnv): AuthEnvIssue[] {
@@ -111,5 +147,6 @@ export function authEnvIssues(env: AuthEnv): AuthEnvIssue[] {
     ...mailerIssues(env),
     ...passkeyIssues(env),
     ...socialProviderIssues(env),
+    ...appleKeyIssues(env),
   ];
 }

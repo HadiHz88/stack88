@@ -40,7 +40,7 @@ const redirectMagicLink = createAuthMiddleware((ctx) => {
   return Promise.resolve();
 });
 
-// So is the page Google or GitHub sends back to, whose addresses travel in the OAuth state.
+// So is the page a social provider sends back to, whose addresses travel in the OAuth state.
 const redirectSocialSignIn = createAuthMiddleware(async (ctx) => {
   const state = isTwoFactorChallenge(ctx.context.returned) ? await getOAuthState() : null;
   const url = challengeRedirectUrl(state?.errorURL, ctx.context.baseURL);

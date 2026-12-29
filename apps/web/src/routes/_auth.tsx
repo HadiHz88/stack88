@@ -11,7 +11,7 @@ export const Route = createFileRoute('/_auth')({
   beforeLoad: async ({ context, search, location }) => {
     const session = await context.queryClient.query(sessionQueryOptions).catch(() => null);
 
-    // Someone who joined with Google or GitHub opens the link to their first password signed in.
+    // Someone who joined with a social provider opens the link to their first password signed in.
     if (session !== null && location.pathname !== RESET_PASSWORD_PATH) {
       const target = parseRedirectTarget(search.redirect);
       // TanStack Router redirects by throwing a Redirect object.

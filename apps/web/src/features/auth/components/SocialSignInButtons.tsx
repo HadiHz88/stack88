@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { SocialProvider } from '@stack88/schemas';
 import { Button, Callout } from '@stack88/ui';
-import { GithubLogoIcon, GoogleLogoIcon } from '@stack88/ui/icons';
+import { AppleLogoIcon, GithubLogoIcon, GoogleLogoIcon } from '@stack88/ui/icons';
 
 import { useSocialSignIn } from '$/features/auth/hooks/useSocialSignIn';
 import { SOCIAL_PROVIDER_NAMES } from '$/features/auth/model/auth.constants';
@@ -14,6 +14,7 @@ type Props = {
 
 const PROVIDER_ICONS = {
   google: GoogleLogoIcon,
+  apple: AppleLogoIcon,
   github: GithubLogoIcon,
 } as const satisfies Record<SocialProvider, unknown>;
 

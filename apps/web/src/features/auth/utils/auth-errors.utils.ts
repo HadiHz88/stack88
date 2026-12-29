@@ -6,7 +6,7 @@ import {
   AUTH_FETCH_ERROR_TEXT,
   AUTH_HTTP_SERVER_ERROR_MIN,
   AUTH_HTTP_TOO_MANY_REQUESTS,
-  SOCIAL_CANCELLED_ERROR,
+  SOCIAL_CANCELLED_ERRORS,
   SOCIAL_ERROR_KEYS,
 } from '$/features/auth/model/auth.constants';
 import type { AuthErrorPayload, AuthMessageKey } from '$/features/auth/model/auth.types';
@@ -52,9 +52,9 @@ export function authErrorKey(error: unknown): AuthMessageKey | undefined {
   return isKnownCode(code) ? AUTH_ERROR_KEYS[code] : undefined;
 }
 
-// For the `?error=` Google or GitHub, or the API after them, sends back.
+// For the `?error=` a social provider, or the API after them, sends back.
 export function socialErrorKey(error: string | undefined): AuthMessageKey | undefined {
-  if (error === undefined || error === SOCIAL_CANCELLED_ERROR) {
+  if (error === undefined || SOCIAL_CANCELLED_ERRORS.includes(error)) {
     return undefined;
   }
 

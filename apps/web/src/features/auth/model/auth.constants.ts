@@ -31,11 +31,16 @@ export const SOCIAL_ERROR_PATH = '/sign-in';
 
 export const SOCIAL_PROVIDER_NAMES = {
   google: 'Google',
+  apple: 'Apple',
   github: 'GitHub',
 } as const satisfies Record<SocialProvider, string>;
 
-// What Google and GitHub answer when the person changes their mind there: nothing went wrong.
-export const SOCIAL_CANCELLED_ERROR = 'access_denied';
+// What the providers answer when the person changes their mind there: nothing went wrong. The second
+// is Apple's.
+export const SOCIAL_CANCELLED_ERRORS: readonly string[] = [
+  'access_denied',
+  'user_cancelled_authorize',
+];
 
 export const SOCIAL_ERROR_KEYS = {
   account_not_linked: 'errors.accountNotLinked',

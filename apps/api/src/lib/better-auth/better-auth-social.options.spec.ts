@@ -1,4 +1,4 @@
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign, verify } from 'node:crypto';
 import { resolve } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
@@ -19,8 +19,17 @@ const PASSWORD = 'a-secure-password';
 
 type Person = { id: number; email: string; name?: string | null; verified?: boolean };
 
-const GOOGLE_KEY_ID = 'test-key';
-const googleKeys = generateKeyPairSync('rsa', { modulusLength: 2048 });
+type ProviderName = 'google' | 'apple' | 'github';
+
+const ID_TOKEN_KEY_ID = 'test-key';
+const idTokenKeys = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const appleKeys = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+
+const APPLE_ORIGIN = 'https://appleid.apple.com';
+const ID_TOKEN_ISSUERS = {
+  google: { iss: 'https://accounts.google.com', aud: 'google-id' },
+  apple: { iss: APPLE_ORIGIN, aud: 'com.example.web' },
+};
 
 const cookiesOf = (response: Response) =>
   response.headers
@@ -28,7 +37,7 @@ const cookiesOf = (response: Response) =>
     .map((value) => value.split(';')[0])
     .join('; ');
 
-describe('signing in with Google and GitHub', () => {
+describe('signing in with Google, Apple and GitHub', () => {
   const mail = {
     sendResetPassword: vi.fn<(input: { url: string }) => Promise<void>>(async () => {}),
     sendOneTimeCode: vi.fn<() => Promise<void>>(async () => {}),
@@ -38,6 +47,7 @@ describe('signing in with Google and GitHub', () => {
   let auth: ReturnType<typeof createAuth>;
   let db: DrizzleDb;
   let person: Person;
+  let appleSecret: string;
 
   const call = (path: string, init: RequestInit & { cookie?: string } = {}) =>
     auth.handler(
@@ -53,11 +63,19 @@ describe('signing in with Google and GitHub', () => {
   const post = (path: string, body: unknown, cookie?: string) =>
     call(path, { method: 'POST', body: JSON.stringify(body), ...(cookie ? { cookie } : {}) });
 
-  // Stands in for both services: the token exchange, then GitHub's two profile routes. Google's
-  // profile is the ID token itself.
-  const provider = (input: string | URL | Request) => {
+  // Stands in for the services: the token exchange, then GitHub's two profile routes. For Google
+  // and Apple the profile is the ID token itself.
+  const provider = (input: string | URL | Request, init?: RequestInit) => {
     const url = input instanceof Request ? input.url : String(input);
     const { id, email, name = 'Ada Lovelace', verified = true } = person;
+    const publicKeys = {
+      keys: [
+        { ...idTokenKeys.publicKey.export({ format: 'jwk' }), kid: ID_TOKEN_KEY_ID, alg: 'RS256' },
+      ],
+    };
+    if (url === `${APPLE_ORIGIN}/auth/token` && init?.body instanceof URLSearchParams) {
+      appleSecret = init.body.get('client_secret') ?? '';
+    }
     const answers: Record<string, unknown> = {
       'https://github.com/login/oauth/access_token': { access_token: 'gh-token' },
       'https://api.github.com/user': {
@@ -68,14 +86,15 @@ describe('signing in with Google and GitHub', () => {
         avatar_url: 'https://avatars.githubusercontent.com/u/1',
       },
       'https://api.github.com/user/emails': [{ email, primary: true, verified }],
-      'https://www.googleapis.com/oauth2/v3/certs': {
-        keys: [
-          { ...googleKeys.publicKey.export({ format: 'jwk' }), kid: GOOGLE_KEY_ID, alg: 'RS256' },
-        ],
-      },
+      'https://www.googleapis.com/oauth2/v3/certs': publicKeys,
+      [`${APPLE_ORIGIN}/auth/keys`]: publicKeys,
       'https://oauth2.googleapis.com/token': {
         access_token: 'g-token',
-        id_token: googleIdToken(person),
+        id_token: idToken('google', person),
+      },
+      [`${APPLE_ORIGIN}/auth/token`]: {
+        access_token: 'a-token',
+        id_token: idToken('apple', person),
       },
     };
 
@@ -84,26 +103,49 @@ describe('signing in with Google and GitHub', () => {
       : Promise.reject(new Error(`Unexpected request to ${url}`));
   };
 
-  const googleIdToken = ({ id, email, name = 'Ada Lovelace', verified = true }: Person) => {
+  const idToken = (
+    from: 'google' | 'apple',
+    { id, email, name = 'Ada Lovelace', verified = true }: Person,
+  ) => {
     const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
     const now = Math.floor(Date.now() / 1000);
     const claims = {
-      iss: 'https://accounts.google.com',
-      aud: 'google-id',
+      ...ID_TOKEN_ISSUERS[from],
       iat: now,
       exp: now + 600,
       sub: String(id),
       email,
-      name,
       email_verified: verified,
+      // Apple's never carries the name.
+      ...(from === 'google' ? { name } : {}),
     };
-    const unsigned = `${encode({ alg: 'RS256', kid: GOOGLE_KEY_ID })}.${encode(claims)}`;
-    const signature = sign('sha256', Buffer.from(unsigned), googleKeys.privateKey);
+    const unsigned = `${encode({ alg: 'RS256', kid: ID_TOKEN_KEY_ID })}.${encode(claims)}`;
+    const signature = sign('sha256', Buffer.from(unsigned), idTokenKeys.privateKey);
 
     return `${unsigned}.${signature.toString('base64url')}`;
   };
 
-  const signIn = async (name: 'google' | 'github', as: Person, cookie = '') => {
+  // Apple posts its answer from its own site, so the browser holds back the API's cookies until
+  // better-auth has redirected to the usual callback. The name comes the first time only.
+  const postFromApple = async (state: string, { name = 'Ada Lovelace' }: Person) => {
+    const [firstName, lastName] = (name ?? '').split(' ');
+    const response = await auth.handler(
+      new Request(`${API_AUTH}/callback/apple`, {
+        method: 'POST',
+        // Any cookie at all makes better-auth check the origin.
+        headers: { origin: APPLE_ORIGIN, 'sec-fetch-site': 'cross-site', cookie: 'other=1' },
+        body: new URLSearchParams({
+          code: 'code',
+          state,
+          ...(name === null ? {} : { user: JSON.stringify({ name: { firstName, lastName } }) }),
+        }),
+      }),
+    );
+
+    return (response.headers.get('location') ?? '').replace(API_AUTH, '');
+  };
+
+  const signIn = async (name: ProviderName, as: Person, cookie = '') => {
     person = as;
     const start = await post(
       '/sign-in/social',
@@ -117,7 +159,12 @@ describe('signing in with Google and GitHub', () => {
     const { url } = (await start.json()) as { url: string };
     const state = new URL(url).searchParams.get('state') ?? '';
 
-    return call(`/callback/${name}?code=code&state=${encodeURIComponent(state)}`, {
+    const callback =
+      name === 'apple'
+        ? await postFromApple(state, as)
+        : `/callback/${name}?code=code&state=${encodeURIComponent(state)}`;
+
+    return call(callback, {
       cookie: [cookiesOf(start), cookie].filter(Boolean).join('; '),
     });
   };
@@ -158,6 +205,12 @@ describe('signing in with Google and GitHub', () => {
       emailVerification: 'optional',
       socialProviders: {
         google: { clientId: 'google-id', clientSecret: 'google-secret' },
+        apple: {
+          clientId: 'com.example.web',
+          teamId: 'TEAM',
+          keyId: 'KEY',
+          privateKey: appleKeys.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+        },
         github: { clientId: 'github-id', clientSecret: 'github-secret' },
       },
       passkey: { rpID: 'localhost', origins: [WEB_ORIGIN] },
@@ -169,6 +222,7 @@ describe('signing in with Google and GitHub', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -176,7 +230,7 @@ describe('signing in with Google and GitHub', () => {
     await pglite.close();
   });
 
-  it.each(['google', 'github'] as const)(
+  it.each(['google', 'apple', 'github'] as const)(
     'creates a confirmed account from %s, without its picture or readable tokens',
     async (name) => {
       const email = `new-${name}@example.com`;
@@ -190,9 +244,50 @@ describe('signing in with Google and GitHub', () => {
       });
       const [account] = await db.select().from(accounts).where(eq(accounts.providerId, name));
       expect(account?.accessToken).toEqual(expect.any(String));
-      expect(account?.accessToken).not.toMatch(/^gh?-token$/);
+      expect(account?.accessToken).not.toMatch(/^(?:g|gh|a)-token$/);
     },
   );
+
+  it('signs a new client secret for each Apple sign-in', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const signedAt = async () => {
+      await signIn('apple', { id: 14, email: 'apple-secret@example.com' });
+      const [header = '', claims = '', signature = ''] = appleSecret.split('.');
+      const decode = (part: string): unknown =>
+        JSON.parse(Buffer.from(part, 'base64url').toString());
+      const now = Math.floor(Date.now() / 1000);
+
+      expect(decode(header)).toEqual({ alg: 'ES256', kid: 'KEY' });
+      expect(decode(claims)).toEqual({
+        iss: 'TEAM',
+        sub: 'com.example.web',
+        aud: APPLE_ORIGIN,
+        iat: now,
+        exp: now + 300,
+      });
+      expect(
+        verify(
+          'sha256',
+          Buffer.from(`${header}.${claims}`),
+          { key: appleKeys.publicKey, dsaEncoding: 'ieee-p1363' },
+          Buffer.from(signature, 'base64url'),
+        ),
+      ).toBe(true);
+    };
+
+    await signedAt();
+    vi.setSystemTime(Date.now() + 365 * 24 * 60 * 60 * 1000);
+    await signedAt();
+  });
+
+  it('keeps the name Apple sent the first time, and takes a hidden address', async () => {
+    const email = 'x7f2k9@privaterelay.appleid.com';
+    await signIn('apple', { id: 15, email });
+
+    const again = await signIn('apple', { id: 15, email, name: null });
+
+    expect(await sessionOf(again)).toMatchObject({ user: { email, name: 'Ada Lovelace' } });
+  });
 
   it('fits the name to what the user schema takes', async () => {
     const long = await signIn('github', {
@@ -251,7 +346,7 @@ describe('signing in with Google and GitHub', () => {
     expect(await sessionOf(response)).toMatchObject({ user: { email: 'after@example.com' } });
   });
 
-  it.each(['google', 'github'] as const)(
+  it.each(['google', 'apple', 'github'] as const)(
     'stops at the second step after %s when the account has one',
     async (name) => {
       const email = `two-step-${name}@example.com`;
@@ -273,7 +368,7 @@ describe('signing in with Google and GitHub', () => {
     const plain = { id: 12, email: 'token@example.com' };
     const guarded = { id: 13, email: 'two-step-token@example.com' };
     const withToken = (as: Person) =>
-      post('/sign-in/social', { provider: 'google', idToken: { token: googleIdToken(as) } });
+      post('/sign-in/social', { provider: 'google', idToken: { token: idToken('google', as) } });
     const userId = await signUp(guarded.email, true);
     await db.update(users).set({ twoFactorEnabled: true }).where(eq(users.id, userId));
 

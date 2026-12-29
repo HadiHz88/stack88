@@ -126,6 +126,10 @@ pnpm --filter @stack88/api dev
 | `AUTH_PASSKEY_RP_ID`        | optional passkey domain; defaults to the host of the first http(s) origin    |
 | `AUTH_GOOGLE_CLIENT_ID`     | optional; must be paired with `AUTH_GOOGLE_CLIENT_SECRET`                    |
 | `AUTH_GOOGLE_CLIENT_SECRET` | optional; must be paired with `AUTH_GOOGLE_CLIENT_ID`                        |
+| `AUTH_APPLE_CLIENT_ID`      | optional; the Services ID, set with the three below                          |
+| `AUTH_APPLE_TEAM_ID`        | optional; the Apple developer team                                           |
+| `AUTH_APPLE_KEY_ID`         | optional; the ID of the key below                                            |
+| `AUTH_APPLE_PRIVATE_KEY`    | optional; the content of its `.p8` file, `\n` for line breaks                |
 | `AUTH_GITHUB_CLIENT_ID`     | optional; must be paired with `AUTH_GITHUB_CLIENT_SECRET`                    |
 | `AUTH_GITHUB_CLIENT_SECRET` | optional; must be paired with `AUTH_GITHUB_CLIENT_ID`                        |
 | `OBSERVE_APP_KEY`           | optional; must be paired with `OBSERVE_APP_SECRET`                           |
@@ -286,7 +290,7 @@ them, so a field a domain needs is added there first.
   - **`passkey`** (`@better-auth/passkey`) for the http(s) origins of `TRUSTED_ORIGINS` under
     `AUTH_PASSKEY_RP_ID`.
   - **`two-factor`** (`twoFactor`): an authenticator app or a backup code, asked for after a
-    password, an emailed code, a magic link, Google or GitHub, or an address confirmed while signed out. It needs
+    password, an emailed code, a magic link, Google, Apple or GitHub, or an address confirmed while signed out. It needs
     `password`, which turns it on and off. better-auth only challenges passwords by itself, so
     `better-auth-two-factor.options.ts` widens its hook to `AUTH_INBOX_SIGN_IN_PATHS` and
     `AUTH_SOCIAL_SIGN_IN_PATHS`: a new way in goes on one of those lists. No second code is ever mailed, or an open inbox would pass both
@@ -294,7 +298,7 @@ them, so a field a domain needs is added there first.
     A pending challenge is a cookie, and also a `set-two-factor-challenge` header that the desktop
     app sends back as `x-two-factor-challenge`.
 
-  **Google and GitHub** (`socialProviders`, `better-auth-social.options.ts`) are on when both of a
+  **Google, Apple and GitHub** (`socialProviders`, `better-auth-social.options.ts`) are on when all of a
   provider's keys are set, whatever `AUTH_METHODS` says. `GET /v1/auth/config` lists the ones that
   are. The callback to register is `<API_PUBLIC_URL>/api/auth/callback/<provider>`.
   - **Existing accounts:** the sign-in joins an account with the same email only when the provider
@@ -302,10 +306,15 @@ them, so a field a domain needs is added there first.
     A later email change does not break the link, which is by the provider's own id.
   - **New accounts** have no password. An address the provider has not confirmed is refused
     (`refuseUnverifiedSocialEmail`).
+  - **Apple** has a signing key instead of a secret, so `better-auth-apple.utils.ts` signs a
+    five-minute one for each exchange. It posts its answer from `appleid.apple.com`, which is a
+    trusted origin while Apple is on. It refuses `http` and `localhost`, sends the name on the first
+    consent only, and may give a relay address, which matches no existing account.
   - **Left out:** the provider's picture, whose host the web app's CSP refuses; copying it into
     storage is the upgrade path. A settings card to connect and disconnect providers is another:
     better-auth already serves `/link-social` and `/unlink-account`. Provider tokens are stored
-    encrypted and nothing reads them.
+    encrypted and nothing reads them, so deleting an account does not revoke Apple's, which the App
+    Store asks of an iOS app that offers this sign-in.
 
   With `password` on, code and link sign-ins never create accounts (`disableSignUp`): sign-up asks
   for a password. Without it they do, keeping the name the sign-up form sends, so `email-code` or
