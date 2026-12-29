@@ -25,7 +25,7 @@ src/
     http/                  @Endpoint (routes from contracts), x-request-id and request log middleware
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     locks/                 AppLocksModule (@nestjs/locks) + LocksStoreService, the locks in Postgres
-    mail/                  AppMailModule (@nestjs/mail) + MailService, MailOutboxService; React Email templates in templates/
+    mail/                  AppMailModule (@nestjs/mail) + MailService, MailComposer, MailOutboxService; React Email templates in templates/
     outbox/                AppOutboxModule (@nestjs/outbox) on its Postgres store, purge of old dead letters
     pipes/                 createValidationPipe: @nestjs/i18n's I18nStandardSchemaValidationPipe, localized issues
     storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod) + ImageUploadsService

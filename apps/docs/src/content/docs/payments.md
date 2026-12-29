@@ -320,7 +320,7 @@ there too.
 ## A subscription for an organization
 
 When a team pays, the organization owns the subscription, and every member gets what it opens. With
-better-auth's organization plugin in place, `referenceId` becomes the organization's id. Two options
+[better-auth's organization plugin](/docs/teams/) in place, `referenceId` becomes the organization's id. Two options
 change in `better-auth-stripe.options.ts`:
 
 ```ts title="apps/api/src/lib/better-auth/better-auth-stripe.options.ts"

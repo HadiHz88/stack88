@@ -322,8 +322,8 @@ serves images from its own origin, which `vite.config.ts` adds to `img-src` besi
 the upload goes to the bucket, whose origin comes from `VITE_STORAGE_URL`.
 
 Type the session user from better-auth's client inference (`AuthSession` in
-`features/auth/api/auth-client.ts`), not from `@stack88/schemas`. `features/auth` is identity only
-(sign-in, sessions, password, 2FA, passkeys); the profile form and the admin screen live in
+`features/auth/api/auth-client.ts`), not from `@stack88/schemas`. `features/auth` holds what
+better-auth does (sign-in, sessions, password, 2FA, passkeys, and any plugin you add); the profile form and the admin screen live in
 `features/users` and change the user through the API, never through better-auth's client.
 
 ## Desktop app (Tauri)

@@ -25,6 +25,7 @@ apps/api/src/core/mail/
   mail.constants.ts         the colours and fonts
   mail.types.ts             what each method and template takes
   mail.service.ts           one method per email: translates, renders, queues
+  mail-composer.service.ts  the language, the frame's text and the hand-over to the outbox
   mail-outbox.service.ts    saves the email, then sends it
   mail.options.ts           picks the provider
 packages/i18n/locales/
