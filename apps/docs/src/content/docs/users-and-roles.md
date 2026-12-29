@@ -10,13 +10,15 @@ with search, a role filter, and actions on one person or many: change the role, 
 
 ## The first admin
 
-Only an admin can make another one, so the first is set in the database. Sign up through the web
-app, then run this from the root while the services are up, with your project's name and your email:
+Only an admin can make another one, so the first comes from a command. Sign up through the web app,
+then run this from the root, with your project's name and your email:
 
 ```sh
-docker compose exec postgres psql -U postgres -d my_app_db \
-  -c "UPDATE users SET role = 'admin' WHERE email = 'you@example.com';"
+pnpm --filter @my-app/api db:make-admin you@example.com
 ```
+
+It needs the API to have been built or started once, which signing up already took care of. In
+production, [run it from the image](/docs/deploying/#7-create-the-first-admin).
 
 Sign out and back in. The Admin link appears in the header.
 
@@ -97,8 +99,8 @@ deletion in apps that let people sign up.
 
 ## Who owns what
 
-The `users` table belongs to `api/users`: profile, role and ban. better-auth keeps identity only,
-meaning sign-in methods, passwords and sessions, and its own routes for changing a user are switched
+The `users` table belongs to `api/users`: profile, role and ban. better-auth has the rest,
+such as sign-in methods, passwords and sessions, and its own routes for changing a user are switched
 off. There is one way to change a user, and replacing the auth library would leave the users
 module, its contract and the admin screen as they are.
 
@@ -112,3 +114,5 @@ from the database in your endpoint, or declare it to better-auth as an additiona
 is written for two roles: its button switches between them, so a third role needs that button and the
 filter reworked. For permissions finer than a role, check them in the service, next to the data they
 protect.
+
+These roles cover the whole app. For owners and members of a team, see [Teams](/docs/teams/).

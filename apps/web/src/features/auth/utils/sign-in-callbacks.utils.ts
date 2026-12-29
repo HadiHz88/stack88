@@ -1,12 +1,14 @@
-import { MAGIC_LINK_ERROR_PATH } from '$/features/auth/model/auth.constants';
-import type { MagicLinkCallbacks } from '$/features/auth/model/auth.types';
+import type { SignInCallbacks } from '$/features/auth/model/auth.types';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
 
-// The link is opened on the API, which then sends the browser back here, so it needs full URLs.
-export function magicLinkCallbacks(
+// A magic link and a social provider return to the API, which then sends the browser back here, so
+// it needs full URLs. `errorPath` is where a failed sign-in lands, or passes through on its way to
+// the second step.
+export function signInCallbacks(
   redirect: string | undefined,
   origin: string,
-): MagicLinkCallbacks {
+  errorPath: string,
+): SignInCallbacks {
   const target = parseRedirectTarget(redirect);
   const callback = new URL(target.pathname, origin);
 
@@ -14,8 +16,7 @@ export function magicLinkCallbacks(
     callback.searchParams.set(key, value);
   }
 
-  // The page a used link lands on, or passes through on its way to the second step.
-  const errorCallback = new URL(MAGIC_LINK_ERROR_PATH, origin);
+  const errorCallback = new URL(errorPath, origin);
   if (redirect !== undefined) {
     errorCallback.searchParams.set('redirect', redirect);
   }

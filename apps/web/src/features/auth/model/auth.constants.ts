@@ -1,3 +1,5 @@
+import type { SocialProvider } from '@stack88/schemas';
+
 import type { AuthMessageKey, SignInPrimaryMethod } from './auth.types';
 import { TOTP_UNAVAILABLE_CODE } from './two-factor.constants';
 
@@ -23,6 +25,32 @@ export const SIGN_IN_PRIMARY_METHODS = [
 // Where a magic link that has expired or was already used lands, with `?error=`.
 export const MAGIC_LINK_ERROR_PATH = '/sign-in/link';
 
+export const RESET_PASSWORD_PATH = '/reset-password';
+
+export const SOCIAL_ERROR_PATH = '/sign-in';
+
+export const SOCIAL_PROVIDER_NAMES = {
+  google: 'Google',
+  apple: 'Apple',
+  github: 'GitHub',
+} as const satisfies Record<SocialProvider, string>;
+
+// What the providers answer when the person changes their mind there: nothing went wrong. The second
+// is Apple's.
+export const SOCIAL_CANCELLED_ERRORS: readonly string[] = [
+  'access_denied',
+  'user_cancelled_authorize',
+];
+
+export const SOCIAL_ERROR_KEYS = {
+  account_not_linked: 'errors.accountNotLinked',
+  provider_email_not_verified: 'errors.providerEmailNotVerified',
+  BANNED_USER: 'errors.banned',
+} as const satisfies Record<string, AuthMessageKey>;
+
+// better-auth's name for the password among a person's accounts.
+export const CREDENTIAL_PROVIDER_ID = 'credential';
+
 export const AUTH_HOME_REDIRECT = {
   pathname: '/',
   search: {},
@@ -32,6 +60,7 @@ export const AUTH_QUERY_KEYS = {
   SESSION: ['auth', 'session'] as const,
   SESSIONS: ['auth', 'sessions'] as const,
   PASSKEYS: ['auth', 'passkeys'] as const,
+  ACCOUNTS: ['auth', 'accounts'] as const,
   CONFIG: ['auth', 'config'] as const,
 } as const;
 
@@ -55,6 +84,7 @@ export const AUTH_ERROR_KEYS = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'errors.emailTaken',
   PASSWORD_TOO_SHORT: 'validation.passwordMin',
   PASSWORD_TOO_LONG: 'errors.passwordTooLong',
+  PASSWORD_COMPROMISED: 'errors.passwordBreached',
   INVALID_TOKEN: 'errors.invalidToken',
   BANNED_USER: 'errors.banned',
   EMAIL_NOT_VERIFIED: 'errors.emailNotVerified',
@@ -80,11 +110,13 @@ export const SIGN_UP_ERROR_FIELDS = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'email',
   PASSWORD_TOO_SHORT: 'password',
   PASSWORD_TOO_LONG: 'password',
+  PASSWORD_COMPROMISED: 'password',
 } as const;
 
 export const RESET_PASSWORD_ERROR_FIELDS = {
   PASSWORD_TOO_SHORT: 'newPassword',
   PASSWORD_TOO_LONG: 'newPassword',
+  PASSWORD_COMPROMISED: 'newPassword',
 } as const;
 
 // The browser reports these when the person dismisses its passkey prompt: nothing went wrong.
@@ -106,4 +138,5 @@ export const CHANGE_PASSWORD_ERROR_FIELDS = {
   INVALID_PASSWORD: 'currentPassword',
   PASSWORD_TOO_SHORT: 'newPassword',
   PASSWORD_TOO_LONG: 'newPassword',
+  PASSWORD_COMPROMISED: 'newPassword',
 } as const;

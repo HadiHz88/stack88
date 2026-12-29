@@ -51,11 +51,33 @@ describe('Auth (e2e)', () => {
     expect(config.statusCode).toBe(200);
     expect(config.json()).toEqual({
       methods: ['password', 'email-code', 'passkey', 'two-factor'],
+      socialProviders: [],
       emailVerification: 'optional',
     });
 
     const magicLink = await post('/api/auth/sign-in/magic-link', { email: ada.email });
     expect(magicLink.statusCode).toBe(404);
+    const google = await post('/api/auth/sign-in/social', { provider: 'google' });
+    expect(google.statusCode).toBe(404);
+  });
+
+  it('takes the form a provider posts from its own site, and carries on without it', async () => {
+    const response = await api.adapter.inject({
+      method: 'POST',
+      url: '/api/auth/callback/apple',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        origin: 'https://appleid.apple.com',
+        'sec-fetch-site': 'cross-site',
+        'sec-fetch-mode': 'navigate',
+      },
+      payload: 'code=a-code&state=a-state',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers['location']).toBe(
+      'http://localhost:3000/api/auth/callback/apple?code=a-code&state=a-state',
+    );
   });
 
   it('records the address the connection came from, not one the client claims', async () => {
@@ -346,9 +368,22 @@ describe('Auth (e2e)', () => {
         user: { email: annie.email },
       });
 
-      const signedOut = await verifyEmail(annie.email);
+      const joan: TestUser = {
+        name: 'Joan Clarke',
+        email: 'joan@example.com',
+        password: 'hut-eight-password',
+      };
+      await enrol(joan);
+
+      const signedOut = await verifyEmail(joan.email);
       expect(signedOut.json()).toEqual(challenge);
       expect(sessionCookie(signedOut.headers['set-cookie'])).not.toMatch(SESSION_COOKIE_PATTERN);
+
+      const alreadyVerified = await verifyEmail(annie.email);
+      expect(alreadyVerified.json()).toMatchObject({ token: null });
+      expect(sessionCookie(alreadyVerified.headers['set-cookie'])).not.toMatch(
+        SESSION_COOKIE_PATTERN,
+      );
     });
 
     it('still asks after a password reset, and a backup code gets the person back in', async () => {

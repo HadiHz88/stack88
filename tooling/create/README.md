@@ -25,9 +25,9 @@ temporary directory, prints the report and deletes it.
 1. **Fetch** — `github:HadiHz88/stack88#v<version>` through giget, skipping `tooling/create`.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
-2. **Template-only files** — `tooling/create`, the release and Dependabot auto-merge workflows, the
-   release-please config and manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`,
-   `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
+2. **Template-only files** — `tooling/create`, the release, Dependabot auto-merge and new-project workflows,
+   the release-please config and manifest, `CHANGELOG.md`, `ROADMAP.md`, `SECURITY.md`,
+   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
    with the knip entry, the root `version` and the root README's `<!-- template-only -->` block
    (badges and the pitch): they describe this repository, not the new one. Its "Using this
    template" section goes too, and so does every line of the README, `AGENTS.md` and the shipped
@@ -91,6 +91,10 @@ checkout, so a template change that breaks a transform fails `pnpm test` in the 
 never caches this package's tests (`turbo.json` here), since a change anywhere in the checkout can
 break them.
 
+The spec only reads the files. `.github/workflows/new-project.yml` goes further: it creates a project
+from the checkout with every default taken, installs it and runs its `pnpm check`. Other choices of
+apps are left to the spec, to keep CI short; a matrix over `--apps` is the way to add one.
+
 The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own
 and cannot depend on a private workspace. A shared, published UI package is the upgrade path if they
 grow.
@@ -132,8 +136,8 @@ both read them. The GitHub settings that go with it:
 - Squash merging and merge commits are allowed, rebase merging is not; squash commits take the pull
   request title.
 - Rulesets on `dev` and `master` require a pull request and block force pushes and deletion, and
-  `dev` requires every CI check by name, `test:integration` and `docker:api` included, since
-  Dependabot's auto-merge waits only for required checks. `master` cannot require them, since the
+  `dev` requires every CI check by name, `test:integration`, `docker:api` and `new project`
+  included, since Dependabot's auto-merge waits only for required checks. `master` cannot require them, since the
   release pull request never runs CI.
 - Actions may create pull requests (Settings › Actions › General), which release-please needs.
 - Auto-merge is allowed. `dependabot-auto-merge.yml` turns it on for Dependabot's npm patch and

@@ -24,6 +24,7 @@ CLAUDE.md             a link to AGENTS.md
 .claude/
   skills              a link to .agents/skills
 skills-lock.json      where each library skill came from
+.mcp.json             documentation servers the agent can search
 ```
 
 Codex, Cursor, Gemini CLI and other agents read `.agents/skills/`. Claude Code reads
@@ -62,6 +63,19 @@ newer than what the agent was trained on.
 
 A general guide sometimes recommends what this repository does differently. `AGENTS.md` settles it:
 where a library skill disagrees with it, `AGENTS.md` wins.
+
+## Look things up in the current docs
+
+A skill is a copy, and a library moves on. `.mcp.json` lists two [MCP](https://modelcontextprotocol.io)
+servers that let the agent search the current documentation. Neither needs an account.
+
+| Server              | Searches                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| `better-auth`       | the [better-auth docs](https://better-auth.com/docs/ai-resources/mcp), for your version |
+| `tailwind-variants` | the [Tailwind Variants docs](https://www.tailwind-variants.org), used by `packages/ui`  |
+
+Claude Code reads this file and asks you once whether to trust the servers. Other agents keep their
+own list, so add the same addresses there: Cursor's is `.cursor/mcp.json`.
 
 ## Use a skill
 

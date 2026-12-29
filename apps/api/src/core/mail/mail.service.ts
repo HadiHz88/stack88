@@ -1,16 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { AcceptLanguageLocaleResolver, I18nService } from '@nestjs/i18n';
-import { createElement, type ReactElement } from 'react';
-import { render, toPlainText } from 'react-email';
+import { I18nService } from '@nestjs/i18n';
+import { createElement } from 'react';
 
-import { DEFAULT_LOCALE, matchLocale, type Locale } from '@stack88/i18n';
-
+import { MailComposer } from './mail-composer.service.js';
 import { MailOutboxService } from './mail-outbox.service.js';
-import { MINUTE_MS, NOTICE_EXPIRES_IN_MINUTES, ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
+import { NOTICE_EXPIRES_IN_MINUTES, ONE_TIME_CODE_TEMPLATES } from './mail.constants.js';
 import type {
   AccountNoticeMailInput,
   MagicLinkMailInput,
-  MailLayoutText,
   OneTimeCodeMailInput,
   ResetPasswordMailInput,
 } from './mail.types.js';
@@ -19,13 +16,10 @@ import LinkEmail from './templates/link.email.js';
 import NoticeEmail from './templates/notice.email.js';
 
 @Injectable()
-export class MailService {
-  private readonly acceptLanguage = new AcceptLanguageLocaleResolver();
-
-  constructor(
-    private readonly outbox: MailOutboxService,
-    private readonly i18n: I18nService,
-  ) {}
+export class MailService extends MailComposer {
+  constructor(outbox: MailOutboxService, i18n: I18nService) {
+    super(outbox, i18n);
+  }
 
   async sendResetPassword(input: ResetPasswordMailInput): Promise<void> {
     const locale = this.resolveLocale(input.locale);
@@ -127,41 +121,5 @@ export class MailService {
         },
       }),
     );
-  }
-
-  private layout(locale: Locale): MailLayoutText {
-    const appName = this.i18n.t('common.appName', { locale });
-
-    return {
-      appName,
-      footer: this.i18n.t('emails.layout.footer', { locale, args: { appName } }),
-    };
-  }
-
-  private async send(
-    { to, expiresInMinutes }: { to: string; expiresInMinutes: number },
-    locale: Locale,
-    subject: string,
-    email: ReactElement,
-  ): Promise<void> {
-    const expiresAt = new Date(Date.now() + expiresInMinutes * MINUTE_MS).toISOString();
-    const html = await render(email);
-
-    await this.outbox.queue({ to, locale, subject, html, text: toPlainText(html), expiresAt });
-  }
-
-  private resolveLocale(acceptLanguage?: string): Locale {
-    const tags =
-      this.acceptLanguage.resolve({ headers: { 'accept-language': acceptLanguage }, query: {} }) ??
-      [];
-
-    for (const tag of tags) {
-      const locale = matchLocale(tag);
-      if (locale) {
-        return locale;
-      }
-    }
-
-    return DEFAULT_LOCALE;
   }
 }

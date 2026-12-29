@@ -13,5 +13,6 @@ export const auth = createAuth({
   trustedOrigins: [],
   methods: AUTH_METHODS,
   emailVerification: 'optional',
+  socialProviders: {},
   passkey: { rpID: 'localhost', origins: [] },
 });

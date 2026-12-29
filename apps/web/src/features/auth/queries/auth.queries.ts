@@ -5,7 +5,7 @@ import { REQUEST_ID_HEADER, type AuthConfig } from '@stack88/schemas';
 import { authClient, type AuthSession } from '$/features/auth/api/auth-client';
 import { getAuthConfig } from '$/features/auth/api/auth-config.api';
 import { AUTH_QUERY_KEYS, AUTH_SESSION_STALE_TIME_MS } from '$/features/auth/model/auth.constants';
-import type { ActiveSession, UserPasskey } from '$/features/auth/model/auth.types';
+import type { ActiveSession, LinkedAccount, UserPasskey } from '$/features/auth/model/auth.types';
 import { throwIfAuthError } from '$/features/auth/utils/auth-errors.utils';
 
 // `null` is the signed-out state, not a failure.
@@ -40,6 +40,17 @@ export const sessionsQueryOptions = queryOptions({
   queryKey: AUTH_QUERY_KEYS.SESSIONS,
   queryFn: async (): Promise<ActiveSession[]> => {
     const { data, error } = await authClient.listSessions();
+
+    throwIfAuthError(error);
+
+    return data;
+  },
+});
+
+export const accountsQueryOptions = queryOptions({
+  queryKey: AUTH_QUERY_KEYS.ACCOUNTS,
+  queryFn: async (): Promise<LinkedAccount[]> => {
+    const { data, error } = await authClient.listAccounts();
 
     throwIfAuthError(error);
 

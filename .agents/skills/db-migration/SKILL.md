@@ -58,8 +58,8 @@ it, so `db:generate` sees no change until you port it by hand.
    - a `user_id` foreign key is `uuid(...)` with `.references(() => users.id, { onDelete: 'cascade' })`
      and an index named `<table>_user_id_idx`;
    - relations go in the `authRelations` `defineRelationsPart(...)` block at the bottom of
-     `schema/auth.ts` (add a new table to its table map too), not the generated `relations()`
-     calls.
+     `schema/auth.ts`, which the output has in the same form. Better Auth joins through them, so a
+     missing one breaks its queries.
 
 3. Export a new table explicitly from `schema/index.ts`. Leave `role`, `banned`, `banReason` and
    `banExpires` on `users` alone: the users module owns them, the `admin()` plugin only reads them.

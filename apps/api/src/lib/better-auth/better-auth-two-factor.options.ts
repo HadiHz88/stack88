@@ -1,5 +1,5 @@
 import type { BetterAuthPlugin } from 'better-auth';
-import { createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { createAuthMiddleware, getOAuthState, getSessionFromCtx } from 'better-auth/api';
 import { parseSetCookieHeader, setRequestCookie } from 'better-auth/cookies';
 import { twoFactor } from 'better-auth/plugins';
 
@@ -9,11 +9,13 @@ import {
   AUTH_APP_NAME,
   AUTH_INBOX_SIGN_IN_PATHS,
   AUTH_MAGIC_LINK_VERIFY_PATH,
+  AUTH_SOCIAL_CALLBACK_PATH,
+  AUTH_SOCIAL_SIGN_IN_PATHS,
   AUTH_TWO_FACTOR_COOKIE_NAME,
   AUTH_TWO_FACTOR_PATH_PREFIX,
   AUTH_VERIFY_EMAIL_PATH,
 } from './better-auth.constants.js';
-import { isTwoFactorChallenge, magicLinkChallengeUrl } from './better-auth.utils.js';
+import { challengeRedirectUrl, isTwoFactorChallenge } from './better-auth.utils.js';
 
 // Someone confirming their address from inside the app is already past the second step. Without a
 // new session to look at, the plugin's hook leaves the response alone.
@@ -28,13 +30,24 @@ const keepSignedInPerson = createAuthMiddleware(async (ctx) => {
 
 // A magic link is opened by the browser, which needs a page and not the JSON challenge.
 const redirectMagicLink = createAuthMiddleware((ctx) => {
-  const url = magicLinkChallengeUrl(ctx.query, ctx.context.baseURL);
+  const target: unknown = ctx.query?.['errorCallbackURL'] ?? ctx.query?.['callbackURL'];
+  const url = challengeRedirectUrl(target, ctx.context.baseURL);
 
   if (isTwoFactorChallenge(ctx.context.returned) && url !== undefined) {
     return Promise.reject(ctx.redirect(url));
   }
 
   return Promise.resolve();
+});
+
+// So is the page a social provider sends back to, whose addresses travel in the OAuth state.
+const redirectSocialSignIn = createAuthMiddleware(async (ctx) => {
+  const state = isTwoFactorChallenge(ctx.context.returned) ? await getOAuthState() : null;
+  const url = challengeRedirectUrl(state?.errorURL, ctx.context.baseURL);
+
+  if (url !== undefined) {
+    throw ctx.redirect(url);
+  }
 });
 
 // The desktop webview drops the challenge cookie as it drops the session's, so the challenge also
@@ -64,6 +77,11 @@ const readChallenge = createAuthMiddleware((ctx) => {
   return Promise.resolve(challenge ? { context: { headers } } : undefined);
 });
 
+const CHALLENGED_PATHS: readonly string[] = [
+  ...AUTH_INBOX_SIGN_IN_PATHS,
+  ...AUTH_SOCIAL_SIGN_IN_PATHS,
+];
+
 export function buildTwoFactorPlugin() {
   // No `otpOptions`: a mailed second code would let the inbox alone through, after a mailed first
   // code or a password reset.
@@ -87,12 +105,16 @@ export function buildTwoFactorPlugin() {
       ...plugin.hooks.after.map((hook) => ({
         ...hook,
         matcher: (context: Parameters<typeof hook.matcher>[0]) =>
-          hook.matcher(context) || AUTH_INBOX_SIGN_IN_PATHS.some((path) => path === context.path),
+          hook.matcher(context) || CHALLENGED_PATHS.includes(context.path ?? ''),
       })),
       { matcher: () => true, handler: exposeChallenge },
       {
         matcher: ({ path }) => path === AUTH_MAGIC_LINK_VERIFY_PATH,
         handler: redirectMagicLink,
+      },
+      {
+        matcher: ({ path }) => path === AUTH_SOCIAL_CALLBACK_PATH,
+        handler: redirectSocialSignIn,
       },
     ],
   };

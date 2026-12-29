@@ -11,13 +11,19 @@
   },
   "overrides": [
     {
-      "files": ["**/env.ts", "**/migrate.ts", "**/drizzle.config.ts", "**/*.spec.ts"],
+      "files": [
+        "**/env.ts",
+        "**/migrate.ts",
+        "**/make-admin.ts",
+        "**/drizzle.config.ts",
+        "**/*.spec.ts"
+      ],
       "rules": {
         "node/no-process-env": "off"
       }
     },
     {
-      "files": ["**/main.ts", "**/migrate.ts"],
+      "files": ["**/main.ts", "**/migrate.ts", "**/make-admin.ts"],
       "rules": {
         "unicorn/no-process-exit": "off"
       }

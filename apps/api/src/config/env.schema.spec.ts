@@ -1,6 +1,8 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { socialProvidersCredentials } from './auth-env.utils.js';
 import { envSchema } from './env.schema.js';
 import { parseEnv } from './env.utils.js';
 
@@ -208,6 +210,45 @@ describe('sign-in methods', () => {
       /EMAIL_PROVIDER/,
     );
     expect(parseEnv(production).EMAIL_PROVIDER).toBe('log');
+  });
+
+  it('turns a social provider on with both of its keys, and refuses one alone', () => {
+    const google = { AUTH_GOOGLE_CLIENT_ID: 'id', AUTH_GOOGLE_CLIENT_SECRET: 'secret' };
+
+    expect(socialProvidersCredentials(parseEnv(valid))).toEqual({});
+    expect(socialProvidersCredentials(parseEnv({ ...valid, ...google }))).toEqual({
+      google: { clientId: 'id', clientSecret: 'secret' },
+    });
+    expect(() => parseEnv({ ...valid, AUTH_GITHUB_CLIENT_ID: 'id' })).toThrow(
+      /AUTH_GITHUB_CLIENT_SECRET must be set together/,
+    );
+  });
+
+  it('takes the Apple key on one line, and refuses a part of the set or another kind of key', () => {
+    const pem = (namedCurve: string) =>
+      generateKeyPairSync('ec', { namedCurve })
+        .privateKey.export({ type: 'pkcs8', format: 'pem' })
+        .toString()
+        .trim();
+    const key = pem('P-256');
+    const apple = {
+      AUTH_APPLE_CLIENT_ID: 'com.example.web',
+      AUTH_APPLE_TEAM_ID: 'TEAM',
+      AUTH_APPLE_KEY_ID: 'KEY',
+      AUTH_APPLE_PRIVATE_KEY: key.replaceAll('\n', '\\n'),
+    };
+
+    expect(socialProvidersCredentials(parseEnv({ ...valid, ...apple }))).toEqual({
+      apple: { clientId: 'com.example.web', teamId: 'TEAM', keyId: 'KEY', privateKey: key },
+    });
+    expect(() => parseEnv({ ...valid, ...apple, AUTH_APPLE_TEAM_ID: '' })).toThrow(
+      /AUTH_APPLE_PRIVATE_KEY must be set together/,
+    );
+    for (const wrong of ['AuthKey_KEY.p8', pem('P-384')]) {
+      expect(() => parseEnv({ ...valid, ...apple, AUTH_APPLE_PRIVATE_KEY: wrong })).toThrow(
+        /whole content of the \.p8 file/,
+      );
+    }
   });
 });
 

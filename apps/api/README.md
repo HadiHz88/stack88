@@ -25,7 +25,7 @@ src/
     http/                  @Endpoint (routes from contracts), x-request-id and request log middleware
     i18n/                  AppI18nModule (@nestjs/i18n) over @stack88/i18n JSON catalogs
     locks/                 AppLocksModule (@nestjs/locks) + LocksStoreService, the locks in Postgres
-    mail/                  AppMailModule (@nestjs/mail) + MailService, MailOutboxService; React Email templates in templates/
+    mail/                  AppMailModule (@nestjs/mail) + MailService, MailComposer, MailOutboxService; React Email templates in templates/
     outbox/                AppOutboxModule (@nestjs/outbox) on its Postgres store, purge of old dead letters
     pipes/                 createValidationPipe: @nestjs/i18n's I18nStandardSchemaValidationPipe, localized issues
     storage/               AppStorageModule (@nestjs/storage S3Disk: RustFS locally, any S3 in prod) + ImageUploadsService
@@ -38,6 +38,7 @@ src/
     drizzle.factory.ts     pg.Pool (with error listener & timeouts) + Drizzle client
     relations.ts           Drizzle 1.0 defineRelations registry
     migrate.ts             standalone production migrator (`node dist/database/migrate.js`)
+    make-admin.ts          makes an account an admin (`node dist/database/make-admin.js <email>`)
     schema/
       columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
       users.ts             users domain table (including the role/ban columns better-auth reads)
@@ -75,7 +76,8 @@ The `api-*` rules in the root `.dependency-cruiser.js` enforce the architecture:
   slice.
 - A domain never imports `better-auth.config.ts`, which carries `BETTER_AUTH_SECRET`; it reads a
   narrow slice such as `auth-methods.config.ts`.
-- Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`).
+- Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`,
+  `make-admin.ts`).
 - `core/auth` reaches Redis through `core/cache`, never `@keyv/redis` or `storage.config.ts`.
 
 ## Running it
@@ -95,6 +97,7 @@ pnpm --filter @stack88/api dev
 | `db:generate`      | diffs `src/database/schema` and writes a migration into `drizzle/`                        |
 | `db:migrate`       | applies pending migrations with `drizzle-kit`                                             |
 | `db:migrate:prod`  | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
+| `db:make-admin`    | makes the account with the given email an admin, from the last build (see Users)          |
 | `db:studio`        | opens Drizzle Studio against `DATABASE_URL`                                               |
 | `auth:generate`    | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
 | `email:preview`    | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
@@ -108,31 +111,39 @@ pnpm --filter @stack88/api dev
 `env.schema.spec.ts` fails if a variable is added to the schema without being documented in
 `.env.example`.
 
-| Variable                  | Notes                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------- |
-| `NODE_ENV`                | `development` \| `test` \| `production`, defaults to `development`           |
-| `PORT`                    | defaults to `3000`                                                           |
-| `API_PUBLIC_URL`          | public origin of this API, no path: auth callbacks and profile image URLs    |
-| `DATABASE_URL`            | Postgres connection string                                                   |
-| `BETTER_AUTH_SECRET`      | at least 32 characters (`openssl rand -base64 32`)                           |
-| `TRUSTED_ORIGINS`         | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
-| `TRUSTED_PROXIES`         | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
-| `API_DOCS`                | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
-| `AUTH_METHODS`            | optional comma list of sign-in methods, see below                            |
-| `AUTH_EMAIL_VERIFICATION` | optional `off` \| `optional` \| `required`, defaults to `optional`           |
-| `AUTH_PASSKEY_RP_ID`      | optional passkey domain; defaults to the host of the first http(s) origin    |
-| `OBSERVE_APP_KEY`         | optional; must be paired with `OBSERVE_APP_SECRET`                           |
-| `OBSERVE_APP_SECRET`      | optional; must be paired with `OBSERVE_APP_KEY`                              |
-| `EMAIL_PROVIDER`          | `log` \| `resend`, defaults to `log`                                         |
-| `EMAIL_FROM`              | required when `EMAIL_PROVIDER=resend`                                        |
-| `RESEND_API_KEY`          | required when `EMAIL_PROVIDER=resend`                                        |
-| `S3_BUCKET`               | required; `.env.example` points at RustFS                                    |
-| `S3_REGION`               | required; `.env.example` points at RustFS                                    |
-| `S3_ACCESS_KEY_ID`        | required; `.env.example` points at RustFS                                    |
-| `S3_SECRET_ACCESS_KEY`    | required; `.env.example` points at RustFS                                    |
-| `S3_ENDPOINT`             | S3-compatible endpoint (RustFS locally, R2, MinIO, Tigris); blank for AWS    |
-| `CACHE_PROVIDER`          | `memory` \| `redis`, defaults to `memory`                                    |
-| `REDIS_URL`               | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
+| Variable                    | Notes                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| `NODE_ENV`                  | `development` \| `test` \| `production`, defaults to `development`           |
+| `PORT`                      | defaults to `3000`                                                           |
+| `API_PUBLIC_URL`            | public origin of this API, no path: auth callbacks and profile image URLs    |
+| `DATABASE_URL`              | Postgres connection string                                                   |
+| `BETTER_AUTH_SECRET`        | at least 32 characters (`openssl rand -base64 32`)                           |
+| `TRUSTED_ORIGINS`           | comma-separated web and desktop origins (and mobile schemes like `myapp://`) |
+| `TRUSTED_PROXIES`           | optional comma-separated reverse-proxy IPs, CIDRs, or `loopback`             |
+| `API_DOCS`                  | optional `true` \| `false` override for `/docs` (defaults to off in prod)    |
+| `AUTH_METHODS`              | optional comma list of sign-in methods, see below                            |
+| `AUTH_EMAIL_VERIFICATION`   | optional `off` \| `optional` \| `required`, defaults to `optional`           |
+| `AUTH_PASSKEY_RP_ID`        | optional passkey domain; defaults to the host of the first http(s) origin    |
+| `AUTH_GOOGLE_CLIENT_ID`     | optional; must be paired with `AUTH_GOOGLE_CLIENT_SECRET`                    |
+| `AUTH_GOOGLE_CLIENT_SECRET` | optional; must be paired with `AUTH_GOOGLE_CLIENT_ID`                        |
+| `AUTH_APPLE_CLIENT_ID`      | optional; the Services ID, set with the three below                          |
+| `AUTH_APPLE_TEAM_ID`        | optional; the Apple developer team                                           |
+| `AUTH_APPLE_KEY_ID`         | optional; the ID of the key below                                            |
+| `AUTH_APPLE_PRIVATE_KEY`    | optional; the content of its `.p8` file, `\n` for line breaks                |
+| `AUTH_GITHUB_CLIENT_ID`     | optional; must be paired with `AUTH_GITHUB_CLIENT_SECRET`                    |
+| `AUTH_GITHUB_CLIENT_SECRET` | optional; must be paired with `AUTH_GITHUB_CLIENT_ID`                        |
+| `OBSERVE_APP_KEY`           | optional; must be paired with `OBSERVE_APP_SECRET`                           |
+| `OBSERVE_APP_SECRET`        | optional; must be paired with `OBSERVE_APP_KEY`                              |
+| `EMAIL_PROVIDER`            | `log` \| `resend`, defaults to `log`                                         |
+| `EMAIL_FROM`                | required when `EMAIL_PROVIDER=resend`                                        |
+| `RESEND_API_KEY`            | required when `EMAIL_PROVIDER=resend`                                        |
+| `S3_BUCKET`                 | required; `.env.example` points at RustFS                                    |
+| `S3_REGION`                 | required; `.env.example` points at RustFS                                    |
+| `S3_ACCESS_KEY_ID`          | required; `.env.example` points at RustFS                                    |
+| `S3_SECRET_ACCESS_KEY`      | required; `.env.example` points at RustFS                                    |
+| `S3_ENDPOINT`               | S3-compatible endpoint (RustFS locally, R2, MinIO, Tigris); blank for AWS    |
+| `CACHE_PROVIDER`            | `memory` \| `redis`, defaults to `memory`                                    |
+| `REDIS_URL`                 | `redis://` or `rediss://`; required when `CACHE_PROVIDER=redis`              |
 
 ## Request pipeline & NestJS 12 features
 
@@ -272,6 +283,9 @@ them, so a field a domain needs is added there first.
 - **Sign-in methods:** `AUTH_METHODS` picks them from `password`, `email-code`, `magic-link`,
   `passkey` and `two-factor`. Left blank it means `password,email-code,passkey,two-factor`:
   - **`password`** (`emailAndPassword`), with reset by emailed link; a reset signs out every device.
+    In production a new password found in a known data leak is refused (`PASSWORD_COMPROMISED`).
+    `better-auth-breached-passwords.options.ts` asks Have I Been Pwned with the first five characters
+    of the password's hash, and accepts the password when the service does not answer in two seconds.
   - **`email-code`** (`emailOTP`): a 6-digit code by email instead of a password. Codes last
     `AUTH_OTP_EXPIRES_IN_MINUTES`, are stored hashed, and allow five attempts.
   - **`magic-link`** (`magicLink`): a link by email that signs in once. Off by default because the
@@ -279,13 +293,31 @@ them, so a field a domain needs is added there first.
   - **`passkey`** (`@better-auth/passkey`) for the http(s) origins of `TRUSTED_ORIGINS` under
     `AUTH_PASSKEY_RP_ID`.
   - **`two-factor`** (`twoFactor`): an authenticator app or a backup code, asked for after a
-    password, an emailed code, a magic link, or an address confirmed while signed out. It needs
+    password, an emailed code, a magic link, Google, Apple or GitHub, or an address confirmed while signed out. It needs
     `password`, which turns it on and off. better-auth only challenges passwords by itself, so
-    `better-auth-two-factor.options.ts` widens its hook to `AUTH_INBOX_SIGN_IN_PATHS`: a new way in
-    by email goes on that list. No second code is ever mailed, or an open inbox would pass both
+    `better-auth-two-factor.options.ts` widens its hook to `AUTH_INBOX_SIGN_IN_PATHS` and
+    `AUTH_SOCIAL_SIGN_IN_PATHS`: a new way in goes on one of those lists. No second code is ever mailed, or an open inbox would pass both
     steps by resetting the password first. Passkeys skip the step, since they prove the device.
     A pending challenge is a cookie, and also a `set-two-factor-challenge` header that the desktop
     app sends back as `x-two-factor-challenge`.
+
+  **Google, Apple and GitHub** (`socialProviders`, `better-auth-social.options.ts`) are on when all of a
+  provider's keys are set, whatever `AUTH_METHODS` says. `GET /v1/auth/config` lists the ones that
+  are. The callback to register is `<API_PUBLIC_URL>/api/auth/callback/<provider>`.
+  - **Existing accounts:** the sign-in joins an account with the same email only when the provider
+    and this API have both confirmed the address; otherwise it comes back with `account_not_linked`.
+    A later email change does not break the link, which is by the provider's own id.
+  - **New accounts** have no password. An address the provider has not confirmed is refused
+    (`refuseUnverifiedSocialEmail`).
+  - **Apple** has a signing key instead of a secret, so `better-auth-apple.utils.ts` signs a
+    five-minute one for each exchange. It posts its answer from `appleid.apple.com`, which is a
+    trusted origin while Apple is on. It refuses `http` and `localhost`, sends the name on the first
+    consent only, and may give a relay address, which matches no existing account.
+  - **Left out:** the provider's picture, whose host the web app's CSP refuses; copying it into
+    storage is the upgrade path. A settings card to connect and disconnect providers is another:
+    better-auth already serves `/link-social` and `/unlink-account`. Provider tokens are stored
+    encrypted and nothing reads them, so deleting an account does not revoke Apple's, which the App
+    Store asks of an iOS app that offers this sign-in.
 
   With `password` on, code and link sign-ins never create accounts (`disableSignUp`): sign-up asks
   for a password. Without it they do, keeping the name the sign-up form sends, so `email-code` or
@@ -311,7 +343,9 @@ them, so a field a domain needs is added there first.
   `role`, `banned`, `banReason` and `banExpires` are the users module's (see Users): the plugin only
   reads them, to refuse a banned sign-in and put `role` on the session. After upgrading
   better-auth or adding a plugin, diff them against the output of
-  `pnpm --filter @stack88/api auth:generate`.
+  `pnpm --filter @stack88/api auth:generate`. The adapter is `@better-auth/drizzle-adapter/relations-v2`,
+  the one for `defineRelations`. It reads a session and its user in one query (`joins`), and writes
+  what belongs together, such as a new user and their password, in one transaction.
 - **Replacing better-auth:** on the server that means `lib/better-auth/`, `core/auth/`,
   `config/configs/better-auth.config.ts` and `BETTER_AUTH_SECRET`, `AUTH_BASE_PATH` in `app.setup.ts` and `app.options.ts`, the tables
   above, the `auth:generate` script, and `core/auth/auth.e2e.spec.ts`. A replacement keeps
@@ -340,15 +374,18 @@ own `/admin/*` and `/update-user` routes are switched off (`userRecordPaths`), s
 to change a user.
 
 Every account signs up as a plain user, and only an admin can make another one, so the first admin
-is set in the database. Sign up through the web app, then run this from the repo root while
-`pnpm services:up` is running:
+comes from a command. Sign up through the web app, then run this from the repo root:
 
 ```sh
-docker compose exec postgres psql -U postgres -d stack88_db \
-  -c "UPDATE users SET role = 'admin' WHERE email = 'you@example.com';"
+pnpm --filter @stack88/api db:make-admin you@example.com
 ```
 
-Sign out and back in so the session carries the new role.
+It runs the compiled `dist/database/make-admin.js`, which `dev` and `build` write, and needs only
+`DATABASE_URL`. The production image carries the same file. It promotes an existing account instead of
+creating one, so no password ends up in the shell history.
+
+Sign out and back in so the session carries the new role: unlike the admin routes, the command does not
+refresh sessions cached in Redis.
 
 ### Changing your email, deleting your account
 

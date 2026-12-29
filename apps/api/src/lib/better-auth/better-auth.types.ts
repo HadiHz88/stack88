@@ -40,6 +40,18 @@ type PasskeyFactoryOptions = {
   origins: readonly string[];
 };
 
+type SocialProviderFactoryOptions = {
+  clientId: string;
+  clientSecret: string;
+};
+
+export type AppleKeyOptions = {
+  clientId: string;
+  teamId: string;
+  keyId: string;
+  privateKey: string;
+};
+
 export type RequestLike = {
   request?: Request | undefined;
   headers?: Headers | undefined;
@@ -47,6 +59,7 @@ export type RequestLike = {
 
 export type BetterAuthFactoryOptions = {
   describeRoutes: boolean;
+  refuseBreachedPasswords?: boolean;
   db: DrizzleDb;
   secondaryStorage?: SecondaryStorage;
   mail?: AuthMailSender;
@@ -56,5 +69,10 @@ export type BetterAuthFactoryOptions = {
   trustedOrigins: readonly string[];
   methods: readonly AuthMethod[];
   emailVerification: EmailVerificationMode;
+  socialProviders: {
+    google?: SocialProviderFactoryOptions;
+    apple?: AppleKeyOptions;
+    github?: SocialProviderFactoryOptions;
+  };
   passkey: PasskeyFactoryOptions;
 };

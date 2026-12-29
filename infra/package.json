@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@pulumi/pulumi": "^3.282.0"
+    "@pulumi/pulumi": "^3.283.0"
   },
   "devDependencies": {
     "@stack88/oxlint-config": "workspace:*",
