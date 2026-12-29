@@ -26,8 +26,8 @@ temporary directory, prints the report and deletes it.
    `--template` takes another giget source or a local checkout (`--template .` while working on the
    scaffolder itself; it copies the tracked and untracked files, like the tarball would).
 2. **Template-only files** — `tooling/create`, the release and Dependabot auto-merge workflows, the
-   release-please config and manifest, `CHANGELOG.md`, `SECURITY.md`, `CONTRIBUTING.md`,
-   `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
+   release-please config and manifest, `CHANGELOG.md`, `ROADMAP.md`, `SECURITY.md`,
+   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, the issue forms, the pull request template and the `git-workflow` skill go,
    with the knip entry, the root `version` and the root README's `<!-- template-only -->` block
    (badges and the pitch): they describe this repository, not the new one. Its "Using this
    template" section goes too, and so does every line of the README, `AGENTS.md` and the shipped

@@ -95,7 +95,7 @@ With no directory, the project lands inside the folder you ran it from, here the
 before you delete the clone.
 
 Under `Removed`, `apps/docs` is this site. It goes from every new project, with the template's own
-changelog, release workflow and contribution files.
+changelog, roadmap, release workflow and contribution files.
 
 ## API and web only
 
