@@ -19,7 +19,7 @@
       }
     },
     {
-      "files": ["src/database/migrate.ts"],
+      "files": ["src/database/migrate.ts", "src/database/make-admin.ts"],
       "rules": {
         "no-console": "off"
       }

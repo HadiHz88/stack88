@@ -10,13 +10,15 @@ with search, a role filter, and actions on one person or many: change the role, 
 
 ## The first admin
 
-Only an admin can make another one, so the first is set in the database. Sign up through the web
-app, then run this from the root while the services are up, with your project's name and your email:
+Only an admin can make another one, so the first comes from a command. Sign up through the web app,
+then run this from the root, with your project's name and your email:
 
 ```sh
-docker compose exec postgres psql -U postgres -d my_app_db \
-  -c "UPDATE users SET role = 'admin' WHERE email = 'you@example.com';"
+pnpm --filter @my-app/api db:make-admin you@example.com
 ```
+
+It needs the API to have been built or started once, which signing up already took care of. In
+production, [run it from the image](/docs/deploying/#7-create-the-first-admin).
 
 Sign out and back in. The Admin link appears in the header.
 

@@ -78,7 +78,8 @@ What you get:
 - Docker checks `/health` every 30 seconds.
 - It contains no configuration. Every variable is given when the container starts, so one image
   serves staging and production.
-- The same image applies the migrations, with `node dist/database/migrate.js`.
+- The same image applies the migrations, with `node dist/database/migrate.js`, and
+  [makes the first admin](/docs/deploying/#7-create-the-first-admin).
 
 CI builds this image and the web image on every pull request, so a change that breaks a Dockerfile
 fails there rather than on the day you deploy. It also opens them in a browser: see

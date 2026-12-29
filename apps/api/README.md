@@ -38,6 +38,7 @@ src/
     drizzle.factory.ts     pg.Pool (with error listener & timeouts) + Drizzle client
     relations.ts           Drizzle 1.0 defineRelations registry
     migrate.ts             standalone production migrator (`node dist/database/migrate.js`)
+    make-admin.ts          makes an account an admin (`node dist/database/make-admin.js <email>`)
     schema/
       columns.ts           reusable uuidPrimaryKey() and timestamps() (timestamptz) helpers
       users.ts             users domain table (including the role/ban columns better-auth reads)
@@ -75,7 +76,8 @@ The `api-*` rules in the root `.dependency-cruiser.js` enforce the architecture:
   slice.
 - A domain never imports `better-auth.config.ts`, which carries `BETTER_AUTH_SECRET`; it reads a
   narrow slice such as `auth-methods.config.ts`.
-- Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`).
+- Runtime code never imports the CLI entry points (`better-auth.generator.ts`, `migrate.ts`,
+  `make-admin.ts`).
 - `core/auth` reaches Redis through `core/cache`, never `@keyv/redis` or `storage.config.ts`.
 
 ## Running it
@@ -95,6 +97,7 @@ pnpm --filter @stack88/api dev
 | `db:generate`      | diffs `src/database/schema` and writes a migration into `drizzle/`                        |
 | `db:migrate`       | applies pending migrations with `drizzle-kit`                                             |
 | `db:migrate:prod`  | applies pending migrations via `dist/database/migrate.js` (no CLI)                        |
+| `db:make-admin`    | makes the account with the given email an admin, from the last build (see Users)          |
 | `db:studio`        | opens Drizzle Studio against `DATABASE_URL`                                               |
 | `auth:generate`    | writes Better Auth's generated schema to `.auth.generated.ts` (gitignored) for diffing    |
 | `email:preview`    | React Email's preview server for `src/core/mail/templates` on http://localhost:3030       |
@@ -357,15 +360,18 @@ own `/admin/*` and `/update-user` routes are switched off (`userRecordPaths`), s
 to change a user.
 
 Every account signs up as a plain user, and only an admin can make another one, so the first admin
-is set in the database. Sign up through the web app, then run this from the repo root while
-`pnpm services:up` is running:
+comes from a command. Sign up through the web app, then run this from the repo root:
 
 ```sh
-docker compose exec postgres psql -U postgres -d stack88_db \
-  -c "UPDATE users SET role = 'admin' WHERE email = 'you@example.com';"
+pnpm --filter @stack88/api db:make-admin you@example.com
 ```
 
-Sign out and back in so the session carries the new role.
+It runs the compiled `dist/database/make-admin.js`, which `dev` and `build` write, and needs only
+`DATABASE_URL`. The production image carries the same file. It promotes an existing account instead of
+creating one, so no password ends up in the shell history.
+
+Sign out and back in so the session carries the new role: unlike the admin routes, the command does not
+refresh sessions cached in Redis.
 
 ### Changing your email, deleting your account
 

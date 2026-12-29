@@ -235,11 +235,11 @@ module.exports = {
     {
       name: 'api-no-runtime-import-of-cli-scripts',
       comment:
-        'Generator and migrator entrypoints are CLI-only and never imported by runtime code.',
+        'Generator, migrator and make-admin entrypoints are CLI-only and never imported by runtime code.',
       severity: 'error',
       from: { path: '^apps/api/src/', pathNot: '[.]spec[.]ts$' },
       to: {
-        path: '^apps/api/src/(?:lib/better-auth/better-auth[.]generator|database/migrate)[.]ts$',
+        path: '^apps/api/src/(?:lib/better-auth/better-auth[.]generator|database/(?:migrate|make-admin))[.]ts$',
       },
     },
     {

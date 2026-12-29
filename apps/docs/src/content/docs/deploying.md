@@ -146,11 +146,18 @@ Otherwise the home page works and refreshing any other page gives a 404. The
 ## 7. Create the first admin
 
 Everyone signs up as a regular user, and only an admin can promote someone else. Sign up in the web
-app, then promote yourself once in the database:
+app, then promote yourself with a command from the same image:
 
-```sql
-UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
+```sh
+docker run --rm -e DATABASE_URL="$DATABASE_URL" my-app-api node dist/database/make-admin.js you@example.com
 ```
+
+`DATABASE_URL` is the only variable it needs. If your host gives you a shell in the running container,
+`node dist/database/make-admin.js you@example.com` is enough there. Without Docker, use
+`pnpm --filter @my-app/api db:make-admin you@example.com`, with `DATABASE_URL` set in the shell.
+
+The command warns you when the account never verified its address. Anyone can sign up with an address
+that is not theirs, so check that the account is yours.
 
 Sign out and back in to pick up the new role.
 
