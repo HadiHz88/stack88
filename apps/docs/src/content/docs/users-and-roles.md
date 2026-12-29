@@ -99,8 +99,8 @@ deletion in apps that let people sign up.
 
 ## Who owns what
 
-The `users` table belongs to `api/users`: profile, role and ban. better-auth keeps identity only,
-meaning sign-in methods, passwords and sessions, and its own routes for changing a user are switched
+The `users` table belongs to `api/users`: profile, role and ban. better-auth has the rest,
+such as sign-in methods, passwords and sessions, and its own routes for changing a user are switched
 off. There is one way to change a user, and replacing the auth library would leave the users
 module, its contract and the admin screen as they are.
 
@@ -114,3 +114,5 @@ from the database in your endpoint, or declare it to better-auth as an additiona
 is written for two roles: its button switches between them, so a third role needs that button and the
 filter reworked. For permissions finer than a role, check them in the service, next to the data they
 protect.
+
+These roles cover the whole app. For owners and members of a team, see [Teams](/docs/teams/).
