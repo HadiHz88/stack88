@@ -17,18 +17,18 @@ Each person decides for themselves in **Settings › Security**:
 3. They save ten backup codes.
 
 It needs `password` in `AUTH_METHODS`, and the API refuses to start without it. Someone who joined
-with Google or GitHub chooses a password first, from the same page. Nothing makes it
+with Google, Apple or GitHub chooses a password first, from the same page. Nothing makes it
 compulsory. If your product needs that for admins, add the check where the admin routes are.
 
 ## When it asks
 
-| Signing in with | Second code                               |
-| --------------- | ----------------------------------------- |
-| a password      | yes                                       |
-| an email code   | yes                                       |
-| a magic link    | yes                                       |
-| Google, GitHub  | yes                                       |
-| a passkey       | no, the passkey already proves the device |
+| Signing in with       | Second code                               |
+| --------------------- | ----------------------------------------- |
+| a password            | yes                                       |
+| an email code         | yes                                       |
+| a magic link          | yes                                       |
+| Google, Apple, GitHub | yes                                       |
+| a passkey             | no, the passkey already proves the device |
 
 They can trust a browser for 30 days. Ten wrong codes in a row lock the second step for 15 minutes.
 
@@ -60,7 +60,7 @@ protection without telling them.
 ## Add another way to sign in
 
 better-auth asks for the second code after a password. The template extends that to sign-ins by email
-and to Google and GitHub, from the lists `AUTH_INBOX_SIGN_IN_PATHS` and `AUTH_SOCIAL_SIGN_IN_PATHS` in
+and to Google, Apple and GitHub, from the lists `AUTH_INBOX_SIGN_IN_PATHS` and `AUTH_SOCIAL_SIGN_IN_PATHS` in
 `better-auth.constants.ts`. If you add a route that signs people in, add its path to one of them, or it
 skips the second step.
 

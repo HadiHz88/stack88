@@ -25,13 +25,17 @@ export const AUTH_INBOX_SIGN_IN_PATHS = [
   AUTH_VERIFY_EMAIL_PATH,
 ] as const;
 
-// The routes that open a session for a Google or GitHub account: the provider's redirect back, and
+// The routes that open a session for a Google, Apple or GitHub account: the provider's redirect back, and
 // the ID token a native app would send. A new sign-in through another service belongs here too.
 export const AUTH_SOCIAL_CALLBACK_PATH = '/callback/:id';
 export const AUTH_SOCIAL_SIGN_IN_PATHS = ['/sign-in/social', AUTH_SOCIAL_CALLBACK_PATH] as const;
 
-// The `?error=` when Google or GitHub has not confirmed the address of someone new.
+// The `?error=` when the provider has not confirmed the address of someone new.
 export const AUTH_UNVERIFIED_SOCIAL_EMAIL_ERROR = 'provider_email_not_verified';
+
+// Who Apple's client secrets are for, and where it posts its answer to the callback from.
+export const AUTH_APPLE_ORIGIN = 'https://appleid.apple.com';
+export const AUTH_APPLE_SECRET_EXPIRES_IN_SECONDS = 5 * 60;
 
 // better-auth's own name for the cookie that carries a pending challenge; it does not export it.
 export const AUTH_TWO_FACTOR_COOKIE_NAME = 'two_factor';

@@ -14,6 +14,7 @@ import { buildSocialProviders, refuseUnverifiedSocialEmail } from './better-auth
 import { buildTwoFactorPlugin } from './better-auth-two-factor.options.js';
 import {
   AUTH_APP_NAME,
+  AUTH_APPLE_ORIGIN,
   AUTH_BASE_PATH,
   AUTH_CLIENT_IP_HEADER,
   AUTH_RESET_PASSWORD_EXPIRES_IN_MINUTES,
@@ -65,7 +66,10 @@ export function buildBetterAuthOptions(options: BetterAuthFactoryOptions) {
     basePath: AUTH_BASE_PATH,
     secret: options.secret,
     baseURL: options.baseURL,
-    trustedOrigins: [...options.trustedOrigins],
+    trustedOrigins: [
+      ...options.trustedOrigins,
+      ...(options.socialProviders.apple ? [AUTH_APPLE_ORIGIN] : []),
+    ],
     database: drizzleAdapter(options.db, {
       provider: 'pg',
       usePlural: true,

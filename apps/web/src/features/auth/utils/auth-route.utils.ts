@@ -14,7 +14,7 @@ export function requireAuthMethod(config: AuthConfig, method: AuthMethod): void 
   }
 }
 
-// The API sends an opened magic link, or a Google or GitHub sign-in, back with this error when the account has two-step
+// The API sends an opened magic link, or a social sign-in, back with this error when the account has two-step
 // verification on; the challenge itself is already in a cookie.
 export function continueToTwoFactor(search: {
   error?: string | undefined;

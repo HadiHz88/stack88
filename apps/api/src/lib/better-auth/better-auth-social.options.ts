@@ -2,6 +2,7 @@ import type { BetterAuthOptions } from 'better-auth';
 
 import { USER_NAME_MAX_LENGTH } from '@stack88/schemas';
 
+import { appleClientSecret } from './better-auth-apple.utils.js';
 import { AUTH_UNVERIFIED_SOCIAL_EMAIL_ERROR } from './better-auth.constants.js';
 import type { BetterAuthFactoryOptions } from './better-auth.types.js';
 
@@ -15,7 +16,7 @@ function socialProfile(name: string | null | undefined) {
 }
 
 export function buildSocialProviders({
-  socialProviders: { google, github },
+  socialProviders: { google, apple, github },
 }: BetterAuthFactoryOptions): SocialProviders {
   return {
     ...(google
@@ -24,6 +25,19 @@ export function buildSocialProviders({
             ...google,
             // Without it Google silently reuses the last account, even after signing out here.
             prompt: 'select_account',
+            mapProfileToUser: ({ name }) => socialProfile(name),
+          },
+        }
+      : {}),
+    ...(apple
+      ? {
+          apple: {
+            clientId: apple.clientId,
+            // A getter, so each exchange signs a new one: Apple's expire, and a value built at
+            // startup would stop working while the API keeps running.
+            get clientSecret() {
+              return appleClientSecret(apple);
+            },
             mapProfileToUser: ({ name }) => socialProfile(name),
           },
         }

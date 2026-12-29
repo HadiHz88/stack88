@@ -1,8 +1,12 @@
-import type { AuthMethod, EmailVerificationMode, SocialProvider } from '@stack88/schemas';
+import type { AuthMethod, EmailVerificationMode } from '@stack88/schemas';
 
 type SocialProviderEnv = {
   AUTH_GOOGLE_CLIENT_ID?: string | undefined;
   AUTH_GOOGLE_CLIENT_SECRET?: string | undefined;
+  AUTH_APPLE_CLIENT_ID?: string | undefined;
+  AUTH_APPLE_TEAM_ID?: string | undefined;
+  AUTH_APPLE_KEY_ID?: string | undefined;
+  AUTH_APPLE_PRIVATE_KEY?: string | undefined;
   AUTH_GITHUB_CLIENT_ID?: string | undefined;
   AUTH_GITHUB_CLIENT_SECRET?: string | undefined;
 };
@@ -22,7 +26,19 @@ type SocialProviderCredentials = {
   clientSecret: string;
 };
 
-export type SocialProvidersCredentials = Partial<Record<SocialProvider, SocialProviderCredentials>>;
+// Apple hands out a signing key instead of a secret.
+type AppleCredentials = {
+  clientId: string;
+  teamId: string;
+  keyId: string;
+  privateKey: string;
+};
+
+export type SocialProvidersCredentials = {
+  google?: SocialProviderCredentials;
+  apple?: AppleCredentials;
+  github?: SocialProviderCredentials;
+};
 
 export type AuthEnvIssue = {
   path: 'AUTH_METHODS' | 'EMAIL_PROVIDER' | 'AUTH_PASSKEY_RP_ID' | keyof SocialProviderEnv;

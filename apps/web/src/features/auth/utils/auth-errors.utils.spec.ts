@@ -15,6 +15,7 @@ describe('socialErrorKey', () => {
     expect(socialErrorKey('account_not_linked')).toBe('errors.accountNotLinked');
     expect(socialErrorKey('state_mismatch')).toBe('errors.socialFailed');
     expect(socialErrorKey('access_denied')).toBeUndefined();
+    expect(socialErrorKey('user_cancelled_authorize')).toBeUndefined();
     expect(socialErrorKey(undefined)).toBeUndefined();
   });
 });

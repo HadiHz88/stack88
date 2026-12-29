@@ -9,6 +9,9 @@ const optional = z
   .optional()
   .transform((value) => (value !== undefined && value.trim() !== '' ? value.trim() : undefined));
 
+// Docker and most hosts take one line per variable, so the line breaks may arrive as `\n`.
+const optionalPem = optional.transform((value) => value?.replaceAll('\\n', '\n'));
+
 const required = z.string().trim().min(1);
 
 const optionalBoolean = optional.pipe(
@@ -101,6 +104,10 @@ export const envSchema = z
     AUTH_PASSKEY_RP_ID: optional,
     AUTH_GOOGLE_CLIENT_ID: optional,
     AUTH_GOOGLE_CLIENT_SECRET: optional,
+    AUTH_APPLE_CLIENT_ID: optional,
+    AUTH_APPLE_TEAM_ID: optional,
+    AUTH_APPLE_KEY_ID: optional,
+    AUTH_APPLE_PRIVATE_KEY: optionalPem,
     AUTH_GITHUB_CLIENT_ID: optional,
     AUTH_GITHUB_CLIENT_SECRET: optional,
     OBSERVE_APP_KEY: optional,

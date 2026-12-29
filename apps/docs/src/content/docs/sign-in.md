@@ -1,6 +1,6 @@
 ---
 title: 'Sign-in methods'
-description: 'Passwords, email codes, magic links, passkeys, Google, GitHub and two-step verification, chosen in the environment.'
+description: 'Passwords, email codes, magic links, passkeys, Google, Apple, GitHub and two-step verification, chosen in the environment.'
 section: 'Authentication'
 order: 1
 lesson: sign-in
@@ -54,17 +54,23 @@ It also refuses `two-factor` without `password`, a passkey domain that matches n
 and, in production, a setup that depends on email while `EMAIL_PROVIDER` is `log`, which sends
 nothing.
 
-## Google and GitHub
+## Google, Apple and GitHub
 
-These two are off until you give the API their keys, and their buttons appear only then. Each works
-on its own:
+These are off until you give the API their keys, and their buttons appear only then. Each works on
+its own:
 
 ```sh title="apps/api/.env"
 AUTH_GOOGLE_CLIENT_ID=
 AUTH_GOOGLE_CLIENT_SECRET=
+AUTH_APPLE_CLIENT_ID=
+AUTH_APPLE_TEAM_ID=
+AUTH_APPLE_KEY_ID=
+AUTH_APPLE_PRIVATE_KEY=
 AUTH_GITHUB_CLIENT_ID=
 AUTH_GITHUB_CLIENT_SECRET=
 ```
+
+For Google and GitHub:
 
 1. Create an OAuth client of type **Web application** in the
    [Google Cloud console](https://console.cloud.google.com/auth/clients), or an OAuth app in
@@ -78,10 +84,44 @@ AUTH_GITHUB_CLIENT_SECRET=
 A GitHub OAuth app takes a single callback address, so create one for development and one for
 production.
 
-What happens to accounts:
+### Apple
 
-- **Someone new** gets an account with a confirmed email and no password. An address that Google or
-  GitHub has not confirmed is refused.
+Apple asks for more, and needs a paid [Apple Developer](https://developer.apple.com/programs/)
+membership. It also refuses `http` and `localhost`, so you can only try it with the API on a public
+`https` address, such as a staging server or a tunnel.
+
+In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list):
+
+1. Create an **App ID** with **Sign in with Apple** turned on.
+2. Create a **Services ID**. Turn on **Sign in with Apple**, choose the App ID, and enter the domain
+   of your API and the return URL: your `API_PUBLIC_URL` followed by `/api/auth/callback/apple`. The
+   identifier of this Services ID is `AUTH_APPLE_CLIENT_ID`.
+3. Create a **key** with **Sign in with Apple** turned on, and download its `.p8` file, which Apple
+   offers once. The key's ID is `AUTH_APPLE_KEY_ID`, and `AUTH_APPLE_TEAM_ID` is on your membership
+   page.
+4. Put the content of the file in `AUTH_APPLE_PRIVATE_KEY`, on one line with `\n` for each line
+   break. This prints it that way:
+
+```sh
+awk '{printf "%s\\n", $0}' AuthKey_XXXXXXXXXX.p8
+```
+
+Other guides have you generate a client secret and replace it every six months. The API signs a new
+one for each sign-in, so there is nothing to renew.
+
+Two things differ for the people who use it:
+
+- **They can hide their email.** You then get an address at `privaterelay.appleid.com` that forwards
+  to theirs. It matches no account they already have here, so they get a new one. Apple only forwards
+  mail from senders you register, so add the address or domain of `EMAIL_FROM` under **Services**,
+  **Sign in with Apple for Email Communication**.
+- **Apple sends their name once**, the first time they agree. Someone who deletes their account and
+  comes back is named after their email address, until they change it in the settings.
+
+### What happens to accounts
+
+- **Someone new** gets an account with a confirmed email and no password. An address that the
+  service has not confirmed is refused.
 - **Someone who already has an account with that email** signs in to it, once they have confirmed the
   address here. Until then they are asked to sign in the usual way first. Otherwise a stranger could
   sign up with your address, wait for you to arrive with Google, and share the account. With
@@ -92,7 +132,7 @@ What happens to accounts:
   verification needs. Changing the email or deleting the account asks for an emailed code instead.
   Set up a real [email provider](/docs/email/) before you turn this on in production.
 
-The person's Google or GitHub picture is not used, because the web app's Content-Security-Policy
+The person's picture from the service is not used, because the web app's Content-Security-Policy
 allows images from your API only.
 
 ## Passwords
@@ -128,7 +168,7 @@ Each has a page with its limits, its settings and what people see:
 | Password              | yes      | yes                             | yes                       |
 | Email code            | yes      | yes                             | not yet                   |
 | Magic link            | yes      | no, it opens the browser        | no                        |
-| Google and GitHub     | yes      | no, they refuse an app's window | no                        |
+| Google, Apple, GitHub | yes      | no, they need a real browser    | no                        |
 | Passkey               | yes      | no, WebAuthn refuses its origin | not yet                   |
 | Two-step verification | yes      | yes                             | points to the web app     |
 | Where the session is  | a cookie | a token, sent as `Bearer`       | the device's secure store |
@@ -142,7 +182,7 @@ apps/api/src/
   lib/better-auth/
     better-auth.constants.ts           lifetimes, attempts, the app name people see
     better-auth-plugins.options.ts     email codes, magic links
-    better-auth-social.options.ts      Google and GitHub
+    better-auth-social.options.ts      Google, Apple and GitHub
     better-auth-two-factor.options.ts  two-step verification, and which sign-ins ask for it
     better-auth.options.ts             passwords, passkeys, sessions
   core/auth/                           what the rest of the API may import
@@ -159,7 +199,7 @@ apps/web/src/
 - **The name in authenticator apps and passkey prompts:** `AUTH_APP_NAME`.
 - **The emails:** see [Email](/docs/email/) for how they are built and sent. In development nothing
   is sent, and the code or link is printed in the API's log.
-- **Another service, such as Apple or Microsoft:** Better Auth supports many. Add its name to
+- **Another service, such as Microsoft or Discord:** Better Auth supports many. Add its name to
   `SOCIAL_PROVIDERS` in `packages/schemas`, its keys to the environment schema and `auth-env.utils.ts`,
   its options to `better-auth-social.options.ts`, and its name and icon to the web app's button.
 
