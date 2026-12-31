@@ -5,11 +5,7 @@ import { promisify } from 'node:util';
 import { downloadTemplate } from 'giget';
 
 import { CliError } from '../cli/cli.error.js';
-import {
-  GIT_LIST_MAX_BUFFER,
-  SCAFFOLDER_DIRECTORY,
-  TEMPLATE_REPOSITORY,
-} from './template.constants.js';
+import { GIT_LIST_MAX_BUFFER, SKIPPED_PATHS, TEMPLATE_REPOSITORY } from './template.constants.js';
 
 const exec = promisify(execFile);
 
@@ -37,6 +33,10 @@ export function templateLabel(source: string | undefined, version: string): stri
   return isLocal(source) ? '(local checkout)' : source;
 }
 
+function isSkipped(path: string): boolean {
+  return SKIPPED_PATHS.some((skipped) => path.startsWith(skipped));
+}
+
 function isLocal(source: string): boolean {
   return source.startsWith('.') || isAbsolute(source);
 }
@@ -56,9 +56,7 @@ async function copyCheckout(from: string, to: string): Promise<void> {
   ).catch(() => {
     throw new CliError(`${from} is not a git checkout of the template.`);
   });
-  const files = stdout
-    .split('\0')
-    .filter((file) => file && !file.startsWith(`${SCAFFOLDER_DIRECTORY}/`));
+  const files = stdout.split('\0').filter((file) => file && !isSkipped(file));
 
   await Promise.all(
     files.map(async (file) => {
@@ -86,7 +84,7 @@ export async function fetchTemplate(source: string, dir: string, cwd: string): P
       force: true,
       registry: false,
       silent: true,
-      ignore: (path) => path.startsWith(`${SCAFFOLDER_DIRECTORY}/`),
+      ignore: isSkipped,
     });
   } catch (error: unknown) {
     const reason = error instanceof Error ? error.message : String(error);

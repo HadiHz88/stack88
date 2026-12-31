@@ -1,0 +1,48 @@
+name: Examples
+
+on:
+  pull_request:
+    paths: ['examples/**', '.github/workflows/examples.yml']
+  # Before a release: the release pull request opens from master, after this push has been checked.
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: example ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [project-manager]
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.example }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: examples/${{ matrix.example }}/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: examples/${{ matrix.example }}/.nvmrc
+          cache: pnpm
+          cache-dependency-path: examples/${{ matrix.example }}/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: pnpm check
+        run: pnpm check
+        env:
+          # Placeholders for the web build: the bundle is only compiled here, never served.
+          VITE_API_URL: http://localhost:3000
+          VITE_STORAGE_URL: http://localhost:9000

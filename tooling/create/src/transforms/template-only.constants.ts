@@ -1,6 +1,8 @@
 export const TEMPLATE_ONLY_PATHS = [
   'tooling/create',
   'apps/docs',
+  'examples',
+  '.github/workflows/examples.yml',
   '.github/workflows/release.yml',
   '.github/workflows/dependabot-auto-merge.yml',
   '.github/workflows/new-project.yml',
@@ -38,6 +40,20 @@ export const DOCS_CI_SNIPPET = `
         env:
           NPM_CREATE_AVAILABLE: 'true'
 `;
+
+export const PRETTIER_IGNORE = '.prettierignore';
+
+export const EXAMPLES_PRETTIER_IGNORE = `
+# Each example is a project of its own, formatted by its own configuration.
+examples/
+`;
+
+export const DOCKERIGNORES = [
+  'apps/api/Dockerfile.dockerignore',
+  'apps/web/Dockerfile.dockerignore',
+] as const;
+
+export const EXAMPLES_DOCKERIGNORE = 'examples/\n';
 
 export const DEPENDABOT_CONFIG = '.github/dependabot.yml';
 
@@ -78,6 +94,10 @@ export const TEMPLATE_ONLY_GUIDE_EDITS = [
   ],
   [
     'tooling/create  `@stack88/create`, the npm scaffolder; removed from the projects it creates\n',
+    '',
+  ],
+  [
+    'examples        small apps made with the scaffolder, each a project of its own; removed from new projects\n',
     '',
   ],
   [' `apps/docs/src` follows the same layout.', ''],

@@ -25,6 +25,7 @@ packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP clien
                 behaviour over ui), utils, ts-config, oxlint-config, tailwind-config
 tooling/cli     the `kit` command (Ink + Node): generators whose output passes `pnpm check`
 tooling/create  `@stack88/create`, the npm scaffolder; removed from the projects it creates
+examples        small apps made with the scaffolder, each a project of its own; removed from new projects
 ```
 
 ## Where code goes
