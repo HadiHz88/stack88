@@ -48,7 +48,8 @@ export function useChangePassword() {
       }
     },
     onSuccess: () => {
-      form.reset();
+      // The React Compiler does not call `register` again, so the reset keeps the registered inputs.
+      form.reset(undefined, { keepFieldsRef: true });
       toast.success(t('account.password.saved'));
     },
   });

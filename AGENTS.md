@@ -261,7 +261,9 @@ leave them alone.
   `useForm`, `zodResolver`, queries, mutations, and `useSession()` in per-use-case ViewModel hooks
   (`features/<domain>/hooks/use*.ts`). Never call `getLocale()` during render (React Compiler will
   memoize it); use `useLocale()` (`shared/hooks/useLocale.ts`) in components and keep `getLocale()`
-  for non-React callers.
+  for non-React callers. Clear a form that stays on screen with
+  `form.reset(undefined, { keepFieldsRef: true })`: after a plain `reset()` the compiler never
+  registers the inputs again, and the next submit reads them as empty.
 - **The web app runs right to left in Arabic.** Style with logical utilities (`ps-*`, `ms-*`,
   `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
   flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six

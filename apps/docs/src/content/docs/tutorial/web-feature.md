@@ -179,7 +179,7 @@ export function useCreateNote() {
   const { mutate, isPending, error } = useMutation({
     mutationFn: createNote,
     onSuccess: async () => {
-      form.reset();
+      form.reset(undefined, { keepFieldsRef: true });
       await queryClient.invalidateQueries({ queryKey: NOTES_QUERY_KEYS.LIST });
       toast.success(t('created'));
     },
@@ -207,6 +207,10 @@ The web app compiles with the React Compiler, which memoizes values by the ident
 inputs. react-hook-form mutates its `errors` object in place, so a lookup through `form` alone
 would be cached and never update. `useFormState` returns a new object on every change; reading the
 field state through it keeps the errors live.
+
+The compiler is also why `form.reset` takes `keepFieldsRef`. A plain reset forgets the registered
+inputs and expects the next render to call `register` again, which the compiler skips. The form
+would look fine, and the second note would fail with "Give the note a title."
 
 ### The list
 
