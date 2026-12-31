@@ -5,6 +5,7 @@ import { ThrottlerStorage } from '@nestjs/throttler';
 import { eq } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
+import enCommon from '@stack88/i18n/locales/en/common.json' with { type: 'json' };
 import { ERROR_CODES, imageUploadSchema } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../../database/database.types.js';
@@ -129,7 +130,10 @@ describe('Account changes (e2e)', () => {
       expect(requested.json()).toEqual({ expiresInMinutes: 10 });
       await api.settle();
       expect(send).toHaveBeenLastCalledWith(
-        expect.objectContaining({ to: newEmail, subject: 'Confirm your new stack88 email' }),
+        expect.objectContaining({
+          to: newEmail,
+          subject: `Confirm your new ${enCommon.appName} email`,
+        }),
       );
       expect(await findUser(newEmail)).toBeUndefined();
 
@@ -137,7 +141,10 @@ describe('Account changes (e2e)', () => {
       expect(changed.json()).toMatchObject({ email: newEmail });
       await api.settle();
       expect(send).toHaveBeenLastCalledWith(
-        expect.objectContaining({ to: email, subject: 'Your stack88 email was changed' }),
+        expect.objectContaining({
+          to: email,
+          subject: `Your ${enCommon.appName} email was changed`,
+        }),
       );
 
       expect((await findUser(newEmail))?.emailVerified).toBe(true);
@@ -243,7 +250,10 @@ describe('Account changes (e2e)', () => {
       await request('POST', '/v1/users/me/identity/code', without.cookie);
       await api.settle();
       expect(send).toHaveBeenLastCalledWith(
-        expect.objectContaining({ to: without.email, subject: 'Confirm it is you on stack88' }),
+        expect.objectContaining({
+          to: without.email,
+          subject: `Confirm it is you on ${enCommon.appName}`,
+        }),
       );
       const code = lastMailedCode(send);
 
@@ -305,7 +315,10 @@ describe('Account changes (e2e)', () => {
       expect((await request('GET', '/v1/users/me', cookie)).statusCode).toBe(401);
       await api.settle();
       expect(send).toHaveBeenLastCalledWith(
-        expect.objectContaining({ to: email, subject: 'Your stack88 account was deleted' }),
+        expect.objectContaining({
+          to: email,
+          subject: `Your ${enCommon.appName} account was deleted`,
+        }),
       );
     });
 

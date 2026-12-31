@@ -2,6 +2,10 @@ import { I18nModule } from '@nestjs/i18n';
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import arCommon from '@stack88/i18n/locales/ar/common.json' with { type: 'json' };
+import enCommon from '@stack88/i18n/locales/en/common.json' with { type: 'json' };
+import frCommon from '@stack88/i18n/locales/fr/common.json' with { type: 'json' };
+
 import { createI18nOptions } from '../i18n/i18n.options.js';
 import { MailOutboxService } from './mail-outbox.service.js';
 import { MailService } from './mail.service.js';
@@ -48,7 +52,7 @@ describe('MailService', () => {
     expect(message).toMatchObject({
       to: 'ada@example.com',
       locale: 'fr',
-      subject: 'Réinitialisez votre mot de passe stack88',
+      subject: `Réinitialisez votre mot de passe ${frCommon.appName}`,
     });
     expect(message.html).toContain('<html dir="ltr" lang="fr">');
     expect(message.html).not.toContain('<img');
@@ -87,7 +91,7 @@ describe('MailService', () => {
     });
 
     const message = sent();
-    expect(message.subject).toBe('رمز تسجيل الدخول إلى stack88');
+    expect(message.subject).toBe(`رمز تسجيل الدخول إلى ${arCommon.appName}`);
     expect(message.html).toContain('<html dir="rtl" lang="ar">');
     expect(message.html).toContain('042137');
     expect(message.text).toContain('042137');
@@ -100,7 +104,7 @@ describe('MailService', () => {
 
     const message = sent();
     expect(message).toMatchObject({ to: 'ada@example.com', locale: 'fr' });
-    expect(message.subject).toContain('stack88');
+    expect(message.subject).toContain(frCommon.appName);
     expect(message.text).not.toContain('http');
     expect(message.html).not.toContain('{');
   });
@@ -111,7 +115,7 @@ describe('MailService', () => {
     await mail.sendMagicLink({ to: 'ada@example.com', url, expiresInMinutes: 5 });
 
     const message = sent();
-    expect(message.subject).toBe('Sign in to stack88');
+    expect(message.subject).toBe(`Sign in to ${enCommon.appName}`);
     expect(message.text).toContain(url);
     expect(message.text).toContain('expires in 5 minutes');
   });

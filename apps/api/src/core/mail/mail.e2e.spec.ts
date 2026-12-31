@@ -1,6 +1,9 @@
 import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import arCommon from '@stack88/i18n/locales/ar/common.json' with { type: 'json' };
+import frCommon from '@stack88/i18n/locales/fr/common.json' with { type: 'json' };
+
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
 import { signUp } from '../../test/test-auth.utils.js';
@@ -72,14 +75,14 @@ describe('Auth emails (e2e)', () => {
 
     expect(message).toMatchObject({
       to: EMAIL,
-      subject: 'Réinitialisez votre mot de passe stack88',
+      subject: `Réinitialisez votre mot de passe ${frCommon.appName}`,
     });
   });
 
   it('writes Arabic right to left', async () => {
     const message = await requestPasswordReset('ar-LB,ar;q=0.9');
 
-    expect(message?.subject).toBe('أعد تعيين كلمة مرور stack88');
+    expect(message?.subject).toBe(`أعد تعيين كلمة مرور ${arCommon.appName}`);
     expect(String(message?.html)).toContain('<html dir="rtl" lang="ar">');
   });
 });
