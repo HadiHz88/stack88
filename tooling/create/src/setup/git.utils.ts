@@ -2,6 +2,10 @@ import { exists } from '../transforms/tree.utils.js';
 import { run, succeeds } from './process.utils.js';
 import type { GitOutcome } from './setup.types.js';
 
+export function isInsideRepository(directory: string): Promise<boolean> {
+  return succeeds('git', ['rev-parse', '--show-toplevel'], directory);
+}
+
 export async function initRepository(root: string): Promise<boolean> {
   if (await exists(root, '.git')) {
     return false;

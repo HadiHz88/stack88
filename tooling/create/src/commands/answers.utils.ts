@@ -102,6 +102,7 @@ export async function collectSetup(
   args: CreateArgs,
   prompting: boolean,
   hasRepository: boolean,
+  insideRepository: boolean,
 ): Promise<SetupOptions> {
   const env = await answer(
     args.env,
@@ -120,7 +121,10 @@ export async function collectSetup(
     (await answer(
       args.git,
       prompting,
-      () => askConfirm('Initialize git and commit?', true),
+      () =>
+        insideRepository
+          ? askConfirm('This is inside a git repository. Create another one here?', false)
+          : askConfirm('Initialize git and commit?', true),
       false,
     ));
 
