@@ -74,6 +74,25 @@ describe('ChangePasswordForm', () => {
     await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith('Password updated.'));
   });
 
+  it('takes a second change right after the first', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    for (const password of ['new-secure-pass', 'newer-secure-pass']) {
+      await user.type(screen.getByLabelText('Current password'), 'old-password');
+      await user.type(screen.getByLabelText('New password'), password);
+      await user.click(screen.getByRole('button', { name: 'Update password' }));
+      await vi.waitFor(() =>
+        expect(changePasswordMock).toHaveBeenLastCalledWith(
+          expect.objectContaining({ newPassword: password }),
+        ),
+      );
+      await vi.waitFor(() => expect(screen.getByLabelText('New password')).toHaveValue(''));
+    }
+
+    expect(changePasswordMock).toHaveBeenCalledTimes(2);
+  });
+
   it('puts a wrong current password under its field', async () => {
     changePasswordMock.mockResolvedValue({
       error: { code: 'INVALID_PASSWORD', message: 'Invalid password', status: 400 },
