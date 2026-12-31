@@ -1,0 +1,35 @@
+{
+  "name": "@project-manager/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The `kit` command: generators that write code the way this repository expects it.",
+  "bin": {
+    "kit": "./bin/kit.js"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "pnpm exec oxlint --type-aware .",
+    "test": "vitest run",
+    "test:gate": "vitest run --config vitest.gate.config.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "ink": "^8.0.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "typescript": "~7.1.2"
+  },
+  "devDependencies": {
+    "@project-manager/oxlint-config": "workspace:*",
+    "@project-manager/ts-config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "vitest": "^5.1.2"
+  }
+}

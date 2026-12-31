@@ -1,0 +1,8 @@
+import type { PROFILE_VALIDATION_KEYS } from '$/features/users/model/users.constants';
+
+export type ProfileFormUser = {
+  name: string;
+};
+
+export type ProfileValidationKey =
+  (typeof PROFILE_VALIDATION_KEYS)[keyof typeof PROFILE_VALIDATION_KEYS];

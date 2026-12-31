@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "treatConfigHintsAsErrors": true,
+  "ignoreDependencies": ["@project-manager/oxlint-config"],
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "unlisted": "error",
+    "unresolved": "error",
+    "exports": "error",
+    "types": "error",
+    "nsExports": "error",
+    "nsTypes": "error",
+    "enumMembers": "error",
+    "duplicates": "error"
+  },
+  "workspaces": {
+    "apps/api": {
+      "entry": ["src/lib/better-auth/better-auth.generator.ts!", "src/**/*.spec.ts"]
+    },
+    "apps/web": {
+      "entry": ["src/routes/**/*.tsx!", "src/**/*.spec.{ts,tsx}"]
+    },
+    "tooling/cli": {
+      "entry": ["src/main.tsx!", "src/**/*.spec.{ts,tsx}"]
+    },
+    "packages/oxlint-config": {
+      "entry": ["plugins/*.mjs!", "plugins/*.spec.mjs"]
+    },
+    "packages/tailwind-config": {
+      "entry": ["*.css"]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "layout": {
+    "greeting": "Hello,",
+    "linkFallback": "If the button does not work, copy this link into your browser:",
+    "footer": "You received this email because someone used this address on {appName}."
+  },
+  "resetPassword": {
+    "subject": "Reset your {appName} password",
+    "greeting": "Hi {name},",
+    "body": "Reset your password by opening the link below.",
+    "action": "Reset password",
+    "notice": "If you did not ask to reset your password, you can ignore this email: it stays the same."
+  },
+  "magicLink": {
+    "subject": "Sign in to {appName}",
+    "body": "Open the link below to sign in to {appName}.",
+    "action": "Sign in",
+    "expiry": "The link works once and expires in {minutes} minutes. If you did not ask for it, you can ignore this email."
+  },
+  "oneTimeCode": {
+    "expiry": "This code expires in {minutes} minutes. If you did not ask for it, you can ignore this email.",
+    "signIn": {
+      "subject": "Your {appName} sign-in code",
+      "body": "Enter this code to sign in:"
+    },
+    "emailVerification": {
+      "subject": "Confirm your {appName} email",
+      "body": "Enter this code to confirm your email address:"
+    },
+    "forgetPassword": {
+      "subject": "Your {appName} password reset code",
+      "body": "Enter this code to choose a new password:"
+    },
+    "changeEmail": {
+      "subject": "Confirm your new {appName} email",
+      "body": "Enter this code to confirm your new email address:"
+    },
+    "confirmIdentity": {
+      "subject": "Confirm it is you on {appName}",
+      "body": "Enter this code to confirm the change to your account:"
+    }
+  },
+  "accountNotice": {
+    "emailChanged": {
+      "subject": "Your {appName} email was changed",
+      "body": "Your {appName} account now uses another email address. You can no longer sign in with this one.",
+      "notice": "If you did not make this change, contact support right away."
+    },
+    "accountDeleted": {
+      "subject": "Your {appName} account was deleted",
+      "body": "Your {appName} account and its data have been deleted. This cannot be undone.",
+      "notice": "If you did not ask for this, contact support right away."
+    }
+  }
+}

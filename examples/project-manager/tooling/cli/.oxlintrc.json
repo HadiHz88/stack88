@@ -1,0 +1,25 @@
+{
+  "extends": ["../../packages/oxlint-config/node.json"],
+  "plugins": ["typescript", "import", "unicorn", "promise", "oxc", "node", "react"],
+  "ignorePatterns": ["dist", "bin"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-multi-comp": "error",
+    "react/jsx-curly-brace-presence": ["error", { "props": "never", "children": "never" }]
+  },
+  "overrides": [
+    {
+      "files": ["**/components/**/*.tsx"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "pascalCase" }]
+      }
+    },
+    {
+      "files": ["**/hooks/use*.ts"],
+      "rules": {
+        "unicorn/filename-case": ["error", { "case": "camelCase" }]
+      }
+    }
+  ]
+}

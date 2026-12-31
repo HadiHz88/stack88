@@ -1,0 +1,21 @@
+{
+  "name": "@project-manager/oxlint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Oxlint configurations and architecture rules for project-manager workspaces.",
+  "files": [
+    "*.json",
+    "plugins"
+  ],
+  "scripts": {
+    "test": "node --test plugins/architecture.plugin.spec.mjs"
+  },
+  "exports": {
+    "./base.json": "./base.json",
+    "./node.json": "./node.json",
+    "./web.json": "./web.json",
+    "./astro.json": "./astro.json",
+    "./react-native.json": "./react-native.json"
+  }
+}
