@@ -84,7 +84,6 @@ apps/
         notes.constants.ts
       utils/
         notes-form.utils.ts
-        notes-errors.utils.ts
       hooks/
         useNotes.ts
         useCreateNote.ts

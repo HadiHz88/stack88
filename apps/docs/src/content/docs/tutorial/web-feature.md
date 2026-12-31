@@ -21,7 +21,6 @@ apps/web/src/features/notes/
     notes.queries.ts         TanStack Query options
   utils/
     notes-form.utils.ts      field error to message
-    notes-errors.utils.ts    request error to message
   hooks/
     useNotes.ts              ViewModel for the list
     useCreateNote.ts         ViewModel for the form
@@ -92,8 +91,8 @@ The route's loader and the list's hook both use `notesQueryOptions`, so they sha
 
 ## Turning errors into copy
 
-Two small pure functions keep translation out of the hooks. The first turns a form field's error
-into a message. `zodResolver` sets the error's `type` to the Zod issue code, so a title over the
+A small pure function keeps translation out of the hook. It turns a form field's error into a
+message. `zodResolver` sets the error's `type` to the Zod issue code, so a title over the
 limit is `too_big`, and an empty one is `too_small`:
 
 ```ts title="apps/web/src/features/notes/utils/notes-form.utils.ts"
@@ -115,22 +114,9 @@ export function noteFieldError(
 }
 ```
 
-The second turns a failed request into a message. The API writes `ApiError.message` in the
-request's language, so it can be shown as it is. Anything else is unexpected:
-
-```ts title="apps/web/src/features/notes/utils/notes-errors.utils.ts"
-import type { TFunction } from 'i18next';
-
-import { ApiError } from '@stack88/contracts/client';
-
-export function notesErrorMessage(t: TFunction, error: Error | null): string | null {
-  if (error === null) {
-    return null;
-  }
-
-  return error instanceof ApiError ? error.message : t('errors.unexpected');
-}
-```
+A failed request needs no function of its own. The project ships `apiErrorMessage` in
+`shared/utils/error.utils.ts`: the API writes its messages in the request's language, so it returns
+them as they are, and it returns the fallback you give it for anything else.
 
 To react to one failure in code, branch on `error.errorCode`, which is stable. Never match on the
 message text.
@@ -162,8 +148,8 @@ import { toast } from '@stack88/ui';
 
 import { createNote } from '$/features/notes/api/notes.api';
 import { NOTES_QUERY_KEYS } from '$/features/notes/model/notes.constants';
-import { notesErrorMessage } from '$/features/notes/utils/notes-errors.utils';
 import { noteFieldError } from '$/features/notes/utils/notes-form.utils';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
 
 export function useCreateNote() {
   const { t } = useTranslation('notes');
@@ -193,7 +179,7 @@ export function useCreateNote() {
       body: noteFieldError(t, form.getFieldState('body', formState).error, NOTE_BODY_MAX_LENGTH),
     },
     isPending,
-    errorMessage: notesErrorMessage(tCommon, error),
+    errorMessage: error === null ? null : apiErrorMessage(error, tCommon('errors.unexpected')),
   };
 }
 ```
@@ -225,7 +211,7 @@ import { toast } from '@stack88/ui';
 import { deleteNote } from '$/features/notes/api/notes.api';
 import { NOTES_QUERY_KEYS } from '$/features/notes/model/notes.constants';
 import { notesQueryOptions } from '$/features/notes/queries/notes.queries';
-import { notesErrorMessage } from '$/features/notes/utils/notes-errors.utils';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
 
 export function useNotes() {
   const { t } = useTranslation('notes');
@@ -248,7 +234,10 @@ export function useNotes() {
     isError: notesQuery.error !== null,
     deletingId: deleteMutation.isPending ? deleteMutation.variables : null,
     deleteNote: deleteMutation.mutate,
-    actionErrorMessage: notesErrorMessage(tCommon, deleteMutation.error),
+    actionErrorMessage:
+      deleteMutation.error === null
+        ? null
+        : apiErrorMessage(deleteMutation.error, tCommon('errors.unexpected')),
   };
 }
 ```
