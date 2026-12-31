@@ -1,0 +1,15 @@
+{
+  "title": "Projects",
+  "subtitle": "Create a project, then break it down into tasks.",
+  "name": "Project name",
+  "create": "Create project",
+  "nameRequired": "Enter a project name.",
+  "created": "Project created.",
+  "empty": "No projects yet. Create your first one above.",
+  "loadError": "Your projects could not be loaded.",
+  "createdOn": "Created on {date}",
+  "delete": "Delete project",
+  "deleteTitle": "Delete “{name}”?",
+  "deleteBody": "Its tasks are deleted too. This cannot be undone.",
+  "deleted": "Project deleted."
+}

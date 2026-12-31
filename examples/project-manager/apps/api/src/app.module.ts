@@ -6,6 +6,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthConfigModule } from './api/auth-config/auth-config.module.js';
 import { HealthModule } from './api/health/health.module.js';
+import { ProjectsModule } from './api/projects/projects.module.js';
+import { TasksModule } from './api/tasks/tasks.module.js';
 import { UsersModule } from './api/users/users.module.js';
 import { DEFAULT_THROTTLE_LIMIT, DEFAULT_THROTTLE_TTL_MS } from './app.constants.js';
 import { appConfig } from './config/configs/app.config.js';
@@ -40,6 +42,8 @@ import { observeImports } from './lib/observe/observe.setup.js';
     AuthConfigModule,
     HealthModule,
     UsersModule,
+    TasksModule,
+    ProjectsModule,
   ],
   providers: [
     // Registered ahead of AuthModule's guard so anonymous floods are rate-limited

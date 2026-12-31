@@ -1,0 +1,15 @@
+{
+  "title": "Projets",
+  "subtitle": "Créez un projet, puis découpez-le en tâches.",
+  "name": "Nom du projet",
+  "create": "Créer le projet",
+  "nameRequired": "Saisissez un nom de projet.",
+  "created": "Projet créé.",
+  "empty": "Aucun projet pour l’instant. Créez le premier ci-dessus.",
+  "loadError": "Vos projets n’ont pas pu être chargés.",
+  "createdOn": "Créé le {date}",
+  "delete": "Supprimer le projet",
+  "deleteTitle": "Supprimer « {name} » ?",
+  "deleteBody": "Ses tâches seront également supprimées. Cette action est irréversible.",
+  "deleted": "Projet supprimé."
+}

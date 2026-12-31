@@ -80,7 +80,49 @@ export {
 } from './page.constants.js';
 export { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
 export type { Page, PageQuery, SortKey } from './page.types.js';
+export {
+  PROJECT_DEFAULT_SORT,
+  PROJECT_NAME_MAX_LENGTH,
+  PROJECT_NAME_MIN_LENGTH,
+  PROJECT_SORT_FIELDS,
+} from './project.constants.js';
+export {
+  createProjectSchema,
+  projectListQuerySchema,
+  projectPageSchema,
+  projectParamsSchema,
+  projectSchema,
+} from './project.schema.js';
+export type {
+  CreateProjectInput,
+  Project,
+  ProjectListQuery,
+  ProjectPage,
+  ProjectParams,
+} from './project.types.js';
 export { REQUEST_ID_HEADER } from './request-id.constants.js';
+export {
+  TASK_DEFAULT_STATUS,
+  TASK_STATUSES,
+  TASK_TITLE_MAX_LENGTH,
+  TASK_TITLE_MIN_LENGTH,
+} from './task.constants.js';
+export {
+  createTaskSchema,
+  projectTasksParamsSchema,
+  taskListSchema,
+  taskParamsSchema,
+  taskSchema,
+  updateTaskSchema,
+} from './task.schema.js';
+export type {
+  CreateTaskInput,
+  ProjectTasksParams,
+  Task,
+  TaskParams,
+  TaskStatus,
+  UpdateTaskInput,
+} from './task.types.js';
 export { USER_IMAGE_MAX_BYTES } from './user-image.constants.js';
 export { userImageUpdateSchema, userImageUploadRequestSchema } from './user-image.schema.js';
 export type { UserImageUpdate } from './user-image.types.js';

@@ -4,21 +4,11 @@ The working guide for this repo, and the part that is not obvious from the code.
 setup and tooling; each app and package README covers its own conventions — read
 the one you are about to touch.
 
-The skills in `.agents/skills/` come in two kinds. `add-api-domain`, `add-feature`, `add-i18n-keys`,
-`add-package` and `db-migration` are written for this repo. The rest are vendored
-from upstream (`skills-lock.json` names the source) and teach each library in general; where one
-disagrees with this guide (a deprecated TanStack Query call, a Nest pattern this repo replaced), this
-guide wins.
-
 ## Repository map
 
 ```text
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
-apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @project-manager/ui & i18n;
-                Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
-apps/showcase   Astro 7, en/fr/ar: astro-localized-routes and Paraglide JS (ar right to left)
-apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @project-manager/i18n
-infra           Pulumi program, no resources
+apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @project-manager/ui & i18n
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
                 catalogs + helpers), ui (Base UI + Tailwind v4 primitives), table (TanStack Table
                 behaviour over ui), utils, ts-config, oxlint-config, tailwind-config

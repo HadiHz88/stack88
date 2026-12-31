@@ -1,0 +1,15 @@
+{
+  "new": "Nouvelle tâche",
+  "create": "Ajouter la tâche",
+  "titleRequired": "Saisissez une tâche.",
+  "empty": "Aucune tâche pour l’instant. Ajoutez la première ci-dessus.",
+  "loadError": "Les tâches n’ont pas pu être chargées.",
+  "progress": "Terminé : {done} sur {total}",
+  "statusOf": "Statut de « {title} »",
+  "status": {
+    "todo": "À faire",
+    "in_progress": "En cours",
+    "done": "Terminé"
+  },
+  "delete": "Supprimer « {title} »"
+}

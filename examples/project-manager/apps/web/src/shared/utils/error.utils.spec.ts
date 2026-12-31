@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '@project-manager/contracts/client';
+import type { ErrorCode } from '@project-manager/schemas';
 
-import { apiErrorMessage } from './error.utils';
+import { apiErrorMessage, isMissingError } from './error.utils';
 
 const FALLBACK = 'Une erreur est survenue.';
 
@@ -35,5 +36,17 @@ describe('apiErrorMessage', () => {
 
   it('shows the fallback for anything that is not an ApiError', () => {
     expect(apiErrorMessage(new TypeError('boom'), FALLBACK)).toBe(FALLBACK);
+  });
+});
+
+describe('isMissingError', () => {
+  it('is true for an unknown id and a malformed one, and for nothing else', () => {
+    const answered = (errorCode: ErrorCode) =>
+      new ApiError({ status: 400, error: 'Error', message: 'No.', errorCode });
+
+    expect(isMissingError(answered('NOT_FOUND'))).toBe(true);
+    expect(isMissingError(answered('VALIDATION_FAILED'))).toBe(true);
+    expect(isMissingError(answered('UNAUTHORIZED'))).toBe(false);
+    expect(isMissingError(new TypeError('boom'))).toBe(false);
   });
 });

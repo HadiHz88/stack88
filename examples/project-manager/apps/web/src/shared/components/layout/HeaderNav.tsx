@@ -1,7 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import { Badge, NavBar } from '@project-manager/ui';
-import { GearSixIcon, HouseIcon, PaletteIcon, ShieldCheckIcon } from '@project-manager/ui/icons';
+import {
+  GearSixIcon,
+  HouseIcon,
+  KanbanIcon,
+  PaletteIcon,
+  ShieldCheckIcon,
+} from '@project-manager/ui/icons';
 
 import { env } from '$/lib/env';
 import { HeaderNavLink } from '$/shared/components/layout/HeaderNavLink';
@@ -16,6 +22,11 @@ export function HeaderNav({ isAdmin }: Props) {
   return (
     <NavBar label={t('mainNavigation')}>
       <HeaderNavLink exact icon={<HouseIcon aria-hidden="true" />} label={t('home')} to="/" />
+      <HeaderNavLink
+        icon={<KanbanIcon aria-hidden="true" />}
+        label={t('title', { ns: 'projects' })}
+        to="/projects"
+      />
       <HeaderNavLink
         icon={<GearSixIcon aria-hidden="true" />}
         label={t('settings')}

@@ -21,6 +21,8 @@ import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in';
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up';
 import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email';
 import { Route as DevUiRouteImport } from './routes/_dev/ui';
+import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index';
+import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects/$projectId';
 import { Route as AuthSignInCodeRouteImport } from './routes/_auth/sign-in_.code';
 import { Route as AuthSignInLinkRouteImport } from './routes/_auth/sign-in_.link';
 import { Route as AuthSignInTwoFactorRouteImport } from './routes/_auth/sign-in_.two-factor';
@@ -82,6 +84,16 @@ const DevUiRoute = DevUiRouteImport.update({
   path: '/ui',
   getParentRoute: () => DevRoute,
 } as any);
+const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => AppRoute,
+} as any);
+const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
+  getParentRoute: () => AppRoute,
+} as any);
 const AuthSignInCodeRoute = AuthSignInCodeRouteImport.update({
   id: '/sign-in_/code',
   path: '/sign-in/code',
@@ -108,9 +120,11 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute;
   '/verify-email': typeof AuthVerifyEmailRoute;
   '/ui': typeof DevUiRoute;
+  '/projects/$projectId': typeof AppProjectsProjectIdRoute;
   '/sign-in/code': typeof AuthSignInCodeRoute;
   '/sign-in/link': typeof AuthSignInLinkRoute;
   '/sign-in/two-factor': typeof AuthSignInTwoFactorRoute;
+  '/projects/': typeof AppProjectsIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute;
@@ -122,9 +136,11 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute;
   '/verify-email': typeof AuthVerifyEmailRoute;
   '/ui': typeof DevUiRoute;
+  '/projects/$projectId': typeof AppProjectsProjectIdRoute;
   '/sign-in/code': typeof AuthSignInCodeRoute;
   '/sign-in/link': typeof AuthSignInLinkRoute;
   '/sign-in/two-factor': typeof AuthSignInTwoFactorRoute;
+  '/projects': typeof AppProjectsIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -140,9 +156,11 @@ export interface FileRoutesById {
   '/_auth/verify-email': typeof AuthVerifyEmailRoute;
   '/_dev/ui': typeof DevUiRoute;
   '/_app/': typeof AppIndexRoute;
+  '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute;
   '/_auth/sign-in_/code': typeof AuthSignInCodeRoute;
   '/_auth/sign-in_/link': typeof AuthSignInLinkRoute;
   '/_auth/sign-in_/two-factor': typeof AuthSignInTwoFactorRoute;
+  '/_app/projects/': typeof AppProjectsIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -156,9 +174,11 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/verify-email'
     | '/ui'
+    | '/projects/$projectId'
     | '/sign-in/code'
     | '/sign-in/link'
-    | '/sign-in/two-factor';
+    | '/sign-in/two-factor'
+    | '/projects/';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -170,9 +190,11 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/verify-email'
     | '/ui'
+    | '/projects/$projectId'
     | '/sign-in/code'
     | '/sign-in/link'
-    | '/sign-in/two-factor';
+    | '/sign-in/two-factor'
+    | '/projects';
   id:
     | '__root__'
     | '/_app'
@@ -187,9 +209,11 @@ export interface FileRouteTypes {
     | '/_auth/verify-email'
     | '/_dev/ui'
     | '/_app/'
+    | '/_app/projects/$projectId'
     | '/_auth/sign-in_/code'
     | '/_auth/sign-in_/link'
-    | '/_auth/sign-in_/two-factor';
+    | '/_auth/sign-in_/two-factor'
+    | '/_app/projects/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -284,6 +308,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevUiRouteImport;
       parentRoute: typeof DevRoute;
     };
+    '/_app/projects/': {
+      id: '/_app/projects/';
+      path: '/projects';
+      fullPath: '/projects/';
+      preLoaderRoute: typeof AppProjectsIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    '/_app/projects/$projectId': {
+      id: '/_app/projects/$projectId';
+      path: '/projects/$projectId';
+      fullPath: '/projects/$projectId';
+      preLoaderRoute: typeof AppProjectsProjectIdRouteImport;
+      parentRoute: typeof AppRoute;
+    };
     '/_auth/sign-in_/code': {
       id: '/_auth/sign-in_/code';
       path: '/sign-in/code';
@@ -312,12 +350,16 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute;
   AppSettingsRoute: typeof AppSettingsRoute;
   AppIndexRoute: typeof AppIndexRoute;
+  AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute;
+  AppProjectsIndexRoute: typeof AppProjectsIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
+  AppProjectsIndexRoute: AppProjectsIndexRoute,
 };
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
