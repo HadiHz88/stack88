@@ -28,12 +28,13 @@ Only create the subfolders you actually need. Never add an `index.ts` barrel.
 
 ```ts
 import { postsContract } from '@stack88/contracts';
-import type { Post } from '@stack88/schemas';
+import type { PostPage } from '@stack88/schemas';
 
+import type { PostsListQuery } from '$/features/posts/model/posts.types';
 import { callEndpoint } from '$/lib/api-client';
 
-export function listPosts(signal?: AbortSignal): Promise<Post[]> {
-  return callEndpoint(postsContract.list, { signal });
+export function listPosts(query: PostsListQuery, signal?: AbortSignal): Promise<PostPage> {
+  return callEndpoint(postsContract.list, { query, signal });
 }
 ```
 
