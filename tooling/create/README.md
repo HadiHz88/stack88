@@ -54,7 +54,8 @@ temporary directory, prints the report and deletes it.
    `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
    commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
    `pnpm install --lockfile-only` first, and if that fails it leaves the repository without a
-   commit rather than commit a lockfile the first `--frozen-lockfile` install rejects. The install
+   commit rather than commit a lockfile the first `--frozen-lockfile` install rejects. Inside another
+   repository the question starts on No, since a nested one is rarely wanted. The install
    runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
    installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
    lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not

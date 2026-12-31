@@ -44,7 +44,7 @@ five lines.
 | The posts example       | no                       | `--example`                | no        |
 | `.env` files            | yes                      | `--env`                    | no        |
 | Installing dependencies | yes                      | `--install`                | no        |
-| Git and a first commit  | yes                      | `--git`                    | no        |
+| Git and a first commit  | yes, or no inside a repo | `--git`                    | no        |
 
 Each yes or no flag has an opposite, such as `--no-desktop`. A flag answers its question, so the
 scaffolder asks only what is left. It then shows a summary and asks for a last confirmation before

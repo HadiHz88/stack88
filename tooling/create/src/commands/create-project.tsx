@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { Text } from 'ink';
 
 import { CliError } from '../cli/cli.error.js';
@@ -8,7 +8,7 @@ import type { CreateArgs } from '../cli/cli.types.js';
 import { nextSteps } from '../project/next-steps.utils.js';
 import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
 import { writeEnvFiles } from '../setup/env.utils.js';
-import { commitStartingPoint, initRepository } from '../setup/git.utils.js';
+import { commitStartingPoint, initRepository, isInsideRepository } from '../setup/git.utils.js';
 import { installDependencies, refreshLockfile } from '../setup/install.utils.js';
 import type { SetupReport } from '../setup/setup.types.js';
 import {
@@ -92,7 +92,12 @@ async function confirmed(prompting: boolean): Promise<void> {
 async function decide(args: CreateArgs, prompting: boolean, cwd: string, version: string) {
   const target = await collectTarget(args, prompting, cwd);
   const project = await collectProject(args, prompting, target);
-  const setup = await collectSetup(args, prompting, args.here && (await exists(target, '.git')));
+  const setup = await collectSetup(
+    args,
+    prompting,
+    args.here && (await exists(target, '.git')),
+    await isInsideRepository(dirname(target)),
+  );
   const source = args.template ?? defaultTemplate(version);
 
   print(<ProjectSummary target={target} project={project} setup={setup} template={source} />);

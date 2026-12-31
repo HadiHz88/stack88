@@ -1,11 +1,11 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { commitStartingPoint, initRepository } from './git.utils.js';
+import { commitStartingPoint, initRepository, isInsideRepository } from './git.utils.js';
 
 const exec = promisify(execFile);
 
@@ -27,6 +27,18 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await rm(root, { recursive: true, force: true });
+});
+
+describe('isInsideRepository', () => {
+  it('finds a repository above the directory', async () => {
+    await mkdir(join(root, 'examples'));
+    expect(await isInsideRepository(join(root, 'examples'))).toBe(true);
+  });
+
+  it('finds none above the repository, or for a directory that is missing', async () => {
+    expect(await isInsideRepository(tmpdir())).toBe(false);
+    expect(await isInsideRepository(join(root, 'missing'))).toBe(false);
+  });
 });
 
 describe('commitStartingPoint', () => {
