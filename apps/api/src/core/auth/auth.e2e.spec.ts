@@ -3,10 +3,12 @@ import { Mailer } from '@nestjs/mail';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import enCommon from '@stack88/i18n/locales/en/common.json' with { type: 'json' };
 import { TWO_FACTOR_CHALLENGE, userSchema } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 import { sessions } from '../../database/schema/index.js';
+import { AUTH_APP_NAME } from '../../lib/better-auth/better-auth.constants.js';
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp, TestUser } from '../../test/test-app.types.js';
 import { lastMailedCode, sessionCookie, signUp, totpFromUri } from '../../test/test-auth.utils.js';
@@ -178,7 +180,7 @@ describe('Auth (e2e)', () => {
     );
     await api.settle();
     expect(send).toHaveBeenLastCalledWith(
-      expect.objectContaining({ to: email, subject: 'Confirm your stack88 email' }),
+      expect.objectContaining({ to: email, subject: `Confirm your ${enCommon.appName} email` }),
     );
 
     const verified = await post('/api/auth/email-otp/verify-email', {
@@ -231,7 +233,7 @@ describe('Auth (e2e)', () => {
     expect(options.statusCode).toBe(200);
     expect(options.json<{ rp: { id: string; name: string } }>().rp).toEqual({
       id: 'localhost',
-      name: 'stack88',
+      name: AUTH_APP_NAME,
     });
   });
 
