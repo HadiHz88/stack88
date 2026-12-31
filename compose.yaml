@@ -71,7 +71,7 @@ services:
     entrypoint: ['sh', '-c']
     command:
       - >-
-        (aws s3api head-bucket --bucket stack88 || aws s3api create-bucket --bucket stack88) &&
+        (aws s3api head-bucket --bucket stack88 2>/dev/null || aws s3api create-bucket --bucket stack88) &&
         aws s3api put-bucket-cors --bucket stack88 --cors-configuration file:///storage-cors.json
 
 volumes:
