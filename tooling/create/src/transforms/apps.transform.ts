@@ -1,6 +1,6 @@
 import { APP_DIRECTORIES } from '../project/project.constants.js';
 import type { AppName } from '../project/project.types.js';
-import { API_ONLY_PATHS, LAUNCH_FILE } from './apps.constants.js';
+import { API_ONLY_PATHS, DEPENDABOT_MOBILE_SNIPPET, LAUNCH_FILE } from './apps.constants.js';
 import { dropBrowserTests } from './browser-tests.transform.js';
 import {
   editDepcruiseTsconfig,
@@ -10,8 +10,9 @@ import {
   editRootPackage,
   editTurbo,
 } from './json-configs.transform.js';
+import { DEPENDABOT_CONFIG } from './template-only.constants.js';
 import { editCiWorkflow, editWorkspaceYaml } from './text-configs.transform.js';
-import { removeIfPresent } from './tree.utils.js';
+import { editText, removeIfPresent, replaceOnce } from './tree.utils.js';
 
 async function removeApps(root: string, dropped: readonly AppName[]): Promise<string[]> {
   const paths = [
@@ -50,6 +51,12 @@ export async function dropApps(
 
   if (await editCiWorkflow(root, dropped)) {
     edited.push('.github/workflows/ci.yml');
+  }
+  if (dropped.includes('mobile')) {
+    await editText(root, DEPENDABOT_CONFIG, (text) =>
+      replaceOnce(text, DEPENDABOT_MOBILE_SNIPPET, '    ignore:\n', DEPENDABOT_CONFIG),
+    );
+    edited.push(DEPENDABOT_CONFIG);
   }
   if (await editWorkspaceYaml(root, dropped)) {
     edited.push('pnpm-workspace.yaml');

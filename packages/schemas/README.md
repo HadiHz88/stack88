@@ -46,7 +46,7 @@ One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `u
   contract for list endpoints (`?page=&pageSize=&sort=&q=` in, `{ items, total, page, pageSize }`
   out). The bounds live in `page.constants.ts`. `@stack88/table` repeats the same defaults in its
   own constants, because the package graph keeps it from importing this package. See "Lists and
-  paging" in `apps/api/README.md`.
+  paging" in the API's README.
 - **`managed-user.*`** — the admin side of users: `managedUserSchema` (a user plus `banned`), the
   list query and page, `usersSelectionSchema` and `setUsersRoleSchema` for the bulk routes (at most
   `USER_BULK_MAX` ids), `bulkResultSchema` (`{ updated }`), and `ADMIN_ROLE` / `USER_ROLES`.
@@ -60,7 +60,7 @@ One file per role and entity under `src/` (`user.schema.ts`, `user.types.ts`, `u
   so clients draw the matching pages.
 - **`request-id.*`** — `REQUEST_ID_HEADER`, the response header that carries a request's id.
 
-The session user inside `apps/web` and `apps/mobile` is typed from the better-auth client's
+The session user inside the client apps is typed from the better-auth client's
 inference instead — that shape is better-auth's to define, and the client follows the API's plugins
 automatically.
 

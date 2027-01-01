@@ -1,11 +1,11 @@
 ---
 name: add-feature
-description: Scaffold a new product feature in apps/web and/or apps/mobile using shared contracts, feature-sliced folders, path aliases, TanStack Query/Router, and strict layer boundaries. Use when adding a UI feature, screen, route, role-guarded page, header navigation link, form, hook, or API client call.
+description: Scaffold a new product feature in a client app (apps/web or apps/mobile) using shared contracts, feature-sliced folders, path aliases, TanStack Query/Router, and strict layer boundaries. Use when adding a UI feature, screen, route, role-guarded page, header navigation link, form, hook, or API client call.
 ---
 
 # Add a Frontend Feature
 
-Features live under `src/features/<domain>/` in `apps/web` and `apps/mobile`, consuming endpoints defined in `@stack88/contracts`.
+Features live under `src/features/<domain>/` in the client apps, consuming endpoints defined in `@stack88/contracts`.
 
 ## 1. Confirm shared contract exists
 
@@ -114,7 +114,7 @@ Same slice structure, with:
 
 ## 3. Rules & boundaries
 
-- **No parent relative imports (`../`)**: use `$/*` in `apps/web` and `@/*` in `apps/mobile`; use `./` only for same-folder siblings.
+- **No parent relative imports (`../`)**: use the app's alias, given above; use `./` only for same-folder siblings.
 - **No cross-feature imports**: move anything shared by two features into `src/shared/` (UI/utils) or `src/lib/` (app infrastructure).
 - **Layer direction**: `lib/` -> `shared/` -> `features/` -> `routes/` (never backwards). `model/` and `utils/` never import `api/`, `queries/`, `hooks/`, `components/`, or `screens/`.
 - **Named exports only** (`import/no-default-export`), except Expo's `App.tsx`.

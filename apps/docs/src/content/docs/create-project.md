@@ -80,7 +80,8 @@ apps and passkey prompts, and as the name of the desktop and mobile apps. To cha
 | `infra`    | The Pulumi program                                   |
 
 An app you leave out goes with every line of root configuration that names it: Turborepo, knip, the
-import boundaries, CI. Without the API, the Docker services and their scripts go too. Every shared
+import boundaries, CI. The README, `AGENTS.md` and the agent skills lose what they say about it, too.
+Without the API, the Docker services and their scripts go too. Every shared
 package stays, whichever apps you pick.
 
 ### Desktop shell and posts example

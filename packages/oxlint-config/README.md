@@ -9,15 +9,15 @@ Shared Oxlint presets and custom architecture lint rules (`plugins/architecture.
 exports to be named `to<Target>`. The environment presets extend it:
 
 - `node.json` — `env.node`, `node/no-process-env`, `unicorn/no-process-exit`, kebab-case filenames;
-  used by the API, `infra`, and `packages/i18n`.
+  for code that runs on Node.
 - `web.json` — `env.browser` + `env.node`, `react`, `react-perf`, `jsx-a11y`,
-  `import/no-relative-parent-imports`, and role-based filename casing; used by `apps/web`.
+  `import/no-relative-parent-imports`, and role-based filename casing; for the web app.
 - `astro.json` — `env.browser` + `env.node`, `typeAware: false` (paired with `astro check`),
-  `import/no-relative-parent-imports`, and `.astro` PascalCase rules; used by `apps/showcase`.
+  `import/no-relative-parent-imports`, and `.astro` PascalCase rules; for Astro sites.
 - `react-native.json` — `react`, `react-perf`, `node/no-process-env`,
-  `import/no-relative-parent-imports`, and role-based filename casing; used by `apps/mobile`.
+  `import/no-relative-parent-imports`, and role-based filename casing; for React Native apps.
 
-A fifth rule, `arch/endpoint-owns-route`, is turned on by `apps/api/.oxlintrc.json` alone. In a class
+A fifth rule, `arch/endpoint-owns-route`, is turned on by the API's `.oxlintrc.json` alone. In a class
 with an `@Endpoint` handler, it rejects a path on `@Controller()`, and it rejects `@Get`, `@Post`,
 `@Put`, `@Patch`, `@Delete`, `@HttpCode` and `@Version` on the same handler. A plain Nest route
 beside them is allowed: a file stream has no contract, so it spells out its full path.

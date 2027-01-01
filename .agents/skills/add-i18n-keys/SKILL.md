@@ -1,15 +1,15 @@
 ---
 name: add-i18n-keys
-description: Add translation keys or namespaces to @stack88/i18n (for api, web, and mobile) or Paraglide JS (for apps/showcase and apps/docs) in en, fr and ar, keeping locale parity and typed interpolation intact. Use when adding or editing user-facing copy or email strings.
+description: Add translation keys or namespaces to @stack88/i18n (for the API and the client apps) or Paraglide JS (for apps/showcase and apps/docs) in en, fr and ar, keeping locale parity and typed interpolation intact. Use when adding or editing user-facing copy or email strings.
 ---
 
 # Add i18n Keys or Namespaces
 
-This repo has **two** separate i18n systems — pick the right one for the target app. Every app ships `en`, `fr` and `ar`.
+The product apps and the Astro sites have separate i18n systems: pick the right one for the target app. Every app ships `en`, `fr` and `ar`.
 
 ## A. Product apps & API (`@stack88/i18n`)
 
-Used by `apps/api` (`@nestjs/i18n`), `apps/web` (`react-i18next`), and `apps/mobile` (`react-i18next`).
+Used by the API (`@nestjs/i18n`) and the client apps (`react-i18next`).
 
 ### Adding keys to an existing namespace (`common`, `auth`, `users`, `emails`, `errors`)
 

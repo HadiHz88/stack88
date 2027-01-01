@@ -57,6 +57,10 @@ export const CI_SNIPPETS = {
 `,
 } as const;
 
+// Only the Expo SDK holds React back; without it Dependabot can update React like any package.
+export const DEPENDABOT_MOBILE_SNIPPET =
+  / {4}# The Expo SDK pins[\s\S]*?\n {4}ignore:\n[\s\S]*?\n(?= {6}# cache-manager)/;
+
 export const INFRA_WORKSPACE_LINE = '  - infra\n';
 
 export const DEPCRUISE_SCRIPT_INFRA = ' infra ';

@@ -122,6 +122,9 @@ Removed
   infra
   apps/web/src-tauri
   the code only the desktop app needs
+  .agents/skills/expo-dev-client
+  .agents/skills/expo-native-ui
+  .agents/skills/astro
 Edited
   knip.json
   tsconfig.depcruise.json
@@ -129,12 +132,10 @@ Edited
   turbo.json
   package.json
   .github/workflows/ci.yml
+  .github/dependabot.yml
   pnpm-workspace.yaml
   .claude/launch.json
 Renamed the project in 299 files.
-These docs still mention a dropped app; trim them when you are ready:
-  .agents/skills/add-feature/SKILL.md
-  …
 
 Ready. Next:
   cd ../api-web
@@ -147,8 +148,8 @@ Ready. Next:
 ```
 
 The steps nobody ran, such as the install and the `.env` files, move to the list at the end. The
-scaffolder edits configuration but not prose, so it lists the documents that still mention an app
-you dropped.
+README, `AGENTS.md` and the agent skills describe only the apps you kept; if another document still
+mentions one you dropped, the report names it.
 
 ```tree
 api-web/

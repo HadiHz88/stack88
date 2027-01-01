@@ -72,24 +72,20 @@ export const TEMPLATE_ONLY_README_EDITS = [
 export const TEMPLATE_ONLY_GUIDE_EDITS = [
   ['setup, template usage, and tooling', 'setup and tooling'],
   ['`add-package`, `db-migration` and `git-workflow` are', '`add-package` and `db-migration` are'],
-  [
-    "apps/docs       this template's own site, built like the showcase; removed from the projects it creates\n",
-    '',
-  ],
+  [/apps\/docs +this template's own site, .*\n/, ''],
   [
     'tooling/create  `@stack88/create`, the npm scaffolder; removed from the projects it creates\n',
     '',
   ],
   [' `apps/docs/src` follows the same layout.', ''],
   [/\*\*`tooling\/create\/src`\*\*[\s\S]*?\n\n/, ''],
-  ['`apps/showcase`, and `apps/docs`:', 'and `apps/showcase`:'],
-  ['`~/*` in `apps/docs` and `@/*`', 'and `@/*`'],
   ['`$/*`,\n`@/*` and `~/*`, then', '`$/*`\nand `@/*`, then'],
 ] as const;
 
 export const TEMPLATE_ONLY_SKILL_EDITS = {
   '.agents/skills/add-i18n-keys/SKILL.md': [
     ['(for apps/showcase and apps/docs)', '(for apps/showcase)'],
+    ['the Astro sites have separate', 'the Astro site have separate'],
     [
       '## B. Astro sites (`apps/showcase` and `apps/docs`, Paraglide JS)',
       '## B. Astro site (`apps/showcase`, Paraglide JS)',

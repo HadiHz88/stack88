@@ -42,7 +42,7 @@ packages/
   utils/            reserved boundary for framework-independent helpers
   ts-config/        TypeScript presets: base, node, web, react-native
   oxlint-config/    oxlint presets: base, node, web, react-native
-  tailwind-config/  Tailwind v4 `@theme` tokens shared by web and showcase
+  tailwind-config/  Tailwind v4 `@theme` tokens shared by the browser apps
 tooling/
   cli/              the `kit` command (Ink): generators that follow this repo's rules (`pnpm kit`)
   create/           `@stack88/create` (npm): scaffolds a new project from a tagged release
@@ -103,26 +103,26 @@ pnpm dev
 `pnpm services:down` stops them and keeps the data; `pnpm services:reset` throws the database away
 along with the containers, which is the fastest way back to a clean migration run.
 
-That gives you the API on `http://localhost:3000` (Scalar reference at `/docs`), the web app on
-`http://localhost:5174`, and the showcase on `http://localhost:4321`. `pnpm dev` builds the packages
-once, so every app finds their `dist/`, then starts _every_ workspace with a `dev` script; filter down
-when you only want part of it. The mobile app's Expo server takes port 8081. If the web or
-mobile port is in use, that app exits and `pnpm dev` stops them all.
+That gives you:
+
+- the API on `http://localhost:3000`, with its Scalar reference at `/docs`
+- the web app on `http://localhost:5174`
+- the mobile app's Expo server on port 8081
+- the showcase on `http://localhost:4321`
+
+`pnpm dev` builds the packages once, so every app finds their `dist/`, then starts _every_ workspace
+with a `dev` script; filter down when you only want part of it. When an app exits because its port is
+in use, `pnpm dev` stops them all.
 
 ## Removing an app you don't need
 
-The scaffolder does this for you when you leave an app out. To drop one later, delete the app's
-directory under `apps/` (or `infra/`), run `pnpm install` to refresh the lockfile,
-and clean up any cross-repo references for the app you dropped:
+The scaffolder does this for you when you leave an app out. To drop one later:
 
-- **`apps/web` or `apps/showcase`:** remove its path from `tsconfig.depcruise.json` (`paths["$/*"]`),
-  its `tailwindStylesheet` override in `.prettierrc.json`, and its entry in `knip.json` (showcase)
-  or `.github/workflows/ci.yml` (`VITE_API_URL` if dropping `web`).
-- **`apps/mobile`:** delete the folder, remove its entry from `knip.json`, and run
-  `pnpm install`.
-- **`infra`:** delete `infra/`, remove `- infra` from `pnpm-workspace.yaml`, and remove
-  `@pulumi/pulumi` from `knip.json`.
-- Always finish with `pnpm check` to confirm `knip` and `depcruise` are clean.
+1. Delete its directory and run `pnpm install` to refresh the lockfile.
+2. Remove the lines that name it from the root configuration. `git grep` its path and its package name
+   to find them: `knip.json`, `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json`,
+   `package.json`, `pnpm-workspace.yaml`, `.claude/launch.json` and `.github/workflows/ci.yml`.
+3. Run `pnpm check`, which fails on what was missed.
 
 ## Commands
 
@@ -164,14 +164,14 @@ or an environment variable as CI sets.
 Run one app with its workspace dependencies watched via Turborepo:
 
 ```sh
-pnpm exec turbo run dev --filter='@stack88/web...'
+pnpm exec turbo run dev --filter='@stack88/<app>...'
 ```
 
 Note: pnpm has a built-in `clean` command that shadows workspace scripts under `--filter`, so an
 app's `clean` script needs an explicit `run`:
 
 ```sh
-pnpm --filter @stack88/showcase run clean   # `pnpm clean` at the root is fine
+pnpm --filter @stack88/<app> run clean   # `pnpm clean` at the root is fine
 ```
 
 ## Where things live
@@ -206,20 +206,25 @@ The working apps and packages document their own conventions:
 push to `main`, `master` or `dev` and every pull request, on the Node version pinned in `.nvmrc`.
 Each job installs from the cached pnpm store; the `depcruise` job builds `packages/*` first because
 consumers resolve workspace packages through `dist/`. These jobs start no database or other service,
-which is why `pnpm test` uses in-memory stand-ins for them. An eighth job, `test:gate`, generates
-code with `kit` into a temp copy of the repo and runs the gate on it; it stays out of `pnpm check`
-because it takes about a minute. A ninth, `test:integration`, runs `pnpm services:up`, applies the
-migrations with the production migrator (`db:migrate:prod`) and runs `pnpm test:integration`, the
-second test tier: `apps/api` against real Postgres, Redis and RustFS, for what PGlite and an
-in-memory disk cannot check, such as presigned upload signatures and the bucket's CORS rules. A
-tenth, `docker:api`, builds the API's production image from `apps/api/Dockerfile` without pushing
-it, so the image deploys run cannot break unnoticed. An eleventh, `test:browser`, builds and starts
-both production images with `pnpm browser:up` and runs `pnpm test:browser`: one journey in Chromium
-(sign up, refresh, upload a photo), which fails when the session cookie, CORS or the
-Content-Security-Policy keeps the web app from working with the API. Every job stops after ten minutes. A pull
-request whose head is `master` (a back-merge) skips these jobs, since the push run on the same commit
-already reports them and GitHub counts the skipped ones as passed. A promotion from `dev` runs them:
-a commit merged by a workflow's token, as Dependabot's auto-merges are, starts no push run.
+which is why `pnpm test` uses in-memory stand-ins for them. The jobs
+outside `pnpm check` are:
+
+- `test:gate` generates code with `kit` into a temp copy of the repo and runs the gate on it. It
+  takes about a minute.
+- `test:integration` runs `pnpm services:up`, applies the migrations with the production migrator
+  (`db:migrate:prod`) and runs `pnpm test:integration`, the second test tier: `apps/api` against real
+  Postgres, Redis and RustFS, for what PGlite and an in-memory disk cannot check, such as presigned
+  upload signatures and the bucket's CORS rules.
+- `docker:api` builds the API's production image from `apps/api/Dockerfile` without pushing it, so
+  the image deploys run cannot break unnoticed.
+- `test:browser` builds and starts both production images with `pnpm browser:up` and runs
+  `pnpm test:browser`: one journey in Chromium (sign up, refresh, upload a photo), which fails when
+  the session cookie, CORS or the Content-Security-Policy keeps the web app from working with the API.
+
+Every job stops after ten minutes. A pull request whose head is `master` (a back-merge) skips these
+jobs, since the push run on the same commit already reports them and GitHub counts the skipped ones
+as passed. A promotion from `dev` runs them: a commit merged by a workflow's token, as Dependabot's
+auto-merges are, starts no push run.
 
 `.github/workflows/pr-title.yml` checks that a pull request title is a conventional commit, since
 the squash merge turns it into the commit on the target branch. `.github/dependabot.yml` opens
@@ -237,7 +242,6 @@ left out: the Expo SDK pins them, so they move with an SDK upgrade (`npx expo in
   apps genuinely share.
 - **No external database required by `pnpm check`.** Tests run under Vitest 5; the `apps/api` e2e
   tests boot the app in process on PGlite through `NodeAdapter.inject()`, with zero Docker or network
-  dependencies. Only `pnpm test:integration` and `pnpm test:browser` need
-  containers.
+  dependencies.
 - **Nest Observe reports nothing without credentials.** `apps/api` registers the SDK only when
   `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` are both set.
