@@ -31,6 +31,7 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
       name: 'blog-posts',
       entity: undefined,
       table: false,
+      owned: false,
     });
 
     expect(created(plan)).toMatchSnapshot();
@@ -44,6 +45,7 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
       name: 'blog-posts',
       entity: undefined,
       table: true,
+      owned: false,
     });
 
     expect(created(plan)).toMatchSnapshot();
@@ -52,8 +54,25 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
     );
   });
 
+  it('writes the domain whose records belong to a user', async () => {
+    const plan = await planApiDomain(workspace, {
+      name: 'blog-posts',
+      entity: undefined,
+      table: true,
+      owned: true,
+    });
+
+    expect(created(plan)).toMatchSnapshot();
+    expect(updated(plan, 'packages/schemas/src/index.ts')).toContain('UpdateBlogPostInput');
+  });
+
   it('wires the new domain into the shared indexes and AppModule', async () => {
-    const plan = await planApiDomain(workspace, { name: 'news', entity: 'story', table: false });
+    const plan = await planApiDomain(workspace, {
+      name: 'news',
+      entity: 'story',
+      table: false,
+      owned: false,
+    });
 
     expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
       "export { storyListQuerySchema, storyPageSchema, storySchema } from './story.schema.js';",
@@ -71,7 +90,7 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
 
   it('refuses a domain whose files already exist', async () => {
     await expect(
-      planApiDomain(workspace, { name: 'users', entity: undefined, table: false }),
+      planApiDomain(workspace, { name: 'users', entity: undefined, table: false, owned: false }),
     ).rejects.toThrow(/already exist/);
   });
 });

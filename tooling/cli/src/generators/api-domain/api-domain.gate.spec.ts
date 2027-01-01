@@ -14,8 +14,9 @@ import type { ApiDomainInput } from './api-domain.types.js';
 const exec = promisify(execFile);
 
 const INPUTS: readonly ApiDomainInput[] = [
-  { name: 'blog-posts', entity: undefined, table: true },
-  { name: 'tags', entity: undefined, table: false },
+  { name: 'blog-posts', entity: undefined, table: true, owned: false },
+  { name: 'tags', entity: undefined, table: false, owned: false },
+  { name: 'bookmarks', entity: undefined, table: true, owned: true },
 ];
 
 const source = await resolveWorkspace(import.meta.dirname);
@@ -105,6 +106,9 @@ describe.skipIf(!hasApi)('kit generate api-domain', () => {
     const filters = ['api', 'schemas', 'contracts'].map(
       (name) => `--filter=${source.scope}/${name}`,
     );
+    // The next steps `kit` prints: the e2e specs read the tables from the migrations.
+    await pnpm(['exec', 'turbo', 'run', 'build', '--filter', `${source.scope}/contracts`]);
+    await pnpm(['--filter', `${source.scope}/api`, 'db:generate']);
     await pnpm([
       'exec',
       'turbo',

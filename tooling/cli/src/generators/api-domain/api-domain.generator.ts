@@ -12,7 +12,11 @@ import { apiDomainFiles } from './api-domain.files.js';
 import type { ApiDomainInput, ApiDomainNames } from './api-domain.types.js';
 import { toApiDomainNames } from './api-domain.utils.js';
 
-async function schemasIndex(root: string, { entity }: ApiDomainNames): Promise<FileChange> {
+async function schemasIndex(
+  root: string,
+  { entity }: ApiDomainNames,
+  owned: boolean,
+): Promise<FileChange> {
   const path = `${SCHEMAS_SRC}/index.ts`;
   const constants = [
     `${entity.constant}_DEFAULT_SORT`,
@@ -21,11 +25,20 @@ async function schemasIndex(root: string, { entity }: ApiDomainNames): Promise<F
     `${entity.constant}_SORT_FIELDS`,
   ].join(', ');
   const schemas = [
+    ...(owned ? [`create${entity.pascal}Schema`] : []),
     `${entity.camel}ListQuerySchema`,
     `${entity.camel}PageSchema`,
+    ...(owned ? [`${entity.camel}ParamsSchema`] : []),
     `${entity.camel}Schema`,
+    ...(owned ? [`update${entity.pascal}Schema`] : []),
   ].join(', ');
-  const types = [entity.pascal, `${entity.pascal}ListQuery`, `${entity.pascal}Page`].join(', ');
+  const types = [
+    ...(owned ? [`Create${entity.pascal}Input`] : []),
+    entity.pascal,
+    `${entity.pascal}ListQuery`,
+    `${entity.pascal}Page`,
+    ...(owned ? [`${entity.pascal}Params`, `Update${entity.pascal}Input`] : []),
+  ].join(', ');
   const edits = [
     [`export { ${constants} } from './${entity.kebab}.constants.js';`, 'constants'],
     [`export { ${schemas} } from './${entity.kebab}.schema.js';`, 'schema'],
@@ -86,7 +99,7 @@ export async function planApiDomain(
 ): Promise<FilePlan> {
   const { root } = workspace;
   const names = toApiDomainNames(input, workspace.scope);
-  const created = apiDomainFiles(names, input.table);
+  const created = apiDomainFiles(names, input);
 
   await assertAbsent(
     root,
@@ -94,7 +107,7 @@ export async function planApiDomain(
   );
 
   const updated = await Promise.all([
-    schemasIndex(root, names),
+    schemasIndex(root, names, input.owned),
     contractsIndex(root, names),
     ...(input.table ? [tablesIndex(root, names)] : []),
     appModule(root, names),

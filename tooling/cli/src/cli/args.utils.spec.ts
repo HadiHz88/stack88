@@ -23,14 +23,28 @@ describe('parseCommand', () => {
       ]),
     ).toEqual({
       kind: 'generate-api-domain',
-      args: { name: 'news', entity: 'story', table: true, dryRun: true, yes: true },
+      args: {
+        name: 'news',
+        entity: 'story',
+        table: true,
+        owned: undefined,
+        dryRun: true,
+        yes: true,
+      },
     });
   });
 
-  it('leaves the name and table undecided so the user can be asked', () => {
+  it('leaves the name, table and owner undecided so the user can be asked', () => {
     expect(parseCommand(['generate', 'api-domain'])).toEqual({
       kind: 'generate-api-domain',
-      args: { name: undefined, entity: undefined, table: undefined, dryRun: false, yes: false },
+      args: {
+        name: undefined,
+        entity: undefined,
+        table: undefined,
+        owned: undefined,
+        dryRun: false,
+        yes: false,
+      },
     });
   });
 
@@ -40,11 +54,18 @@ describe('parseCommand', () => {
     });
   });
 
+  it('takes --owned to mean a table too', () => {
+    expect(parseCommand(['generate', 'api-domain', 'posts', '--owned'])).toMatchObject({
+      args: { table: true, owned: true },
+    });
+  });
+
   it.each([
     [['deploy']],
     [['generate', 'web-feature']],
     [['generate', 'api-domain', 'posts', 'extra']],
     [['generate', 'api-domain', '--unknown']],
+    [['generate', 'api-domain', 'posts', '--owned', '--no-table']],
   ])('rejects %j', (argv) => {
     expect(() => parseCommand(argv)).toThrow(CliError);
   });

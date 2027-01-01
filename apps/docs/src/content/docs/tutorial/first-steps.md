@@ -134,8 +134,9 @@ pnpm kit generate api-domain notes --table
 ```
 
 `notes` is the plural, kebab-case name of the domain. The entity is its singular, `note`, which kit
-derives on its own. `--table` adds a Drizzle table and a service that reads it. kit prints what it
-did:
+derives on its own. `--table` adds a Drizzle table and a service that reads it. With `--owned`, kit
+would also write the owner and the other endpoints; this tutorial adds them by hand, so you see what
+each layer does. kit prints what it did:
 
 ```text
 Files:
@@ -195,7 +196,7 @@ import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
 
 export const noteSchema = z.object({
   id: z.uuid(),
-  name: z.string().min(NOTE_NAME_MIN_LENGTH).max(NOTE_NAME_MAX_LENGTH),
+  name: z.string().trim().min(NOTE_NAME_MIN_LENGTH).max(NOTE_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

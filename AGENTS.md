@@ -160,8 +160,9 @@ to one workspace (`pnpm --filter @stack88/web typecheck`), then run the whole ga
 the end. `pnpm test:gate` (its own CI job) checks that `kit` generators still produce code that
 passes; run it after touching `tooling/cli` or a convention a template follows.
 
-Start a new API domain with `pnpm kit generate api-domain <plural-name> [--table]` rather than by
-hand; it writes the schemas, contract, Nest module and specs and registers them.
+Start a new API domain with `pnpm kit generate api-domain <plural-name> [--table | --owned]` rather
+than by hand; it writes the schemas, contract, Nest module and specs and registers them. `--owned` is
+for records that belong to the signed-in user.
 
 Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at the root:
 `pnpm services:up` starts them, waits until they answer and creates the bucket with its CORS rules

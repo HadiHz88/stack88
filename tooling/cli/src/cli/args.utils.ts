@@ -13,6 +13,7 @@ function readArgs(argv: readonly string[]) {
       options: {
         entity: { type: 'string' },
         table: { type: 'boolean' },
+        owned: { type: 'boolean' },
         'dry-run': { type: 'boolean', default: false },
         yes: { type: 'boolean', short: 'y', default: false },
         help: { type: 'boolean', short: 'h', default: false },
@@ -21,6 +22,17 @@ function readArgs(argv: readonly string[]) {
   } catch (error: unknown) {
     throw new CliError(error instanceof Error ? error.message : String(error));
   }
+}
+
+function withTable(table: boolean | undefined, owned: boolean | undefined): boolean | undefined {
+  if (owned !== true) {
+    return table;
+  }
+  if (table === false) {
+    throw new CliError('--owned needs the table that --no-table skips.');
+  }
+
+  return true;
 }
 
 export function parseCommand(argv: readonly string[]): CliCommand {
@@ -47,7 +59,8 @@ export function parseCommand(argv: readonly string[]): CliCommand {
     args: {
       name,
       entity: values.entity,
-      table: values.table,
+      table: withTable(values.table, values.owned),
+      owned: values.owned,
       dryRun: values['dry-run'],
       yes: values.yes,
     },

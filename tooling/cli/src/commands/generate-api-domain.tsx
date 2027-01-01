@@ -30,8 +30,11 @@ async function collectInput(
 ): Promise<ApiDomainInput> {
   const name = await domainName(args, prompting);
   const table = args.table ?? (prompting && (await askConfirm('Add a database table?', false)));
+  const owned =
+    args.owned ??
+    (table && prompting && (await askConfirm('Does each record belong to a user?', false)));
 
-  return { name, entity: args.entity, table };
+  return { name, entity: args.entity, table, owned };
 }
 
 export async function generateApiDomain(
