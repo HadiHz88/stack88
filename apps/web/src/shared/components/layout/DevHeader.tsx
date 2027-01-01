@@ -1,12 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { linkVariants, Separator } from '@stack88/ui';
+import { linkVariants } from '@stack88/ui';
 import { ArrowLeftIcon } from '@stack88/ui/icons';
 
 import { BrandLink } from '$/shared/components/layout/BrandLink';
-import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
-import { ThemeToggle } from '$/shared/components/ThemeToggle';
+import { HeaderSettings } from '$/shared/components/layout/HeaderSettings';
 
 export function DevHeader() {
   const { t } = useTranslation();
@@ -22,10 +21,8 @@ export function DevHeader() {
           <ArrowLeftIcon aria-hidden="true" className="size-4 rtl:-scale-x-100" />
           {t('backHome')}
         </Link>
-        <div className="ms-auto flex items-center gap-2 sm:gap-3">
-          <ThemeToggle />
-          <Separator className="max-sm:hidden" orientation="vertical" />
-          <LocaleSwitcher />
+        <div className="ms-auto">
+          <HeaderSettings />
         </div>
       </div>
     </header>

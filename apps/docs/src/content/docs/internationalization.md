@@ -6,9 +6,11 @@ order: 3
 lesson: i18n
 ---
 
-Every app ships in English, French and Arabic. The words live in one package, `packages/i18n`, and
-the API, the web app and the mobile app all read them from there. A message is written once per
-language, whether it ends up in an API error, an email, a toast or a mobile screen.
+Every app ships in English, French and Arabic, or in the ones you chose when you
+[created the project](/docs/create-project/#languages); this page shows all three. The words live in
+one package, `packages/i18n`, and the API, the web app and the mobile app all read them from there. A
+message is written once per language, whether it ends up in an API error, an email, a toast or a
+mobile screen.
 
 ## The dictionaries
 
@@ -146,7 +148,7 @@ before it queues the message.
 
 ## Add a message
 
-Add the key to the same file in all three languages:
+Add the key to the same file in every language:
 
 ```json title="packages/i18n/locales/en/users.json"
 {
@@ -226,9 +228,8 @@ the catalog test fails.
 German, for example:
 
 1. Copy `packages/i18n/locales/en` to `packages/i18n/locales/de` and translate the files.
-2. Add `'de'` to `SUPPORTED_LOCALES` in `packages/i18n/src/locale.constants.ts`, and to
-   `RTL_LOCALES` if the language runs right to left. `locale.utils.spec.ts` beside it spells out
-   the list, so update it too.
+2. Add `'de'` to `SUPPORTED_LOCALES` in `packages/i18n/src/locale.constants.ts`. `RTL_LOCALES`
+   beside it already names the usual right-to-left languages.
 3. Import the new files in each app that reads them:
    - `APP_CATALOGS` in `apps/api/src/core/i18n/i18n.constants.ts`
    - `I18N_RESOURCES` in `apps/web/src/lib/i18n/i18n.constants.ts`
@@ -236,7 +237,8 @@ German, for example:
 4. Run `pnpm check`.
 
 The language menus, the API's `Accept-Language` matching and the emails all read
-`SUPPORTED_LOCALES`, so they pick the language up on their own.
+`SUPPORTED_LOCALES`, so they pick the language up on their own. A project with one language hides the
+menus; they appear with the second.
 
 If you forget an app in step 3, its typecheck fails, in `pnpm check` and in CI. The error points at
 the file from the list and names the language: `Property 'de' is missing`.

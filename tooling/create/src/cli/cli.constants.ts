@@ -10,6 +10,7 @@ Options:
   --scope <@scope>       npm scope for the workspaces (default: @<name>)
   --apps <list>          Apps to keep, comma-separated: api,web,mobile,showcase,infra (default: all;
                          mobile is experimental)
+  --languages <list>     Languages to keep, comma-separated: en,fr,ar (default: all; en always stays)
   --no-desktop           Drop the Tauri desktop shell from apps/web
   --example              Keep the posts example, a finished feature to read (needs the API)
   --env                  Write .env files from each app's .env.example, with a fresh auth secret

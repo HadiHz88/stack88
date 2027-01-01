@@ -1,13 +1,17 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { SUPPORTED_LOCALES } from '@stack88/i18n';
+import { HAS_LOCALE_CHOICE, SUPPORTED_LOCALES } from '@stack88/i18n';
 
 import { getLocale, setLocale } from '@/lib/i18n/i18n';
 
 import { localeSwitcherStyles } from './locale-switcher.styles';
 
 export function LocaleSwitcher() {
-  const locale = getLocale();
+  const locale: string = getLocale();
+
+  if (!HAS_LOCALE_CHOICE) {
+    return null;
+  }
 
   return (
     <View style={localeSwitcherStyles.row}>

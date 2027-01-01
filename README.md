@@ -30,13 +30,13 @@ apps/
   web/        React 19 + Vite 8 SPA (React Compiler), TanStack Router/Query, Zustand, @stack88/ui — port 5174
               Tauri 2 desktop shell in src-tauri/
   mobile/     experimental: Expo 57 + React Native, @better-auth/expo, shared contracts and i18n
-  showcase/   Astro 7 static site, `en`/`fr`/`ar` through Paraglide JS — port 4321
+  showcase/   Astro 7 static site, localized through Paraglide JS — port 4321
   docs/       this template's own site, built like the showcase; not in created projects — port 4322
 infra/        Pulumi program; declares no resources yet
 packages/
   schemas/          Zod 4 contracts shared by apps; built to `dist/`
   contracts/        Typed REST endpoint descriptors pairing paths, methods, and Zod schemas
-  i18n/             Shared JSON translation catalogs (`en`, `fr`, `ar`) and typed helpers for product apps
+  i18n/             Shared JSON translation catalogs, one folder per language, and typed helpers for product apps
   ui/               Base UI + Tailwind v4 web primitives (`@stack88/ui`); built to `dist/`
   table/            TanStack Table behaviour over ui: URL state, server pagination; built to `dist/`
   utils/            reserved boundary for framework-independent helpers
@@ -75,9 +75,9 @@ pnpm --filter @stack88/create build
 node tooling/create/bin/create.js --here
 ```
 
-It asks which apps to keep, the name and the scope, then renames everything, removes what you
-dropped, and offers to write `.env` files and install. The result is left uncommitted for you to
-review.
+It asks which apps and languages to keep, the name and the scope, then renames everything, removes
+what you dropped, and offers to write `.env` files and install. The result is left uncommitted for
+you to review.
 
 There is also an npm command, `pnpm create @stack88`, which needs no copy of the template first.
 [Getting started](https://stack88.hadihz.me/docs/getting-started/) compares the two.

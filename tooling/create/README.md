@@ -11,12 +11,13 @@ inside the projects it creates.
 pnpm create @stack88                                 # asks for the name, creates ./<name>
 pnpm create @stack88 acme-app                        # names it after the directory, asks the rest
 pnpm create @stack88 acme-app --apps api,web -y --install --git --env
+pnpm create @stack88 acme-app --languages en          # English only, without the French and Arabic copy
 pnpm create @stack88 acme-app --example               # keeps the posts example to read
 pnpm create @stack88 --here                          # in a copy made with "Use this template"
 ```
 
 Every prompt has a flag (`--help` lists them). With `-y`, or without a terminal, it never prompts:
-all apps and the desktop shell stay, the posts example goes, the scope is `@<name>`, and nothing runs after the files are
+all apps, languages and the desktop shell stay, the posts example goes, the scope is `@<name>`, and nothing runs after the files are
 written unless `--env`, `--install` or `--git` asks for it. `--dry-run` does the whole job in a
 temporary directory, prints the report and deletes it.
 
@@ -39,7 +40,9 @@ other it says so before the first question and puts the switch among the next st
    `dependabot.yml` loses its `target-branch: dev`, since a new project has no `dev` branch, and its
    separate security entry folds back into the main one.
 3. **Posts example** — unless `--example` keeps it (see below). It is never offered without the API.
-4. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
+4. **Dropped languages** — their catalogs, the showcase's copy and sample posts, and the lines that
+   list them (see [Languages](#languages)).
+5. **Dropped apps** — the app directory, plus every root config that names it: `knip.json`,
    `tsconfig.depcruise.json`, `.prettierrc.json`, `turbo.json` build env, `.claude/launch.json`,
    `ci.yml`, `pnpm-workspace.yaml`, and for `api` also `compose.yaml` and the `services:*` scripts.
    The browser tests need both `api` and `web`: without either, `browser-tests.transform.ts` removes
@@ -47,31 +50,31 @@ other it says so before the first question and puts the switch among the next st
    Without `web` and `showcase`, `knip.json` also ignores the theme's fonts, which knip can only
    trace through a Tailwind app.
    Packages always stay.
-5. **Desktop app** — `src-tauri/`, and everything that is there only for it: the `desktop:*` scripts
+6. **Desktop app** — `src-tauri/`, and everything that is there only for it: the `desktop:*` scripts
    and `@tauri-apps/cli`, the `lib/desktop*` files of the web app and each line that calls them,
    `VITE_WEB_URL`, and in the API the bearer token sign-in, its tests and the `tauri://` origins.
    `desktop*.constants.ts` lists each cut. A project without the web app has no desktop app either.
-6. **Docs of dropped apps** — the root README, `AGENTS.md` and the shipped skills lose what they say
+7. **Docs of dropped apps** — the root README, `AGENTS.md` and the shipped skills lose what they say
    about them, and a skill goes, with its `skills-lock.json` entry, once no app it serves is kept.
    `dropped-*.constants.ts` lists each cut by app. The report names any other document that still
    mentions a dropped app.
-7. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
+8. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
    "My App"). `title.constants.ts` lists every place: `appName` in the catalogs, which the web app
    and the emails use, the page title, authenticator apps and passkeys, the API docs, the desktop
    and mobile app names, and the showcase's brand.
-8. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
+9. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
-9. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
-   `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
-   `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
-   commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
-   `pnpm install --lockfile-only` first, and if that fails it leaves the repository without a
-   commit rather than commit a lockfile the first `--frozen-lockfile` install rejects. Inside another
-   repository the question starts on No, since a nested one is rarely wanted. The install
-   runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
-   installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
-   lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not
-   shown; its error message is, when the install fails.
+10. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
+    `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
+    `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
+    commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
+    `pnpm install --lockfile-only` first, and if that fails it leaves the repository without a
+    commit rather than commit a lockfile the first `--frozen-lockfile` install rejects. Inside another
+    repository the question starts on No, since a nested one is rarely wanted. The install
+    runs `--lockfile-only` first, so the lockfile drops the removed apps' packages, then
+    installs from it with `--reporter=ndjson` and draws a progress bar: linked packages against the
+    lockfile's `snapshots:` count, less the platform packages pnpm skips. pnpm's own output is not
+    shown; its error message is, when the install fails.
 
 ## The posts example
 
@@ -96,6 +99,21 @@ without the example does not have. So when the template's own schema changes:
 The spec fails while the example's migrations are not the last. A database that already ran them
 picks the new one up with `db:migrate`, since Drizzle applies whichever it has not seen.
 
+## Languages
+
+`--languages` takes `en`, `fr` and `ar`. English always stays: it is the fallback, and the catalogs'
+types come from its files. `languages.constants.ts` lists the folders to delete and the files that
+name each language.
+
+The list is short because the rest of the template names no language. Specs loop over
+`SUPPORTED_LOCALES` (`SHOWCASE_LOCALES` in the showcase) and read the expected copy from the
+catalogs, docs say "every locale", and the apps hide their language switcher when only one is left.
+Keep it that way in new code. A spec that must name a language, like the two for Arabic's plural
+forms, needs a cut in `LANGUAGE_EDITS`.
+
+The theme keeps its Arabic font: a browser downloads it only for a page with Arabic text, which the
+people using an English app may still write.
+
 ## Keeping it in step with the template
 
 The transforms name exact files, keys and snippets, and fail with "The template changed" when one is
@@ -105,7 +123,7 @@ never caches this package's tests (`turbo.json` here), since a change anywhere i
 break them.
 
 The spec only reads the files. `.github/workflows/new-project.yml` goes further: it creates a project
-from the checkout with every default taken, and a second one with `--apps api,web --no-desktop`, which
+from the checkout with every default taken, and a second one with `--apps api,web --languages en --no-desktop`, which
 cuts the most out of files it keeps. It installs each and runs its `pnpm check`. Other choices are
 left to the spec, to keep CI short; add one to the matrix when a transform starts editing its code.
 

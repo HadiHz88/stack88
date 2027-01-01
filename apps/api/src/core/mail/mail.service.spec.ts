@@ -2,10 +2,10 @@ import { I18nModule } from '@nestjs/i18n';
 import { Test } from '@nestjs/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import arCommon from '@stack88/i18n/locales/ar/common.json' with { type: 'json' };
+import { localeDirection, SUPPORTED_LOCALES } from '@stack88/i18n';
 import enCommon from '@stack88/i18n/locales/en/common.json' with { type: 'json' };
-import frCommon from '@stack88/i18n/locales/fr/common.json' with { type: 'json' };
 
+import { APP_CATALOGS } from '../i18n/i18n.constants.js';
 import { createI18nOptions } from '../i18n/i18n.options.js';
 import { MailOutboxService } from './mail-outbox.service.js';
 import { MailService } from './mail.service.js';
@@ -36,30 +36,34 @@ describe('MailService', () => {
     vi.useRealTimers();
   });
 
-  it('writes in the best Accept-Language match and escapes the name', async () => {
-    const { mail, sent } = await setup();
-    const name = '<img src=x onerror="alert(1)">';
+  it.each(SUPPORTED_LOCALES)(
+    'writes in %s as the best Accept-Language match and escapes the name',
+    async (locale) => {
+      const { common, emails } = APP_CATALOGS[locale];
+      const { mail, sent } = await setup();
+      const name = '<img src=x onerror="alert(1)">';
 
-    await mail.sendResetPassword({
-      to: 'ada@example.com',
-      name,
-      url,
-      expiresInMinutes: 60,
-      locale: 'de;q=1, fr-CA;q=0.8',
-    });
+      await mail.sendResetPassword({
+        to: 'ada@example.com',
+        name,
+        url,
+        expiresInMinutes: 60,
+        locale: `xx;q=1, ${locale}-CA;q=0.8`,
+      });
 
-    const message = sent();
-    expect(message).toMatchObject({
-      to: 'ada@example.com',
-      locale: 'fr',
-      subject: `Réinitialisez votre mot de passe ${frCommon.appName}`,
-    });
-    expect(message.html).toContain('<html dir="ltr" lang="fr">');
-    expect(message.html).not.toContain('<img');
-    expect(message.html).toContain(`href="${url.replace('&', '&amp;')}"`);
-    expect(message.text).toContain(`Bonjour ${name},`);
-    expect(message.text).toContain(url);
-  });
+      const message = sent();
+      expect(message).toMatchObject({
+        to: 'ada@example.com',
+        locale,
+        subject: emails.resetPassword.subject.replace('{appName}', common.appName),
+      });
+      expect(message.html).toContain(`<html dir="${localeDirection(locale)}" lang="${locale}">`);
+      expect(message.html).not.toContain('<img');
+      expect(message.html).toContain(`href="${url.replace('&', '&amp;')}"`);
+      expect(message.text).toContain(emails.resetPassword.greeting.replace('{name}', name));
+      expect(message.text).toContain(url);
+    },
+  );
 
   it('queues the mail with the moment its link stops working', async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T10:00:00.000Z') });
@@ -79,7 +83,8 @@ describe('MailService', () => {
     expect(sent().text).toMatch(/^Hello,$/m);
   });
 
-  it('writes Arabic right to left with the code in both parts', async () => {
+  it.each(SUPPORTED_LOCALES)('writes the code in both parts in %s', async (locale) => {
+    const { common, emails } = APP_CATALOGS[locale];
     const { mail, sent } = await setup();
 
     await mail.sendOneTimeCode({
@@ -87,27 +92,31 @@ describe('MailService', () => {
       code: '042137',
       purpose: 'sign-in',
       expiresInMinutes: 5,
-      locale: 'ar-LB,ar;q=0.9',
+      locale: `${locale}-LB,${locale};q=0.9`,
     });
 
     const message = sent();
-    expect(message.subject).toBe(`رمز تسجيل الدخول إلى ${arCommon.appName}`);
-    expect(message.html).toContain('<html dir="rtl" lang="ar">');
+    expect(message.subject).toBe(
+      emails.oneTimeCode.signIn.subject.replace('{appName}', common.appName),
+    );
     expect(message.html).toContain('042137');
     expect(message.text).toContain('042137');
   });
 
-  it('tells about an account change with no link and no code', async () => {
-    const { mail, sent } = await setup();
+  it.each(SUPPORTED_LOCALES)(
+    'tells about an account change in %s with no link and no code',
+    async (locale) => {
+      const { mail, sent } = await setup();
 
-    await mail.sendAccountNotice({ to: 'ada@example.com', notice: 'accountDeleted', locale: 'fr' });
+      await mail.sendAccountNotice({ to: 'ada@example.com', notice: 'accountDeleted', locale });
 
-    const message = sent();
-    expect(message).toMatchObject({ to: 'ada@example.com', locale: 'fr' });
-    expect(message.subject).toContain(frCommon.appName);
-    expect(message.text).not.toContain('http');
-    expect(message.html).not.toContain('{');
-  });
+      const message = sent();
+      expect(message).toMatchObject({ to: 'ada@example.com', locale });
+      expect(message.subject).toContain(APP_CATALOGS[locale].common.appName);
+      expect(message.text).not.toContain('http');
+      expect(message.html).not.toContain('{');
+    },
+  );
 
   it('sends the magic link with its expiry', async () => {
     const { mail, sent } = await setup();

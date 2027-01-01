@@ -1,7 +1,6 @@
 # @stack88/showcase
 
-Astro 7 static site. Three locales (`en` unprefixed, `fr` under `/fr`, `ar` under `/ar`, right to
-left), routes localized by `astro-localized-routes`, translations compiled by Paraglide JS, and one
+Astro 7 static site. English at the root and every other locale under `/<locale>`, routes localized by `astro-localized-routes`, translations compiled by Paraglide JS, and one
 localized content collection. Tailwind v4
 through `@stack88/tailwind-config`, in the same visual language as the web app.
 
@@ -34,10 +33,10 @@ src/
     i18n.utils.ts            localeFromRoutePattern (for getStaticPaths)
     messages.utils.ts        getMessages(locale): the catalogue bound to one locale
     routes.constants.ts      LOCALIZED_ROUTES: the translated paths, read by astro.config.mjs
-    translations/{en,fr,ar}/ namespaced JSON catalogs (common, errors, home, posts)
+    translations/<locale>/   namespaced JSON catalogs (common, errors, home, posts)
   .generated/paraglide/      compiled messages -- gitignored, written by the Paraglide Vite plugin
   content.config.ts          the collection manifest
-  content/posts/{en,fr,ar}/  sample markdown; locale is the first path segment
+  content/posts/<locale>/    sample markdown; locale is the first path segment
   features/posts/            posts.schema.ts, posts.data.ts, posts.types.ts, components/{PostCard,PostPage}.astro
   lib/                       content.utils.ts, date.*.ts, site.constants.ts (SITE_URL)
   layouts/RootLayout.astro   html shell (lang, dir, Seo head) around SiteHeader
@@ -130,7 +129,7 @@ on a fresh clone. `pnpm --filter @stack88/showcase run clean` wipes it.
 
 [`astro-localized-routes`](https://github.com/genzzo/astro-localized-routes) injects every
 `.astro` page under `src/pages/` once per non-default locale: `pages/posts/[slug].astro` is served
-at `/posts/x`, `/fr/articles/x` and `/ar/مقالات/x`. A page is written once; there are no locale
+at `/posts/x` in English, and at `/fr/articles/x` in French. A page is written once; there are no locale
 folders under `src/pages/`, and adding one would collide with the injected routes (the integration
 fails the build when it does).
 
@@ -162,10 +161,10 @@ served once, at the root.
 
 `pages/404.astro` is written once, and the integration builds a copy per locale. The copies are
 left out of the sitemap and carry `noindex`. In `astro dev`, the integration's middleware answers a
-missing `/fr/...` path with the French copy and a 404 status.
+missing `/<locale>/...` path with that locale's copy and a 404 status.
 
 In a build, the static host picks the error page, so the files have to be where hosts look:
-`dist/404.html`, `dist/fr/404.html` and `dist/ar/404.html`. Astro names only the root copy that
+`dist/404.html` and `dist/<locale>/404.html`. Astro names only the root copy that
 way and builds the others to `<locale>/404/index.html`, so the `localized-404-files` integration in
 `astro.config.mjs` moves them after the build. [Deploying](#deploying) covers what each host does
 with them.
@@ -197,16 +196,15 @@ crawlers at it.
 page:
 
 - **Cloudflare Pages** serves the `404.html` closest to the missing path, walking up to the root
-  one, so `/fr/missing` gets `fr/404.html` with no configuration. A subdomain whose DNS lives
+  one, so `/<locale>/missing` gets `<locale>/404.html` with no configuration. A subdomain whose DNS lives
   elsewhere (Route 53, a registrar) only needs a CNAME to `<project>.pages.dev`.
 - **Cloudflare Workers static assets** does the same lookup with `not_found_handling: "404-page"`
   under `assets` in the Wrangler config. Its custom domains need the zone on Cloudflare's DNS.
-- **Netlify** serves only the root `404.html` until `public/_redirects` maps the locales. A rule
+- **Netlify** serves only the root `404.html` until `public/_redirects` maps the locales, one line each. A rule
   never shadows a file that exists, so pages are unaffected:
 
   ```text
-  /fr/*  /fr/404.html  404
-  /ar/*  /ar/404.html  404
+  /<locale>/*  /<locale>/404.html  404
   ```
 
 - **GitHub Pages, S3 website hosting and CloudFront** serve one error page for the whole site, so
@@ -219,10 +217,10 @@ the web app without depending on `@stack88/ui`. Those are React components, and 
 renders none. For the same reason `SiteHeader` and `ArrowIcon` inline the two Phosphor paths they
 need. Reach for `ui` only if a React integration ever arrives.
 
-`<html dir>` comes from Paraglide's `getTextDirection(locale)`, so Arabic mirrors on its own as long
+`<html dir>` comes from Paraglide's `getTextDirection(locale)`, so a language like Arabic mirrors on its own as long
 as styles stay logical: `ps-*`/`ms-*`/`start-*`, never `pl-*`/`ml-*`/`left-*`. Arrows that mean back
 or forward flip with `rtl:-scale-x-100` (`ArrowIcon` takes the direction). Inline code in a post is
-isolated left to right, so paths and identifiers read correctly inside Arabic sentences.
+isolated left to right, so paths and identifiers read correctly inside such sentences.
 
 ## Content collections
 

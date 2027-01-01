@@ -1,26 +1,46 @@
 import { CliError } from '../cli/cli.error.js';
-import { APP_NAMES, NAME_PATTERN, SCOPE_PATTERN, TITLE_PATTERN } from './project.constants.js';
-import type { AppName } from './project.types.js';
+import {
+  APP_NAMES,
+  BASE_LANGUAGE,
+  LANGUAGES,
+  NAME_PATTERN,
+  SCOPE_PATTERN,
+  TITLE_PATTERN,
+} from './project.constants.js';
+import type { AppName, Language } from './project.types.js';
 
-function isAppName(value: string): value is AppName {
-  return APP_NAMES.some((app) => app === value);
+function parseList<T extends string>(list: string, known: readonly T[], label: string): T[] {
+  const requested = list
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const unknown = requested.filter((item) => !known.some((name) => name === item));
+
+  if (unknown.length > 0) {
+    throw new CliError(`Unknown ${label}: ${unknown.join(', ')}. Choose from ${known.join(', ')}.`);
+  }
+
+  return known.filter((name) => requested.includes(name));
 }
 
 export function parseApps(list: string): AppName[] {
-  const requested = list
-    .split(',')
-    .map((app) => app.trim())
-    .filter(Boolean);
-  const unknown = requested.filter((app) => !isAppName(app));
-
-  if (unknown.length > 0) {
-    throw new CliError(`Unknown apps: ${unknown.join(', ')}. Choose from ${APP_NAMES.join(', ')}.`);
-  }
-  if (requested.length === 0) {
+  const apps = parseList(list, APP_NAMES, 'apps');
+  if (apps.length === 0) {
     throw new CliError('Keep at least one app.');
   }
 
-  return APP_NAMES.filter((app) => requested.includes(app));
+  return apps;
+}
+
+export function parseLanguages(list: string): Language[] {
+  const languages = parseList(list, LANGUAGES, 'languages');
+  if (!languages.includes(BASE_LANGUAGE)) {
+    throw new CliError(
+      `Keep ${BASE_LANGUAGE} in --languages: the other languages fall back to English.`,
+    );
+  }
+
+  return languages;
 }
 
 export function validateName(value: string): string | undefined {
@@ -59,6 +79,10 @@ export function checked(label: string, value: string, validate: typeof validateN
   }
 
   return value;
+}
+
+export function droppedLanguages(kept: readonly Language[]): Language[] {
+  return LANGUAGES.filter((language) => !kept.includes(language));
 }
 
 export function droppedApps(kept: readonly AppName[]): AppName[] {

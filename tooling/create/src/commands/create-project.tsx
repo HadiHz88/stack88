@@ -27,7 +27,8 @@ import { NodeWarning } from '../ui/components/NodeWarning.js';
 import { ProjectSummary } from '../ui/components/ProjectSummary.js';
 import { ScaffoldReport } from '../ui/components/ScaffoldReport.js';
 import { askConfirm, print, releaseInput, task, trackInstall } from '../ui/terminal.js';
-import { collectProject, collectSetup, collectTarget } from './answers.utils.js';
+import { collectProject, collectTarget } from './answers.utils.js';
+import { collectSetup } from './setup-answers.utils.js';
 
 async function assertUntouchedTemplate(root: string): Promise<void> {
   const manifest = await readFile(join(root, 'package.json'), 'utf8').catch(() => '');

@@ -63,6 +63,14 @@ describe('collectProject', () => {
     );
   });
 
+  it('keeps every language unless told otherwise', async () => {
+    const languagesOf = async (argv: readonly string[]) =>
+      (await collectProject(argsOf(argv), false, '/work/acme')).languages;
+
+    expect(await languagesOf(['acme'])).toEqual(['en', 'fr', 'ar']);
+    expect(await languagesOf(['acme', '--languages', 'en'])).toEqual(['en']);
+  });
+
   it.each([
     [['acme'], false],
     [['acme', '--example'], true],

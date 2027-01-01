@@ -277,10 +277,10 @@ that slot with `features/auth/components/AccountMenu`, which holds settings, the
 sign out, because `shared/` cannot import a feature. Below `sm` the nav keeps its icons and hides
 the labels. The raised marker behind the current page is `NavBar`'s: it follows `aria-current`, which
 the router's `Link` sets, so a new `HeaderNavLink` needs nothing more. Dev routes (`/ui`) sit outside `_app` and get `DevHeader` instead: the brand, a link
-home, and the theme and language switches.
+home, and the same `HeaderSettings` as the signed-out pages.
 
 Signed-out pages render inside `features/auth/components/AuthShell`: a column with the brand,
-`ThemeToggle` and `LocaleSwitcher` above the form, and from `lg` up an `AuthAside` panel that
+`HeaderSettings` (`ThemeToggle` and `LocaleSwitcher`) above the form, and from `lg` up an `AuthAside` panel that
 lists what the kit ships (stack names in `model/auth-aside.constants.ts`, copy in `auth:aside`).
 Every page opens with `AuthHeading`, the page's only `h1`.
 
@@ -313,13 +313,13 @@ same two. Refusals land on their field through `IDENTITY_ERROR_FIELDS`.
 ## Internationalization
 
 `src/lib/i18n/i18n.ts` configures `i18next` + `react-i18next` over `@stack88/i18n` (`common`
-plus a namespace per domain, in `en`, `fr` and `ar`, with single-brace `{var}` placeholders matching
+plus a namespace per domain, in every language of the project, with single-brace `{var}` placeholders matching
 `@nestjs/i18n`), typed via `i18next`'s `CustomTypeOptions` and persisted in `localStorage`. Read the
 active locale in React components via `useLocale()` (`shared/hooks/useLocale.ts`, backed by
 `useSyncExternalStore` so React Compiler never caches stale values); `lib/api-client.ts` and
 `features/auth/api/auth-client.ts` call `getLocale()` to forward `Accept-Language`.
 
-Arabic is right to left. Switching locale sets `<html lang dir>` (`lib/i18n/i18n.utils.ts`), and
+Languages such as Arabic run right to left. Switching locale sets `<html lang dir>` (`lib/i18n/i18n.utils.ts`), and
 `AppDirection` in `__root.tsx` hands the same direction to Base UI, which reads it from context for
 arrow keys and popup placement; `AppToaster` moves toasts to the bottom left. The rest follows from
 writing styles with logical utilities (`ps-*`, `ms-*`, `start-*`, `text-start`, `border-s`) and

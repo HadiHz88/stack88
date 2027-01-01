@@ -20,6 +20,6 @@ export function matchLocale(tag: string | null | undefined): Locale | undefined 
   return isLocale(base) ? base : undefined;
 }
 
-export function localeDirection(locale: Locale): LocaleDirection {
-  return RTL_LOCALES.some((rtl) => rtl === locale) ? 'rtl' : 'ltr';
+export function localeDirection(locale: string): LocaleDirection {
+  return RTL_LOCALES.includes(locale) ? 'rtl' : 'ltr';
 }
