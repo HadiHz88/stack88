@@ -91,6 +91,19 @@ if (error instanceof ApiError && error.errorCode === ERROR_CODES.CANNOT_MODIFY_S
 - **An answer of the wrong shape.** The client parses every response with the contract's schema, so
   a mismatch fails at the call rather than later in a component.
 
+### A record that is not there
+
+Load a page about one record with `queryOrNotFound`, and an unknown or malformed id shows the
+not-found page:
+
+```tsx title="apps/web/src/routes/_app/posts/view.$slug.tsx"
+loader: ({ context, params }) =>
+  queryOrNotFound(context.queryClient, postQueryOptions(params.slug)),
+```
+
+Any other failure shows the error page, with a button to try again. The component runs only once the
+record is there, so it reads it with `useSuspenseQuery` and has no loading or error branch.
+
 ### On the right field
 
 When a code belongs to one input, put the message there rather than above the form:

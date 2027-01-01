@@ -77,6 +77,17 @@ function SettingsPage() {
 }
 ```
 
+A page about one record loads it with `queryOrNotFound` (`$/lib/query-client.utils`), which shows the not-found page for an unknown or malformed id and leaves any other failure to the error page. Its components then read the record with `useSuspenseQuery`, with no loading or error branch:
+
+```tsx
+export const Route = createFileRoute('/_app/notes/$noteId')({
+  loader: ({ context, params }) =>
+    queryOrNotFound(context.queryClient, noteQueryOptions(params.noteId)),
+  head: ({ loaderData }) => pageTitle(loaderData?.title ?? i18n.t('notes')),
+  component: NotePage,
+});
+```
+
 Run `pnpm --filter @stack88/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
 
 ### Guard a route by role (`apps/web`)

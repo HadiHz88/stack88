@@ -54,12 +54,4 @@ describe('PostBreadcrumbs', () => {
     expect(await screen.findByRole('link', { name: 'Hello world' })).toBeInTheDocument();
     expect(crumbs()).toEqual(['Home', 'Posts', 'Hello world', 'Edit post']);
   });
-
-  it('leaves the title out when the post does not load', async () => {
-    callEndpointMock.mockRejectedValue(new Error('Not found'));
-    renderTrail('Edit post');
-
-    await waitFor(() => expect(callEndpointMock).toHaveBeenCalled());
-    expect(crumbs()).toEqual(['Home', 'Posts', 'Edit post']);
-  });
 });
