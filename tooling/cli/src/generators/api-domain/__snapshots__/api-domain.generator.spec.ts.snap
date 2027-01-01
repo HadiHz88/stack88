@@ -1,5 +1,496 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`planApiDomain > writes the domain whose records belong to a user 1`] = `
+{
+  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Body, Controller, Param, Query } from '@nestjs/common';
+import { ApiCookieAuth, ApiNotFoundResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
+
+import { blogPostsContract } from '@stack88/contracts';
+import type {
+  BlogPostListQuery,
+  BlogPostParams,
+  CreateBlogPostInput,
+  UpdateBlogPostInput,
+} from '@stack88/schemas';
+
+import { Session } from '../../core/auth/auth.decorators.js';
+import type { AuthSession } from '../../core/auth/auth.types.js';
+import { Endpoint } from '../../core/http/endpoint.decorators.js';
+import { BlogPostsService } from './blog-posts.service.js';
+
+@Controller()
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
+export class BlogPostsController {
+  constructor(private readonly blogPostsService: BlogPostsService) {}
+
+  @Endpoint(blogPostsContract.list, {
+    summary: 'List your blog posts',
+    response: 'One page of your blog posts.',
+  })
+  list(
+    @Session() session: AuthSession,
+    @Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery,
+  ) {
+    return this.blogPostsService.list(session.user.id, query);
+  }
+
+  @Endpoint(blogPostsContract.get, {
+    summary: 'Get one of your blog posts',
+    response: 'The blog post.',
+  })
+  @ApiNotFoundResponse({ description: 'You have no blog post with this id.' })
+  get(
+    @Session() session: AuthSession,
+    @Param({ schema: blogPostsContract.get.params }) params: BlogPostParams,
+  ) {
+    return this.blogPostsService.get(session.user.id, params.id);
+  }
+
+  @Endpoint(blogPostsContract.create, {
+    summary: 'Add to your blog posts',
+    response: 'The new blog post.',
+  })
+  create(
+    @Session() session: AuthSession,
+    @Body({ schema: blogPostsContract.create.body }) body: CreateBlogPostInput,
+  ) {
+    return this.blogPostsService.create(session.user.id, body);
+  }
+
+  @Endpoint(blogPostsContract.update, {
+    summary: 'Change one of your blog posts',
+    response: 'The changed blog post.',
+  })
+  @ApiNotFoundResponse({ description: 'You have no blog post with this id.' })
+  update(
+    @Session() session: AuthSession,
+    @Param({ schema: blogPostsContract.update.params }) params: BlogPostParams,
+    @Body({ schema: blogPostsContract.update.body }) body: UpdateBlogPostInput,
+  ) {
+    return this.blogPostsService.update(session.user.id, params.id, body);
+  }
+
+  @Endpoint(blogPostsContract.remove, {
+    summary: 'Delete one of your blog posts',
+    response: 'The deleted blog post.',
+  })
+  @ApiNotFoundResponse({ description: 'You have no blog post with this id.' })
+  remove(
+    @Session() session: AuthSession,
+    @Param({ schema: blogPostsContract.remove.params }) params: BlogPostParams,
+  ) {
+    return this.blogPostsService.remove(session.user.id, params.id);
+  }
+}
+",
+  "apps/api/src/api/blog-posts/blog-posts.e2e.spec.ts": "import { beforeAll, describe, expect, it } from 'vitest';
+
+import { blogPostPageSchema, blogPostSchema } from '@stack88/schemas';
+
+import { createInMemoryTestApp } from '../../test/test-app.factory.js';
+import type { TestApp } from '../../test/test-app.types.js';
+import { signUp } from '../../test/test-auth.utils.js';
+import { WEB_JSON_HEADERS } from '../../test/test.constants.js';
+
+describe('BlogPosts (e2e)', () => {
+  let api: TestApp;
+  let ada: string;
+  let grace: string;
+
+  beforeAll(async () => {
+    api = await createInMemoryTestApp();
+    const password = 'super-secure-password';
+    ada = await signUp(api.adapter, { name: 'Ada', email: 'ada@example.com', password });
+    grace = await signUp(api.adapter, { name: 'Grace', email: 'grace@example.com', password });
+    return api.close;
+  });
+
+  function send(
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    url: string,
+    cookie: string,
+    body?: object,
+  ) {
+    return api.adapter.inject({
+      method,
+      url,
+      headers: { ...WEB_JSON_HEADERS, cookie },
+      ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
+    });
+  }
+
+  async function create(cookie: string, name: string) {
+    const response = await send('POST', '/v1/blog-posts', cookie, { name });
+    expect(response.statusCode).toBe(201);
+    return blogPostSchema.parse(response.json());
+  }
+
+  it('answers 401 without a session', async () => {
+    const response = await api.adapter.inject({ method: 'GET', url: '/v1/blog-posts' });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('creates, reads, changes and deletes', async () => {
+    const { id } = await create(ada, 'First');
+    const url = \`/v1/blog-posts/\${id}\`;
+
+    const changed = await send('PATCH', url, ada, { name: 'Renamed' });
+    expect(changed.json()).toMatchObject({ id, name: 'Renamed' });
+    expect((await send('GET', url, ada)).json()).toEqual(changed.json());
+
+    expect((await send('DELETE', url, ada)).statusCode).toBe(200);
+    expect((await send('GET', url, ada)).statusCode).toBe(404);
+  });
+
+  it('rejects a blank name', async () => {
+    expect((await send('POST', '/v1/blog-posts', ada, { name: '  ' })).statusCode).toBe(400);
+  });
+
+  it('keeps one user out of what belongs to another', async () => {
+    const mine = await create(ada, 'Private');
+    const url = \`/v1/blog-posts/\${mine.id}\`;
+
+    const list = await send('GET', '/v1/blog-posts', grace);
+    expect(blogPostPageSchema.parse(list.json())).toMatchObject({ items: [], total: 0 });
+
+    const attempts = await Promise.all([
+      send('GET', url, grace),
+      send('PATCH', url, grace, { name: 'Taken' }),
+      send('DELETE', url, grace),
+    ]);
+    expect(attempts.map((response) => response.statusCode)).toEqual([404, 404, 404]);
+    expect((await send('GET', url, ada)).json()).toEqual(mine);
+  });
+});
+",
+  "apps/api/src/api/blog-posts/blog-posts.mapper.spec.ts": "import { describe, expect, it } from 'vitest';
+
+import { toBlogPost } from './blog-posts.mapper.js';
+
+const row = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  userId: '0b8e2f4a-6c1d-4e3b-9a7f-1d2c3b4a5e6f',
+  name: 'Example',
+  createdAt: new Date('2026-08-25T10:00:00.000Z'),
+  updatedAt: new Date('2026-08-25T11:30:00.000Z'),
+};
+
+describe('toBlogPost', () => {
+  it('writes the dates as ISO strings and leaves the owner out', () => {
+    expect(toBlogPost(row)).toEqual({
+      id: row.id,
+      name: 'Example',
+      createdAt: '2026-08-25T10:00:00.000Z',
+      updatedAt: '2026-08-25T11:30:00.000Z',
+    });
+  });
+
+  it('refuses a row the contract would reject', () => {
+    expect(() => toBlogPost({ ...row, name: '' })).toThrow('name');
+  });
+});
+",
+  "apps/api/src/api/blog-posts/blog-posts.mapper.ts": "import { blogPostSchema, type BlogPost } from '@stack88/schemas';
+
+import type { BlogPostRow } from './blog-posts.types.js';
+
+export function toBlogPost(row: BlogPostRow): BlogPost {
+  return blogPostSchema.parse({
+    id: row.id,
+    name: row.name,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  });
+}
+",
+  "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
+
+import { BlogPostsController } from './blog-posts.controller.js';
+import { BlogPostsService } from './blog-posts.service.js';
+
+@Module({
+  controllers: [BlogPostsController],
+  providers: [BlogPostsService],
+})
+export class BlogPostsModule {}
+",
+  "apps/api/src/api/blog-posts/blog-posts.service.ts": "import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, eq } from 'drizzle-orm';
+
+import type {
+  BlogPost,
+  BlogPostListQuery,
+  BlogPostPage,
+  CreateBlogPostInput,
+  UpdateBlogPostInput,
+} from '@stack88/schemas';
+
+import type { DrizzleDb } from '../../database/database.types.js';
+import {
+  containsFilter,
+  orderBySort,
+  pageWindow,
+  toPage,
+} from '../../database/pagination.utils.js';
+import { blogPosts } from '../../database/schema/blog-posts.js';
+import { toBlogPost } from './blog-posts.mapper.js';
+
+// Every query names the owner, so a blog post of someone else answers 404, like one that
+// never existed.
+@Injectable()
+export class BlogPostsService {
+  constructor(@InjectDrizzle() private readonly db: DrizzleDb) {}
+
+  async list(userId: string, query: BlogPostListQuery): Promise<BlogPostPage> {
+    const where = and(eq(blogPosts.userId, userId), containsFilter(blogPosts.name, query.q));
+    const sortColumns = { name: blogPosts.name, createdAt: blogPosts.createdAt };
+    const { limit, offset } = pageWindow(query);
+    const [rows, total] = await Promise.all([
+      this.db
+        .select()
+        .from(blogPosts)
+        .where(where)
+        .orderBy(...orderBySort(query.sort, sortColumns, blogPosts.id))
+        .limit(limit)
+        .offset(offset),
+      this.db.$count(blogPosts, where),
+    ]);
+
+    return toPage(
+      rows.map((row) => toBlogPost(row)),
+      total,
+      query,
+    );
+  }
+
+  async get(userId: string, id: string): Promise<BlogPost> {
+    const [row] = await this.db
+      .select()
+      .from(blogPosts)
+      .where(and(eq(blogPosts.id, id), eq(blogPosts.userId, userId)));
+    if (!row) {
+      throw new NotFoundException();
+    }
+
+    return toBlogPost(row);
+  }
+
+  async create(userId: string, input: CreateBlogPostInput): Promise<BlogPost> {
+    const [row] = await this.db
+      .insert(blogPosts)
+      .values({ ...input, userId })
+      .returning();
+    if (!row) {
+      throw new Error('Insert into blog_posts returned no row.');
+    }
+
+    return toBlogPost(row);
+  }
+
+  async update(userId: string, id: string, input: UpdateBlogPostInput): Promise<BlogPost> {
+    const [row] = await this.db
+      .update(blogPosts)
+      .set(input)
+      .where(and(eq(blogPosts.id, id), eq(blogPosts.userId, userId)))
+      .returning();
+    if (!row) {
+      throw new NotFoundException();
+    }
+
+    return toBlogPost(row);
+  }
+
+  async remove(userId: string, id: string): Promise<BlogPost> {
+    const [row] = await this.db
+      .delete(blogPosts)
+      .where(and(eq(blogPosts.id, id), eq(blogPosts.userId, userId)))
+      .returning();
+    if (!row) {
+      throw new NotFoundException();
+    }
+
+    return toBlogPost(row);
+  }
+}
+",
+  "apps/api/src/api/blog-posts/blog-posts.types.ts": "import type { blogPosts } from '../../database/schema/blog-posts.js';
+
+export type BlogPostRow = typeof blogPosts.$inferSelect;
+",
+  "apps/api/src/database/schema/blog-posts.ts": "import { index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+
+import { timestamps, uuidPrimaryKey } from './columns.js';
+import { users } from './users.js';
+
+export const blogPosts = pgTable(
+  'blog_posts',
+  {
+    id: uuidPrimaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    ...timestamps(),
+  },
+  (table) => [index('blog_posts_user_id_idx').on(table.userId)],
+);
+",
+  "packages/contracts/src/blog-posts.contract.ts": "import {
+  blogPostListQuerySchema,
+  blogPostPageSchema,
+  blogPostParamsSchema,
+  blogPostSchema,
+  createBlogPostSchema,
+  updateBlogPostSchema,
+} from '@stack88/schemas';
+
+import { defineEndpoint } from './endpoint.factory.js';
+
+export const blogPostsContract = {
+  list: defineEndpoint({
+    method: 'GET',
+    path: '/v1/blog-posts',
+    query: blogPostListQuerySchema,
+    response: blogPostPageSchema,
+  }),
+  get: defineEndpoint({
+    method: 'GET',
+    path: '/v1/blog-posts/:id',
+    params: blogPostParamsSchema,
+    response: blogPostSchema,
+  }),
+  create: defineEndpoint({
+    method: 'POST',
+    path: '/v1/blog-posts',
+    body: createBlogPostSchema,
+    response: blogPostSchema,
+  }),
+  update: defineEndpoint({
+    method: 'PATCH',
+    path: '/v1/blog-posts/:id',
+    params: blogPostParamsSchema,
+    body: updateBlogPostSchema,
+    response: blogPostSchema,
+  }),
+  remove: defineEndpoint({
+    method: 'DELETE',
+    path: '/v1/blog-posts/:id',
+    params: blogPostParamsSchema,
+    response: blogPostSchema,
+  }),
+} as const;
+",
+  "packages/schemas/src/blog-post.constants.ts": "export const BLOG_POST_NAME_MIN_LENGTH = 1;
+export const BLOG_POST_NAME_MAX_LENGTH = 120;
+export const BLOG_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
+export const BLOG_POST_DEFAULT_SORT = '-createdAt';
+",
+  "packages/schemas/src/blog-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
+
+import { blogPostListQuerySchema, blogPostPageSchema, blogPostSchema } from './blog-post.schema.js';
+import { PAGE_SIZE_DEFAULT } from './page.constants.js';
+
+const validBlogPost = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  name: 'Example',
+  createdAt: '2026-08-25T10:00:00.000Z',
+  updatedAt: '2026-08-25T10:00:00.000Z',
+};
+
+describe('blogPostSchema', () => {
+  it('accepts a well-formed blog post', () => {
+    expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
+  });
+
+  it('rejects a blank name', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '   ' })).toThrow();
+  });
+
+  it('rejects a non-uuid id', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, id: 'blog_post_1' })).toThrow();
+  });
+});
+
+describe('blogPostListQuerySchema', () => {
+  it('defaults to the first page, newest first', () => {
+    expect(blogPostListQuerySchema.parse({})).toEqual({
+      page: 1,
+      pageSize: PAGE_SIZE_DEFAULT,
+      sort: '-createdAt',
+    });
+  });
+
+  it('rejects a sort key outside the allowed fields', () => {
+    expect(() => blogPostListQuerySchema.parse({ sort: 'id' })).toThrow();
+  });
+});
+
+describe('blogPostPageSchema', () => {
+  it('accepts an empty page', () => {
+    const empty = { items: [], total: 0, page: 1, pageSize: PAGE_SIZE_DEFAULT };
+
+    expect(blogPostPageSchema.parse(empty)).toEqual(empty);
+  });
+});
+",
+  "packages/schemas/src/blog-post.schema.ts": "import { z } from 'zod';
+
+import {
+  BLOG_POST_DEFAULT_SORT,
+  BLOG_POST_NAME_MAX_LENGTH,
+  BLOG_POST_NAME_MIN_LENGTH,
+  BLOG_POST_SORT_FIELDS,
+} from './blog-post.constants.js';
+import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
+
+export const blogPostSchema = z.object({
+  id: z.uuid(),
+  name: z.string().trim().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const blogPostListQuerySchema = pageQuerySchema.extend({
+  sort: sortSchema(BLOG_POST_SORT_FIELDS).default(BLOG_POST_DEFAULT_SORT),
+});
+
+export const blogPostPageSchema = pageSchema(blogPostSchema);
+
+export const createBlogPostSchema = blogPostSchema.pick({ name: true });
+
+export const updateBlogPostSchema = createBlogPostSchema.partial();
+
+export const blogPostParamsSchema = z.object({ id: z.uuid() });
+",
+  "packages/schemas/src/blog-post.types.ts": "import type { z } from 'zod';
+
+import type {
+  blogPostListQuerySchema,
+  blogPostPageSchema,
+  blogPostParamsSchema,
+  blogPostSchema,
+  createBlogPostSchema,
+  updateBlogPostSchema,
+} from './blog-post.schema.js';
+
+export type BlogPost = z.infer<typeof blogPostSchema>;
+
+export type BlogPostListQuery = z.infer<typeof blogPostListQuerySchema>;
+
+export type BlogPostPage = z.infer<typeof blogPostPageSchema>;
+
+export type CreateBlogPostInput = z.infer<typeof createBlogPostSchema>;
+
+export type UpdateBlogPostInput = z.infer<typeof updateBlogPostSchema>;
+
+export type BlogPostParams = z.infer<typeof blogPostParamsSchema>;
+",
+}
+`;
+
 exports[`planApiDomain > writes the skeleton domain 1`] = `
 {
   "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
@@ -109,8 +600,8 @@ describe('blogPostSchema', () => {
     expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
   });
 
-  it('rejects an empty name', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '' })).toThrow();
+  it('rejects a blank name', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '   ' })).toThrow();
   });
 
   it('rejects a non-uuid id', () => {
@@ -152,7 +643,7 @@ import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
 
 export const blogPostSchema = z.object({
   id: z.uuid(),
-  name: z.string().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  name: z.string().trim().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -220,7 +711,8 @@ const row = {
 describe('toBlogPost', () => {
   it('writes the dates as ISO strings', () => {
     expect(toBlogPost(row)).toEqual({
-      ...row,
+      id: row.id,
+      name: 'Example',
       createdAt: '2026-08-25T10:00:00.000Z',
       updatedAt: '2026-08-25T11:30:00.000Z',
     });
@@ -346,8 +838,8 @@ describe('blogPostSchema', () => {
     expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
   });
 
-  it('rejects an empty name', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '' })).toThrow();
+  it('rejects a blank name', () => {
+    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '   ' })).toThrow();
   });
 
   it('rejects a non-uuid id', () => {
@@ -389,7 +881,7 @@ import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
 
 export const blogPostSchema = z.object({
   id: z.uuid(),
-  name: z.string().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  name: z.string().trim().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

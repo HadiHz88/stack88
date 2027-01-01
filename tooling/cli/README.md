@@ -13,6 +13,7 @@ second) so it never runs stale code:
 pnpm kit --help
 pnpm kit generate api-domain blog-posts            # asks whatever it was not told
 pnpm kit generate api-domain blog-posts --table -y # never prompts
+pnpm kit generate api-domain bookmarks --owned -y  # records that belong to a user
 pnpm kit generate api-domain news --entity story --dry-run
 ```
 
@@ -30,6 +31,11 @@ writes nothing.
 | `packages/schemas/src/<entity>.{constants,schema,types}.ts` + schema spec      | `apps/api/src/database/schema/<name>.ts`                                        |
 | `packages/contracts/src/<name>.contract.ts` (paged `GET /v1/<name>`)           | `<name>.types.ts` (row type), `<name>.mapper.ts` (row → response) + mapper spec |
 | `apps/api/src/api/<name>/<name>.{module,controller,service}.ts` + service spec | a service that pages, sorts and searches the table, no service spec             |
+
+`--owned` is a table whose rows belong to the signed-in user. It adds a `user_id` column, the
+endpoints to read one, create, change and delete, and `<name>.e2e.spec.ts`, which proves that one
+user cannot reach another's records. That spec reads the table from the migrations, so it fails until
+`db:generate` has run.
 
 It updates `packages/schemas/src/index.ts`, `packages/contracts/src/index.ts`,
 `apps/api/src/app.module.ts`, and with `--table` `apps/api/src/database/schema/index.ts`. It refuses
@@ -57,6 +63,6 @@ here and in `tooling/create`.
   caches them (`turbo.json` here): generators read the whole workspace, beyond this package's inputs.
   Update snapshots with `vitest run -u` when a template changes on purpose.
 - `pnpm test:gate` — copies the working tree to a temp directory, installs offline from the local
-  pnpm store, generates a table-backed and a plain domain, then runs build, typecheck, lint, tests,
+  pnpm store, generates a table-backed, a plain and an owned domain, writes their migration, then runs build, typecheck, lint, tests,
   depcruise and knip on `api`, `schemas` and `contracts`, plus Prettier on the generated files. It
   takes about a minute, so it runs as its own CI job instead of inside `pnpm check`.

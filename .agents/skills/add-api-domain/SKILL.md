@@ -9,10 +9,11 @@ Follow this sequence so the new domain passes `oxlint`, `depcruise`, `knip`, and
 
 ## 0. Generate the skeleton
 
-`pnpm kit generate api-domain <plural-kebab-name> [--entity <singular>] [--table] -y` writes steps 1–3 and the unit tests of step 4
+`pnpm kit generate api-domain <plural-kebab-name> [--entity <singular>] [--table | --owned] -y` writes steps 1–3 and the unit tests of step 4
 (schemas with a spec, a paged `GET /v1/<name>` list contract, module/controller/service with a spec, and with
 `--table` a Drizzle table plus row mapping) and updates both package indexes, `app.module.ts`, and the
-table index. Add `--dry-run` to see the files first. Then extend the generated files by hand (more
+table index. Use `--owned` when each record belongs to the signed-in user: it adds the `user_id` column,
+create, read, update and delete, and an e2e spec that keeps other users out. Add `--dry-run` to see the files first. Then extend the generated files by hand (more
 fields, endpoints, e2e tests) following the rest of this guide, and run
 `pnpm --filter @stack88/api db:generate` if you added a table.
 

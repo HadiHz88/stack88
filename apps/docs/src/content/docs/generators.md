@@ -22,7 +22,10 @@ Without flags, kit asks for whatever it was not told:
 | -------------------------------------- | ------- | ------------------ | --------- |
 | Domain name, plural and kebab-case     | none    | the name, as above | required  |
 | Add a database table?                  | no      | `--table`          | no        |
+| Does each record belong to a user?     | no      | `--owned`          | no        |
 | Write these files? It lists them first | yes     | `-y`               | yes       |
+
+It asks about the owner only when there is a table, and `--owned` adds the table by itself.
 
 It never asks for the entity, the singular used for the schema and its types. That defaults to the
 name without its plural ending, `blog-post`; pass `--entity` when the singular is irregular.
@@ -35,6 +38,36 @@ name without its plural ending, `blog-post`; pass `--entity` when the singular i
 
 It also registers the new schema, contract and module where they need to be imported. It refuses to
 overwrite a file that exists or to register a module twice.
+
+## Records that belong to a user
+
+Most apps keep records for one person: their bookmarks, their invoices. `--owned` writes that whole
+API:
+
+```sh
+pnpm kit generate api-domain bookmarks --owned
+```
+
+| Endpoint                   | What it does                               |
+| -------------------------- | ------------------------------------------ |
+| `GET /v1/bookmarks`        | one page of the signed-in user's bookmarks |
+| `GET /v1/bookmarks/:id`    | one of them                                |
+| `POST /v1/bookmarks`       | adds one                                   |
+| `PATCH /v1/bookmarks/:id`  | changes one                                |
+| `DELETE /v1/bookmarks/:id` | deletes one                                |
+
+The table gets a `user_id` column, and deleting a user deletes their records. Every query filters on
+that column. Asking for someone else's record answers `404`, as if it did not exist, so the answer
+does not reveal that it does.
+
+kit also writes `bookmarks.e2e.spec.ts`. It signs up two users and checks that one cannot see, change
+or delete what belongs to the other. Keep that test as the feature grows: a query that forgets the
+owner looks fine until a second person signs up.
+
+Without the flag, the list shows every record to every signed-in user, which suits shared data such
+as categories.
+
+## Migrations
 
 Migrations stay a manual step, printed with the other next steps:
 
@@ -50,6 +83,7 @@ This is `invoices`, with a table, in a project called `my-app`:
 ◆ kit generate api-domain
 ? Domain name, plural and kebab-case (e.g. blog-posts): invoices
 ? Add a database table? Yes
+? Does each record belong to a user? No
 ✔ Planning invoices 9.3s
 
 Files:
@@ -87,7 +121,7 @@ fields you need:
 ```ts title="packages/schemas/src/invoice.schema.ts"
 export const invoiceSchema = z.object({
   id: z.uuid(),
-  name: z.string().min(INVOICE_NAME_MIN_LENGTH).max(INVOICE_NAME_MAX_LENGTH),
+  name: z.string().trim().min(INVOICE_NAME_MIN_LENGTH).max(INVOICE_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
@@ -122,6 +156,7 @@ agents, kit never prompts and takes the defaults:
 
 ```sh
 pnpm kit generate api-domain blog-posts --table -y
+pnpm kit generate api-domain bookmarks --owned -y
 pnpm kit generate api-domain news --entity story --dry-run
 ```
 
@@ -134,7 +169,7 @@ Prettier configuration. Edits to existing files go through the TypeScript compil
 text markers.
 
 `pnpm test:gate` proves the output: it copies the repository to a temporary directory, generates a
-table-backed domain and a plain one, then builds, typechecks, lints and tests the result. It runs
+table-backed domain, a plain one and an owned one, then builds, typechecks, lints and tests the result. It runs
 as its own CI job. Run it after changing a template, or a convention a template follows. See the
 [kit README](https://github.com/HadiHz88/stack88/blob/master/tooling/cli/README.md) for how the
 generators are built.

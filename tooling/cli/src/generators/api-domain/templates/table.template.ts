@@ -81,22 +81,23 @@ export class ${domain.pascal}Service {
 `;
 }
 
-export function rowMapperSpecTemplate({ domain, entity }: ApiDomainNames): string {
+export function rowMapperSpecTemplate({ domain, entity }: ApiDomainNames, owned: boolean): string {
   return `import { describe, expect, it } from 'vitest';
 
 import { to${entity.pascal} } from './${domain.kebab}.mapper.js';
 
 const row = {
-  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',${owned ? "\n  userId: '0b8e2f4a-6c1d-4e3b-9a7f-1d2c3b4a5e6f'," : ''}
   name: 'Example',
   createdAt: new Date('2026-08-25T10:00:00.000Z'),
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 };
 
 describe('to${entity.pascal}', () => {
-  it('writes the dates as ISO strings', () => {
+  it('writes the dates as ISO strings${owned ? ' and leaves the owner out' : ''}', () => {
     expect(to${entity.pascal}(row)).toEqual({
-      ...row,
+      id: row.id,
+      name: 'Example',
       createdAt: '2026-08-25T10:00:00.000Z',
       updatedAt: '2026-08-25T11:30:00.000Z',
     });
