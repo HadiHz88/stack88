@@ -16,7 +16,7 @@ jobs:
   new-project:
     # What `pnpm create` gives with every default taken: all the apps, without the posts example. The
     # template's own checks cover the example, so only this sees code break when it is cut.
-    # The second one cuts the most out of the files it keeps.
+    # The small one cuts the most out of the files it keeps.
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -26,6 +26,8 @@ jobs:
             flags: ''
           - name: new project (api, web)
             flags: --apps api,web --languages en --no-desktop
+          - name: new project (small)
+            flags: --small
     # As in ci.yml: a back-merge from master would repeat the push run on the same commit.
     if: >-
       github.event_name != 'pull_request' ||

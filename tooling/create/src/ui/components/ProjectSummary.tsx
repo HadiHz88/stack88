@@ -1,7 +1,7 @@
 import { Box, Text } from 'ink';
 
 import type { ProjectOptions, SetupOptions } from '../../project/project.types.js';
-import { describeStart, droppedApps } from '../../project/project.utils.js';
+import { describeWeb, droppedApps } from '../../project/project.utils.js';
 
 type ProjectSummaryProps = {
   readonly target: string;
@@ -25,15 +25,12 @@ export function ProjectSummary({ target, project, setup, template }: ProjectSumm
         {dropped.length > 0 ? <Text dimColor>, drops {dropped.join(', ')}</Text> : null}
       </Text>
       <Text>
-        {'  '}
-        {describeStart(project.small)}
-      </Text>
-      <Text>
         {'  '}languages {project.languages.join(', ')}
       </Text>
       {project.apps.includes('web') ? (
         <Text>
-          {'  '}desktop shell {project.desktop ? 'kept' : 'dropped'}
+          {'  '}
+          {describeWeb(project)}
         </Text>
       ) : null}
       {project.apps.includes('api') ? (

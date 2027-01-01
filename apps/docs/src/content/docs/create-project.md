@@ -43,6 +43,7 @@ before the first question, and you can switch once the files are written.
 | Project name            | `my-app`                    | the directory, or `--name` | required  |
 | The name people see     | the name as words, `My App` | `--title "My App"`         | the same  |
 | npm scope               | `@` and the project name    | `--scope @acme`            | the same  |
+| A smaller start         | no                          | `--small`                  | no        |
 | Apps to keep            | all five                    | `--apps api,web`           | all five  |
 | Languages               | English, French and Arabic  | `--languages en,fr`        | all three |
 | The Tauri desktop shell | yes                         | `--desktop`                | yes       |
@@ -69,6 +70,26 @@ The title is what people read: in the web app's header and page titles, in email
 apps and passkey prompts, and as the name of the desktop and mobile apps. To change it later, edit
 `appName` in each `packages/i18n/locales/<locale>/common.json`, the `<title>` in
 `apps/web/index.html` and `AUTH_APP_NAME` in `apps/api/src/lib/better-auth/better-auth.constants.ts`.
+
+### A smaller start
+
+Say yes if this is your first project here, or if you would rather add things than find them. You get
+the API and the web app, in English, and the scaffolder then asks only which other languages to keep.
+
+The web app starts with one way to sign in, an email and a password, along with email confirmation,
+password reset and active sessions. It leaves out:
+
+- the screens for email codes, magic links, passkeys, two-step verification, Google, Apple and GitHub
+- the component catalogue at `/ui`, which [this site has too](/ui/)
+
+The API keeps the code for every method and its tables. Only passwords are on, through
+`AUTH_METHODS=password` in `apps/api/.env.example`, so a screen you add later needs no migration.
+
+Everything else is the same as in a full project: the conventions, the tests, the generators and the
+checks. To add a screen or the catalogue later, create a full project in another folder and copy it from there.
+
+`--small` is a starting point for the other flags: `--small --apps api,web,mobile --languages en,fr`
+adds the mobile app and French.
 
 ### Apps
 

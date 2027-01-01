@@ -66,6 +66,9 @@ Every question has a flag, so either command can run without prompts. For exampl
 --apps api,web --no-desktop -y --env --install
 ```
 
+On a first project, `--small` gives you less to read: the API and the web app, with one way to sign in.
+[A smaller start](/docs/create-project/#a-smaller-start) says what it leaves out.
+
 The template has a worked example, posts filed under categories, that shows a finished feature in
 this structure. New projects start without it; add `--example` to keep it, and read along with
 [Anatomy of a feature](/docs/feature-anatomy/).

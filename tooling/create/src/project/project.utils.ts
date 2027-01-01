@@ -7,7 +7,7 @@ import {
   SCOPE_PATTERN,
   TITLE_PATTERN,
 } from './project.constants.js';
-import type { AppName, Language } from './project.types.js';
+import type { AppName, Language, ProjectOptions } from './project.types.js';
 
 function parseList<T extends string>(list: string, known: readonly T[], label: string): T[] {
   const requested = list
@@ -89,8 +89,8 @@ export function droppedApps(kept: readonly AppName[]): AppName[] {
   return APP_NAMES.filter((app) => !kept.includes(app));
 }
 
-export function describeStart(small: boolean): string {
-  return small
-    ? 'small start: email and password sign-in, no component catalogue'
-    : 'full start: every way to sign in, and the component catalogue';
+export function describeWeb({ desktop, small }: ProjectOptions): string {
+  const shell = `desktop shell ${desktop ? 'kept' : 'dropped'}`;
+
+  return small ? `${shell}, email and password sign-in only, no component catalogue` : shell;
 }

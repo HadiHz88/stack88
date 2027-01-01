@@ -15,6 +15,9 @@ and the web app has the pages.
 
 ## Choose the methods
 
+A project created with [a smaller start](/docs/create-project/#a-smaller-start) has the web pages for
+passwords only, and `AUTH_METHODS=password`.
+
 `AUTH_METHODS` is a comma-separated list. Left blank, it means this:
 
 ```sh title="apps/api/.env"
