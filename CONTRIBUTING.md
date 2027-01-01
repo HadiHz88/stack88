@@ -75,7 +75,7 @@ Open it against `dev` (GitHub suggests `master`, so change the base) and title i
 module`. `pr-title.yml` fails a title that is not a conventional commit. The squash merge turns the
 title into the commit on `dev`, and release-please builds the release notes from the `feat`, `fix`,
 `perf`, `refactor` and `revert` ones, so write those for someone deciding whether to upgrade. A
-change that only touches `apps/docs` never reaches the notes, whatever its type, since projects made
+change that only touches `apps/docs` or `examples` never reaches the notes, whatever its type, since projects made
 from the template do not get that app. Mark a breaking change with `!` after the type:
 `feat(api)!: …`.
 

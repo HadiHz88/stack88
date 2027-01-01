@@ -29,8 +29,8 @@ Commit subjects follow `AGENTS.md` › Commits. `feat`, `fix`, `perf`, `refactor
 titles are release notes, and any one of them is enough to open a release: write them for someone
 deciding whether to upgrade. `docs`, `test`, `build`, `ci`, `style` and `chore` are hidden in
 `release-please-config.json`, so they never reach the changelog and a promotion holding only those
-opens no release. Neither does a commit whose files all sit under `apps/docs` (`exclude-paths`),
-whatever its type: the scaffolder removes that app, so docs-site work is not a template release.
+opens no release. Neither does a commit whose files all sit under `apps/docs` or `examples`
+(`exclude-paths`), whatever its type: the scaffolder removes both, so neither is a template release.
 The site still deploys from `master` on every promotion.
 
 Dependabot titles its pull requests `chore(deps): …`, so bumps ship with the next `feat` or `fix`

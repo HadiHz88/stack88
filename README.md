@@ -12,7 +12,7 @@ grows, whoever (or whatever) writes the code.
 
 Start from GitHub's **Use this template** button:
 [Using this template](#using-this-template) walks through it. [`ROADMAP.md`](ROADMAP.md) lists
-what is planned next.
+what is planned next, and [`examples/`](examples/README.md) holds small apps made with it.
 
 <!-- /template-only -->
 

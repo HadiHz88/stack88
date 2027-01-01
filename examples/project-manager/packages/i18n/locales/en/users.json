@@ -1,0 +1,129 @@
+{
+  "profile": {
+    "title": "Profile",
+    "description": "The name and photo people see across the app, and the email you sign in with.",
+    "submit": "Save changes",
+    "submitting": "Saving…",
+    "saved": "Profile updated.",
+    "name": "Name",
+    "email": "Email",
+    "nameMin": "Enter your name.",
+    "nameMax": "Use {max} characters or fewer.",
+    "cardTitle": "Your profile",
+    "memberSince": "Member since {date}",
+    "loadError": "Your profile could not be loaded.",
+    "image": {
+      "title": "Profile photo",
+      "hint": "PNG, JPEG, WebP or GIF, up to {size} MB.",
+      "upload": "Upload photo",
+      "replace": "Change photo",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "removing": "Removing…",
+      "saved": "Profile photo updated.",
+      "removed": "Profile photo removed.",
+      "errors": {
+        "type": "Choose a PNG, JPEG, WebP or GIF image.",
+        "size": "Choose an image of {size} MB or less.",
+        "upload": "The photo could not be uploaded. Try again.",
+        "remove": "The photo could not be removed. Try again."
+      }
+    }
+  },
+  "email": {
+    "change": "Change email",
+    "title": "Change your email",
+    "body": "We send a code to the new address. Your email changes once you enter it.",
+    "newEmail": "New email",
+    "continue": "Send the code",
+    "codeSent": "If no other account uses {email}, a code is on its way there. Enter it to finish.",
+    "back": "Use another email",
+    "confirm": "Change email",
+    "changed": "Your email is now {email}."
+  },
+  "delete": {
+    "title": "Delete account",
+    "description": "Close your account and erase what it holds.",
+    "warning": "Your profile, your photo and everything you created are deleted right away. This cannot be undone.",
+    "open": "Delete account",
+    "confirmTitle": "Delete your account?",
+    "body": "Everything in your account is erased for good and you are signed out everywhere. Confirm it is you to continue.",
+    "confirm": "Delete for good",
+    "deleted": "Your account has been deleted."
+  },
+  "identity": {
+    "password": "Current password",
+    "code": "Code from your email",
+    "codeDigit": "Digit {position} of {total}",
+    "codeBody": "To confirm it is you, we send a code to {email}.",
+    "sendCode": "Send me a code",
+    "resendCode": "Send a new code",
+    "codeSent": "Code sent. Check your inbox.",
+    "twoFactorCode": "Two-step verification code",
+    "twoFactorHint": "From your authenticator app, or one of your backup codes.",
+    "validation": {
+      "email": "Enter a valid email address.",
+      "password": "Enter your password.",
+      "code": "Enter the 6-digit code.",
+      "twoFactorCode": "Enter a code."
+    }
+  },
+  "admin": {
+    "title": "User management",
+    "subtitle": "Search accounts, manage roles, and suspend access.",
+    "usersTitle": "Users",
+    "searchPlaceholder": "Search by name or email…",
+    "loadError": "Could not load users.",
+    "empty": "No users match your search.",
+    "you": "You",
+    "banned": "Banned",
+    "ban": "Ban",
+    "unban": "Unban",
+    "makeAdmin": "Make admin",
+    "makeUser": "Remove admin",
+    "banSuccess": "{name} has been banned.",
+    "unbanSuccess": "{name} has been unbanned.",
+    "roleUpdated": "Updated role for {name}.",
+    "columns": {
+      "user": "User",
+      "role": "Role",
+      "joined": "Joined",
+      "actions": "Actions"
+    },
+    "roles": {
+      "admin": "Admin",
+      "user": "User"
+    },
+    "actionsFor": "Actions for {name}",
+    "confirm": {
+      "banTitle": "Ban {name}?",
+      "banBody": "They are signed out everywhere and cannot sign in until you unban them.",
+      "banConfirm": "Ban user",
+      "makeAdminTitle": "Make {name} an admin?",
+      "makeAdminBody": "Admins can manage every account, including yours.",
+      "makeAdminConfirm": "Make admin",
+      "removeAdminTitle": "Remove admin from {name}?",
+      "removeAdminBody": "They keep their account but lose access to user management.",
+      "removeAdminConfirm": "Remove admin"
+    },
+    "bulk": {
+      "changeRole": "Change role",
+      "ban": "Ban",
+      "roleTitle_one": "Change the role of {count} user",
+      "roleTitle_other": "Change the role of {count} users",
+      "roleBody": "Everyone selected gets the role you pick.",
+      "roleLabel": "Role",
+      "roleSave": "Change role",
+      "adminDescription": "Manages every account, including yours.",
+      "userDescription": "Uses the app without managing accounts.",
+      "banTitle_one": "Ban {count} user?",
+      "banTitle_other": "Ban {count} users?",
+      "banBody": "They are signed out everywhere and cannot sign in until you unban them.",
+      "banConfirm": "Ban users",
+      "roleUpdated_one": "Updated the role of {count} user.",
+      "roleUpdated_other": "Updated the role of {count} users.",
+      "banned_one": "Banned {count} user.",
+      "banned_other": "Banned {count} users."
+    }
+  }
+}

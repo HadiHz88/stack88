@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src"
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.spec.ts",
+    "drizzle.config.ts",
+    "vitest.config.ts",
+    "src/lib/better-auth/better-auth.generator.ts"
+  ]
+}

@@ -40,3 +40,6 @@ apps/*/project.inlang/README.md
 !.agents/skills/git-workflow/
 .claude/skills/
 skills-lock.json
+
+# Each example is a project of its own, formatted by its own configuration.
+examples/

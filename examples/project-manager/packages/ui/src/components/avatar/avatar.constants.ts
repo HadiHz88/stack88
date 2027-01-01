@@ -1,0 +1,1 @@
+export const AVATAR_FALLBACK_DELAY_MS = 400;

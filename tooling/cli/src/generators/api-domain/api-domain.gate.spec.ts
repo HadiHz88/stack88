@@ -47,7 +47,7 @@ async function copyWorkingTree(from: string, to: string): Promise<void> {
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--deduplicate'],
     { cwd: from, maxBuffer: 64 * 1024 * 1024 },
   );
-  const files = stdout.split('\0').filter(Boolean);
+  const files = stdout.split('\0').filter((file) => file && !file.startsWith('examples/'));
 
   await Promise.all(
     files.map(async (file) => {

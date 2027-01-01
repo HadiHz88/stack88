@@ -1,0 +1,53 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "globalDependencies": [
+    "pnpm-lock.yaml",
+    "packages/oxlint-config/*.json",
+    "packages/oxlint-config/plugins/*",
+    "packages/tailwind-config/*.css",
+    "packages/ts-config/*.json"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["VITE_API_URL", "VITE_STORAGE_URL", "VITE_WEB_URL", "TAURI_ENV_PLATFORM"],
+      "outputs": [
+        "dist/**",
+        ".astro/**",
+        "src/.generated/**",
+        "src/routeTree.gen.ts",
+        "tsconfig.tsbuildinfo"
+      ]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "test:integration": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "test:browser": {
+      "cache": false
+    },
+    "test:gate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

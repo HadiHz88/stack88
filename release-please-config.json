@@ -8,7 +8,7 @@
       "bump-minor-pre-major": true,
       "initial-version": "0.1.0",
       "changelog-path": "CHANGELOG.md",
-      "exclude-paths": ["apps/docs"],
+      "exclude-paths": ["apps/docs", "examples"],
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },

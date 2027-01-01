@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Local environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build and tool output
+.turbo/
+dist/
+.astro/
+.expo/
+coverage/
+test-results/
+*.tsbuildinfo
+
+# Cargo output and schemas tauri-build regenerates on every build
+target/
+apps/web/src-tauri/gen/
+
+# Pulumi local state
+.pulumi/
+
+# Objects written by the local storage provider
+.storage/
+
+# Scratch schema output from `pnpm auth:generate`
+apps/api/src/database/schema/.auth.generated.ts
+
+# Debug and operating-system files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.pem
+
+# Claude Code agent worktrees (checkouts of this repo, not sources of it)
+.claude/worktrees/

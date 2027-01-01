@@ -4,11 +4,15 @@ import {
   DEPENDABOT_CONFIG,
   DEPENDABOT_SECURITY_ENTRY_HEAD,
   DEPENDABOT_TARGET_BRANCH,
+  DOCKERIGNORES,
   DOCS_CI_SNIPPET,
   DOCS_DEPCRUISE_ALIAS,
   DOCS_IMPORT_ORDER,
   DOCS_LAUNCH_CONFIGURATION,
   DOCS_PRETTIER_OVERRIDE,
+  EXAMPLES_DOCKERIGNORE,
+  EXAMPLES_PRETTIER_IGNORE,
+  PRETTIER_IGNORE,
   ROOT_README,
   TEMPLATE_ONLY_GUIDE_EDITS,
   TEMPLATE_ONLY_KNIP_WORKSPACES,
@@ -67,6 +71,7 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
     for (const workspace of TEMPLATE_ONLY_KNIP_WORKSPACES) {
       delete workspaces[workspace];
     }
+    delete knip['ignore'];
   });
 
   await editJson(root, 'package.json', (manifest) => {
@@ -79,6 +84,12 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
     await editSnippets(root, skill, edits);
   }
   await removeDocsConfig(root);
+  await editText(root, PRETTIER_IGNORE, (text) =>
+    cut(text, EXAMPLES_PRETTIER_IGNORE, PRETTIER_IGNORE),
+  );
+  for (const ignore of DOCKERIGNORES) {
+    await editText(root, ignore, (text) => cut(text, EXAMPLES_DOCKERIGNORE, ignore));
+  }
   await editText(root, DEPENDABOT_CONFIG, (text) =>
     cut(text, DEPENDABOT_SECURITY_ENTRY_HEAD, DEPENDABOT_CONFIG).replace(
       DEPENDABOT_TARGET_BRANCH,

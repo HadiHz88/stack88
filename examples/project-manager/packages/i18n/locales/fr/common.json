@@ -1,0 +1,58 @@
+{
+  "appName": "project-manager",
+  "loading": "Chargement…",
+  "retry": "Réessayer",
+  "home": "Accueil",
+  "settings": "Paramètres",
+  "admin": "Admin",
+  "design": "Design",
+  "devOnly": "dev",
+  "mainNavigation": "Navigation principale",
+  "breadcrumb": "Fil d'Ariane",
+  "accountMenu": "Menu du compte",
+  "notifications": "Notifications",
+  "closeNotification": "Fermer la notification",
+  "backHome": "Retour à l'accueil",
+  "showPassword": "Afficher le mot de passe",
+  "cancel": "Annuler",
+  "language": "Langue",
+  "theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "errors": {
+    "unexpected": "Une erreur est survenue. Veuillez réessayer.",
+    "unauthorized": "Veuillez vous connecter pour continuer.",
+    "network": "Le serveur est inaccessible. Vérifiez votre connexion et réessayez.",
+    "tooManyRequests": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "serviceUnavailable": "Le service est momentanément indisponible. Réessayez dans un instant.",
+    "sessionLoadTitle": "Impossible de charger votre session",
+    "sessionLoadBody": "L'API n'a pas répondu. Réessayez dans un instant.",
+    "pageErrorTitle": "Une erreur est survenue",
+    "pageErrorBody": "Cette page n'a pas pu être affichée. Réessayez dans un instant.",
+    "requestId": "Si vous signalez le problème, indiquez cet identifiant :",
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "Cette page n'existe pas ou n'est plus disponible."
+  },
+  "profile": {
+    "role": "Rôle : {role}",
+    "loadError": "Impossible de charger votre profil."
+  },
+  "table": {
+    "search": "Rechercher…",
+    "columns": "Colonnes",
+    "selectAll": "Sélectionner toutes les lignes de la page",
+    "selectRow": "Sélectionner {name}",
+    "selected_one": "{count} ligne sélectionnée",
+    "selected_other": "{count} lignes sélectionnées",
+    "pagination": "Pagination",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "range": "{from}–{to} sur {total}",
+    "pageSize": "{size} par page",
+    "empty": "Rien à afficher pour l’instant.",
+    "filterAll": "Tous"
+  }
+}

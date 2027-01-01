@@ -1,0 +1,15 @@
+{
+  "new": "New task",
+  "create": "Add task",
+  "titleRequired": "Enter a task.",
+  "empty": "No tasks yet. Add the first one above.",
+  "loadError": "The tasks could not be loaded.",
+  "progress": "{done} of {total} done",
+  "statusOf": "Status of “{title}”",
+  "status": {
+    "todo": "To do",
+    "in_progress": "In progress",
+    "done": "Done"
+  },
+  "delete": "Delete “{title}”"
+}

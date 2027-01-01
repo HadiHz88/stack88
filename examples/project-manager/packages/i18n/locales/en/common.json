@@ -1,0 +1,58 @@
+{
+  "appName": "project-manager",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "home": "Home",
+  "settings": "Settings",
+  "admin": "Admin",
+  "design": "Design",
+  "devOnly": "dev",
+  "mainNavigation": "Main navigation",
+  "breadcrumb": "Breadcrumb",
+  "accountMenu": "Account menu",
+  "notifications": "Notifications",
+  "closeNotification": "Close notification",
+  "backHome": "Back home",
+  "showPassword": "Show password",
+  "cancel": "Cancel",
+  "language": "Language",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "errors": {
+    "unexpected": "Something went wrong. Please try again.",
+    "unauthorized": "Please sign in to continue.",
+    "network": "The server could not be reached. Check your connection and try again.",
+    "tooManyRequests": "Too many attempts. Wait a moment and try again.",
+    "serviceUnavailable": "The service is momentarily unavailable. Please try again shortly.",
+    "sessionLoadTitle": "Could not load your session",
+    "sessionLoadBody": "The API did not answer. Try again in a moment.",
+    "pageErrorTitle": "Something went wrong",
+    "pageErrorBody": "This page could not be displayed. Try again in a moment.",
+    "requestId": "Include this ID if you report the problem:",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page does not exist or is no longer available."
+  },
+  "profile": {
+    "role": "Role: {role}",
+    "loadError": "Your profile could not be loaded."
+  },
+  "table": {
+    "search": "Search…",
+    "columns": "Columns",
+    "selectAll": "Select all rows on this page",
+    "selectRow": "Select {name}",
+    "selected_one": "{count} selected",
+    "selected_other": "{count} selected",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "range": "{from}–{to} of {total}",
+    "pageSize": "{size} per page",
+    "empty": "Nothing to show yet.",
+    "filterAll": "All"
+  }
+}
