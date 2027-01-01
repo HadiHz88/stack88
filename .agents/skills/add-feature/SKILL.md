@@ -21,7 +21,7 @@ If the pages list, create and edit the signed-in user's own records, generate th
 pnpm kit generate web-feature <plural-kebab-name>
 ```
 
-It needs a domain made with `api-domain --owned` that still has its `name` field. Then translate `title` in the new `packages/i18n/locales/*/<name>.json` and add your own fields. Use step 2 as the guide for anything else.
+It needs a domain made with `api-domain --owned` that still has its `name` field. Run the web build it prints, which rewrites `routeTree.gen.ts`, then translate `title` in the new `packages/i18n/locales/*/<name>.json` and add your own fields. Use step 2 as the guide for anything else.
 
 ## 2. Create the feature slice
 

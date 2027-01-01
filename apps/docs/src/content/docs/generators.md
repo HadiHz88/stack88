@@ -96,8 +96,8 @@ apps/web/src/features/bookmarks/
   components/   the table, the form, the delete button, the breadcrumbs
 ```
 
-Start `pnpm dev`, or build the web app, before you typecheck: the router's types come from
-`routeTree.gen.ts`, which both rewrite.
+Start `pnpm dev`, or run the web build kit prints, before you lint or typecheck: the router's types
+come from `routeTree.gen.ts`, which both rewrite.
 
 ### Translate the title
 

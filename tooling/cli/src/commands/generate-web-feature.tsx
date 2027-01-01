@@ -21,6 +21,6 @@ export async function generateWebFeature(
   await writePlan(
     plan,
     { workspace, prompting, dryRun: args.dryRun },
-    webFeatureNextSteps(input, await readLocales(workspace.root)),
+    webFeatureNextSteps(workspace.scope, input, await readLocales(workspace.root)),
   );
 }
