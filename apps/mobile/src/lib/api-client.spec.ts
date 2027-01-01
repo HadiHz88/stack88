@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { usersContract } from '@stack88/contracts';
 import { ApiError } from '@stack88/contracts/client';
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 
 import { setLocale } from '@/lib/i18n/i18n';
 
@@ -17,41 +18,44 @@ afterEach(async () => {
 });
 
 describe('mobile callEndpoint', () => {
-  it('sends the Better Auth session cookie and Accept-Language header and validates with userSchema', async () => {
-    const now = new Date().toISOString();
-    const fetchMock = vi.fn<() => Promise<Response>>(() =>
-      Promise.resolve(
-        Response.json({
-          id: '00000000-0000-4000-8000-000000000001',
-          email: 'ada@example.com',
-          name: 'Ada Lovelace',
-          role: 'user',
-          image: null,
-          emailVerified: true,
-          createdAt: now,
-          updatedAt: now,
+  it.each(SUPPORTED_LOCALES)(
+    'sends the Better Auth session cookie and Accept-Language %s and validates with userSchema',
+    async (locale) => {
+      const now = new Date().toISOString();
+      const fetchMock = vi.fn<() => Promise<Response>>(() =>
+        Promise.resolve(
+          Response.json({
+            id: '00000000-0000-4000-8000-000000000001',
+            email: 'ada@example.com',
+            name: 'Ada Lovelace',
+            role: 'user',
+            image: null,
+            emailVerified: true,
+            createdAt: now,
+            updatedAt: now,
+          }),
+        ),
+      );
+      vi.stubGlobal('fetch', fetchMock);
+      getCookie.mockResolvedValue('better-auth.session_token=secret');
+      await setLocale(locale);
+
+      const user = await callEndpoint(usersContract.me);
+
+      expect(user.email).toBe('ada@example.com');
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://localhost:3000/v1/users/me',
+        expect.objectContaining({
+          method: 'GET',
+          credentials: 'omit',
+          headers: {
+            'accept-language': locale,
+            cookie: 'better-auth.session_token=secret',
+          },
         }),
-      ),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-    getCookie.mockResolvedValue('better-auth.session_token=secret');
-    await setLocale('fr');
-
-    const user = await callEndpoint(usersContract.me);
-
-    expect(user.email).toBe('ada@example.com');
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3000/v1/users/me',
-      expect.objectContaining({
-        method: 'GET',
-        credentials: 'omit',
-        headers: {
-          'accept-language': 'fr',
-          cookie: 'better-auth.session_token=secret',
-        },
-      }),
-    );
-  });
+      );
+    },
+  );
 
   it('sends no cookie header when nobody is signed in', async () => {
     const fetchMock = vi.fn<() => Promise<Response>>(() =>

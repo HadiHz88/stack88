@@ -53,7 +53,7 @@ export function subscribeLocale(listener: () => void): () => void {
 }
 
 export async function setLocale(next: Locale): Promise<void> {
-  if (next === getLocale()) {
+  if (next === i18n.resolvedLanguage) {
     return;
   }
   await i18n.changeLanguage(next);

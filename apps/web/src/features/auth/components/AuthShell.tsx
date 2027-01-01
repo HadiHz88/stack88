@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { Separator } from '@stack88/ui';
-
 import { AuthAside } from '$/features/auth/components/AuthAside';
 import { BrandLink } from '$/shared/components/layout/BrandLink';
-import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
-import { ThemeToggle } from '$/shared/components/ThemeToggle';
+import { HeaderSettings } from '$/shared/components/layout/HeaderSettings';
 
 type Props = {
   children: ReactNode;
@@ -20,11 +17,7 @@ export function AuthShell({ children }: Props) {
           data-tauri-drag-region="deep"
         >
           <BrandLink />
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Separator orientation="vertical" />
-            <LocaleSwitcher />
-          </div>
+          <HeaderSettings />
         </header>
         <main className="grid flex-1 place-items-center py-12">
           <div className="w-full max-w-sm">{children}</div>

@@ -14,9 +14,9 @@ locales/
     posts.json    the posts example: list, reader, editor and the categories screen
     emails.json   transactional email copy (single-brace `{var}` placeholders)
     errors.json   API error messages: `codes.<ERROR_CODE>` and `validation.<zod issue code>`
-  fr/ ar/         the same files
+  <locale>/       the same files for every other language
 src/
-  index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, Locale, LocaleDirection, isLocale,
+  index.ts        SUPPORTED_LOCALES, DEFAULT_LOCALE, HAS_LOCALE_CHOICE, Locale, LocaleDirection, isLocale,
                   matchLocale, localeDirection
 ```
 
@@ -35,6 +35,22 @@ plural in any locale must be plural in all of them: a plain Arabic string beside
 `<html dir>`, and the API to that of every email. In Arabic copy, write a numeric range with a
 hyphen (`{from}-{to}`): an en dash is direction-neutral and reverses the numbers in a right-to-left
 line.
+
+## Languages
+
+`SUPPORTED_LOCALES` in `src/locale.constants.ts` lists the project's languages, and `locales/` holds a
+folder for each. English always stays: it is the fallback, and the types of every key come from its
+files. With English alone, `HAS_LOCALE_CHOICE` is false and the apps hide their language switchers.
+
+To add a language, German for example:
+
+1. Copy `locales/en` to `locales/de` and translate the files, with every plural form German needs.
+2. Add `'de'` to `SUPPORTED_LOCALES`, and to `RTL_LOCALES` if it runs right to left and is not there.
+3. Import the files beside the English ones wherever an app lists its catalogs, in its
+   `i18n.constants.ts`: `APP_CATALOGS` in the API, `I18N_RESOURCES` in the client apps. A forgotten
+   app fails its typecheck.
+
+To remove one, undo the same three steps.
 
 ## Error copy
 

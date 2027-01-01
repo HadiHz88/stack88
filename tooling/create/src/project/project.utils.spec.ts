@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { CliError } from '../cli/cli.error.js';
 import {
   droppedApps,
   normalizeScope,
   parseApps,
+  parseLanguages,
   validateName,
   validateScope,
 } from './project.utils.js';
@@ -11,6 +13,17 @@ import {
 describe('parseApps', () => {
   it('keeps the canonical order and drops duplicates', () => {
     expect(parseApps(' showcase, api ,api')).toEqual(['api', 'showcase']);
+  });
+});
+
+describe('parseLanguages', () => {
+  it('keeps the canonical order, and English alone', () => {
+    expect(parseLanguages('ar, en')).toEqual(['en', 'ar']);
+    expect(parseLanguages('en')).toEqual(['en']);
+  });
+
+  it.each(['fr', 'en,de', ''])('rejects %j', (list) => {
+    expect(() => parseLanguages(list)).toThrow(CliError);
   });
 });
 

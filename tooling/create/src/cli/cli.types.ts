@@ -1,4 +1,4 @@
-import type { AppName } from '../project/project.types.js';
+import type { AppName, Language } from '../project/project.types.js';
 
 export type CreateArgs = {
   readonly directory: string | undefined;
@@ -6,6 +6,7 @@ export type CreateArgs = {
   readonly title: string | undefined;
   readonly scope: string | undefined;
   readonly apps: readonly AppName[] | undefined;
+  readonly languages: readonly Language[] | undefined;
   readonly desktop: boolean | undefined;
   readonly example: boolean | undefined;
   readonly env: boolean | undefined;

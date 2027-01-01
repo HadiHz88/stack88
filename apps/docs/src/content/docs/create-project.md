@@ -44,6 +44,7 @@ before the first question, and you can switch once the files are written.
 | The name people see     | the name as words, `My App` | `--title "My App"`         | the same  |
 | npm scope               | `@` and the project name    | `--scope @acme`            | the same  |
 | Apps to keep            | all five                    | `--apps api,web`           | all five  |
+| Languages               | English, French and Arabic  | `--languages en,fr`        | all three |
 | The Tauri desktop shell | yes                         | `--desktop`                | yes       |
 | The posts example       | no                          | `--example`                | no        |
 | `.env` files            | yes                         | `--env`                    | no        |
@@ -83,6 +84,16 @@ An app you leave out goes with every line of root configuration that names it: T
 import boundaries, CI. The README, `AGENTS.md` and the agent skills lose what they say about it, too.
 Without the API, the Docker services and their scripts go too. Every shared
 package stays, whichever apps you pick.
+
+### Languages
+
+The template speaks English, French and Arabic. Keep the ones your product needs: every sentence you
+add later is written once per language, and Arabic needs six forms for a counted one. English always
+stays, because the other languages fall back to it.
+
+A language you leave out goes from the apps, the emails, the API's messages and the showcase. With
+English alone, the apps show no language switcher. You can
+[add any language later](/docs/internationalization/#add-a-language), and the switcher comes back.
 
 ### Desktop shell and posts example
 

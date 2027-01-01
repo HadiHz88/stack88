@@ -4,10 +4,9 @@ import { Test } from '@nestjs/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import arErrors from '@stack88/i18n/locales/ar/errors.json' with { type: 'json' };
-import enErrors from '@stack88/i18n/locales/en/errors.json' with { type: 'json' };
-import frErrors from '@stack88/i18n/locales/fr/errors.json' with { type: 'json' };
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 
+import { APP_CATALOGS } from '../i18n/i18n.constants.js';
 import { createI18nOptions } from '../i18n/i18n.options.js';
 import { createValidationPipe } from './validation.factory.js';
 
@@ -86,22 +85,21 @@ describe('the global validation pipe', () => {
     expect((rejection as BadRequestException).errorCode).toBe('VALIDATION_FAILED');
   });
 
-  it.each([
-    ['en', enErrors, 'Use at least 1 character.'],
-    ['fr', frErrors, 'Utilisez au moins 1 caractère.'],
-    ['ar', arErrors, 'استخدم حرفًا واحدًا على الأقل.'],
-  ])(
+  it.each(SUPPORTED_LOCALES)(
     'reports one %s message per issue, addressed by dotted field path',
-    async (locale, catalog, title) => {
+    async (locale) => {
+      const { validation } = APP_CATALOGS[locale].errors;
+
       await expect(messagesIn(locale, { title: '', tags: [1], email: 'nope' })).resolves.toEqual([
-        { field: 'title', message: title },
-        { field: 'tags.0', message: catalog.validation.invalid_type },
-        { field: 'email', message: catalog.validation.invalid_format.email },
+        { field: 'title', message: validation.too_small.string_one.replace('{count}', '1') },
+        { field: 'tags.0', message: validation.invalid_type },
+        { field: 'email', message: validation.invalid_format.email },
       ]);
     },
   );
 
   it.each([
+    [1, 'استخدم حرفًا واحدًا على الأقل.'],
     [2, 'استخدم حرفَين على الأقل.'],
     [3, 'استخدم 3 أحرف على الأقل.'],
     [11, 'استخدم 11 حرفًا على الأقل.'],
@@ -112,15 +110,23 @@ describe('the global validation pipe', () => {
     ).resolves.toEqual([{ field: 'name', message }]);
   });
 
-  it('uses the shared fallback for an issue whose code has no message of its own', async () => {
-    await expect(
-      messagesIn('fr', { age: -1 }, z.object({ age: z.number().positive() })),
-    ).resolves.toEqual([{ field: 'age', message: frErrors.validation.invalid }]);
-  });
+  it.each(SUPPORTED_LOCALES)(
+    'uses the shared %s fallback for an issue whose code has no message of its own',
+    async (locale) => {
+      await expect(
+        messagesIn(locale, { age: -1 }, z.object({ age: z.number().positive() })),
+      ).resolves.toEqual([
+        { field: 'age', message: APP_CATALOGS[locale].errors.validation.invalid },
+      ]);
+    },
+  );
 
-  it('translates an issue about the whole input too', async () => {
-    await expect(messagesIn('ar', 'not an object')).resolves.toEqual([
-      { field: '', message: arErrors.validation.invalid },
-    ]);
-  });
+  it.each(SUPPORTED_LOCALES)(
+    'translates an issue about the whole input into %s too',
+    async (locale) => {
+      await expect(messagesIn(locale, 'not an object')).resolves.toEqual([
+        { field: '', message: APP_CATALOGS[locale].errors.validation.invalid },
+      ]);
+    },
+  );
 });

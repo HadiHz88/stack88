@@ -17,7 +17,7 @@ apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, b
 apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @stack88/ui & i18n
                 (alias `$/*`);
                 Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
-apps/showcase   Astro 7, en/fr/ar: astro-localized-routes and Paraglide JS (ar right to left), alias `$/*`
+apps/showcase   Astro 7, localized with astro-localized-routes and Paraglide JS, alias `$/*`
 apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @stack88/i18n, alias `@/*`
 apps/docs       this template's own site, built like the showcase; removed from the projects it creates; alias `~/*`
 infra           Pulumi program, no resources
@@ -63,7 +63,7 @@ components; `commands/` one file per command. When a convention in this guide ch
 matching template in the same commit — `pnpm test:gate` fails until they agree.
 
 **`tooling/create/src`** — `transforms/` one file per step of the scaffold (template-only files,
-posts example, dropped apps, desktop shell, rename), each naming the exact files and snippets it
+posts example, languages, dropped apps, desktop shell, rename), each naming the exact files and snippets it
 edits; `setup/` the optional `.env`, install and git steps; `template/` fetching. When a root config
 gains a line that names an app, teach `transforms/apps.transform.ts` to remove it;
 `scaffold.transform.spec.ts` runs the transforms on this checkout and fails when a snippet they cut
@@ -270,10 +270,10 @@ leave them alone.
   for non-React callers. Clear a form that stays on screen with
   `form.reset(undefined, { keepFieldsRef: true })`: after a plain `reset()` the compiler never
   registers the inputs again, and the next submit reads them as empty.
-- **The web app runs right to left in Arabic.** Style with logical utilities (`ps-*`, `ms-*`,
+- **The web app also runs right to left.** Style with logical utilities (`ps-*`, `ms-*`,
   `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
-  flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
-  Arabic plural forms (see `packages/i18n/README.md`).
+  flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs every
+  plural form of each language (see `packages/i18n/README.md`).
 - **Two TypeScript lines.** Workspaces run TypeScript `~7.1.2`, except those whose tools do not
   take 7 yet and stay on `~6.0.3`.
   The Nest CLI and its schematics pin 6 (`apps/api`).

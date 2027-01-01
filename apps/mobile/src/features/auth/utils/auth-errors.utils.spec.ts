@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
+
 import { i18n, setLocale } from '@/lib/i18n/i18n';
+import { I18N_RESOURCES } from '@/lib/i18n/i18n.constants';
 
 import { authErrorKey } from './auth-errors.utils';
 
@@ -11,11 +14,7 @@ afterEach(async () => {
 });
 
 describe('authErrorKey', () => {
-  it.each([
-    ['en', 'Email or password is incorrect.'],
-    ['fr', 'E-mail ou mot de passe incorrect.'],
-    ['ar', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
-  ] as const)('shows a wrong password in %s', async (locale, message) => {
+  it.each(SUPPORTED_LOCALES)('shows a wrong password in %s', async (locale) => {
     await setLocale(locale);
 
     expect(
@@ -24,7 +23,7 @@ describe('authErrorKey', () => {
         message: 'Invalid email or password',
         status: 401,
       }),
-    ).toBe(message);
+    ).toBe(I18N_RESOURCES[locale].auth.errors.invalidCredentials);
   });
 
   it('points an unconfirmed account to the web app', () => {

@@ -56,7 +56,7 @@ and offers to make the first commit. Creating the repository on GitHub is up to 
 
 ::::
 
-The scaffolder asks which apps to keep, the project's npm scope and a few more questions. It then
+The scaffolder asks which apps and languages to keep, the project's npm scope and a few more questions. It then
 removes the apps you left out, renames every `@stack88` package to your scope, and offers to write
 `.env` files and install dependencies.
 

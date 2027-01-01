@@ -37,7 +37,7 @@ App.tsx                            session gate between AuthScreen and ProfileSc
 src/
   lib/
     env.ts                         Zod-validated EXPO_PUBLIC_API_URL (schema in env.schema.ts)
-    i18n/i18n.ts                   i18next + react-i18next over @stack88/i18n (en/fr/ar)
+    i18n/i18n.ts                   i18next + react-i18next over @stack88/i18n
     auth-client.ts                 Better Auth React client with expoClient(SecureStore)
     api-client.ts                  contract-typed client (@stack88/contracts/client) passing the session cookie + Accept-Language
   shared/
@@ -59,9 +59,9 @@ src/
 ## Intentionally deferred
 
 - **EAS (`eas.json`)** — requires an Expo account and signing credentials.
-- **Right-to-left layout** — Arabic copy loads, but screens still lay out left to right. React
+- **Right-to-left layout** — copy in Arabic or another such language loads, but screens still lay out left to right. React
   Native flips layout through `I18nManager.forceRTL`, which only applies after an app restart, so
-  switching to Arabic needs that restart wired in (`expo-updates`' `reloadAsync`).
+  switching to one needs that restart wired in (`expo-updates`' `reloadAsync`).
 - **`expo-router` / styling library** — add once screens grow beyond the auth + profile baseline;
   keep product logic under `src/features/<domain>/`.
 - **Sign-in beyond email and password** — the API also offers emailed codes, magic links, passkeys

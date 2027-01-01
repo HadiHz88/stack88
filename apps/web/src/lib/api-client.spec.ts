@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { defineEndpoint } from '@stack88/contracts';
 import { ApiError } from '@stack88/contracts/client';
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 
 import { setLocale } from '$/lib/i18n/i18n';
 
@@ -106,40 +107,43 @@ describe('apiFetch', () => {
 });
 
 describe('callEndpoint', () => {
-  it('resolves params, query, method, and parses the response from the contract', async () => {
-    const fetchMock = vi.fn<() => Promise<Response>>(() =>
-      Promise.resolve(Response.json({ id: '42', name: 'Ada' })),
-    );
-    vi.stubGlobal('fetch', fetchMock);
+  it.each(SUPPORTED_LOCALES)(
+    'resolves params, query, method and the %s language, and parses the response from the contract',
+    async (locale) => {
+      const fetchMock = vi.fn<() => Promise<Response>>(() =>
+        Promise.resolve(Response.json({ id: '42', name: 'Ada' })),
+      );
+      vi.stubGlobal('fetch', fetchMock);
 
-    const endpoint = defineEndpoint({
-      method: 'POST',
-      path: '/teams/:teamId/items',
-      params: z.object({ teamId: z.string() }),
-      query: z.object({ draft: z.boolean().optional() }),
-      body: z.object({ name: z.string() }),
-      response: z.object({ id: z.string(), name: z.string() }),
-    });
-
-    await setLocale('fr');
-
-    const result = await callEndpoint(endpoint, {
-      params: { teamId: 'acme' },
-      query: { draft: true },
-      body: { name: 'Ada' },
-    });
-
-    expect(result).toEqual({ id: '42', name: 'Ada' });
-    expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3000/teams/acme/items?draft=true',
-      expect.objectContaining({
+      const endpoint = defineEndpoint({
         method: 'POST',
-        headers: {
-          'accept-language': 'fr',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ name: 'Ada' }),
-      }),
-    );
-  });
+        path: '/teams/:teamId/items',
+        params: z.object({ teamId: z.string() }),
+        query: z.object({ draft: z.boolean().optional() }),
+        body: z.object({ name: z.string() }),
+        response: z.object({ id: z.string(), name: z.string() }),
+      });
+
+      await setLocale(locale);
+
+      const result = await callEndpoint(endpoint, {
+        params: { teamId: 'acme' },
+        query: { draft: true },
+        body: { name: 'Ada' },
+      });
+
+      expect(result).toEqual({ id: '42', name: 'Ada' });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'http://localhost:3000/teams/acme/items?draft=true',
+        expect.objectContaining({
+          method: 'POST',
+          headers: {
+            'accept-language': locale,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({ name: 'Ada' }),
+        }),
+      );
+    },
+  );
 });
