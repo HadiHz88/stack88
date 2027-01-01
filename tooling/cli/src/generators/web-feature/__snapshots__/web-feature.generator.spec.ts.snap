@@ -1,0 +1,766 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`webFeatureFiles > writes the pages, their tests and the copy of each language 1`] = `
+{
+  "apps/web/src/features/blog-posts/api/blog-posts.api.ts": "import { blogPostsContract, type EndpointQuery } from '@example/contracts';
+import type {
+  BlogPost,
+  BlogPostPage,
+  CreateBlogPostInput,
+  UpdateBlogPostInput,
+} from '@example/schemas';
+
+import { callEndpoint } from '$/lib/api-client';
+
+export function listBlogPosts(
+  query: EndpointQuery<typeof blogPostsContract.list>,
+  signal?: AbortSignal,
+): Promise<BlogPostPage> {
+  return callEndpoint(blogPostsContract.list, { query, signal });
+}
+
+export function getBlogPost(id: string, signal?: AbortSignal): Promise<BlogPost> {
+  return callEndpoint(blogPostsContract.get, { params: { id }, signal });
+}
+
+export function createBlogPost(body: CreateBlogPostInput): Promise<BlogPost> {
+  return callEndpoint(blogPostsContract.create, { body });
+}
+
+export function updateBlogPost(id: string, body: UpdateBlogPostInput): Promise<BlogPost> {
+  return callEndpoint(blogPostsContract.update, { params: { id }, body });
+}
+
+export function deleteBlogPost(id: string): Promise<BlogPost> {
+  return callEndpoint(blogPostsContract.remove, { params: { id } });
+}
+",
+  "apps/web/src/features/blog-posts/components/BlogPostForm.spec.tsx": "import type { BlogPost } from '@example/schemas';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { I18nextProvider } from 'react-i18next';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { i18n } from '$/lib/i18n/i18n';
+
+import { BlogPostForm } from './BlogPostForm';
+
+type Endpoint = { method: string; path: string };
+type CallOptions = { params?: unknown; body?: unknown };
+
+const callEndpointMock = vi.fn<(endpoint: Endpoint, options?: CallOptions) => Promise<unknown>>();
+const navigateMock = vi.fn<(options: unknown) => Promise<void>>();
+
+vi.mock('$/lib/api-client', () => ({
+  callEndpoint: (endpoint: Endpoint, options?: CallOptions) => callEndpointMock(endpoint, options),
+}));
+
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigateMock }));
+
+const SAMPLE: BlogPost = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  name: 'Example',
+  createdAt: '2026-08-25T10:00:00.000Z',
+  updatedAt: '2026-08-25T10:00:00.000Z',
+};
+
+function renderForm(blogPost: BlogPost | null) {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <I18nextProvider i18n={i18n}>
+        <BlogPostForm blogPost={blogPost} />
+      </I18nextProvider>
+    </QueryClientProvider>,
+  );
+}
+
+function requests() {
+  return callEndpointMock.mock.calls.map(([endpoint, options]) => [endpoint.method, options]);
+}
+
+describe('BlogPostForm', () => {
+  beforeEach(() => {
+    callEndpointMock.mockReset();
+    callEndpointMock.mockResolvedValue(SAMPLE);
+    navigateMock.mockReset();
+  });
+
+  it('asks for a name before it calls the API', async () => {
+    const user = userEvent.setup();
+    renderForm(null);
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
+    expect(requests()).toEqual([]);
+  });
+
+  it('creates a blog post and opens its page', async () => {
+    const user = userEvent.setup();
+    renderForm(null);
+
+    await user.type(screen.getByLabelText('Name'), '  Example {Enter}');
+
+    await vi.waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/blog-posts/$blogPostId',
+        params: { blogPostId: SAMPLE.id },
+      }),
+    );
+    expect(requests()).toEqual([['POST', { body: { name: 'Example' } }]]);
+  });
+
+  it('changes the blog post it was given', async () => {
+    const user = userEvent.setup();
+    renderForm(SAMPLE);
+
+    await user.type(screen.getByLabelText('Name'), ' two{Enter}');
+
+    await vi.waitFor(() =>
+      expect(requests()).toEqual([
+        ['PATCH', { params: { id: SAMPLE.id }, body: { name: 'Example two' } }],
+      ]),
+    );
+  });
+
+  it('keeps what was typed when saving fails', async () => {
+    const user = userEvent.setup();
+    callEndpointMock.mockRejectedValue(new Error('offline'));
+    renderForm(null);
+
+    await user.type(screen.getByLabelText('Name'), 'Example{Enter}');
+
+    expect(await screen.findByText(i18n.t('errors.unexpected'))).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Example');
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+});
+",
+  "apps/web/src/features/blog-posts/components/BlogPostForm.tsx": "import { BLOG_POST_NAME_MAX_LENGTH, type BlogPost } from '@example/schemas';
+import { Button, Callout, Card, FormField } from '@example/ui';
+import { useTranslation } from 'react-i18next';
+
+import { useBlogPostForm } from '$/features/blog-posts/hooks/useBlogPostForm';
+
+type Props = {
+  blogPost: BlogPost | null;
+};
+
+export function BlogPostForm({ blogPost }: Props) {
+  const { t } = useTranslation('blog-posts');
+  const { register, onSubmit, fieldErrors, isPending, errorMessage } = useBlogPostForm(blogPost);
+
+  return (
+    <Card padding="none" render={<form noValidate onSubmit={(event) => void onSubmit(event)} />}>
+      <div className="flex flex-col gap-5 p-6">
+        <FormField
+          {...register('name')}
+          autoComplete="off"
+          error={fieldErrors.name}
+          label={t('form.name')}
+          maxLength={BLOG_POST_NAME_MAX_LENGTH}
+        />
+        {errorMessage === null ? null : <Callout variant="danger">{errorMessage}</Callout>}
+      </div>
+      <div className="flex justify-end border-t border-line px-6 py-3">
+        <Button loading={isPending} type="submit">
+          {isPending ? t('form.submitting') : t('form.submit')}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+",
+  "apps/web/src/features/blog-posts/components/BlogPostsBreadcrumbs.tsx": "import { BreadcrumbItem, breadcrumbLinkVariants } from '@example/ui';
+import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { PageBreadcrumbs } from '$/shared/components/layout/PageBreadcrumbs';
+
+type Props = {
+  current: string;
+};
+
+export function BlogPostsBreadcrumbs({ current }: Props) {
+  const { t } = useTranslation('blog-posts');
+
+  return (
+    <PageBreadcrumbs current={current}>
+      <BreadcrumbItem>
+        <Link className={breadcrumbLinkVariants()} to="/blog-posts">
+          {t('title')}
+        </Link>
+      </BreadcrumbItem>
+    </PageBreadcrumbs>
+  );
+}
+",
+  "apps/web/src/features/blog-posts/components/BlogPostsCard.spec.tsx": "import type { BlogPost } from '@example/schemas';
+import type { TableSearch } from '@example/table';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { i18n } from '$/lib/i18n/i18n';
+import { AppTableLabels } from '$/shared/components/AppTableLabels';
+
+import { BlogPostsCard } from './BlogPostsCard';
+
+type Endpoint = { method: string; path: string };
+type CallOptions = { query?: unknown };
+
+const callEndpointMock = vi.fn<(endpoint: Endpoint, options?: CallOptions) => Promise<unknown>>();
+
+vi.mock('$/lib/api-client', () => ({
+  callEndpoint: (endpoint: Endpoint, options?: CallOptions) => callEndpointMock(endpoint, options),
+}));
+
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, params }: { children: ReactNode; params: { blogPostId: string } }) => (
+    <a href={params.blogPostId}>{children}</a>
+  ),
+}));
+
+const SAMPLE: BlogPost = {
+  id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
+  name: 'Example',
+  createdAt: '2026-08-25T10:00:00.000Z',
+  updatedAt: '2026-08-25T10:00:00.000Z',
+};
+
+function renderCard(search: TableSearch = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <I18nextProvider i18n={i18n}>
+        <AppTableLabels>
+          <BlogPostsCard onSearchChange={vi.fn<() => void>()} search={search} />
+        </AppTableLabels>
+      </I18nextProvider>
+    </QueryClientProvider>,
+  );
+}
+
+function answerWith(items: BlogPost[]) {
+  callEndpointMock.mockResolvedValue({ items, total: items.length, page: 1, pageSize: 20 });
+}
+
+describe('BlogPostsCard', () => {
+  beforeEach(() => {
+    callEndpointMock.mockReset();
+  });
+
+  it('links each row to its page', async () => {
+    answerWith([SAMPLE]);
+    renderCard();
+
+    expect(await screen.findByRole('link', { name: SAMPLE.name })).toHaveAttribute(
+      'href',
+      SAMPLE.id,
+    );
+  });
+
+  it('asks the API for the page in the URL, and forgives an unknown sort', async () => {
+    answerWith([SAMPLE]);
+    renderCard({ page: 2, q: 'exa', sort: 'unknown' });
+
+    await screen.findByRole('link', { name: SAMPLE.name });
+    expect(callEndpointMock.mock.calls[0]?.[1]?.query).toEqual({
+      page: 2,
+      q: 'exa',
+      sort: '-createdAt',
+    });
+  });
+
+  it('tells an empty list from a search that matches nothing', async () => {
+    answerWith([]);
+    renderCard();
+    expect(await screen.findByText(i18n.t('none', { ns: 'blog-posts' }))).toBeInTheDocument();
+
+    renderCard({ q: 'nothing' });
+    expect(await screen.findByText(i18n.t('empty', { ns: 'blog-posts' }))).toBeInTheDocument();
+  });
+
+  it('says when the list could not be loaded', async () => {
+    callEndpointMock.mockRejectedValue(new Error('offline'));
+    renderCard();
+
+    expect(await screen.findByText(i18n.t('loadError', { ns: 'blog-posts' }))).toBeInTheDocument();
+  });
+});
+",
+  "apps/web/src/features/blog-posts/components/BlogPostsCard.tsx": "import { DataTable, type TableSearch } from '@example/table';
+import { Callout, Card } from '@example/ui';
+import { useTranslation } from 'react-i18next';
+
+import { useBlogPostList } from '$/features/blog-posts/hooks/useBlogPostList';
+import { LoadingCard } from '$/shared/components/LoadingCard';
+
+type Props = {
+  search: TableSearch;
+  onSearchChange: (patch: TableSearch) => void;
+};
+
+export function BlogPostsCard({ search, onSearchChange }: Props) {
+  const { t } = useTranslation('blog-posts');
+  const { table, isPending, isError, isShowingPreviousPage } = useBlogPostList(
+    search,
+    onSearchChange,
+  );
+
+  if (isPending) {
+    return <LoadingCard />;
+  }
+
+  if (isError) {
+    return (
+      <Card>
+        <Callout variant="danger">{t('loadError')}</Callout>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="overflow-hidden" padding="none">
+      <DataTable
+        empty={t(search.q === undefined ? 'none' : 'empty')}
+        isFetching={isShowingPreviousPage}
+        searchLabel={t('searchPlaceholder')}
+        table={table}
+      />
+    </Card>
+  );
+}
+",
+  "apps/web/src/features/blog-posts/components/DeleteBlogPostButton.tsx": "import type { BlogPost } from '@example/schemas';
+import { Button, ConfirmDialog } from '@example/ui';
+import { TrashIcon } from '@example/ui/icons';
+import { useTranslation } from 'react-i18next';
+
+import { useDeleteBlogPost } from '$/features/blog-posts/hooks/useDeleteBlogPost';
+
+type Props = {
+  blogPost: BlogPost;
+};
+
+export function DeleteBlogPostButton({ blogPost }: Props) {
+  const { t } = useTranslation('blog-posts');
+  const { t: tCommon } = useTranslation();
+  const { isConfirmOpen, setConfirmOpen, isDeleting, confirmDelete } = useDeleteBlogPost(
+    blogPost.id,
+  );
+
+  return (
+    <>
+      <Button onClick={() => setConfirmOpen(true)} variant="outline">
+        <TrashIcon aria-hidden="true" className="size-4 text-danger" />
+        {t('remove.label')}
+      </Button>
+      <ConfirmDialog
+        cancelLabel={tCommon('cancel')}
+        confirmLabel={t('remove.confirm')}
+        description={t('remove.body')}
+        loading={isDeleting}
+        onConfirm={confirmDelete}
+        onOpenChange={setConfirmOpen}
+        open={isConfirmOpen}
+        title={t('remove.title', { name: blogPost.name })}
+        tone="danger"
+      />
+    </>
+  );
+}
+",
+  "apps/web/src/features/blog-posts/hooks/useBlogPostColumns.tsx": "import type { BlogPost } from '@example/schemas';
+import { createServerColumnHelper } from '@example/table';
+import { linkVariants } from '@example/ui';
+import { Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { useLocale } from '$/shared/hooks/useLocale';
+import { formatLongDate } from '$/shared/utils/date.utils';
+
+const column = createServerColumnHelper<BlogPost>();
+
+// A column's id is the field the API sorts by. Use \`column.display\` for one it cannot sort.
+export function useBlogPostColumns() {
+  const { t } = useTranslation('blog-posts');
+  const locale = useLocale();
+
+  return column.columns([
+    column.accessor('name', {
+      header: t('columns.name'),
+      enableHiding: false,
+      meta: { className: 'w-full max-w-0' },
+      cell: ({ row }) => (
+        <Link
+          className={linkVariants({ className: 'inline-block max-w-full truncate' })}
+          dir="auto"
+          params={{ blogPostId: row.original.id }}
+          to="/blog-posts/$blogPostId"
+        >
+          {row.original.name}
+        </Link>
+      ),
+    }),
+    column.accessor('createdAt', {
+      header: t('columns.created'),
+      meta: { className: 'whitespace-nowrap text-muted max-sm:hidden' },
+      cell: ({ row }) => formatLongDate(row.original.createdAt, locale),
+    }),
+  ]);
+}
+",
+  "apps/web/src/features/blog-posts/hooks/useBlogPostForm.ts": "import { createBlogPostSchema, type BlogPost, type CreateBlogPostInput } from '@example/schemas';
+import { toast } from '@example/ui';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { createBlogPost, updateBlogPost } from '$/features/blog-posts/api/blog-posts.api';
+import { BLOG_POSTS_QUERY_KEYS } from '$/features/blog-posts/model/blog-posts.constants';
+import { blogPostQueryOptions } from '$/features/blog-posts/queries/blog-posts.queries';
+import { useFieldErrors } from '$/shared/hooks/useFieldErrors';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
+
+export function useBlogPostForm(blogPost: BlogPost | null) {
+  const { t } = useTranslation('blog-posts');
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const form = useForm<CreateBlogPostInput>({
+    resolver: zodResolver(createBlogPostSchema),
+    defaultValues: { name: blogPost?.name ?? '' },
+  });
+  // The input stops at the longest name, so a blank one is the only mistake left to explain.
+  const fieldError = useFieldErrors(form, (message) =>
+    message === undefined ? undefined : t('form.nameRequired'),
+  );
+
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: (input: CreateBlogPostInput) =>
+      blogPost === null ? createBlogPost(input) : updateBlogPost(blogPost.id, input),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(blogPostQueryOptions(saved.id).queryKey, saved);
+      await queryClient.invalidateQueries({ queryKey: BLOG_POSTS_QUERY_KEYS.LIST });
+      toast.success(t(blogPost === null ? 'form.created' : 'form.updated'));
+      await navigate({ to: '/blog-posts/$blogPostId', params: { blogPostId: saved.id } });
+    },
+  });
+
+  return {
+    register: form.register,
+    onSubmit: form.handleSubmit((input) => mutate(input)),
+    fieldErrors: { name: fieldError('name') },
+    isPending,
+    errorMessage:
+      error === null ? null : apiErrorMessage(error, t('errors.unexpected', { ns: 'common' })),
+  };
+}
+",
+  "apps/web/src/features/blog-posts/hooks/useBlogPostList.ts": "import { BLOG_POST_DEFAULT_SORT } from '@example/schemas';
+import { useServerTable, type TableSearch } from '@example/table';
+import { useQuery } from '@tanstack/react-query';
+
+import { useBlogPostColumns } from '$/features/blog-posts/hooks/useBlogPostColumns';
+import { blogPostListQueryOptions } from '$/features/blog-posts/queries/blog-posts.queries';
+
+export function useBlogPostList(search: TableSearch, onSearchChange: (patch: TableSearch) => void) {
+  const { data, isPending, isPlaceholderData, error } = useQuery(blogPostListQueryOptions(search));
+  const table = useServerTable({
+    data: data?.items ?? [],
+    columns: useBlogPostColumns(),
+    rowCount: data?.total ?? 0,
+    search,
+    onSearchChange,
+    getRowId: (blogPost) => blogPost.id,
+    defaultSort: BLOG_POST_DEFAULT_SORT,
+  });
+
+  return { table, isPending, isError: error !== null, isShowingPreviousPage: isPlaceholderData };
+}
+",
+  "apps/web/src/features/blog-posts/hooks/useDeleteBlogPost.ts": "import { toast } from '@example/ui';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { deleteBlogPost } from '$/features/blog-posts/api/blog-posts.api';
+import { BLOG_POSTS_QUERY_KEYS } from '$/features/blog-posts/model/blog-posts.constants';
+import { blogPostQueryOptions } from '$/features/blog-posts/queries/blog-posts.queries';
+import { apiErrorMessage } from '$/shared/utils/error.utils';
+
+export function useDeleteBlogPost(id: string) {
+  const { t } = useTranslation('blog-posts');
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [isConfirmOpen, setConfirmOpen] = useState(false);
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: () => deleteBlogPost(id),
+    onSuccess: async () => {
+      // Marked stale, not refetched: this page still shows the blog post until the navigation lands.
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: blogPostQueryOptions(id).queryKey,
+          refetchType: 'none',
+        }),
+        queryClient.invalidateQueries({ queryKey: BLOG_POSTS_QUERY_KEYS.LIST }),
+      ]);
+      toast.success(t('remove.success'));
+      await navigate({ to: '/blog-posts', replace: true });
+    },
+    onError: (error) => {
+      setConfirmOpen(false);
+      toast.error(apiErrorMessage(error, t('errors.unexpected', { ns: 'common' })));
+    },
+  });
+
+  return { isConfirmOpen, setConfirmOpen, isDeleting: isPending, confirmDelete: () => mutate() };
+}
+",
+  "apps/web/src/features/blog-posts/model/blog-posts.constants.ts": "export const BLOG_POSTS_QUERY_KEYS = {
+  LIST: ['blog-posts', 'list'] as const,
+  DETAIL: ['blog-posts', 'detail'] as const,
+} as const;
+",
+  "apps/web/src/features/blog-posts/model/blog-posts.schema.ts": "import { BLOG_POST_DEFAULT_SORT, BLOG_POST_SORT_FIELDS, sortSchema } from '@example/schemas';
+
+// The URL forgives a hand-edited sort, the API does not: an unknown one falls back to the default.
+export const blogPostSortSchema = sortSchema(BLOG_POST_SORT_FIELDS).catch(BLOG_POST_DEFAULT_SORT);
+",
+  "apps/web/src/features/blog-posts/queries/blog-posts.queries.ts": "import type { TableSearch } from '@example/table';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+
+import { getBlogPost, listBlogPosts } from '$/features/blog-posts/api/blog-posts.api';
+import { BLOG_POSTS_QUERY_KEYS } from '$/features/blog-posts/model/blog-posts.constants';
+import { blogPostSortSchema } from '$/features/blog-posts/model/blog-posts.schema';
+
+export function blogPostListQueryOptions(search: TableSearch) {
+  return queryOptions({
+    queryKey: [...BLOG_POSTS_QUERY_KEYS.LIST, search],
+    queryFn: ({ signal }) =>
+      listBlogPosts({ ...search, sort: blogPostSortSchema.parse(search.sort) }, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function blogPostQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: [...BLOG_POSTS_QUERY_KEYS.DETAIL, id],
+    queryFn: ({ signal }) => getBlogPost(id, signal),
+  });
+}
+",
+  "apps/web/src/routes/_app/blog-posts/$blogPostId.tsx": "import { useSuspenseQuery } from '@tanstack/react-query';
+import { createFileRoute } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { BlogPostForm } from '$/features/blog-posts/components/BlogPostForm';
+import { BlogPostsBreadcrumbs } from '$/features/blog-posts/components/BlogPostsBreadcrumbs';
+import { DeleteBlogPostButton } from '$/features/blog-posts/components/DeleteBlogPostButton';
+import { blogPostQueryOptions } from '$/features/blog-posts/queries/blog-posts.queries';
+import { queryOrNotFound } from '$/lib/query-client.utils';
+import { pageTitle } from '$/lib/router.utils';
+import { PageHeader } from '$/shared/components/layout/PageHeader';
+import { useLocale } from '$/shared/hooks/useLocale';
+import { formatLongDate } from '$/shared/utils/date.utils';
+
+export const Route = createFileRoute('/_app/blog-posts/$blogPostId')({
+  loader: ({ context, params }) =>
+    queryOrNotFound(context.queryClient, blogPostQueryOptions(params.blogPostId)),
+  head: ({ loaderData }) => pageTitle(loaderData?.name),
+  component: BlogPostPage,
+});
+
+function BlogPostPage() {
+  const { t } = useTranslation('blog-posts');
+  const locale = useLocale();
+  const { blogPostId } = Route.useParams();
+  const { data: blogPost } = useSuspenseQuery(blogPostQueryOptions(blogPostId));
+
+  return (
+    <div className="max-w-3xl space-y-8">
+      <PageHeader
+        actions={<DeleteBlogPostButton blogPost={blogPost} />}
+        breadcrumbs={<BlogPostsBreadcrumbs current={blogPost.name} />}
+        description={t('createdOn', { date: formatLongDate(blogPost.createdAt, locale) })}
+        title={blogPost.name}
+      />
+      <BlogPostForm key={blogPost.id} blogPost={blogPost} />
+    </div>
+  );
+}
+",
+  "apps/web/src/routes/_app/blog-posts/index.tsx": "import { tableSearchSchema } from '@example/table';
+import { buttonVariants } from '@example/ui';
+import { PlusIcon } from '@example/ui/icons';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { BlogPostsCard } from '$/features/blog-posts/components/BlogPostsCard';
+import { blogPostListQueryOptions } from '$/features/blog-posts/queries/blog-posts.queries';
+import { i18n } from '$/lib/i18n/i18n';
+import { prefetchQueryQuietly } from '$/lib/query-client.utils';
+import { pageTitle } from '$/lib/router.utils';
+import { PageBreadcrumbs } from '$/shared/components/layout/PageBreadcrumbs';
+import { PageHeader } from '$/shared/components/layout/PageHeader';
+
+export const Route = createFileRoute('/_app/blog-posts/')({
+  validateSearch: tableSearchSchema,
+  loaderDeps: ({ search }) => search,
+  head: () => pageTitle(i18n.t('title', { ns: 'blog-posts' })),
+  loader: ({ context, deps }) =>
+    prefetchQueryQuietly(context.queryClient, blogPostListQueryOptions(deps)),
+  component: BlogPostsPage,
+});
+
+function BlogPostsPage() {
+  const { t } = useTranslation('blog-posts');
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+
+  return (
+    <div className="space-y-10">
+      <PageHeader
+        actions={
+          <Link className={buttonVariants()} to="/blog-posts/new">
+            <PlusIcon aria-hidden="true" className="size-4" />
+            {t('new')}
+          </Link>
+        }
+        breadcrumbs={<PageBreadcrumbs current={t('title')} />}
+        description={t('subtitle')}
+        title={t('title')}
+      />
+      <BlogPostsCard
+        onSearchChange={(patch) =>
+          void navigate({ search: (previous) => ({ ...previous, ...patch }) })
+        }
+        search={search}
+      />
+    </div>
+  );
+}
+",
+  "apps/web/src/routes/_app/blog-posts/new.tsx": "import { createFileRoute } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
+
+import { BlogPostForm } from '$/features/blog-posts/components/BlogPostForm';
+import { BlogPostsBreadcrumbs } from '$/features/blog-posts/components/BlogPostsBreadcrumbs';
+import { i18n } from '$/lib/i18n/i18n';
+import { pageTitle } from '$/lib/router.utils';
+import { PageHeader } from '$/shared/components/layout/PageHeader';
+
+export const Route = createFileRoute('/_app/blog-posts/new')({
+  head: () => pageTitle(i18n.t('new', { ns: 'blog-posts' })),
+  component: NewBlogPostPage,
+});
+
+function NewBlogPostPage() {
+  const { t } = useTranslation('blog-posts');
+
+  return (
+    <div className="max-w-3xl space-y-8">
+      <PageHeader
+        breadcrumbs={<BlogPostsBreadcrumbs current={t('new')} />}
+        description={t('form.subtitle')}
+        title={t('new')}
+      />
+      <BlogPostForm blogPost={null} />
+    </div>
+  );
+}
+",
+  "packages/i18n/locales/ar/blog-posts.json": "{
+  "title": "Blog posts",
+  "subtitle": "كل ما أضفته في مكان واحد.",
+  "new": "إضافة",
+  "searchPlaceholder": "ابحث بالاسم…",
+  "loadError": "تعذّر تحميل القائمة.",
+  "none": "لا يوجد شيء هنا بعد.",
+  "empty": "لا توجد نتائج تطابق بحثك.",
+  "createdOn": "تاريخ الإنشاء: {date}",
+  "columns": { "name": "الاسم", "created": "تاريخ الإنشاء" },
+  "form": {
+    "subtitle": "اختر اسمًا للبدء.",
+    "name": "الاسم",
+    "nameRequired": "أدخل الاسم.",
+    "submit": "حفظ",
+    "submitting": "جارٍ الحفظ…",
+    "created": "تمت الإضافة.",
+    "updated": "تم حفظ التغييرات."
+  },
+  "remove": {
+    "label": "حذف",
+    "title": "حذف «{name}»؟",
+    "body": "لا يمكن التراجع عن هذا الإجراء.",
+    "confirm": "حذف",
+    "success": "تم الحذف."
+  }
+}
+",
+  "packages/i18n/locales/en/blog-posts.json": "{
+  "title": "Blog posts",
+  "subtitle": "Everything you have added, in one place.",
+  "new": "New blog post",
+  "searchPlaceholder": "Search by name…",
+  "loadError": "Your blog posts could not be loaded.",
+  "none": "You have no blog posts yet.",
+  "empty": "No blog posts match your search.",
+  "createdOn": "Created on {date}",
+  "columns": { "name": "Name", "created": "Created" },
+  "form": {
+    "subtitle": "Give it a name to get started.",
+    "name": "Name",
+    "nameRequired": "Enter a name.",
+    "submit": "Save",
+    "submitting": "Saving…",
+    "created": "Blog post created.",
+    "updated": "Changes saved."
+  },
+  "remove": {
+    "label": "Delete",
+    "title": "Delete “{name}”?",
+    "body": "This cannot be undone.",
+    "confirm": "Delete blog post",
+    "success": "Blog post deleted."
+  }
+}
+",
+  "packages/i18n/locales/fr/blog-posts.json": "{
+  "title": "Blog posts",
+  "subtitle": "Retrouvez ici tout ce que vous avez ajouté.",
+  "new": "Ajouter",
+  "searchPlaceholder": "Rechercher par nom…",
+  "loadError": "Impossible de charger la liste.",
+  "none": "Il n'y a encore rien ici.",
+  "empty": "Aucun résultat pour cette recherche.",
+  "createdOn": "Date de création : {date}",
+  "columns": { "name": "Nom", "created": "Création" },
+  "form": {
+    "subtitle": "Choisissez un nom pour commencer.",
+    "name": "Nom",
+    "nameRequired": "Saisissez un nom.",
+    "submit": "Enregistrer",
+    "submitting": "Enregistrement…",
+    "created": "Ajout enregistré.",
+    "updated": "Modifications enregistrées."
+  },
+  "remove": {
+    "label": "Supprimer",
+    "title": "Supprimer « {name} » ?",
+    "body": "Cette action est irréversible.",
+    "confirm": "Supprimer",
+    "success": "Suppression effectuée."
+  }
+}
+",
+}
+`;

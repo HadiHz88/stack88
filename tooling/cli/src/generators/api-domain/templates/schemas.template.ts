@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-export function entityConstantsTemplate({ entity }: ApiDomainNames): string {
+export function entityConstantsTemplate({ entity }: DomainNames): string {
   return `export const ${entity.constant}_NAME_MIN_LENGTH = 1;
 export const ${entity.constant}_NAME_MAX_LENGTH = 120;
 export const ${entity.constant}_SORT_FIELDS = ['name', 'createdAt'] as const;
@@ -8,7 +8,7 @@ export const ${entity.constant}_DEFAULT_SORT = '-createdAt';
 `;
 }
 
-export function entitySchemaTemplate({ entity }: ApiDomainNames, owned: boolean): string {
+export function entitySchemaTemplate({ entity }: DomainNames, owned: boolean): string {
   const ownedSchemas = `
 export const create${entity.pascal}Schema = ${entity.camel}Schema.pick({ name: true });
 
@@ -42,7 +42,7 @@ export const ${entity.camel}PageSchema = pageSchema(${entity.camel}Schema);
 ${owned ? ownedSchemas : ''}`;
 }
 
-export function entityTypesTemplate({ entity }: ApiDomainNames, owned: boolean): string {
+export function entityTypesTemplate({ entity }: DomainNames, owned: boolean): string {
   const ownedImports = `
   create${entity.pascal}Schema,
   ${entity.camel}ParamsSchema,
@@ -71,7 +71,7 @@ export type ${entity.pascal}Page = z.infer<typeof ${entity.camel}PageSchema>;
 ${owned ? ownedTypes : ''}`;
 }
 
-export function entitySchemaSpecTemplate({ entity }: ApiDomainNames): string {
+export function entitySchemaSpecTemplate({ entity }: DomainNames): string {
   return `import { describe, expect, it } from 'vitest';
 
 import { PAGE_SIZE_DEFAULT } from './page.constants.js';

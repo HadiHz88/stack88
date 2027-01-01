@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { API_DOMAIN_GENERATOR, GENERATE_COMMAND } from './cli.constants.js';
+import { API_DOMAIN_GENERATOR, GENERATE_COMMAND, WEB_FEATURE_GENERATOR } from './cli.constants.js';
 import { CliError } from './cli.error.js';
 import type { CliCommand } from './cli.types.js';
 
@@ -35,6 +35,17 @@ function withTable(table: boolean | undefined, owned: boolean | undefined): bool
   return true;
 }
 
+function assertGenerator(command: string, generator: string | undefined): void {
+  if (command !== GENERATE_COMMAND) {
+    throw new CliError(`Unknown command "${command}". Run kit --help to see what is available.`);
+  }
+  if (generator !== API_DOMAIN_GENERATOR && generator !== WEB_FEATURE_GENERATOR) {
+    throw new CliError(
+      `Unknown generator "${generator ?? ''}". Available: ${API_DOMAIN_GENERATOR}, ${WEB_FEATURE_GENERATOR}.`,
+    );
+  }
+}
+
 export function parseCommand(argv: readonly string[]): CliCommand {
   const { values, positionals } = readArgs(argv);
   const [command, generator, name, ...extra] = positionals;
@@ -42,27 +53,23 @@ export function parseCommand(argv: readonly string[]): CliCommand {
   if (values.help || command === undefined || command === 'help') {
     return { kind: 'help' };
   }
-  if (command !== GENERATE_COMMAND) {
-    throw new CliError(`Unknown command "${command}". Run kit --help to see what is available.`);
-  }
-  if (generator !== API_DOMAIN_GENERATOR) {
-    throw new CliError(
-      `Unknown generator "${generator ?? ''}". Available: ${API_DOMAIN_GENERATOR}.`,
-    );
-  }
+  assertGenerator(command, generator);
   if (extra.length > 0) {
     throw new CliError(`Unexpected arguments: ${extra.join(' ')}.`);
   }
 
-  return {
-    kind: 'generate-api-domain',
-    args: {
-      name,
-      entity: values.entity,
-      table: withTable(values.table, values.owned),
-      owned: values.owned,
-      dryRun: values['dry-run'],
-      yes: values.yes,
-    },
-  };
+  const { entity, table, owned, 'dry-run': dryRun, yes } = values;
+  const args = { name, entity, dryRun, yes };
+
+  if (generator === API_DOMAIN_GENERATOR) {
+    return {
+      kind: 'generate-api-domain',
+      args: { ...args, table: withTable(table, owned), owned },
+    };
+  }
+  if (table !== undefined || owned !== undefined) {
+    throw new CliError(`--table and --owned belong to ${API_DOMAIN_GENERATOR}.`);
+  }
+
+  return { kind: 'generate-web-feature', args };
 }

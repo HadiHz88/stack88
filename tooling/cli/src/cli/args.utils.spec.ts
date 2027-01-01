@@ -60,9 +60,17 @@ describe('parseCommand', () => {
     });
   });
 
+  it('reads the web-feature flags', () => {
+    expect(parseCommand(['generate', 'web-feature', 'news', '--entity', 'story', '-y'])).toEqual({
+      kind: 'generate-web-feature',
+      args: { name: 'news', entity: 'story', dryRun: false, yes: true },
+    });
+  });
+
   it.each([
     [['deploy']],
-    [['generate', 'web-feature']],
+    [['generate', 'mobile-screen']],
+    [['generate', 'web-feature', 'posts', '--owned']],
     [['generate', 'api-domain', 'posts', 'extra']],
     [['generate', 'api-domain', '--unknown']],
     [['generate', 'api-domain', 'posts', '--owned', '--no-table']],

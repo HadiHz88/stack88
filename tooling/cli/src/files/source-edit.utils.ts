@@ -14,25 +14,10 @@ import {
   type ExportDeclaration,
   type SourceFile,
 } from 'typescript/ast';
-import { API, ScriptKind } from 'typescript/sync';
 
 import { CliError } from '../cli/cli.error.js';
 import type { ExportEdit, ModuleRegistration } from './source-edit.types.js';
-
-// TypeScript 7 parses in its native compiler process, so every read of the tree happens inside
-// `read`, before the process is closed.
-function parse<T>(path: string, source: string, read: (file: SourceFile) => T): T {
-  const api = new API();
-  try {
-    return read(api.createSourceFile(path, source, { scriptKind: ScriptKind.TS }).sourceFile);
-  } finally {
-    api.close();
-  }
-}
-
-function splice(source: string, at: number, text: string): string {
-  return `${source.slice(0, at)}${text}${source.slice(at)}`;
-}
+import { parse, splice } from './source-tree.utils.js';
 
 function specifierOf(node: ExportDeclaration): string | undefined {
   const { moduleSpecifier } = node;

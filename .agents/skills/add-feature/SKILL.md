@@ -15,6 +15,14 @@ If the feature calls the API, ensure schemas and endpoints exist in `@stack88/sc
 pnpm --filter @stack88/schemas --filter @stack88/contracts build
 ```
 
+If the pages list, create and edit the signed-in user's own records, generate them instead of writing step 2 by hand:
+
+```bash
+pnpm kit generate web-feature <plural-kebab-name>
+```
+
+It needs a domain made with `api-domain --owned` that still has its `name` field. Run the web build it prints, which rewrites `routeTree.gen.ts`, then translate `title` in the new `packages/i18n/locales/*/<name>.json` and add your own fields. Use step 2 as the guide for anything else.
+
 ## 2. Create the feature slice
 
 Only create the subfolders you actually need. Never add an `index.ts` barrel.

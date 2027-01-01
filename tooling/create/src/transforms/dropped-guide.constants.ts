@@ -47,6 +47,7 @@ export const DROPPED_GUIDE_EDITS: DroppedEdits = {
   ],
   clients: [['`add-feature`, ', '']],
   browser: [
+    [/Its pages in `apps\/web` start[\s\S]*?\n\n/, ''],
     [
       ', apart from the integration and browser tiers below',
       ', apart from the integration tier below',

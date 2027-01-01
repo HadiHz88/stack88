@@ -1,10 +1,12 @@
+import type { GeneratedFile } from '../../files/file-plan.types.js';
+import type { DomainNames } from '../../naming/naming.types.js';
 import {
   API_SRC,
   CONTRACTS_SRC,
   DATABASE_SCHEMA_DIR,
   SCHEMAS_SRC,
 } from './api-domain.constants.js';
-import type { ApiDomainNames, ApiDomainOptions, GeneratedFile } from './api-domain.types.js';
+import type { ApiDomainOptions } from './api-domain.types.js';
 import { domainContractTemplate } from './templates/contract.template.js';
 import {
   domainControllerTemplate,
@@ -31,7 +33,7 @@ import {
   tableTemplate,
 } from './templates/table.template.js';
 
-function sharedFiles(names: ApiDomainNames, owned: boolean): GeneratedFile[] {
+function sharedFiles(names: DomainNames, owned: boolean): GeneratedFile[] {
   const entity = `${SCHEMAS_SRC}/${names.entity.kebab}`;
 
   return [
@@ -46,7 +48,7 @@ function sharedFiles(names: ApiDomainNames, owned: boolean): GeneratedFile[] {
   ];
 }
 
-function serviceFiles(names: ApiDomainNames, { table, owned }: ApiDomainOptions): GeneratedFile[] {
+function serviceFiles(names: DomainNames, { table, owned }: ApiDomainOptions): GeneratedFile[] {
   const domain = `${API_SRC}/api/${names.domain.kebab}/${names.domain.kebab}`;
 
   if (!table) {
@@ -72,7 +74,7 @@ function serviceFiles(names: ApiDomainNames, { table, owned }: ApiDomainOptions)
   ];
 }
 
-export function apiDomainFiles(names: ApiDomainNames, options: ApiDomainOptions): GeneratedFile[] {
+export function apiDomainFiles(names: DomainNames, options: ApiDomainOptions): GeneratedFile[] {
   const domain = `${API_SRC}/api/${names.domain.kebab}/${names.domain.kebab}`;
 
   return [
