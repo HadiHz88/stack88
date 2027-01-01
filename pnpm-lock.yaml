@@ -406,8 +406,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/noto-sans-arabic':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@iconify-json/simple-icons':
         specifier: ^1.2.108
         version: 1.2.108
@@ -839,8 +839,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/noto-sans-arabic':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
 
   packages/ts-config: {}
 
@@ -2281,8 +2281,8 @@ packages:
   '@fontsource-variable/instrument-sans@5.3.1':
     resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
 
-  '@fontsource-variable/noto-sans-arabic@5.3.1':
-    resolution: {integrity: sha512-fNsU9VEq01HZzVZnRr0KBE2RGEFDgTKorjHloJnssqFPxon1edQ5K0IcRyijbe+eFJ351BnzraW4k/VdQmf8fg==}
+  '@fontsource-variable/noto-sans-arabic@6.0.0':
+    resolution: {integrity: sha512-hcKBV9zNxmJ0yM8d9OO9QouFynbXTTl0iT/exv2dJfMDiv7Ar9qffK6kVdukeItOyduLOE/qclTNNltMFzfL5Q==}
 
   '@grpc/grpc-js@1.14.7':
     resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
@@ -11537,7 +11537,7 @@ snapshots:
 
   '@fontsource-variable/instrument-sans@5.3.1': {}
 
-  '@fontsource-variable/noto-sans-arabic@5.3.1': {}
+  '@fontsource-variable/noto-sans-arabic@6.0.0': {}
 
   '@grpc/grpc-js@1.14.7':
     dependencies:
