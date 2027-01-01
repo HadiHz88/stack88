@@ -1,24 +1,25 @@
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Text } from '@stack88/ui';
+import { Button } from '@stack88/ui';
 
 import { env } from '$/lib/env';
+import { isForbiddenError } from '$/shared/utils/error.utils';
 
 import { ErrorRequestId } from './ErrorRequestId';
+import { PageMessage } from './PageMessage';
+import { RouteForbiddenFallback } from './RouteForbiddenFallback';
 
 export function RouteErrorFallback({ error }: ErrorComponentProps) {
   const { t } = useTranslation();
   const router = useRouter();
 
+  if (isForbiddenError(error)) {
+    return <RouteForbiddenFallback />;
+  }
+
   return (
-    <section className="mx-auto max-w-xl space-y-4 px-6 py-24 text-center">
-      <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
-        {t('errors.pageErrorTitle')}
-      </Text>
-      <Text tone="muted" variant="body">
-        {t('errors.pageErrorBody')}
-      </Text>
+    <PageMessage body={t('errors.pageErrorBody')} title={t('errors.pageErrorTitle')}>
       <ErrorRequestId error={error} />
       {env.isDev ? (
         <pre className="overflow-x-auto rounded-md border border-line bg-surface p-4 text-start type-caption text-muted">
@@ -28,6 +29,6 @@ export function RouteErrorFallback({ error }: ErrorComponentProps) {
       <Button onClick={() => void router.invalidate()} variant="outline">
         {t('retry')}
       </Button>
-    </section>
+    </PageMessage>
   );
 }

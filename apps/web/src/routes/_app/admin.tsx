@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ADMIN_ROLE } from '@stack88/schemas';
@@ -6,6 +6,7 @@ import { ADMIN_ROLE } from '@stack88/schemas';
 import { AdminUsersCard } from '$/features/users/components/AdminUsersCard';
 import { adminUsersSearchSchema } from '$/features/users/model/admin-users.schema';
 import { adminUsersQueryOptions } from '$/features/users/queries/users.queries';
+import { ForbiddenError } from '$/lib/forbidden.error';
 import { i18n } from '$/lib/i18n/i18n';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
 import { pageTitle } from '$/lib/router.utils';
@@ -15,9 +16,7 @@ import { PageHeader } from '$/shared/components/layout/PageHeader';
 export const Route = createFileRoute('/_app/admin')({
   beforeLoad: ({ context }) => {
     if (context.session.user.role !== ADMIN_ROLE) {
-      // TanStack Router redirects by throwing a Redirect object.
-      // oxlint-disable-next-line @typescript-eslint/only-throw-error
-      throw redirect({ to: '/', replace: true });
+      throw new ForbiddenError();
     }
   },
   validateSearch: adminUsersSearchSchema,
