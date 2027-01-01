@@ -142,7 +142,7 @@ export function replaceOnce(
     throw new CliError(`The template changed: ${path} no longer contains\n${String(snippet)}`);
   }
 
-  return text.replace(snippet, replacement);
+  return text.replace(snippet, () => replacement);
 }
 
 export function cut(text: string, snippet: string | RegExp, path: string): string {

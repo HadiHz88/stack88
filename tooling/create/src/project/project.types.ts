@@ -4,6 +4,7 @@ export type AppName = (typeof APP_NAMES)[number];
 
 export type ProjectOptions = {
   readonly name: string;
+  readonly title: string;
   readonly scope: string;
   readonly apps: readonly AppName[];
   readonly desktop: boolean;

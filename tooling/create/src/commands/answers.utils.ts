@@ -4,7 +4,14 @@ import { CliError } from '../cli/cli.error.js';
 import type { CreateArgs } from '../cli/cli.types.js';
 import { APP_DESCRIPTIONS, APP_NAMES } from '../project/project.constants.js';
 import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
-import { checked, normalizeScope, validateName, validateScope } from '../project/project.utils.js';
+import {
+  checked,
+  normalizeScope,
+  titleFromName,
+  validateName,
+  validateScope,
+  validateTitle,
+} from '../project/project.utils.js';
 import { askConfirm, askMany, askText } from '../ui/terminal.js';
 
 async function answer<T>(
@@ -42,11 +49,11 @@ export async function collectTarget(
   return resolve(cwd, directory);
 }
 
-export async function collectProject(
+async function collectNames(
   args: CreateArgs,
   prompting: boolean,
   target: string,
-): Promise<ProjectOptions> {
+): Promise<Pick<ProjectOptions, 'name' | 'title' | 'scope'>> {
   const fromDirectory = basename(target);
   const name = checked(
     'name',
@@ -57,6 +64,16 @@ export async function collectProject(
       fromDirectory,
     ),
     validateName,
+  );
+  const title = checked(
+    'title',
+    await answer(
+      args.title,
+      prompting,
+      () => askText('Name people will see:', validateTitle, titleFromName(name)),
+      titleFromName(name),
+    ),
+    validateTitle,
   );
   const scope = normalizeScope(
     checked(
@@ -70,6 +87,16 @@ export async function collectProject(
       validateScope,
     ),
   );
+
+  return { name, title, scope };
+}
+
+export async function collectProject(
+  args: CreateArgs,
+  prompting: boolean,
+  target: string,
+): Promise<ProjectOptions> {
+  const names = await collectNames(args, prompting, target);
   const choices = APP_NAMES.map((app) => ({ value: app, hint: APP_DESCRIPTIONS[app] }));
   const apps = await answer(
     args.apps,
@@ -95,7 +122,7 @@ export async function collectProject(
       false,
     ));
 
-  return { name, scope, apps, desktop, example };
+  return { ...names, apps, desktop, example };
 }
 
 export async function collectSetup(

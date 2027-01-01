@@ -1,5 +1,5 @@
 import { CliError } from '../cli/cli.error.js';
-import { APP_NAMES, NAME_PATTERN, SCOPE_PATTERN } from './project.constants.js';
+import { APP_NAMES, NAME_PATTERN, SCOPE_PATTERN, TITLE_PATTERN } from './project.constants.js';
 import type { AppName } from './project.types.js';
 
 function isAppName(value: string): value is AppName {
@@ -27,6 +27,19 @@ export function validateName(value: string): string | undefined {
   return NAME_PATTERN.test(value)
     ? undefined
     : 'Use kebab-case: lowercase letters and digits, single dashes, starting with a letter.';
+}
+
+export function titleFromName(name: string): string {
+  return name
+    .split('-')
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(' ');
+}
+
+export function validateTitle(value: string): string | undefined {
+  return TITLE_PATTERN.test(value)
+    ? undefined
+    : 'Use up to 50 characters, without quotation marks, backslashes, < > or { }.';
 }
 
 export function normalizeScope(value: string): string {

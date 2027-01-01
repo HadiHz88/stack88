@@ -6,6 +6,7 @@ asks for the project name and creates ./<name>.
 
 Options:
   --name <name>          Project name, kebab-case (default: the directory name)
+  --title <title>        Name people see in the apps and emails (default: my-app gives My App)
   --scope <@scope>       npm scope for the workspaces (default: @<name>)
   --apps <list>          Apps to keep, comma-separated: api,web,mobile,showcase,infra (default: all;
                          mobile is experimental)

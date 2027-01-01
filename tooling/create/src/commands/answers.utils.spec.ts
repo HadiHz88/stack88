@@ -36,7 +36,16 @@ describe('collectTarget', () => {
 describe('collectProject', () => {
   it('names the project after its directory without asking', async () => {
     const project = await collectProject(argsOf(['acme']), false, '/work/acme');
-    expect(project).toMatchObject({ name: 'acme', scope: '@acme' });
+    expect(project).toMatchObject({ name: 'acme', title: 'Acme', scope: '@acme' });
+  });
+
+  it('shows people the name as words, or the title it is given', async () => {
+    const titleOf = async (argv: readonly string[]) =>
+      (await collectProject(argsOf(argv), false, '/work/acme-app')).title;
+
+    expect(await titleOf(['acme-app'])).toBe('Acme App');
+    expect(await titleOf(['acme-app', '--title', "Ben & Jerry's"])).toBe("Ben & Jerry's");
+    await expect(titleOf(['acme-app', '--title', '<b>Acme</b>'])).rejects.toThrow(/Invalid title/);
   });
 
   it('prefers --name over the directory', async () => {
