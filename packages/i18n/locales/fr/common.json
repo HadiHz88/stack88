@@ -3,6 +3,10 @@
   "loading": "Chargement…",
   "retry": "Réessayer",
   "home": "Accueil",
+  "homeEmpty": {
+    "title": "Rien à afficher pour l'instant",
+    "body": "Votre travail apparaîtra ici dès que vous aurez commencé."
+  },
   "posts": "Articles",
   "settings": "Paramètres",
   "admin": "Admin",

@@ -9,18 +9,10 @@ export function ProfileGreeting() {
   const { data: user } = useMe();
 
   return (
-    <div className="space-y-6">
-      <Text tone="accent" variant="eyebrow">
-        {t('signedIn.badge')}
-      </Text>
-      {user === undefined ? null : (
-        <>
-          <Text variant="display">{t('signedIn.greeting', { name: user.name })}</Text>
-          <Text tone="muted" variant="body">
-            {t('signedIn.summary', { email: user.email })}
-          </Text>
-        </>
-      )}
-    </div>
+    <Text render={(props) => <h1 {...props}>{props.children}</h1>} variant="title">
+      {user === undefined
+        ? t('home', { ns: 'common' })
+        : t('signedIn.greeting', { name: user.name })}
+    </Text>
   );
 }

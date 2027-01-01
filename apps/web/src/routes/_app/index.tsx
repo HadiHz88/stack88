@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { SignOutButton } from '$/features/auth/components/SignOutButton';
-import { ProfileCard } from '$/features/users/components/ProfileCard';
+import { HomeEmptyState } from '$/features/home/components/HomeEmptyState';
 import { ProfileGreeting } from '$/features/users/components/ProfileGreeting';
 import { meQueryOptions } from '$/features/users/queries/users.queries';
 import { prefetchQueryQuietly } from '$/lib/query-client.utils';
@@ -15,10 +14,9 @@ export const Route = createFileRoute('/_app/')({
 
 function HomePage() {
   return (
-    <section className="max-w-2xl space-y-6">
+    <div className="space-y-8">
       <ProfileGreeting />
-      <ProfileCard />
-      <SignOutButton />
-    </section>
+      <HomeEmptyState />
+    </div>
   );
 }
