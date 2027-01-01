@@ -15,6 +15,7 @@ import {
 } from './example.constants.js';
 import { LANGUAGE_FOLDERS, LOCALE_LISTS } from './languages.constants.js';
 import { scaffold } from './scaffold.transform.js';
+import { SMALL_REPORT_LINE } from './small-paths.constants.js';
 import { TEMPLATE_ONLY_PATHS } from './template-only.constants.js';
 import { TITLE_SNIPPETS } from './title.constants.js';
 import { exists, listFiles } from './tree.utils.js';
@@ -33,6 +34,7 @@ async function scaffolded(project: Partial<ProjectOptions>) {
     scope: '@acme',
     apps: ALL_APPS,
     languages: ['en', 'fr', 'ar'] as const,
+    small: false,
     desktop: true,
     example: false,
     ...project,
@@ -42,6 +44,31 @@ async function scaffolded(project: Partial<ProjectOptions>) {
   const json = async (path: string): Promise<unknown> => JSON.parse(await read(path));
 
   return { root, report, read, json };
+}
+
+async function brokenImports(root: string): Promise<string[]> {
+  const files = await listFiles(root);
+  const sources = files.filter((file) => /^(?:apps\/(?:api|web)|packages)\/.*\.tsx?$/.test(file));
+  const modules = new Set(files.map((file) => file.replace(/\.[jt]sx?$/, '')));
+  const broken = await Promise.all(
+    sources.map(async (file) =>
+      [
+        ...(await readFile(join(root, file), 'utf8')).matchAll(
+          /(?:from|import) '(\.{1,2}\/[^']+|\$\/[^']+)'/g,
+        ),
+      ]
+        .map(([, specifier = '']) => specifier)
+        .filter((specifier) => {
+          const target = specifier.startsWith('$/')
+            ? join('apps/web/src', specifier.slice(2))
+            : join(dirname(file), specifier);
+          return !modules.has(target.replace(/\.[jt]sx?$/, ''));
+        })
+        .map((specifier) => `${file} imports ${specifier}`),
+    ),
+  );
+
+  return broken.flat();
 }
 
 afterEach(async () => {
@@ -133,25 +160,9 @@ describe('scaffold', () => {
   });
 
   it('leaves no import pointing at a file it removed with the example', async () => {
-    const { root, read } = await scaffolded({});
-    const files = await listFiles(root);
-    const sources = files.filter((file) => /^(?:apps\/(?:api|web)|packages)\/.*\.tsx?$/.test(file));
-    const modules = new Set(files.map((file) => file.replace(/\.[jt]sx?$/, '')));
-    const broken = await Promise.all(
-      sources.map(async (file) =>
-        [...(await read(file)).matchAll(/(?:from|import) '(\.{1,2}\/[^']+|\$\/[^']+)'/g)]
-          .map(([, specifier = '']) => specifier)
-          .filter((specifier) => {
-            const target = specifier.startsWith('$/')
-              ? join('apps/web/src', specifier.slice(2))
-              : join(dirname(file), specifier);
-            return !modules.has(target.replace(/\.[jt]sx?$/, ''));
-          })
-          .map((specifier) => `${file} imports ${specifier}`),
-      ),
-    );
+    const { root } = await scaffolded({});
 
-    expect(broken.flat()).toEqual([]);
+    expect(await brokenImports(root)).toEqual([]);
   });
 
   // A later migration's snapshot would hold the example's tables and point back at a migration
@@ -397,6 +408,44 @@ describe('scaffold', () => {
     };
 
     expect(knip.workspaces['packages/tailwind-config']?.ignoreDependencies).toEqual(row.ignored);
+  });
+
+  it.each([
+    { apps: ['api', 'web'], languages: ['en'], desktop: false, example: false },
+    { apps: ALL_APPS, languages: ['en', 'fr', 'ar'], desktop: true, example: true },
+    { apps: ['web'], languages: ['en'], desktop: false, example: false },
+  ] as const)(
+    'leaves no trace of what a small start leaves out: $apps, desktop $desktop, example $example',
+    async (choices) => {
+      const { root, report, read } = await scaffolded({ ...choices, small: true });
+      const files = (await listFiles(root)).filter((file) => file.startsWith('apps/web/'));
+      const traces = await Promise.all(
+        files.map(async (file) =>
+          /passkey|magic-?link|signIn\.social|TwoFactorCard|TwoFactorChallenge|BackupCode|qr-code|uqr|ui-catalog|DevHeader|_dev\b|useAuthMethods|to="\/ui"/i.test(
+            await read(file),
+          )
+            ? [file]
+            : [],
+        ),
+      );
+
+      expect(traces.flat()).toEqual([]);
+      expect(await brokenImports(root)).toEqual([]);
+      expect(report.removed).toContain(SMALL_REPORT_LINE);
+      expect(await read('apps/web/README.md')).toMatch(/\n5\. People sign in [\s\S]*\n7\. /);
+    },
+  );
+
+  it('starts a small API with passwords only', async () => {
+    const { read } = await scaffolded({ small: true });
+
+    expect(await read('apps/api/.env.example')).toContain('\nAUTH_METHODS=password\n');
+  });
+
+  it('leaves a project without the web app alone', async () => {
+    const { report } = await scaffolded({ small: true, apps: ['api'], desktop: false });
+
+    expect(report.removed).not.toContain(SMALL_REPORT_LINE);
   });
 
   it('drops the desktop shell from a kept web app', async () => {

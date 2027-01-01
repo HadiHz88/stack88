@@ -71,6 +71,29 @@ describe('collectProject', () => {
     expect(await languagesOf(['acme', '--languages', 'en'])).toEqual(['en']);
   });
 
+  it('starts small with the API and the web app in English, unless told otherwise', async () => {
+    const small = await collectProject(argsOf(['acme', '--small']), false, '/work/acme');
+    const more = await collectProject(
+      argsOf(['acme', '--small', '--apps', 'api,mobile,web', '--languages', 'en,fr', '--desktop']),
+      false,
+      '/work/acme',
+    );
+
+    expect(small).toMatchObject({
+      small: true,
+      apps: ['api', 'web'],
+      languages: ['en'],
+      desktop: false,
+      example: false,
+    });
+    expect(more).toMatchObject({
+      small: true,
+      apps: ['api', 'web', 'mobile'],
+      languages: ['en', 'fr'],
+      desktop: true,
+    });
+  });
+
   it.each([
     [['acme'], false],
     [['acme', '--example'], true],

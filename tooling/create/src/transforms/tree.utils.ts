@@ -25,6 +25,12 @@ export async function removeIfPresent(root: string, path: string): Promise<boole
   return true;
 }
 
+export async function removePath(root: string, path: string): Promise<void> {
+  if (!(await removeIfPresent(root, path))) {
+    throw new CliError(`The template changed: ${path} is not there.`);
+  }
+}
+
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
 
 export async function listFiles(root: string): Promise<string[]> {

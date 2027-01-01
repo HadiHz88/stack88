@@ -1,7 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { CliError } from '../cli/cli.error.js';
 import {
   COMMON_CATALOGS,
   ERROR_CATALOGS,
@@ -12,13 +11,7 @@ import {
   ROUTE_TREE,
 } from './example.constants.js';
 import { dropRoutes } from './route-tree.utils.js';
-import { asObject, cut, editJson, removeIfPresent, writeFormatted } from './tree.utils.js';
-
-async function removePath(root: string, path: string): Promise<void> {
-  if (!(await removeIfPresent(root, path))) {
-    throw new CliError(`The template changed: ${path} is not there.`);
-  }
-}
+import { asObject, cut, editJson, removePath, writeFormatted } from './tree.utils.js';
 
 async function cutSnippets(
   root: string,
@@ -41,7 +34,7 @@ async function removeErrorCodes(root: string, path: string): Promise<void> {
 
 async function removeRoutes(root: string): Promise<void> {
   const path = join(root, ROUTE_TREE);
-  await writeFile(path, dropRoutes(await readFile(path, 'utf8'), 'AppPosts', '/posts'), 'utf8');
+  await writeFile(path, dropRoutes(await readFile(path, 'utf8'), 'AppPosts'), 'utf8');
 }
 
 // Runs before any app is dropped: the example reaches into the API, the web app and the shared

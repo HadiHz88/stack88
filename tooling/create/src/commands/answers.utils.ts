@@ -8,6 +8,7 @@ import {
   BASE_LANGUAGE,
   LANGUAGE_NAMES,
   LANGUAGES,
+  SMALL_APPS,
 } from '../project/project.constants.js';
 import type { Language, ProjectOptions } from '../project/project.types.js';
 import {
@@ -85,11 +86,12 @@ async function collectNames(
   return { name, title, scope };
 }
 
-async function askLanguages(): Promise<Language[]> {
+async function askLanguages(small: boolean): Promise<Language[]> {
   const optional = LANGUAGES.filter((language) => language !== BASE_LANGUAGE);
   const chosen = await askMany(
     'Languages besides English (space toggles, enter confirms):',
     optional.map((language) => ({ value: language, hint: LANGUAGE_NAMES[language] })),
+    { selected: small ? [] : optional },
   );
 
   return [BASE_LANGUAGE, ...chosen];
@@ -101,32 +103,47 @@ export async function collectProject(
   target: string,
 ): Promise<ProjectOptions> {
   const names = await collectNames(args, prompting, target);
+  const small = await answer(
+    args.small,
+    prompting,
+    () =>
+      askConfirm('Start small? The API and the web app, with email and password sign-in.', false),
+    false,
+  );
+  const askingMore = prompting && !small;
   const choices = APP_NAMES.map((app) => ({ value: app, hint: APP_DESCRIPTIONS[app] }));
   const apps = await answer(
     args.apps,
-    prompting,
+    askingMore,
     () =>
-      askMany('Apps to keep (space toggles, enter confirms):', choices, 'Keep at least one app.'),
-    [...APP_NAMES],
+      askMany('Apps to keep (space toggles, enter confirms):', choices, {
+        refuseNone: 'Keep at least one app.',
+      }),
+    small ? [...SMALL_APPS] : [...APP_NAMES],
   );
-  const languages = await answer(args.languages, prompting, askLanguages, [...LANGUAGES]);
+  const languages = await answer(
+    args.languages,
+    prompting,
+    () => askLanguages(small),
+    small ? [BASE_LANGUAGE] : [...LANGUAGES],
+  );
   const desktop =
     apps.includes('web') &&
     (await answer(
       args.desktop,
-      prompting,
+      askingMore,
       () => askConfirm('Keep the Tauri desktop shell?', true),
-      true,
+      !small,
     ));
 
   const example =
     apps.includes('api') &&
     (await answer(
       args.example,
-      prompting,
+      askingMore,
       () => askConfirm('Include the posts example, a finished feature to read?', false),
       false,
     ));
 
-  return { ...names, apps, languages, desktop, example };
+  return { ...names, small, apps, languages, desktop, example };
 }

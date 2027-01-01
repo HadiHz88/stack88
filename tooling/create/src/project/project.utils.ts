@@ -88,3 +88,9 @@ export function droppedLanguages(kept: readonly Language[]): Language[] {
 export function droppedApps(kept: readonly AppName[]): AppName[] {
   return APP_NAMES.filter((app) => !kept.includes(app));
 }
+
+export function describeStart(small: boolean): string {
+  return small
+    ? 'small start: email and password sign-in, no component catalogue'
+    : 'full start: every way to sign in, and the component catalogue';
+}
