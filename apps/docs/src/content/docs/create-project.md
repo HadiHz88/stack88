@@ -83,6 +83,9 @@ The desktop shell is asked about only when you keep the web app, and the posts e
 keep the API. The example is a finished feature to read, explained in
 [Anatomy of a feature](/docs/feature-anatomy/).
 
+Without the desktop shell, the code that exists only for it goes too: the web app's token storage and
+window styles, and the API's bearer token sign-in.
+
 ### Setup
 
 - **`.env` files** are copied from the `.env.example` of the API, web and mobile apps you kept. The

@@ -13,16 +13,13 @@ export async function scaffold(root: string, project: ProjectOptions): Promise<T
   const templateOnly = await removeTemplateOnly(root);
   const example = project.example ? { removed: [] } : await dropExample(root);
   const apps = await dropApps(root, dropped);
-  const desktop =
-    project.desktop || dropped.includes('web')
-      ? { removed: [], edited: [] }
-      : await dropDesktop(root);
+  const desktop = project.desktop ? { removed: [] } : await dropDesktop(root, project.apps);
   const docs = await docsMentioning(root, dropped);
   const renamed = await renameProject(root, project);
 
   return {
     removed: [...templateOnly.removed, ...example.removed, ...apps.removed, ...desktop.removed],
-    edited: [...new Set([...apps.edited, ...desktop.edited])],
+    edited: apps.edited,
     renamed,
     docsMentioningDropped: docs,
   };

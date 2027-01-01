@@ -120,6 +120,7 @@ Removed
   apps/showcase
   infra
   apps/web/src-tauri
+  the code only the desktop app needs
 Edited
   knip.json
   tsconfig.depcruise.json
@@ -129,8 +130,6 @@ Edited
   .github/workflows/ci.yml
   pnpm-workspace.yaml
   .claude/launch.json
-  apps/web/package.json
-  apps/web/README.md
 Renamed the project in 299 files.
 These docs still mention a dropped app; trim them when you are ready:
   .agents/skills/add-feature/SKILL.md

@@ -41,7 +41,7 @@ export class PostCoversController {
   }
 
   // Public even for a draft: the random file name is the secret, only the author is ever told it,
-  // and an <img> cannot send the desktop app's bearer token.
+  // and an <img> cannot send an Authorization header.
   @Get('posts/covers/:uploaderId/:fileName')
   @AllowAnonymous()
   @Throttle({ default: IMAGE_THROTTLE })

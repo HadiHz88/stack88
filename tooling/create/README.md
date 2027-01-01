@@ -48,8 +48,10 @@ other it says so before the first question and puts the switch among the next st
    trace through a Tailwind app.
    Packages always stay. Docs are not edited; the report lists the ones that still mention a dropped
    app.
-5. **Desktop shell** — `src-tauri/`, the `desktop:*` scripts, `@tauri-apps/cli` and the README
-   section. The browser-safe desktop code in `apps/web/src` stays.
+5. **Desktop app** — `src-tauri/`, and everything that is there only for it: the `desktop:*` scripts
+   and `@tauri-apps/cli`, the `lib/desktop*` files of the web app and each line that calls them,
+   `VITE_WEB_URL`, and in the API the bearer token sign-in, its tests and the `tauri://` origins.
+   `desktop*.constants.ts` lists each cut. A project without the web app has no desktop app either.
 6. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
 7. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
@@ -96,8 +98,9 @@ never caches this package's tests (`turbo.json` here), since a change anywhere i
 break them.
 
 The spec only reads the files. `.github/workflows/new-project.yml` goes further: it creates a project
-from the checkout with every default taken, installs it and runs its `pnpm check`. Other choices of
-apps are left to the spec, to keep CI short; a matrix over `--apps` is the way to add one.
+from the checkout with every default taken, and a second one with `--apps api,web --no-desktop`, which
+cuts the most out of files it keeps. It installs each and runs its `pnpm check`. Other choices are
+left to the spec, to keep CI short; add one to the matrix when a transform starts editing its code.
 
 The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own
 and cannot depend on a private workspace. A shared, published UI package is the upgrade path if they
