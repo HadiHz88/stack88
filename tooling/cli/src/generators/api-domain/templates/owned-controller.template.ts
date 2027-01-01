@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-function writeMethods({ domain, entity }: ApiDomainNames): string {
+function writeMethods({ domain, entity }: DomainNames): string {
   const contract = `${domain.camel}Contract`;
   const service = `this.${domain.camel}Service`;
   const notFound = `@ApiNotFoundResponse({ description: 'You have no ${entity.words} with this id.' })`;
@@ -42,7 +42,7 @@ function writeMethods({ domain, entity }: ApiDomainNames): string {
   }`;
 }
 
-export function ownedControllerTemplate(names: ApiDomainNames): string {
+export function ownedControllerTemplate(names: DomainNames): string {
   const { scope, domain, entity } = names;
   const contract = `${domain.camel}Contract`;
   const service = `this.${domain.camel}Service`;

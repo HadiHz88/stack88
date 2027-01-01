@@ -1,6 +1,6 @@
 ---
 title: 'Code generators'
-description: 'kit writes new API domains the way the repository expects, and its output passes every check.'
+description: 'kit writes new API domains and their web pages the way the repository expects, and its output passes every check.'
 section: 'CLI'
 order: 1
 lesson: generators
@@ -66,6 +66,60 @@ owner looks fine until a second person signs up.
 
 Without the flag, the list shows every record to every signed-in user, which suits shared data such
 as categories.
+
+## The web pages
+
+An owned domain has everything a page needs, so kit can write the pages too:
+
+```sh
+pnpm kit generate web-feature bookmarks
+```
+
+| Page                     | What it does                                                        |
+| ------------------------ | ------------------------------------------------------------------- |
+| `/bookmarks`             | lists them, with search, sorting and pages kept in the URL          |
+| `/bookmarks/new`         | the form that adds one                                              |
+| `/bookmarks/$bookmarkId` | one bookmark: the same form to change it, and a button to delete it |
+
+They come with what you would otherwise write by hand around them: loading, empty and error states,
+a not-found page for an unknown id, a confirmation before deleting, a toast after each change, a link
+in the header and tests for the list and the form.
+
+The feature follows the layout in [Feature anatomy](/docs/feature-anatomy/):
+
+```text
+apps/web/src/features/bookmarks/
+  api/          one function per endpoint
+  queries/      the query options for the list and for one bookmark
+  model/        the query keys and the sort the URL may ask for
+  hooks/        the list, its columns, the form, the deletion
+  components/   the table, the form, the delete button, the breadcrumbs
+```
+
+Start `pnpm dev`, or run the web build kit prints, before you lint or typecheck: the router's types
+come from `routeTree.gen.ts`, which both rewrite.
+
+### Translate the title
+
+kit writes the copy in every language your project has. It has only the command's name for the title,
+so outside English the title needs you:
+
+```json title="packages/i18n/locales/fr/bookmarks.json"
+"title": "Favoris",
+```
+
+The other French and Arabic strings are finished, and worded without the noun. Put it in where it
+reads better. A language kit does not know starts from the English text.
+
+### Add your own fields
+
+Run `web-feature` right after `api-domain`, while the record still has only a `name`. Then, for each
+field of your own:
+
+1. Add it to the schema, the table and the mapper.
+2. Register an input for it in `components/BookmarkForm.tsx`, with its default value in
+   `hooks/useBookmarkForm.ts`.
+3. Add a column in `hooks/useBookmarkColumns.tsx` if the list should show it.
 
 ## Migrations
 
@@ -158,6 +212,7 @@ agents, kit never prompts and takes the defaults:
 pnpm kit generate api-domain blog-posts --table -y
 pnpm kit generate api-domain bookmarks --owned -y
 pnpm kit generate api-domain news --entity story --dry-run
+pnpm kit generate web-feature bookmarks -y
 ```
 
 `--dry-run` lists the files kit would create or change and writes nothing.
@@ -169,7 +224,7 @@ Prettier configuration. Edits to existing files go through the TypeScript compil
 text markers.
 
 `pnpm test:gate` proves the output: it copies the repository to a temporary directory, generates a
-table-backed domain, a plain one and an owned one, then builds, typechecks, lints and tests the result. It runs
-as its own CI job. Run it after changing a template, or a convention a template follows. See the
+table-backed domain, a plain one, and an owned one with its pages, then builds, typechecks, lints and
+tests the result. It runs as its own CI job. Run it after changing a template, or a convention a template follows. See the
 [kit README](https://github.com/HadiHz88/stack88/blob/master/tooling/cli/README.md) for how the
 generators are built.

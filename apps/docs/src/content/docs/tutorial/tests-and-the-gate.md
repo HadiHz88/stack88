@@ -291,8 +291,8 @@ it, each a small step on the same pattern:
 - **Page through the list.** The endpoint already takes `?page=&pageSize=&sort=&q=`. Pass a
   `query` from `listNotes`, and render the list with `@stack88/table`, which keeps server-side
   pages, sorting and search in the URL, as the users admin page does.
-- **Another domain.** Run `pnpm kit generate api-domain` again. The generator and these pages are
-  the whole recipe.
+- **Another domain.** Run `pnpm kit generate api-domain` again. With `--owned`, kit can write the
+  [web pages](/docs/generators/#the-web-pages) too.
 - **Two domains that share a relation.** [Anatomy of a feature](/docs/feature-anatomy/) reads a
   larger finished feature: posts filed under categories, with drafts, filters and permissions.
 

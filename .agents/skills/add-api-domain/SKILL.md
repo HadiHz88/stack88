@@ -17,6 +17,9 @@ create, read, update and delete, and an e2e spec that keeps other users out. Add
 fields, endpoints, e2e tests) following the rest of this guide, and run
 `pnpm --filter @stack88/api db:generate` if you added a table.
 
+If the domain is `--owned` and needs pages in `apps/web`, run `pnpm kit generate web-feature <plural-kebab-name>`
+before you change its fields (see the `add-feature` skill).
+
 The list is paged: `<entity>ListQuerySchema` extends `pageQuerySchema` with a `sort` from
 `sortSchema(<ENTITY>_SORT_FIELDS)`, and the response is `pageSchema(<entity>Schema)`. To sort on
 another column, add it to `<ENTITY>_SORT_FIELDS` and to the service's `sortColumns` map, which

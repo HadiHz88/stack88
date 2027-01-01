@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ProjectOptions } from '../project/project.types.js';
 import { fetchTemplate } from '../template/template.utils.js';
 import { DESKTOP_REPORT_LINE, DESKTOP_SHELL } from './desktop.constants.js';
+import { DOMAIN_SKILL, FEATURE_SKILL } from './dropped-skills.constants.js';
 import {
   ERROR_CATALOGS,
   EXAMPLE_ERROR_CODES,
@@ -345,6 +346,26 @@ describe('scaffold', () => {
       expect(text).not.toMatch(/\n{3}|,\.|`\n`,/);
     }
   });
+
+  it.each([
+    { apps: ['api', 'web'], guides: ['AGENTS.md', DOMAIN_SKILL, FEATURE_SKILL] },
+    { apps: ['api', 'mobile'], guides: [] },
+    { apps: ['web'], guides: [] },
+  ] as const)(
+    'explains how to generate web pages only with both apps: $apps',
+    async ({ apps, guides }) => {
+      const { root, read } = await scaffolded({ apps });
+      const mentions = await Promise.all(
+        ['AGENTS.md', DOMAIN_SKILL, FEATURE_SKILL].map(async (path) =>
+          (await exists(root, path)) && (await read(path)).includes('generate web-feature')
+            ? [path]
+            : [],
+        ),
+      );
+
+      expect(mentions.flat()).toEqual(guides);
+    },
+  );
 
   it('keeps a skill while an app it serves is kept, and its lock entry with it', async () => {
     const { root, json } = await scaffolded({ apps: ['web'] });

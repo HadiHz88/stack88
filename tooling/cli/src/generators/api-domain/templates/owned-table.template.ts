@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-export function ownedTableTemplate({ domain }: ApiDomainNames): string {
+export function ownedTableTemplate({ domain }: DomainNames): string {
   return `import { index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
 import { timestamps, uuidPrimaryKey } from './columns.js';

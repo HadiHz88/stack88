@@ -15,6 +15,7 @@ pnpm kit generate api-domain blog-posts            # asks whatever it was not to
 pnpm kit generate api-domain blog-posts --table -y # never prompts
 pnpm kit generate api-domain bookmarks --owned -y  # records that belong to a user
 pnpm kit generate api-domain news --entity story --dry-run
+pnpm kit generate web-feature bookmarks            # its pages in apps/web
 ```
 
 Every prompt has a flag. With `-y`, or when stdin is not a terminal (CI, scripts, coding agents),
@@ -42,6 +43,30 @@ It updates `packages/schemas/src/index.ts`, `packages/contracts/src/index.ts`,
 to overwrite a file that exists or to register a module twice. Migrations stay a manual step:
 `pnpm --filter @stack88/api db:generate`, printed with the other next steps.
 
+## `generate web-feature <name>`
+
+The pages for a domain made with `api-domain <name> --owned`. Run it before replacing the generated
+`name` field, and with the same `--entity` if you passed one.
+
+| Writes                                            | What it holds                                               |
+| ------------------------------------------------- | ----------------------------------------------------------- |
+| `apps/web/src/routes/_app/<name>/index.tsx`       | the list, with search, sorting and pages kept in the URL    |
+| `apps/web/src/routes/_app/<name>/new.tsx`         | the form that creates a record                              |
+| `apps/web/src/routes/_app/<name>/$<entity>Id.tsx` | one record: the same form to change it, and a delete button |
+| `apps/web/src/features/<name>/`                   | API calls, queries, hooks, components and two specs         |
+| `packages/i18n/locales/<locale>/<name>.json`      | the copy, in every language the project has                 |
+
+It updates `apps/web/src/lib/i18n/i18n.constants.ts` to load the copy, and `HeaderNav.tsx` with a
+link to the list.
+
+The copy is complete in English, French and Arabic but for one word: French and Arabic get the title
+in English, because the command's name is all there is to go on. Their other strings avoid the noun,
+whose gender and plural the generator cannot know. Any other language starts from the English text.
+To ship copy for one, add it to `TRANSLATED_COPY` in `templates/copy.template.ts`.
+
+It stops when the contract has no create and update endpoints. Pages for the other kinds of domain
+are not generated: a list nobody can add to is seldom the page a product needs.
+
 ## How it is built
 
 - `src/generators/<name>/` — one folder per generator. `templates/*.template.ts` are plain functions
@@ -63,6 +88,6 @@ here and in `tooling/create`.
   caches them (`turbo.json` here): generators read the whole workspace, beyond this package's inputs.
   Update snapshots with `vitest run -u` when a template changes on purpose.
 - `pnpm test:gate` — copies the working tree to a temp directory, installs offline from the local
-  pnpm store, generates a table-backed, a plain and an owned domain, writes their migration, then runs build, typecheck, lint, tests,
-  depcruise and knip on `api`, `schemas` and `contracts`, plus Prettier on the generated files. It
-  takes about a minute, so it runs as its own CI job instead of inside `pnpm check`.
+  pnpm store, generates a table-backed, a plain and an owned domain and the pages of the last one,
+  writes their migration, then runs build, typecheck, lint, tests, depcruise and knip on the
+  workspaces they touch, plus Prettier on the generated files. It takes a minute or two, so it runs as its own CI job instead of inside `pnpm check`.

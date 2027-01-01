@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 
 import { CliError } from '../cli/cli.error.js';
-import type { FileChange, FilePlan } from './file-plan.types.js';
+import type { FileChange, FilePlan, GeneratedFile } from './file-plan.types.js';
 
 export async function pathExists(path: string): Promise<boolean> {
   try {
@@ -14,13 +14,18 @@ export async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-export async function assertAbsent(root: string, paths: readonly string[]): Promise<void> {
+export async function assertAbsent(root: string, files: readonly GeneratedFile[]): Promise<void> {
+  const paths = files.map((file) => file.path);
   const checks = await Promise.all(paths.map((path) => pathExists(join(root, path))));
   const taken = paths.filter((_, index) => checks[index]);
 
   if (taken.length > 0) {
     throw new CliError(`These files already exist:\n  ${taken.join('\n  ')}`);
   }
+}
+
+export function asCreates(files: readonly GeneratedFile[]): FilePlan {
+  return files.map((file) => ({ ...file, action: 'create' }));
 }
 
 export async function readSource(root: string, path: string): Promise<string> {

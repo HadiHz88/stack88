@@ -1,6 +1,8 @@
 import type { FileChange, FilePlan } from '../../files/file-plan.types.js';
-import { assertAbsent, formatPlan, readSource } from '../../files/file-plan.utils.js';
+import { asCreates, assertAbsent, formatPlan, readSource } from '../../files/file-plan.utils.js';
 import { addSortedExport, registerNestModule } from '../../files/source-edit.utils.js';
+import type { DomainNames } from '../../naming/naming.types.js';
+import { toDomainNames } from '../../naming/naming.utils.js';
 import type { Workspace } from '../../workspace/workspace.types.js';
 import {
   APP_MODULE_PATH,
@@ -9,12 +11,11 @@ import {
   SCHEMAS_SRC,
 } from './api-domain.constants.js';
 import { apiDomainFiles } from './api-domain.files.js';
-import type { ApiDomainInput, ApiDomainNames } from './api-domain.types.js';
-import { toApiDomainNames } from './api-domain.utils.js';
+import type { ApiDomainInput } from './api-domain.types.js';
 
 async function schemasIndex(
   root: string,
-  { entity }: ApiDomainNames,
+  { entity }: DomainNames,
   owned: boolean,
 ): Promise<FileChange> {
   const path = `${SCHEMAS_SRC}/index.ts`;
@@ -54,7 +55,7 @@ async function schemasIndex(
   return { path, action: 'update', content: source };
 }
 
-async function contractsIndex(root: string, { domain }: ApiDomainNames): Promise<FileChange> {
+async function contractsIndex(root: string, { domain }: DomainNames): Promise<FileChange> {
   const path = `${CONTRACTS_SRC}/index.ts`;
   const specifier = `./${domain.kebab}.contract.js`;
   const statement = `export { ${domain.camel}Contract } from '${specifier}';`;
@@ -68,7 +69,7 @@ async function contractsIndex(root: string, { domain }: ApiDomainNames): Promise
   return { path, action: 'update', content: source };
 }
 
-async function tablesIndex(root: string, { domain }: ApiDomainNames): Promise<FileChange> {
+async function tablesIndex(root: string, { domain }: DomainNames): Promise<FileChange> {
   const path = `${DATABASE_SCHEMA_DIR}/index.ts`;
   const specifier = `./${domain.kebab}.js`;
   const statement = `export { ${domain.camel} } from '${specifier}';`;
@@ -82,7 +83,7 @@ async function tablesIndex(root: string, { domain }: ApiDomainNames): Promise<Fi
   return { path, action: 'update', content: source };
 }
 
-async function appModule(root: string, { domain }: ApiDomainNames): Promise<FileChange> {
+async function appModule(root: string, { domain }: DomainNames): Promise<FileChange> {
   const source = registerNestModule({
     path: APP_MODULE_PATH,
     source: await readSource(root, APP_MODULE_PATH),
@@ -98,13 +99,10 @@ export async function planApiDomain(
   input: ApiDomainInput,
 ): Promise<FilePlan> {
   const { root } = workspace;
-  const names = toApiDomainNames(input, workspace.scope);
+  const names = toDomainNames(input, workspace.scope);
   const created = apiDomainFiles(names, input);
 
-  await assertAbsent(
-    root,
-    created.map((file) => file.path),
-  );
+  await assertAbsent(root, created);
 
   const updated = await Promise.all([
     schemasIndex(root, names, input.owned),
@@ -112,7 +110,6 @@ export async function planApiDomain(
     ...(input.table ? [tablesIndex(root, names)] : []),
     appModule(root, names),
   ]);
-  const creates = created.map((file): FileChange => ({ ...file, action: 'create' }));
 
-  return formatPlan(root, [...creates, ...updated]);
+  return formatPlan(root, [...asCreates(created), ...updated]);
 }

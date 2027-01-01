@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-export function ownedContractTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function ownedContractTemplate({ scope, domain, entity }: DomainNames): string {
   return `import {
   create${entity.pascal}Schema,
   ${entity.camel}ListQuerySchema,

@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-export function domainContractTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function domainContractTemplate({ scope, domain, entity }: DomainNames): string {
   return `import { ${entity.camel}ListQuerySchema, ${entity.camel}PageSchema } from '${scope}/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
