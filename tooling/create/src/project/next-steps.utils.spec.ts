@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { nextSteps } from './next-steps.utils.js';
+import { PROJECT_NODE_MAJOR } from './project.constants.js';
+
+const NOTHING_SET_UP = { envFiles: [], installed: false, git: undefined };
+const NODE = `${PROJECT_NODE_MAJOR}.1.0`;
 
 const project = {
   name: 'acme',
@@ -12,7 +16,7 @@ const project = {
 
 describe('nextSteps', () => {
   it('covers install, env files and the database when nothing was set up', () => {
-    expect(nextSteps('acme', project, { envFiles: [], installed: false, git: undefined })).toEqual([
+    expect(nextSteps('acme', project, NOTHING_SET_UP, NODE)).toEqual([
       'cd acme',
       'pnpm install',
       'cp apps/api/.env.example apps/api/.env   # then set BETTER_AUTH_SECRET',
@@ -23,9 +27,17 @@ describe('nextSteps', () => {
     ]);
   });
 
+  it('switches Node before the install when this one is too old for the project', () => {
+    expect(nextSteps('acme', project, NOTHING_SET_UP, '24.14.1').slice(0, 3)).toEqual([
+      'cd acme',
+      'nvm install   # or another way to get Node 26',
+      'pnpm install',
+    ]);
+  });
+
   it('skips what is already done and the database without an API', () => {
     const setup = { envFiles: ['apps/web/.env'], installed: true, git: 'committed' } as const;
 
-    expect(nextSteps(undefined, { ...project, apps: ['web'] }, setup)).toEqual(['pnpm dev']);
+    expect(nextSteps(undefined, { ...project, apps: ['web'] }, setup, NODE)).toEqual(['pnpm dev']);
   });
 });

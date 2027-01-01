@@ -20,6 +20,9 @@ all apps and the desktop shell stay, the posts example goes, the scope is `@<nam
 written unless `--env`, `--install` or `--git` asks for it. `--dry-run` does the whole job in a
 temporary directory, prints the report and deletes it.
 
+The scaffolder itself runs on Node 24 or later, but a project needs the version in `.nvmrc`. On any
+other it says so before the first question and puts the switch among the next steps.
+
 ## What it does, in order
 
 1. **Fetch** — `github:HadiHz88/stack88#v<version>` through giget, skipping `tooling/create`.

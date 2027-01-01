@@ -6,6 +6,7 @@ import { Text } from 'ink';
 import { CliError } from '../cli/cli.error.js';
 import type { CreateArgs } from '../cli/cli.types.js';
 import { nextSteps } from '../project/next-steps.utils.js';
+import { hasProjectNode } from '../project/node-version.utils.js';
 import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
 import { writeEnvFiles } from '../setup/env.utils.js';
 import { commitStartingPoint, initRepository, isInsideRepository } from '../setup/git.utils.js';
@@ -22,6 +23,7 @@ import { scaffold } from '../transforms/scaffold.transform.js';
 import { exists } from '../transforms/tree.utils.js';
 import { Header } from '../ui/components/Header.js';
 import { NextSteps } from '../ui/components/NextSteps.js';
+import { NodeWarning } from '../ui/components/NodeWarning.js';
 import { ProjectSummary } from '../ui/components/ProjectSummary.js';
 import { ScaffoldReport } from '../ui/components/ScaffoldReport.js';
 import { askConfirm, print, releaseInput, task, trackInstall } from '../ui/terminal.js';
@@ -112,6 +114,10 @@ export async function createProject(args: CreateArgs, interactive: boolean): Pro
   const cwd = process.cwd();
   const version = await ownVersion();
   print(<Header title="@stack88/create" detail={`v${version}`} />);
+  const nodeVersion = process.versions.node;
+  if (!hasProjectNode(nodeVersion)) {
+    print(<NodeWarning version={nodeVersion} />);
+  }
   const decision = await decide(args, prompting, cwd, version).finally(releaseInput);
   const { target, project, setup, source } = decision;
 
@@ -126,5 +132,5 @@ export async function createProject(args: CreateArgs, interactive: boolean): Pro
 
   print(<ScaffoldReport report={report} setup={setupReport} />);
   const directory = args.here ? undefined : relative(cwd, target) || '.';
-  print(<NextSteps steps={nextSteps(directory, project, setupReport)} />);
+  print(<NextSteps steps={nextSteps(directory, project, setupReport, nodeVersion)} />);
 }
