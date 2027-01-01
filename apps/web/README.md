@@ -64,6 +64,7 @@ src/
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
     _app/index.tsx      `/` — `ProfileGreeting` and `HomeEmptyState`, the place for your product's first screen
     _app/settings.tsx   `/settings` — Profile tab (photo, name, email, account deletion) and `?tab=security` (password, two-step, passkeys, sessions)
+    _app/$.tsx          Any other address: the not-found page, inside the shell
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _app/posts/         `/posts` — list, reader, editor and the admins' categories (see Posts)
     _auth.tsx                     `AuthShell` split layout for signed-out visitors, `beforeLoad` redirect
@@ -119,10 +120,8 @@ every dev and build run — commit it, never edit it.
 3. Child routes under `_app/` read the cached session via `useSession()` (`useSuspenseQuery`) inside
    their ViewModel hooks and prefetch server data non-destructively in their `loader` via
    `prefetchQueryQuietly(...)` (`lib/query-client.utils.ts`). `_app/admin.tsx` adds a role guard in
-   `beforeLoad` that redirects non-admins to `/`.
-   A page about one record loads it with `queryOrNotFound(...)` instead: an id that is unknown or
-   malformed shows the not-found page, any other failure the error page, and the components read the
-   record with `useSuspenseQuery`, so they have no loading or error branch of their own.
+   `beforeLoad` that throws `ForbiddenError` (see Page states).
+   A page about one record uses `queryOrNotFound(...)` instead (see Page states).
 4. Auth and account views (`SignInForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`,
    `UpdateProfileForm`, `ChangePasswordForm`, `ActiveSessionsCard`, `AdminUsersCard`) follow a
    per-use-case MVVM split: each hook owns `react-hook-form` + `zodResolver`, TanStack Query
@@ -159,6 +158,32 @@ every dev and build run — commit it, never edit it.
    tracker ships with the app: start one from a `lib/*.setup.ts` imported first in `main.tsx`, and
    add its origin to `connect-src` in `vite.config.ts`. `ErrorRequestId` shows the failed request's
    id on both error pages.
+
+## Page states
+
+`router.factory.ts` gives every route these, so a page sets none of them. All but the first share
+the layout of `PageMessage`, and they fill the page's place under the header.
+
+| State          | Shown when                                             | Component                |
+| -------------- | ------------------------------------------------------ | ------------------------ |
+| Loading        | a loader takes longer than `ROUTER_DEFAULT_PENDING_MS` | `RoutePendingFallback`   |
+| Error          | a loader, a guard or a component throws                | `RouteErrorFallback`     |
+| Not authorized | it throws `ForbiddenError`, or the API answers 403     | `RouteForbiddenFallback` |
+| Not found      | a loader throws `notFound()`, or no route matches      | `RouteNotFoundFallback`  |
+
+- **A page about one record** loads it with `queryOrNotFound(...)` (`lib/query-client.utils.ts`): an id
+  that is unknown or malformed is not found, and any other failure is an error. Its components read
+  the record with `useSuspenseQuery`, with no loading or error branch.
+- **A page not everyone may open** throws `new ForbiddenError()` (`lib/forbidden.error.ts`) from
+  `beforeLoad` or its loader. It only explains the refusal: the API checks again. It is an expected
+  answer, so it is not reported to an error tracker.
+- **A list** prefetches with `prefetchQueryQuietly`, and its card shows `LoadingCard` or a danger
+  `Callout`, so the rest of the page stays usable.
+- **`_app` and `_auth`** draw the shell, so their own states fill the window with `FullScreen`.
+- **An unknown address** is caught by `_app/$.tsx` rather than a `notFoundComponent` on the root or on
+  `_app`: either of those would take every `notFound()` below it and drop the header.
+- **The outcome of an action** is a toast. `AppToaster` is mounted once in `__root.tsx`; call `toast`
+  from `@stack88/ui` in the hook that did the work.
 
 ## Tables
 

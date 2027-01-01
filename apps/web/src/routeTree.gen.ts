@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app';
 import { Route as AuthRouteImport } from './routes/_auth';
 import { Route as DevRouteImport } from './routes/_dev';
 import { Route as AppIndexRouteImport } from './routes/_app/index';
+import { Route as AppSplatRouteImport } from './routes/_app/$';
 import { Route as AppAdminRouteImport } from './routes/_app/admin';
 import { Route as AppSettingsRouteImport } from './routes/_app/settings';
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password';
@@ -45,6 +46,11 @@ const DevRoute = DevRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any);
+const AppSplatRoute = AppSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => AppRoute,
 } as any);
 const AppAdminRoute = AppAdminRouteImport.update({
@@ -130,6 +136,7 @@ const AppPostsViewSlugRoute = AppPostsViewSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute;
+  '/$': typeof AppSplatRoute;
   '/admin': typeof AppAdminRoute;
   '/settings': typeof AppSettingsRoute;
   '/forgot-password': typeof AuthForgotPasswordRoute;
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute;
+  '/$': typeof AppSplatRoute;
   '/admin': typeof AppAdminRoute;
   '/settings': typeof AppSettingsRoute;
   '/forgot-password': typeof AuthForgotPasswordRoute;
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren;
   '/_auth': typeof AuthRouteWithChildren;
   '/_dev': typeof DevRouteWithChildren;
+  '/_app/$': typeof AppSplatRoute;
   '/_app/admin': typeof AppAdminRoute;
   '/_app/settings': typeof AppSettingsRoute;
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute;
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | '/'
+    | '/$'
     | '/admin'
     | '/settings'
     | '/forgot-password'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
+    | '/$'
     | '/admin'
     | '/settings'
     | '/forgot-password'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_auth'
     | '/_dev'
+    | '/_app/$'
     | '/_app/admin'
     | '/_app/settings'
     | '/_auth/forgot-password'
@@ -286,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/';
       fullPath: '/';
       preLoaderRoute: typeof AppIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    '/_app/$': {
+      id: '/_app/$';
+      path: '/$';
+      fullPath: '/$';
+      preLoaderRoute: typeof AppSplatRouteImport;
       parentRoute: typeof AppRoute;
     };
     '/_app/admin': {
@@ -404,6 +423,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppSplatRoute: typeof AppSplatRoute;
   AppAdminRoute: typeof AppAdminRoute;
   AppSettingsRoute: typeof AppSettingsRoute;
   AppIndexRoute: typeof AppIndexRoute;
@@ -415,6 +435,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppSplatRoute: AppSplatRoute,
   AppAdminRoute: AppAdminRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,

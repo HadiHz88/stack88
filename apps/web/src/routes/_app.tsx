@@ -7,6 +7,7 @@ import { EmailVerificationBanner } from '$/features/auth/components/EmailVerific
 import { SessionErrorFallback } from '$/features/auth/components/SessionErrorFallback';
 import { authConfigQueryOptions, sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { Header } from '$/shared/components/layout/Header';
+import { LoadingScreen } from '$/shared/components/LoadingScreen';
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ context, location }) => {
@@ -24,6 +25,7 @@ export const Route = createFileRoute('/_app')({
 
     return { session, authConfig: await context.queryClient.query(authConfigQueryOptions) };
   },
+  pendingComponent: LoadingScreen,
   errorComponent: SessionErrorFallback,
   component: AppLayout,
 });

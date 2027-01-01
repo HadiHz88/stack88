@@ -3,9 +3,10 @@ import { createRouter } from '@tanstack/react-router';
 
 import { subscribeLocale } from '$/lib/i18n/i18n';
 import { ROUTER_DEFAULT_PENDING_MS } from '$/lib/router.constants';
-import { LoadingScreen } from '$/shared/components/LoadingScreen';
 import { RouteErrorFallback } from '$/shared/components/RouteErrorFallback';
 import { RouteNotFoundFallback } from '$/shared/components/RouteNotFoundFallback';
+import { RoutePendingFallback } from '$/shared/components/RoutePendingFallback';
+import { isForbiddenError } from '$/shared/utils/error.utils';
 
 import { routeTree } from './routeTree.gen';
 
@@ -16,11 +17,13 @@ export function createAppRouter(queryClient: QueryClient) {
     defaultPreload: 'intent',
     scrollRestoration: true,
     defaultPendingMs: ROUTER_DEFAULT_PENDING_MS,
-    defaultPendingComponent: LoadingScreen,
+    defaultPendingComponent: RoutePendingFallback,
     defaultErrorComponent: RouteErrorFallback,
     // An error a boundary caught never reaches `window`, where error trackers listen.
     defaultOnCatch: (error) => {
-      window.reportError(error);
+      if (!isForbiddenError(error)) {
+        window.reportError(error);
+      }
     },
     defaultNotFoundComponent: RouteNotFoundFallback,
   });

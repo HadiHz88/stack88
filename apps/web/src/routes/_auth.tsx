@@ -1,10 +1,12 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 
+import { AuthErrorFallback } from '$/features/auth/components/AuthErrorFallback';
 import { AuthShell } from '$/features/auth/components/AuthShell';
 import { RESET_PASSWORD_PATH } from '$/features/auth/model/auth.constants';
 import { authRedirectSearchSchema } from '$/features/auth/model/auth.schema';
 import { authConfigQueryOptions, sessionQueryOptions } from '$/features/auth/queries/auth.queries';
 import { parseRedirectTarget } from '$/features/auth/utils/redirect-target.utils';
+import { LoadingScreen } from '$/shared/components/LoadingScreen';
 
 export const Route = createFileRoute('/_auth')({
   validateSearch: authRedirectSearchSchema,
@@ -25,6 +27,8 @@ export const Route = createFileRoute('/_auth')({
 
     return { authConfig: await context.queryClient.query(authConfigQueryOptions) };
   },
+  pendingComponent: LoadingScreen,
+  errorComponent: AuthErrorFallback,
   component: AuthLayout,
 });
 
