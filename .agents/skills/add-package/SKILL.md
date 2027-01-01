@@ -57,7 +57,7 @@ Mirror `packages/schemas/package.json`:
 - Entry points are declared only through `exports` (no `main`/`types` fields). Add a subpath per
   extra entry, as `contracts` does for `./client` and `ui` for `./icons`.
 - `typescript`: the shared packages are on the 7.x line (see AGENTS.md › "Two TypeScript lines").
-  Copy the exact version string from `packages/schemas/package.json`; use `apps/api`'s `~6.0.3`
+  Copy the exact version string from `packages/schemas/package.json`; use the API's `~6.0.3`
   only if a tool the package needs caps its `typescript` peer below 7.
 - React packages put `react`/`react-dom` in `peerDependencies` and in `devDependencies`, plus the
   test libraries `packages/table` uses.
@@ -96,7 +96,7 @@ Mirror `packages/schemas/package.json`:
 }
 ```
 
-- Use `node.json` for anything `apps/api` may import (NodeNext). A React package extends `web.json`
+- Use `node.json` for anything the API may import (NodeNext). A React package extends `web.json`
   instead and adds `"noEmit": false` and `*.tsx` to `include` (see `packages/table`).
 - Write relative imports with a `.js` extension (`./foo.utils.js`) in every package, so the emitted
   `dist/` loads under Node ESM as well as in bundlers.
@@ -168,8 +168,8 @@ A React package uses `environment: 'happy-dom'` and a setup file, as `packages/t
    like `packages/oxlint-config/plugins`). `tooling/create` lists no packages: its rename transform
    rewrites the `@stack88` scope everywhere.
 4. **Docs that list packages** — update each in the same change:
-   - `AGENTS.md`: the `packages` line of the repository map, the "Shared package DAG" bullet under
-     Boundaries, and the package list in "Two TypeScript lines";
+   - `AGENTS.md`: the `packages` line of the repository map and the "Shared package DAG" bullet under
+     Boundaries;
    - `README.md`: "Workspace layout" and the README links in "Where things live";
    - `apps/docs/src/content/docs/index.md`: the packages table.
 

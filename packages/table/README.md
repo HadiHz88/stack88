@@ -15,7 +15,7 @@ Import the stylesheet once in the app's Tailwind entry so Tailwind scans the com
 ```
 
 Give the package its copy once, near the root, with `TableLabelsProvider` (the package holds no
-product text; `apps/web` builds the labels from its `table.*` i18n keys in `AppTableLabels`).
+product text; the web app builds the labels from its `table.*` i18n keys in `AppTableLabels`).
 
 A table then takes three steps:
 
@@ -65,7 +65,7 @@ changes, because the rows it pointed to may be gone.
 - Router-agnostic: the app passes `search` and `onSearchChange`, so the same table works with
   TanStack Router, local state (the `/ui` catalogue does this) or anything else.
 - Built to `dist/` with `tsc`, uncompiled by React Compiler. Rows and columns keep one identity
-  while their state changes, so a memoizing compiler must not run over this code — `apps/web`
+  while their state changes, so a memoizing compiler must not run over this code — the web app
   limits it to its own `src/`. Cells hand plain values to components for the same reason.
 - Client-side pagination and sorting are not wired; a `useClientTable` beside `useServerTable` is
   the upgrade path when a screen has a small, fully loaded list.

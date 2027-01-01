@@ -18,11 +18,11 @@ export const usersContract = {
 } as const;
 ```
 
-- **`apps/api`** serves the endpoint with `@Endpoint(usersContract.me, { summary, response })`,
+- **The API** serves the endpoint with `@Endpoint(usersContract.me, { summary, response })`,
   which takes the method, path, version, status and response schema from the contract, and passes
   `contract.body` / `contract.query` / `contract.params` to NestJS 12's parameter decorators
   (`@Body({ schema: ... })`).
-- **`apps/web` and `apps/mobile`** import `createApiClient` and `ApiError` from
+- **The client apps** import `createApiClient` and `ApiError` from
   `@stack88/contracts/client` and call `callEndpoint(usersContract.me)` to infer the method,
   path, inputs, and parsed response type from the same object. The options argument is required
   once the endpoint declares a `body`, `params` or a `query` field with no default
@@ -35,8 +35,8 @@ A query value is a string, a number or a boolean. Anything else throws before th
 since leaving it out of the URL would return unfiltered results. Sending a list as repeated keys
 (`role=admin&role=user`) is the upgrade path, once a filter takes several values.
 
-`createApiClient` takes `getHeaders`, which may return a promise (mobile reads its session cookie
-from SecureStore there), and `timeoutMs`, 30 seconds by default.
+`createApiClient` takes `getHeaders`, which may return a promise (a mobile app reads its session
+cookie from SecureStore there), and `timeoutMs`, 30 seconds by default.
 
 `ApiError` carries the envelope the API sends. Branch on `errorCode` (stable, from `ERROR_CODES`)
 and show `message` when `sentByApi` is true: the API wrote it in the `Accept-Language` the client

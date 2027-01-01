@@ -46,19 +46,22 @@ other it says so before the first question and puts the switch among the next st
    them, their scripts, `compose.browser.yaml` and their CI job.
    Without `web` and `showcase`, `knip.json` also ignores the theme's fonts, which knip can only
    trace through a Tailwind app.
-   Packages always stay. Docs are not edited; the report lists the ones that still mention a dropped
-   app.
+   Packages always stay.
 5. **Desktop app** — `src-tauri/`, and everything that is there only for it: the `desktop:*` scripts
    and `@tauri-apps/cli`, the `lib/desktop*` files of the web app and each line that calls them,
    `VITE_WEB_URL`, and in the API the bearer token sign-in, its tests and the `tauri://` origins.
    `desktop*.constants.ts` lists each cut. A project without the web app has no desktop app either.
-6. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
+6. **Docs of dropped apps** — the root README, `AGENTS.md` and the shipped skills lose what they say
+   about them, and a skill goes, with its `skills-lock.json` entry, once no app it serves is kept.
+   `dropped-*.constants.ts` lists each cut by app. The report names any other document that still
+   mentions a dropped app.
+7. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
    "My App"). `title.constants.ts` lists every place: `appName` in the catalogs, which the web app
    and the emails use, the page title, authenticator apps and passkeys, the API docs, the desktop
    and mobile app names, and the showcase's brand.
-7. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
+8. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
-8. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
+9. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
    `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
    `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
    commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs

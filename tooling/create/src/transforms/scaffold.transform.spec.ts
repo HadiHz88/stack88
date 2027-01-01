@@ -176,6 +176,14 @@ describe('scaffold', () => {
     );
   });
 
+  it('lets Dependabot update React once no Expo app pins it', async () => {
+    const { read } = await scaffolded({ apps: ['api', 'web'] });
+    const config = await read('.github/dependabot.yml');
+
+    expect(config).not.toMatch(/Expo|expo|dependency-name: '?(?:@types\/)?react/);
+    expect(config).toContain('    ignore:\n      # cache-manager 7');
+  });
+
   it('cuts what only the template repo needs from the agent guide and README', async () => {
     const { read } = await scaffolded({});
     const guide = await read('AGENTS.md');
@@ -188,10 +196,6 @@ describe('scaffold', () => {
     }
     expect(guide).not.toMatch(/template usage|git-workflow/);
     expect(guide).toContain('serves in every locale.\n');
-    expect(guide).toContain(
-      'use `$/*` in\n    `apps/web` and `apps/showcase`, and `@/*` in `apps/mobile`',
-    );
-    expect(guide).toContain('- In `apps/web`, `apps/mobile`, and `apps/showcase`:');
     expect(guide).toMatch(
       /^## Where code goes\n[\s\S]*`tooling\/cli\/src`[\s\S]*\n\n## File roles/m,
     );
@@ -218,7 +222,10 @@ describe('scaffold', () => {
   });
 
   it('drops every app but the showcase along with its config', async () => {
-    const { root, report, read, json } = await scaffolded({ apps: ['showcase'] });
+    const { root, report, read, json } = await scaffolded({
+      apps: ['showcase'],
+      desktop: false,
+    });
 
     expect(await exists(root, 'packages/schemas/src/post.schema.ts')).toBe(false);
     for (const path of ['apps/api', 'apps/web', 'apps/mobile', 'infra', 'compose.yaml']) {
@@ -246,9 +253,55 @@ describe('scaffold', () => {
     expect(await json('.claude/launch.json')).toMatchObject({
       configurations: [{ name: 'showcase' }],
     });
-    expect(report.docsMentioningDropped).toEqual(
-      expect.arrayContaining(['README.md', 'AGENTS.md']),
-    );
+    expect(report.docsMentioningDropped).toEqual(['tooling/cli/README.md']);
+  });
+
+  it.each([
+    ['api', 'web'],
+    ['api', 'web', 'showcase'],
+    ['api', 'mobile'],
+    ['api'],
+    ['web'],
+    ['web', 'showcase', 'infra'],
+    ['mobile'],
+    ['showcase'],
+    ['infra'],
+  ] as const)('describes only the apps that are kept: %s %s %s', async (...apps) => {
+    const { read } = await scaffolded({ apps, desktop: false });
+    const dropped = ALL_APPS.filter((app) => !apps.some((kept) => kept === app));
+    const mentions = {
+      api: /apps\/api|@acme\/api|NestJS|services:|migrat|PGlite/,
+      web: /apps\/web|@acme\/web|React Compiler|5174/,
+      mobile: /apps\/mobile|@acme\/mobile|Expo |8081/,
+      showcase: /apps\/showcase|@acme\/showcase|4321/,
+      infra: /infra\/|`infra`|Pulumi program/,
+    };
+
+    for (const path of ['AGENTS.md', 'README.md', '.agents/skills/add-i18n-keys/SKILL.md']) {
+      const text = await read(path);
+      for (const app of dropped) {
+        expect(text).not.toMatch(mentions[app]);
+      }
+      expect(text).not.toMatch(/\n{3}|,\.|`\n`,/);
+    }
+  });
+
+  it('keeps a skill while an app it serves is kept, and its lock entry with it', async () => {
+    const { root, json } = await scaffolded({ apps: ['web'] });
+    const lock = (await json('skills-lock.json')) as { skills: object };
+
+    for (const [skill, kept] of Object.entries({
+      'react-router': true,
+      'tanstack-query': true,
+      'nestjs-best-practices': false,
+      'expo-native-ui': false,
+      astro: false,
+    })) {
+      expect(await exists(root, `.agents/skills/${skill}`)).toBe(kept);
+      expect(Object.keys(lock.skills).includes(skill)).toBe(kept);
+    }
+    expect(await exists(root, '.agents/skills/add-feature')).toBe(true);
+    expect(await exists(root, '.agents/skills/add-api-domain')).toBe(false);
   });
 
   it('keeps the browser tests while a project has both the API and the web app', async () => {

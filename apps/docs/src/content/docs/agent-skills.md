@@ -165,11 +165,10 @@ The template's repository has a sixth skill of its own, `git-workflow`. It cover
 branched, promoted and released, so the scaffolder removes it and your project starts with no branch
 rules for agents. If your team has a workflow, it makes a good first skill.
 
-The other fifteen are copied whichever apps you keep, with your project's scope in place of
-`@stack88`. Remove the ones for an app you left out. In a project without the mobile app:
+The other fifteen come with your project's scope in place of `@stack88`, except those that serve only
+apps you left out: a project without the mobile app gets no Expo skills. When you drop an app later,
+remove its skills yourself:
 
 ```sh
 npx skills remove expo-native-ui expo-dev-client
 ```
-
-The scaffolder also lists the files, skills included, that still mention an app you dropped.

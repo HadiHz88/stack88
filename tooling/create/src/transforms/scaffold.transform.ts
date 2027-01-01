@@ -2,6 +2,7 @@ import type { ProjectOptions } from '../project/project.types.js';
 import { droppedApps } from '../project/project.utils.js';
 import { dropApps } from './apps.transform.js';
 import { dropDesktop } from './desktop.transform.js';
+import { dropFromDocs } from './docs.transform.js';
 import { docsMentioning } from './docs.utils.js';
 import { dropExample } from './example.transform.js';
 import { renameProject } from './rename.transform.js';
@@ -15,14 +16,21 @@ export async function scaffold(root: string, project: ProjectOptions): Promise<T
   const example = project.example ? { removed: [] } : await dropExample(root);
   const apps = await dropApps(root, dropped);
   const desktop = project.desktop ? { removed: [] } : await dropDesktop(root, project.apps);
-  const docs = await docsMentioning(root, dropped);
+  const docs = await dropFromDocs(root, dropped);
+  const mentions = await docsMentioning(root, dropped);
   await setTitle(root, project.title);
   const renamed = await renameProject(root, project);
 
   return {
-    removed: [...templateOnly.removed, ...example.removed, ...apps.removed, ...desktop.removed],
+    removed: [
+      ...templateOnly.removed,
+      ...example.removed,
+      ...apps.removed,
+      ...desktop.removed,
+      ...docs.removed,
+    ],
     edited: apps.edited,
     renamed,
-    docsMentioningDropped: docs,
+    docsMentioningDropped: mentions,
   };
 }

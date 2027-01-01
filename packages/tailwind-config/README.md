@@ -23,8 +23,7 @@ the remaining five. Each one changes for a different reason:
 | `base.css`       | Page defaults (`scrollbar-gutter`, body font and colours, `::selection`, `touch-action`) and `prefers-reduced-motion` | change global element defaults  |
 
 `theme.css` is the entry. `core.css` is exported too, for an app that serves the fonts another way
-and names them in its own `--font-sans` and `--font-display` (`apps/docs` does, through Astro's
-Fonts API). No other part is exported: alone it would leave the theme half-defined. Keep the
+and names them in its own `--font-sans` and `--font-display` (Astro's Fonts API, for one). No other part is exported: alone it would leave the theme half-defined. Keep the
 files flat in this folder — Turborepo's `globalDependencies` and the package's `files` both match
 `*.css` here.
 
@@ -120,8 +119,7 @@ There is no JavaScript config: v4 reads the theme from the stylesheet. That has 
 
 - **Prettier needs the path to the stylesheet.** `prettier-plugin-tailwindcss` only knows the custom
   tokens if it is told where they are, so the root `.prettierrc.json` has a `tailwindStylesheet`
-  override per Tailwind consumer (`apps/web/src/styles/global.css`,
-  `apps/showcase/src/styles/global.css`, `packages/ui/**`). Without it, `bg-canvas` is treated as an
+  override per Tailwind consumer (each app's `src/styles/global.css`, and `packages/ui/**`). Without it, `bg-canvas` is treated as an
   unknown class and sorted into the wrong place — and a new Tailwind app needs its own override
   entry added there.
 - **Turborepo tracks `packages/tailwind-config/*.css`** in `globalDependencies`, so editing a token

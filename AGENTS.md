@@ -14,11 +14,12 @@ guide wins.
 
 ```text
 apps/api        NestJS 12.6 (@nestjs/platform-node), ESM, SWC, Drizzle 1.0 RC, better-auth
-apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @stack88/ui & i18n;
+apps/web        React 19 + Vite 8 (React Compiler), TanStack Router + Query, Zustand, @stack88/ui & i18n
+                (alias `$/*`);
                 Tauri 2 desktop shell in src-tauri/ (bearer-token auth, see its README)
-apps/showcase   Astro 7, en/fr/ar: astro-localized-routes and Paraglide JS (ar right to left)
-apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @stack88/i18n
-apps/docs       this template's own site, built like the showcase; removed from the projects it creates
+apps/showcase   Astro 7, en/fr/ar: astro-localized-routes and Paraglide JS (ar right to left), alias `$/*`
+apps/mobile     Expo 57 + React Native, @better-auth/expo, contracts & @stack88/i18n, alias `@/*`
+apps/docs       this template's own site, built like the showcase; removed from the projects it creates; alias `~/*`
 infra           Pulumi program, no resources
 packages        schemas (Zod 4), contracts (REST descriptors + shared HTTP client), i18n (JSON
                 catalogs + helpers), ui (Base UI + Tailwind v4 primitives), table (TanStack Table
@@ -46,8 +47,8 @@ explicitly from `database/schema/index.ts`) so `database/` stays acyclic and nev
 concern per folder; `shared/` is for genuinely cross-feature UI and utilities; `lib/` for app-wide
 infrastructure (env, API client, i18n, query client).
 
-**`apps/mobile/src`** — same feature-sliced layout as `apps/web` (`lib/`, `shared/`,
-`features/<domain>/{api,components,hooks,model,screens,utils}`), with `@/*` resolving to `./src/*`.
+**`apps/mobile/src`** — feature slices: `lib/`, `shared/` and
+`features/<domain>/{api,components,hooks,model,screens,utils}`, with `@/*` resolving to `./src/*`.
 
 **`apps/showcase/src`** — `i18n/` locale constants, types, route & message utilities;
 `features/<domain>/` `*.schema.ts`, `*.data.ts`, `*.types.ts`, and `components/`; `content/` and
@@ -70,7 +71,8 @@ is gone. The posts example (posts and categories, in `apps/api` and `apps/web`) 
 projects unless `--example` keeps it: list every file and shared line it adds in
 `transforms/example.constants.ts`, and keep its migration the newest. Text in this guide, the root
 README or a shipped skill about `apps/docs` or `tooling/create` needs a cut in
-`transforms/template-only.constants.ts`, or the same spec fails.
+`transforms/template-only.constants.ts`, and text about one app a cut in `transforms/dropped-*.constants.ts`,
+or the same spec fails.
 
 ## File roles, naming & separation (`*.<role>.ts`)
 
@@ -94,9 +96,8 @@ helpers, and classes into one file — extract them into sibling role-suffixed f
   bootstraps — those use `*.setup.ts`).
 - **`*.config.ts`** — pure NestJS `registerAs` config slices exporting `export type FooConfig =
 ConfigType<typeof fooConfig>`.
-- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui`, React Native
-  `StyleSheet.create(...)` definitions in `apps/mobile`, or React Email inline style objects in
-  `apps/api`, referencing theme tokens.
+- **`*.styles.ts`** — `tailwind-variants` (`tv`) recipes in `packages/ui`, `StyleSheet.create(...)`
+  definitions in React Native, or inline style objects in React Email, referencing theme tokens.
 - **Framework/UI files** — `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.guard.ts`,
   `*.pipe.ts`, `*.filter.ts`, `*.interceptor.ts`, `*.health-indicator.ts`, `*.probe.ts`,
   `*.job.ts` (a class of `@Cron()` methods), `*.api.ts`, `*.queries.ts`, `use*.ts` (one hook per
@@ -110,9 +111,9 @@ ConfigType<typeof fooConfig>`.
   inline `type` modifiers.
 - No barrel `index.ts` files inside apps (`oxc/no-barrel-file`), except package public entrypoints
   (`packages/*/src/index.ts`, `packages/contracts/src/client.ts`, the generated
-  `packages/ui/src/icons.ts`) and `apps/api/src/database/schema/index.ts`.
+  `packages/ui/src/icons.ts`) and the API's `database/schema/index.ts`.
 - Named exports everywhere (`import/no-default-export`), except framework-mandated config files,
-  Expo's `App.tsx` and React Email templates (`apps/api/src/core/mail/templates/*.email.tsx`).
+  Expo's `App.tsx` and React Email templates (`*.email.tsx`).
 
 ## Boundaries (enforced by `pnpm depcruise` and `pnpm lint`)
 
@@ -123,7 +124,7 @@ ConfigType<typeof fooConfig>`.
   `schemas`; `table` may depend only on `ui`. `ui` is presentational and prop-driven: state, URL
   sync and data wiring go in a behaviour package such as `table`, never in `ui`.
 - Nothing app-specific goes in a package. Promote code out of an app only when a second app needs
-  it (for example `@stack88/contracts/client` shared by `web` and `mobile`).
+  it, as with `@stack88/contracts/client`.
 - Apps take icons from `@stack88/ui/icons` (Phosphor), never from `@phosphor-icons/react` or
   `lucide-react` directly. UI colours come from role tokens (`bg-surface`, `text-accent`); palette
   steps (`bg-primary-600`) are for charts and illustrations only, since they do not switch with
@@ -142,21 +143,21 @@ ConfigType<typeof fooConfig>`.
   - `core/` never imports `api/`. `lib/` never imports `core/`, `api/`, or sibling `lib/<vendor>/`.
   - `database/` and `config/` are pure leaves (never import `api/`, `core/`, `lib/`).
   - `core/auth` uses `core/cache` (`CacheKvService`), never `@keyv/redis` or `storage.config.ts`.
-- In `apps/web`, `apps/mobile`, `apps/showcase`, and `apps/docs`:
+- In every app except `apps/api`:
   - `lib/` never imports `shared/`, `features/`, or `routes/`. `shared/` never imports `features/`
     or `routes/`. `features/` never imports `routes/`.
   - No cross-feature imports; promote shared primitives into `shared/` or `lib/`.
   - `model/` and `utils/` never import `components/`, `screens/`, `hooks/`, `queries/`, or `api/`.
-  - No parent relative imports (`../`) in apps (`import/no-relative-parent-imports`): use `$/*` in
-    `apps/web` and `apps/showcase`, `~/*` in `apps/docs` and `@/*` in `apps/mobile` for every cross-folder import; keep
-    `./` relative imports strictly for siblings in the same folder. Keep aliases in sync across
-    each app's `tsconfig.json`, bundler/Vitest config, and root `tsconfig.depcruise.json`.
+  - No parent relative imports (`../`) in apps (`import/no-relative-parent-imports`): use the
+    app's alias, listed in the map above, for every cross-folder import; keep `./` relative imports
+    strictly for siblings in the same folder. Keep aliases in sync across each app's `tsconfig.json`,
+    bundler/Vitest config, and root `tsconfig.depcruise.json`.
 
 ## Commands and the quality bar
 
 `pnpm check` must pass before anything is committed: `format:check`, `lint`, `build`, `typecheck`,
 `test`, `knip`, `depcruise`. CI runs the same seven steps as parallel jobs. While iterating, filter
-to one workspace (`pnpm --filter @stack88/web typecheck`), then run the whole gate once at
+to one workspace (`pnpm --filter @stack88/<app> typecheck`), then run the whole gate once at
 the end. `pnpm test:gate` (its own CI job) checks that `kit` generators still produce code that
 passes; run it after touching `tooling/cli` or a convention a template follows.
 
@@ -170,8 +171,9 @@ Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at t
 Nothing else in the repo needs Docker, apart from the integration and browser tiers below.
 
 `pnpm test`, and so `pnpm check`, is **Docker-free and network-free**: Vitest 5 across all
-workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin tests). `apps/api`
-splits its tests the way NestJS does, as three Vitest projects:
+workspaces (and Node's built-in test runner for `packages/oxlint-config` plugin tests).
+
+`apps/api` splits its tests the way NestJS does, as three Vitest projects:
 
 - **`unit`** — `*.spec.ts` beside the provider, built with `Test.createTestingModule` and its
   dependencies replaced through `{ provide, useValue }`, never `new` and casts.
@@ -193,8 +195,10 @@ It holds one journey on purpose: add a step only for what needs a real browser a
 together, and test everything else in Vitest. `pnpm browser:down` stops the containers.
 
 The test environment lives in `apps/api/vitest.config.ts` (`test.env`, overridden per project), so
-specs never write `process.env`, and `config/env.ts` skips `.env` under `NODE_ENV=test`. Never leave a dev server running after verifying something by hand, and bring
-Docker containers back down with `pnpm services:down`.
+specs never write `process.env`, and `config/env.ts` skips `.env` under `NODE_ENV=test`. Bring Docker
+containers back down with `pnpm services:down`.
+
+Never leave a dev server running after verifying something by hand.
 
 ## Style
 
@@ -235,11 +239,11 @@ leave them alone.
   `AppModule` / `core/*` with zero-credential defaults for local development.
 - **Emails go through `MailService`, never `Mailer`.** It saves each one to the outbox, encrypted, so
   a crash or a provider outage does not lose it.
-- **Environment access goes through the app's own `env.ts`** (`apps/api/src/config/env.ts`,
-  `apps/web/src/lib/env.ts`, `apps/mobile/src/lib/env.ts`). All validate with Zod at import time so
-  a bad variable stops the process at startup. `node/no-process-env` and `arch/no-import-meta-env`
-  block reading `process.env` or `import.meta.env` anywhere else. A new variable is added to the
-  schema _and_ to the app's `.env.example` — a test in `apps/api` fails when the two drift.
+- **Environment access goes through the app's own `env.ts`** (`src/config/env.ts` in the API,
+  `src/lib/env.ts` in the client apps). All validate with Zod at import time so a bad variable stops
+  the process at startup. `node/no-process-env` and `arch/no-import-meta-env` block reading
+  `process.env` or `import.meta.env` anywhere else. A new variable is added to the schema _and_ to
+  the app's `.env.example` — a test in `apps/api` fails when the two drift.
 - **In `apps/api`, a service reads a config slice, not `env`.** `config/configs/*.config.ts`
   register one narrow object each through `@nestjs/config`'s `registerAs`; the owning module imports
   `ConfigModule.forFeature(...)` and the constructor injects the exported `FooConfig` type. Only
@@ -248,12 +252,13 @@ leave them alone.
   secrets).
 - **Cross-app contracts live in `@stack88/schemas` and `@stack88/contracts`**, not in an
   app. Consumers resolve their `dist/`, so rebuild after changing them (`pnpm dev` at the root
-  watches them). The exception is the session user in `apps/web` and `apps/mobile`, which is typed
-  from the better-auth client's inference — better-auth owns that shape.
-- **Generated files are never hand-edited**: `apps/web/src/routeTree.gen.ts` (committed, rewritten on
-  every dev and build run), `apps/api/drizzle/`, `apps/api/src/database/schema/.auth.generated.ts`,
+  watches them). The exception is the session user in the client apps, which is typed from the
+  better-auth client's inference — better-auth owns that shape.
+- **Generated files are never hand-edited**: change the source and regenerate. They are
+  `apps/web/src/routeTree.gen.ts` (committed, rewritten on every dev and build run),
+  `apps/api/drizzle/`, `apps/api/src/database/schema/.auth.generated.ts`,
   `packages/ui/src/icons.ts` (`pnpm --filter @stack88/ui generate:icons`), and anything under
-  `src/.generated/`. Change the source and regenerate.
+  `src/.generated/`.
 - **oxlint config files must be named `.oxlintrc.json`.** oxlint 1.x auto-discovers only that name
   and the lint scripts pass no `--config`. TypeScript workspaces run `oxlint --type-aware`; Astro
   uses the `astro.json` preset (`typeAware: false`) alongside `astro check`. Warnings fail lint
@@ -269,12 +274,13 @@ leave them alone.
   `start-*`, `text-start`, `border-s`, `rounded-s`), never `pl-*`/`ml-*`/`left-*`/`text-left`, and
   flip arrows that mean back or next with `rtl:-scale-x-100`. Copy with a `count` needs all six
   Arabic plural forms (see `packages/i18n/README.md`).
-- **Two TypeScript lines.** The root, `apps/web`, `apps/mobile`,
-  `packages/{ui,contracts,schemas,table,i18n}` and `tooling/*` run TypeScript `~7.1.2`; `apps/api`,
-  the Astro apps and `infra` stay on `~6.0.3`, because their tools do not take 7 yet: the Nest CLI
-  and its schematics pin 6, and Pulumi and `@astrojs/check` cap their peer below 7. TypeScript 7
-  has no in-process compiler API: `import ts from 'typescript'` gives only the version, and code
-  that reads syntax trees goes through `typescript/sync` and `typescript/ast`, as `kit` does in
+- **Two TypeScript lines.** Workspaces run TypeScript `~7.1.2`, except those whose tools do not
+  take 7 yet and stay on `~6.0.3`.
+  The Nest CLI and its schematics pin 6 (`apps/api`).
+  `@astrojs/check` caps its peer below 7 (the Astro apps).
+  Pulumi caps its peer below 7 (`infra`).
+  TypeScript 7 has no in-process compiler API: `import ts from 'typescript'` gives only the version,
+  and code that reads syntax trees goes through `typescript/sync` and `typescript/ast`, as `kit` does in
   `tooling/cli/src/files/source-edit.utils.ts`. A workspace keeps the line it is on; check a new
   tool's `typescript` peer range before adding it to a 7.x workspace.
 - **TanStack Query 5.108+**: use `queryClient.query(options)` (or `prefetchQueryQuietly` in route

@@ -1,7 +1,7 @@
 # @stack88/i18n
 
-Shared JSON translation catalogs and locale constants consumed by `apps/api` (`@nestjs/i18n`),
-`apps/web` (`i18next` + `react-i18next`), and `apps/mobile` (`i18next` + `react-i18next`).
+Shared JSON translation catalogs and locale constants consumed by the API (`@nestjs/i18n`)
+and the client apps (`i18next` + `react-i18next`).
 
 ## Layout
 
@@ -38,7 +38,7 @@ line.
 
 ## Error copy
 
-`errors.json` is the copy the API sends in error envelopes, read only by `apps/api`. Its own
+`errors.json` is the copy the API sends in error envelopes, read only by the API. Its own
 namespace keeps the API's dictionary apart from the apps' UI copy in `common`, `auth` and `users`, which
 the API never sends.
 
@@ -55,5 +55,5 @@ the API never sends.
 Clients branch on `errorCode` and show `message`. The code is stable and language-independent;
 the message is for people and may change with the copy.
 
-`apps/showcase` intentionally keeps its own compile-time Paraglide catalogs so marketing pages ship
-zero i18n runtime overhead.
+Astro sites keep their own compile-time Paraglide catalogs instead, so marketing pages ship zero i18n
+runtime overhead.
