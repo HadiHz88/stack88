@@ -32,8 +32,7 @@
     "scheduledFor": "Goes live on {date}",
     "noBody": "This post has no text yet.",
     "edit": "Edit",
-    "remove": "Delete",
-    "loadError": "Could not load this post."
+    "remove": "Delete"
   },
   "publishing": {
     "on": "Post published.",
