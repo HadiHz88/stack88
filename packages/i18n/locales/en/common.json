@@ -39,7 +39,9 @@
     "pageErrorBody": "This page could not be displayed. Try again in a moment.",
     "requestId": "Include this ID if you report the problem:",
     "notFoundTitle": "Page not found",
-    "notFoundBody": "This page does not exist or is no longer available."
+    "notFoundBody": "This page does not exist or is no longer available.",
+    "forbiddenTitle": "You don't have access to this page",
+    "forbiddenBody": "Your account does not have permission to open it. If you think it should, contact an administrator."
   },
   "profile": {
     "role": "Role: {role}",

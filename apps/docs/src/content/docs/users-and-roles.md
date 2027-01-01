@@ -41,12 +41,13 @@ In the web app, guard the page before it loads:
 ```tsx title="apps/web/src/routes/_app/admin.tsx"
 beforeLoad: ({ context }) => {
   if (context.session.user.role !== ADMIN_ROLE) {
-    throw redirect({ to: '/', replace: true });
+    throw new ForbiddenError();
   }
 },
 ```
 
-That only saves someone a page of errors. The API is what refuses the request.
+They see the [not-authorized page](/docs/page-states/#not-authorized). That only explains the
+refusal: the API is what refuses the request.
 
 ## Changes take effect at once
 

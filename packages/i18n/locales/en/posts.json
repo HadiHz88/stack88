@@ -48,7 +48,6 @@
     "newTitle": "New post",
     "editTitle": "Edit post",
     "subtitle": "Drafts are visible only to you until you publish them.",
-    "notAllowed": "Only the author or an admin can edit this post.",
     "title": "Title",
     "body": "Text",
     "cover": {

@@ -88,21 +88,23 @@ export const Route = createFileRoute('/_app/notes/$noteId')({
 });
 ```
 
+Set no `pendingComponent`, `errorComponent` or `notFoundComponent` on a page: `router.factory.ts` has the defaults (see Page states in `apps/web/README.md`).
+
 Run `pnpm --filter @stack88/web build` (or `dev`) to regenerate `src/routeTree.gen.ts` — never hand-edit it.
 
 ### Guard a route by role (`apps/web`)
 
-`/_app` (`apps/web/src/routes/_app.tsx`) already redirects anonymous visitors to `/sign-in` and puts `session` and `authConfig` on the route context. To limit a page to a role, check it in the child route's `beforeLoad` and throw a redirect, as `apps/web/src/routes/_app/admin.tsx` does:
+`/_app` (`apps/web/src/routes/_app.tsx`) already redirects anonymous visitors to `/sign-in` and puts `session` and `authConfig` on the route context. To limit a page to a role, check it in the child route's `beforeLoad` and throw `ForbiddenError`, which shows the not-authorized page, as `apps/web/src/routes/_app/admin.tsx` does:
 
 ```tsx
 import { ADMIN_ROLE } from '@stack88/schemas';
 
+import { ForbiddenError } from '$/lib/forbidden.error';
+
 export const Route = createFileRoute('/_app/admin')({
   beforeLoad: ({ context }) => {
     if (context.session.user.role !== ADMIN_ROLE) {
-      // TanStack Router redirects by throwing a Redirect object.
-      // oxlint-disable-next-line @typescript-eslint/only-throw-error
-      throw redirect({ to: '/', replace: true });
+      throw new ForbiddenError();
     }
   },
   // head, loader, component as above
