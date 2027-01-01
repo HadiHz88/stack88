@@ -286,6 +286,25 @@ describe('scaffold', () => {
     }
   });
 
+  it.each([
+    { apps: ['api', 'web'], kept: true },
+    { apps: ['api', 'mobile'], kept: false },
+    { apps: ['web'], kept: false },
+  ] as const)('explains how to generate web pages only with both apps: $apps', async (choice) => {
+    const { root, read } = await scaffolded({ apps: choice.apps });
+    const guides = [
+      'AGENTS.md',
+      '.agents/skills/add-feature/SKILL.md',
+      '.agents/skills/add-api-domain/SKILL.md',
+    ];
+
+    for (const path of guides) {
+      if (await exists(root, path)) {
+        expect((await read(path)).includes('generate web-feature')).toBe(choice.kept);
+      }
+    }
+  });
+
   it('keeps a skill while an app it serves is kept, and its lock entry with it', async () => {
     const { root, json } = await scaffolded({ apps: ['web'] });
     const lock = (await json('skills-lock.json')) as { skills: object };

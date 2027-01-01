@@ -2,6 +2,8 @@ import type { AppName } from '../project/project.types.js';
 import { DROPPED_GUIDE_EDITS } from './dropped-guide.constants.js';
 import { DROPPED_README_EDITS } from './dropped-readme.constants.js';
 import {
+  DOMAIN_SKILL,
+  DOMAIN_SKILL_EDITS,
   FEATURE_SKILL,
   FEATURE_SKILL_EDITS,
   I18N_SKILL,
@@ -61,6 +63,9 @@ export async function dropFromDocs(
   await editFor(I18N_SKILL, I18N_SKILL_EDITS);
   if (await exists(root, FEATURE_SKILL)) {
     await editFor(FEATURE_SKILL, FEATURE_SKILL_EDITS);
+  }
+  if (await exists(root, DOMAIN_SKILL)) {
+    await editFor(DOMAIN_SKILL, DOMAIN_SKILL_EDITS);
   }
 
   return { removed };

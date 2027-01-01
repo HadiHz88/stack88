@@ -61,7 +61,8 @@ Two mistakes are easy to make here, and the helpers rule them out:
 - **A search for `50%` that matches everything.** `containsFilter` escapes `%` and `_`.
 
 `pnpm kit generate api-domain <name> --table` writes the schemas, the contract and a service that
-already uses these helpers.
+already uses these helpers. For records that belong to a user, `pnpm kit generate web-feature <name>`
+writes the page with its table as well.
 
 ## The route
 

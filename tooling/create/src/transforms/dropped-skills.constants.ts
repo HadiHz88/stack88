@@ -23,6 +23,7 @@ export const SKILL_APPS: Readonly<Record<string, readonly AppName[]>> = {
 export const FEATURE_SKILL = '.agents/skills/add-feature/SKILL.md';
 
 export const FEATURE_SKILL_EDITS: DroppedEdits = {
+  browser: [[/If the pages list, create and edit[\s\S]*?\n(?=## 2)/, '']],
   api: [
     [' (see the `add-api-domain` skill)', ''],
     [/, with `@Roles\(\[ADMIN_ROLE\]\)`.*/, '.'],
@@ -33,6 +34,12 @@ export const FEATURE_SKILL_EDITS: DroppedEdits = {
     [", except Expo's `App.tsx`", ''],
     [/pnpm --filter @stack88\/mobile typecheck .*\n/, ''],
   ],
+};
+
+export const DOMAIN_SKILL = '.agents/skills/add-api-domain/SKILL.md';
+
+export const DOMAIN_SKILL_EDITS: DroppedEdits = {
+  web: [[/If the domain is `--owned` and needs pages[\s\S]*?\n\n/, '']],
 };
 
 export const I18N_SKILL = '.agents/skills/add-i18n-keys/SKILL.md';

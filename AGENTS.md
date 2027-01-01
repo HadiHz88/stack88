@@ -165,6 +165,10 @@ Start a new API domain with `pnpm kit generate api-domain <plural-name> [--table
 than by hand; it writes the schemas, contract, Nest module and specs and registers them. `--owned` is
 for records that belong to the signed-in user.
 
+Its pages in `apps/web` start the same way, with `pnpm kit generate web-feature <plural-name>` after
+an `--owned` domain: a list, a form and a page per record, with their copy and tests. Run it before
+replacing the generated `name` field.
+
 Postgres, Redis and RustFS (S3-compatible storage) come from `compose.yaml` at the root:
 `pnpm services:up` starts them, waits until they answer and creates the bucket with its CORS rules
 (`docker/storage-cors.json`); `pnpm services:down` stops them. Storage is S3 in every environment.

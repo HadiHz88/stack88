@@ -5,11 +5,12 @@ import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { applyPlan, pathExists } from '../../files/file-plan.utils.js';
-import type { Workspace } from '../../workspace/workspace.types.js';
-import { resolveWorkspace } from '../../workspace/workspace.utils.js';
-import { planApiDomain } from './api-domain.generator.js';
-import type { ApiDomainInput } from './api-domain.types.js';
+import { applyPlan, pathExists } from '../files/file-plan.utils.js';
+import type { Workspace } from '../workspace/workspace.types.js';
+import { resolveWorkspace } from '../workspace/workspace.utils.js';
+import { planApiDomain } from './api-domain/api-domain.generator.js';
+import type { ApiDomainInput } from './api-domain/api-domain.types.js';
+import { planWebFeature } from './web-feature/web-feature.generator.js';
 
 const exec = promisify(execFile);
 
@@ -21,11 +22,18 @@ const INPUTS: readonly ApiDomainInput[] = [
 
 const source = await resolveWorkspace(import.meta.dirname);
 const hasApi = await pathExists(join(source.root, 'apps/api'));
+const hasWeb = await pathExists(join(source.root, 'apps/web'));
+// Placeholders: the web build is compiled, never served.
+const env = {
+  ...process.env,
+  VITE_API_URL: 'http://localhost:3000',
+  VITE_STORAGE_URL: 'http://localhost:9000',
+};
 let workspace: Workspace;
 
 async function pnpm(args: readonly string[], cwd = workspace.root): Promise<string> {
   try {
-    const { stdout } = await exec('pnpm', [...args], { cwd, maxBuffer: 64 * 1024 * 1024 });
+    const { stdout } = await exec('pnpm', [...args], { cwd, env, maxBuffer: 64 * 1024 * 1024 });
     return stdout.trim();
   } catch (error: unknown) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
@@ -83,6 +91,7 @@ beforeAll(async () => {
     `--filter=${source.scope}/api...`,
     `--filter=...${source.scope}/contracts`,
     `--filter=${source.scope}/cli`,
+    ...(hasWeb ? [`--filter=${source.scope}/web...`] : []),
   ]);
 });
 
@@ -93,8 +102,8 @@ afterAll(async () => {
   await rm(workspace.root, { recursive: true, force: true });
 });
 
-describe.skipIf(!hasApi)('kit generate api-domain', () => {
-  it('writes domains that pass build, typecheck, lint, tests, format, depcruise and knip', async () => {
+describe.skipIf(!hasApi)('kit generate', () => {
+  it('writes domains and pages that pass build, typecheck, lint, tests, format, depcruise and knip', async () => {
     const written: string[] = [];
     for (const input of INPUTS) {
       const plan = await planApiDomain(workspace, input);
@@ -102,12 +111,29 @@ describe.skipIf(!hasApi)('kit generate api-domain', () => {
       written.push(...plan.map((change) => change.path));
     }
 
-    const directories = ['apps/api', 'packages/schemas', 'packages/contracts'];
-    const filters = ['api', 'schemas', 'contracts'].map(
-      (name) => `--filter=${source.scope}/${name}`,
-    );
-    // The next steps `kit` prints: the e2e specs read the tables from the migrations.
-    await pnpm(['exec', 'turbo', 'run', 'build', '--filter', `${source.scope}/contracts`]);
+    if (hasWeb) {
+      const plan = await planWebFeature(workspace, { name: 'bookmarks', entity: undefined });
+      await applyPlan(workspace.root, plan);
+      written.push(...plan.map((change) => change.path));
+    }
+
+    const apps = ['api', ...(hasWeb ? ['web'] : [])];
+    const packages = ['schemas', 'contracts', ...(hasWeb ? ['i18n'] : [])];
+    const directories = [
+      ...apps.map((name) => `apps/${name}`),
+      ...packages.map((name) => `packages/${name}`),
+    ];
+    const filters = [...apps, ...packages].map((name) => `--filter=${source.scope}/${name}`);
+    // The next steps `kit` prints: the e2e specs read the tables from the migrations, and the web
+    // build writes the route tree that the links are typed from.
+    await pnpm([
+      'exec',
+      'turbo',
+      'run',
+      'build',
+      '--filter',
+      `${source.scope}/${hasWeb ? 'web' : 'contracts'}`,
+    ]);
     await pnpm(['--filter', `${source.scope}/api`, 'db:generate']);
     await pnpm([
       'exec',
