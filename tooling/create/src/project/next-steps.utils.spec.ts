@@ -12,6 +12,7 @@ const project = {
   scope: '@acme',
   apps: ['api', 'web'],
   desktop: true,
+  small: false,
   languages: ['en'],
   example: false,
 } as const;

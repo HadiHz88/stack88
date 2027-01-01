@@ -1,5 +1,7 @@
 export const APP_NAMES = ['api', 'web', 'mobile', 'showcase', 'infra'] as const;
 
+export const SMALL_APPS = ['api', 'web'] as const;
+
 export const APP_DIRECTORIES = {
   api: 'apps/api',
   web: 'apps/web',

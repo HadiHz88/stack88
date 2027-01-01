@@ -85,6 +85,9 @@ There is also an npm command, `pnpm create @stack88`, which needs no copy of the
 The posts example (posts and categories, in the API and the web app), a finished feature that shows
 the conventions at work, stays out unless you say yes to it or pass `--example`.
 
+For a first project, `--small` keeps only the API and the web app, in English, with email and password
+sign-in.
+
 Every question has a flag (`--help` lists them); `--dry-run` shows the result without writing
 anything.
 

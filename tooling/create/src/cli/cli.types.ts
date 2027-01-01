@@ -5,6 +5,7 @@ export type CreateArgs = {
   readonly name: string | undefined;
   readonly title: string | undefined;
   readonly scope: string | undefined;
+  readonly small: boolean | undefined;
   readonly apps: readonly AppName[] | undefined;
   readonly languages: readonly Language[] | undefined;
   readonly desktop: boolean | undefined;

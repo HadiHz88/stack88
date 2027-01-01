@@ -11,6 +11,7 @@ type Choice<T extends string> = {
 type MultiSelectPromptProps<T extends string> = {
   readonly label: string;
   readonly choices: readonly Choice<T>[];
+  readonly initial: readonly T[];
   readonly refuseNone: string | undefined;
   readonly onSubmit: (values: T[]) => void;
 };
@@ -18,12 +19,13 @@ type MultiSelectPromptProps<T extends string> = {
 export function MultiSelectPrompt<T extends string>({
   label,
   choices,
+  initial,
   refuseNone,
   onSubmit,
 }: MultiSelectPromptProps<T>) {
   const { exit } = useApp();
   const [cursor, setCursor] = useState(0);
-  const [selected, setSelected] = useState<readonly T[]>(choices.map((choice) => choice.value));
+  const [selected, setSelected] = useState(initial);
   const [submitted, setSubmitted] = useState(false);
   const refused = selected.length === 0 && refuseNone !== undefined;
 

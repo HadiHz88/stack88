@@ -12,6 +12,7 @@ pnpm create @stack88                                 # asks for the name, create
 pnpm create @stack88 acme-app                        # names it after the directory, asks the rest
 pnpm create @stack88 acme-app --apps api,web -y --install --git --env
 pnpm create @stack88 acme-app --languages en          # English only, without the French and Arabic copy
+pnpm create @stack88 acme-app --small                 # the API and the web app, with one way to sign in
 pnpm create @stack88 acme-app --example               # keeps the posts example to read
 pnpm create @stack88 --here                          # in a copy made with "Use this template"
 ```
@@ -54,17 +55,19 @@ other it says so before the first question and puts the switch among the next st
    and `@tauri-apps/cli`, the `lib/desktop*` files of the web app and each line that calls them,
    `VITE_WEB_URL`, and in the API the bearer token sign-in, its tests and the `tauri://` origins.
    `desktop*.constants.ts` lists each cut. A project without the web app has no desktop app either.
-7. **Docs of dropped apps** — the root README, `AGENTS.md` and the shipped skills lose what they say
+7. **Smaller start** — with `--small`, the web app's extra sign-in screens and its component catalogue
+   (see [A smaller start](#a-smaller-start)).
+8. **Docs of dropped apps** — the root README, `AGENTS.md` and the shipped skills lose what they say
    about them, and a skill goes, with its `skills-lock.json` entry, once no app it serves is kept.
    `dropped-*.constants.ts` lists each cut by app. The report names any other document that still
    mentions a dropped app.
-8. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
+9. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
    "My App"). `title.constants.ts` lists every place: `appName` in the catalogs, which the web app
    and the emails use, the page title, authenticator apps and passkeys, the API docs, the desktop
    and mobile app names, and the showcase's brand.
-9. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
-   name, in every text file; changed files are reformatted because the line widths moved.
-10. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
+10. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
+    name, in every text file; changed files are reformatted because the line widths moved.
+11. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
     `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
     `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
     commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs
@@ -99,6 +102,21 @@ without the example does not have. So when the template's own schema changes:
 The spec fails while the example's migrations are not the last. A database that already ran them
 picks the new one up with `db:migrate`, since Drizzle applies whichever it has not seen.
 
+## A smaller start
+
+`--small` changes two things. The defaults become the API and the web app, in English, without the
+desktop shell, and each can still be set by its own flag. And `keepSmall` takes the web app down to
+email and password sign-in, without the `/ui` catalogue.
+
+`small-paths.constants.ts` lists the files and routes that go, and `small-code`, `small-auth-model`
+and `small-docs` the lines cut from the files that stay. It runs after the desktop shell is dropped,
+so a snippet has to match with the shell and without it. A new way to sign in, or a new page under
+`_dev/`, goes on these lists.
+
+The API loses nothing but its default: the auth plugins share tables and migrations, so the methods
+are turned off in `.env.example` rather than removed. The admin screen stays too, as the one worked
+list and the reason `packages/table` is used.
+
 ## Languages
 
 `--languages` takes `en`, `fr` and `ar`. English always stays: it is the fallback, and the catalogs'
@@ -123,8 +141,8 @@ never caches this package's tests (`turbo.json` here), since a change anywhere i
 break them.
 
 The spec only reads the files. `.github/workflows/new-project.yml` goes further: it creates a project
-from the checkout with every default taken, and a second one with `--apps api,web --languages en --no-desktop`, which
-cuts the most out of files it keeps. It installs each and runs its `pnpm check`. Other choices are
+from the checkout with every default taken, one with `--apps api,web --languages en --no-desktop`, and one with
+`--small`, which cuts the most out of files it keeps. It installs each and runs its `pnpm check`. Other choices are
 left to the spec, to keep CI short; add one to the matrix when a transform starts editing its code.
 
 The prompt, spinner and task-line components are copies of the ones in `tooling/cli`: this package is published on its own

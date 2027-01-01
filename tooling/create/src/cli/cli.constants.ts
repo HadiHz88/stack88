@@ -8,6 +8,8 @@ Options:
   --name <name>          Project name, kebab-case (default: the directory name)
   --title <title>        Name people see in the apps and emails (default: my-app gives My App)
   --scope <@scope>       npm scope for the workspaces (default: @<name>)
+  --small                A smaller start: the API and the web app in English, with email and password
+                         sign-in only; --apps, --languages and --desktop still add to it
   --apps <list>          Apps to keep, comma-separated: api,web,mobile,showcase,infra (default: all;
                          mobile is experimental)
   --languages <list>     Languages to keep, comma-separated: en,fr,ar (default: all; en always stays)

@@ -82,10 +82,16 @@ export function askConfirm(label: string, defaultValue: boolean): Promise<boolea
 export function askMany<T extends string>(
   label: string,
   choices: readonly { value: T; hint: string }[],
-  refuseNone?: string,
+  { refuseNone, selected }: { refuseNone?: string; selected?: readonly T[] } = {},
 ): Promise<T[]> {
   return ask<T[]>((answer) => (
-    <MultiSelectPrompt label={label} choices={choices} refuseNone={refuseNone} onSubmit={answer} />
+    <MultiSelectPrompt
+      label={label}
+      choices={choices}
+      initial={selected ?? choices.map((choice) => choice.value)}
+      refuseNone={refuseNone}
+      onSubmit={answer}
+    />
   ));
 }
 

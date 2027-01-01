@@ -8,6 +8,7 @@ export type ProjectOptions = {
   readonly name: string;
   readonly title: string;
   readonly scope: string;
+  readonly small: boolean;
   readonly apps: readonly AppName[];
   readonly languages: readonly Language[];
   readonly desktop: boolean;

@@ -26,6 +26,12 @@ The same project without the desktop shell, and with the posts example to read:
 node tooling/create/bin/create.js ../my-app --template . -y --no-desktop --example
 ```
 
+A [smaller start](/docs/create-project/#a-smaller-start), for a first project:
+
+```sh
+node tooling/create/bin/create.js ../my-app --template . -y --small
+```
+
 An English-only project:
 
 ```sh
@@ -59,6 +65,7 @@ Run with no directory and no flags but the template, and press Enter at every qu
 ? Project name: my-app
 ? Name people will see: My App
 ? npm scope: @my-app
+? Start small? The API and the web app, with email and password sign-in. No
 ? Apps to keep (space toggles, enter confirms): api, web, mobile, showcase, infra
 ? Languages besides English (space toggles, enter confirms): fr, ar
 ? Keep the Tauri desktop shell? Yes
