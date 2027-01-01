@@ -7,7 +7,7 @@ import { BreadcrumbItem, breadcrumbLinkVariants } from '@stack88/ui';
 import { PageBreadcrumbs } from '$/shared/components/layout/PageBreadcrumbs';
 
 type Props = {
-  current?: string;
+  current: string;
   children?: ReactNode;
 };
 

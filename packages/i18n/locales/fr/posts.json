@@ -32,8 +32,7 @@
     "scheduledFor": "Publication prévue le {date}",
     "noBody": "Cet article n'a pas encore de texte.",
     "edit": "Modifier",
-    "remove": "Supprimer",
-    "loadError": "Impossible de charger cet article."
+    "remove": "Supprimer"
   },
   "publishing": {
     "on": "Article publié.",
