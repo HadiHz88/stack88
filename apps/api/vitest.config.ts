@@ -29,6 +29,8 @@ export default defineConfig({
   test: {
     env: TEST_ENV,
     restoreMocks: true,
+    // Several specs provoke errors that Better Auth logs in full. A failing test still shows its output.
+    silent: 'passed-only',
     projects: [
       {
         extends: true,
