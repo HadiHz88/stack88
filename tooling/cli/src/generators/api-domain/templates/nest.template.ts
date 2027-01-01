@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-export function domainModuleTemplate({ domain }: ApiDomainNames): string {
+export function domainModuleTemplate({ domain }: DomainNames): string {
   return `import { Module } from '@nestjs/common';
 
 import { ${domain.pascal}Controller } from './${domain.kebab}.controller.js';
@@ -14,7 +14,7 @@ export class ${domain.pascal}Module {}
 `;
 }
 
-export function domainControllerTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function domainControllerTemplate({ scope, domain, entity }: DomainNames): string {
   return `import { Controller, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
@@ -41,7 +41,7 @@ export class ${domain.pascal}Controller {
 `;
 }
 
-export function domainServiceTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function domainServiceTemplate({ scope, domain, entity }: DomainNames): string {
   return `import { Injectable } from '@nestjs/common';
 
 import type { ${entity.pascal}ListQuery, ${entity.pascal}Page } from '${scope}/schemas';
@@ -55,7 +55,7 @@ export class ${domain.pascal}Service {
 `;
 }
 
-export function domainServiceSpecTemplate({ domain }: ApiDomainNames): string {
+export function domainServiceSpecTemplate({ domain }: DomainNames): string {
   return `import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 

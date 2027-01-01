@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-function serviceImports({ scope, domain, entity }: ApiDomainNames): string {
+function serviceImports({ scope, domain, entity }: DomainNames): string {
   return `import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq } from 'drizzle-orm';
@@ -25,7 +25,7 @@ import { to${entity.pascal} } from './${domain.kebab}.mapper.js';
 `;
 }
 
-function listMethod({ domain, entity }: ApiDomainNames): string {
+function listMethod({ domain, entity }: DomainNames): string {
   const table = domain.camel;
 
   return `async list(userId: string, query: ${entity.pascal}ListQuery): Promise<${entity.pascal}Page> {
@@ -51,7 +51,7 @@ function listMethod({ domain, entity }: ApiDomainNames): string {
   }`;
 }
 
-export function ownedServiceTemplate(names: ApiDomainNames): string {
+export function ownedServiceTemplate(names: DomainNames): string {
   const { domain, entity } = names;
   const table = domain.camel;
   const found = `if (!row) {

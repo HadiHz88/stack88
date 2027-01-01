@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-export function tableTemplate({ domain }: ApiDomainNames): string {
+export function tableTemplate({ domain }: DomainNames): string {
   return `import { pgTable, text } from 'drizzle-orm/pg-core';
 
 import { timestamps, uuidPrimaryKey } from './columns.js';
@@ -13,14 +13,14 @@ export const ${domain.camel} = pgTable('${domain.snake}', {
 `;
 }
 
-export function rowTypesTemplate({ domain, entity }: ApiDomainNames): string {
+export function rowTypesTemplate({ domain, entity }: DomainNames): string {
   return `import type { ${domain.camel} } from '../../database/schema/${domain.kebab}.js';
 
 export type ${entity.pascal}Row = typeof ${domain.camel}.$inferSelect;
 `;
 }
 
-export function rowMapperTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function rowMapperTemplate({ scope, domain, entity }: DomainNames): string {
   return `import { ${entity.camel}Schema, type ${entity.pascal} } from '${scope}/schemas';
 
 import type { ${entity.pascal}Row } from './${domain.kebab}.types.js';
@@ -36,7 +36,7 @@ export function to${entity.pascal}(row: ${entity.pascal}Row): ${entity.pascal} {
 `;
 }
 
-export function tableServiceTemplate({ scope, domain, entity }: ApiDomainNames): string {
+export function tableServiceTemplate({ scope, domain, entity }: DomainNames): string {
   return `import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 
@@ -81,7 +81,7 @@ export class ${domain.pascal}Service {
 `;
 }
 
-export function rowMapperSpecTemplate({ domain, entity }: ApiDomainNames, owned: boolean): string {
+export function rowMapperSpecTemplate({ domain, entity }: DomainNames, owned: boolean): string {
   return `import { describe, expect, it } from 'vitest';
 
 import { to${entity.pascal} } from './${domain.kebab}.mapper.js';

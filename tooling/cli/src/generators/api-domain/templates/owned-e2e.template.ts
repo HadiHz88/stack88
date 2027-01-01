@@ -1,6 +1,6 @@
-import type { ApiDomainNames } from '../api-domain.types.js';
+import type { DomainNames } from '../../../naming/naming.types.js';
 
-function e2eSetup({ scope, domain, entity }: ApiDomainNames): string {
+function e2eSetup({ scope, domain, entity }: DomainNames): string {
   return `import { beforeAll, describe, expect, it } from 'vitest';
 
 import { ${entity.camel}PageSchema, ${entity.camel}Schema } from '${scope}/schemas';
@@ -45,7 +45,7 @@ describe('${domain.pascal} (e2e)', () => {
 `;
 }
 
-export function ownedE2eSpecTemplate(names: ApiDomainNames): string {
+export function ownedE2eSpecTemplate(names: DomainNames): string {
   const { domain, entity } = names;
   const url = `/v1/${domain.kebab}`;
 
