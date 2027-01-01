@@ -67,8 +67,8 @@ export class UserImagesController {
     return toUser(await this.userImages.remove(session.user));
   }
 
-  // Public like any avatar: the random file name is the secret, and an <img> cannot send the
-  // desktop app's bearer token.
+  // Public like any avatar: the random file name is the secret, and an <img> cannot send an
+  // Authorization header.
   @Get('users/:userId/image/:fileName')
   @AllowAnonymous()
   @Throttle({ default: IMAGE_THROTTLE })

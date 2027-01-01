@@ -16,7 +16,16 @@ jobs:
   new-project:
     # What `pnpm create` gives with every default taken: all the apps, without the posts example. The
     # template's own checks cover the example, so only this sees code break when it is cut.
-    name: new project
+    # The second one cuts the most out of the files it keeps.
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: new project
+            flags: ''
+          - name: new project (api, web)
+            flags: --apps api,web --no-desktop
     # As in ci.yml: a back-merge from master would repeat the push run on the same commit.
     if: >-
       github.event_name != 'pull_request' ||
@@ -40,7 +49,7 @@ jobs:
           pnpm --filter @stack88/create build
 
       - name: Create a project from this checkout
-        run: node tooling/create/bin/create.js "$PROJECT" --template . --env --yes
+        run: node tooling/create/bin/create.js "$PROJECT" --template . --env --yes ${{ matrix.flags }}
 
       # pnpm freezes the lockfile in CI, and the first install of a new project has to rewrite it.
       - name: Install

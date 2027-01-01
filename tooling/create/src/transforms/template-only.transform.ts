@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
 import { CI_WORKFLOW, LAUNCH_FILE } from './apps.constants.js';
 import {
   AGENTS_GUIDE,
@@ -23,26 +20,12 @@ import {
   asObject,
   cut,
   editJson,
+  editSnippets,
   editText,
   pruneList,
   removeIfPresent,
-  replaceOnce,
   withoutEntries,
-  writeFormatted,
 } from './tree.utils.js';
-
-async function editDoc(
-  root: string,
-  path: string,
-  edits: readonly (readonly [string | RegExp, string])[],
-): Promise<void> {
-  const text = await readFile(join(root, path), 'utf8');
-  const edited = edits.reduce(
-    (current, [snippet, replacement]) => replaceOnce(current, snippet, replacement, path),
-    text,
-  );
-  await writeFormatted(root, path, edited);
-}
 
 async function removeDocsConfig(root: string): Promise<void> {
   await editJson(root, 'tsconfig.depcruise.json', (tsconfig) => {
@@ -90,10 +73,10 @@ export async function removeTemplateOnly(root: string): Promise<{ removed: strin
     delete manifest['version'];
   });
 
-  await editDoc(root, ROOT_README, TEMPLATE_ONLY_README_EDITS);
-  await editDoc(root, AGENTS_GUIDE, TEMPLATE_ONLY_GUIDE_EDITS);
+  await editSnippets(root, ROOT_README, TEMPLATE_ONLY_README_EDITS);
+  await editSnippets(root, AGENTS_GUIDE, TEMPLATE_ONLY_GUIDE_EDITS);
   for (const [skill, edits] of Object.entries(TEMPLATE_ONLY_SKILL_EDITS)) {
-    await editDoc(root, skill, edits);
+    await editSnippets(root, skill, edits);
   }
   await removeDocsConfig(root);
   await editText(root, DEPENDABOT_CONFIG, (text) =>

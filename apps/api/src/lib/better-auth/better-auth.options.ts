@@ -50,7 +50,7 @@ function buildEmailAuthOptions({ mail, methods, emailVerification }: BetterAuthF
       },
     },
     // emailOTP replaces the link with a code (`overrideDefaultEmailVerification`), which also
-    // works in the desktop and mobile apps, where a link would open the browser instead.
+    // works in an installed app, where a link would open the browser instead.
     emailVerification: {
       sendOnSignUp: emailVerification !== 'off',
       sendOnSignIn: emailVerification === 'required',

@@ -288,8 +288,8 @@ them, so a field a domain needs is added there first.
     of the password's hash, and accepts the password when the service does not answer in two seconds.
   - **`email-code`** (`emailOTP`): a 6-digit code by email instead of a password. Codes last
     `AUTH_OTP_EXPIRES_IN_MINUTES`, are stored hashed, and allow five attempts.
-  - **`magic-link`** (`magicLink`): a link by email that signs in once. Off by default because the
-    desktop and mobile apps cannot use it: the link opens the browser, which gets the session.
+  - **`magic-link`** (`magicLink`): a link by email that signs in once. Off by default because an
+    installed app cannot use it: the link opens the browser, which gets the session.
   - **`passkey`** (`@better-auth/passkey`) for the http(s) origins of `TRUSTED_ORIGINS` under
     `AUTH_PASSKEY_RP_ID`.
   - **`two-factor`** (`twoFactor`): an authenticator app or a backup code, asked for after a
@@ -332,7 +332,7 @@ them, so a field a domain needs is added there first.
   `required` returns no session at sign-up and refuses password sign-in with `EMAIL_NOT_VERIFIED`
   and a fresh code until it is. `off` sends nothing. Codes and links confirm the address by
   themselves. Codes replace verification links because a link would open the browser instead of
-  the desktop or mobile app.
+  an installed app.
 
   `parseEnv` (`config/env.utils.ts`) refuses, at startup, a list nobody can sign up with, `two-factor` without
   `password`, a passkey domain no web origin sits under, and `EMAIL_PROVIDER=log` in production when
@@ -453,7 +453,7 @@ before deletion is the upgrade path: a `deletedAt` column, a sign-in check and a
     already has is always accepted, so an admin can edit a post without breaking a cover its author
     uploaded. A key with no file, or one another post uses, answers 400 `COVER_NOT_FOUND`.
   - **Draft covers are not checked:** the URL opens for anyone who has it, as with profile images,
-    because an `<img>` cannot send the desktop app's bearer token. Only the author is ever given a
+    because an `<img>` cannot send an `Authorization` header. Only the author is ever given a
     draft's URL. Someone who saw the post while it was published can still open its cover after it
     goes back to a draft; removing or replacing the cover deletes the file.
   - **`alt` is required, and may be empty:** empty means the image is decorative.
@@ -487,7 +487,7 @@ The client never names a storage key or sends a file through a JSON route:
 `DELETE /v1/users/me/image` clears `image` and deletes the file the same way.
 
 `GET /v1/users/:userId/image/:fileName` streams the file with `serveFile`. It is public like any
-avatar: the random file name is the secret, an `<img>` cannot send the desktop app's bearer token,
+avatar: the random file name is the secret, an `<img>` cannot send an `Authorization` header,
 and serving through the API keeps one origin in the web app's `img-src` whatever the disk. Each
 upload has a new name, so responses are `immutable`. The write is the users module's like any
 profile edit, so sessions cached in Redis see the new image (see Users).

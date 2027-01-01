@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { format, getFileInfo, type Options } from 'prettier';
 
 import { CliError } from '../cli/cli.error.js';
-import type { JsonObject } from './transforms.types.js';
+import type { JsonObject, SnippetEdit } from './transforms.types.js';
 
 const FORMAT_KEYS = ['printWidth', 'singleQuote', 'trailingComma', 'endOfLine'] as const;
 
@@ -66,11 +66,14 @@ export async function formatOptions(root: string): Promise<Options> {
 }
 
 export async function writeFormatted(root: string, path: string, text: string): Promise<void> {
-  const formatted = await format(text, {
-    ...(await formatOptions(root)),
-    filepath: join(root, path),
-  });
-  await writeFile(join(root, path), formatted, 'utf8');
+  const filepath = join(root, path);
+  // `.env.example`, `.gitignore` and the like have no parser.
+  const { inferredParser } = await getFileInfo(filepath);
+  const formatted =
+    inferredParser === null
+      ? text
+      : await format(text, { ...(await formatOptions(root)), filepath });
+  await writeFile(filepath, formatted, 'utf8');
 }
 
 export async function reformat(root: string, path: string, options: Options): Promise<void> {
@@ -153,4 +156,17 @@ export async function editText(
 ): Promise<void> {
   const text = await readFile(join(root, path), 'utf8');
   await writeFile(join(root, path), edit(text), 'utf8');
+}
+
+export async function editSnippets(
+  root: string,
+  path: string,
+  edits: readonly SnippetEdit[],
+): Promise<void> {
+  const text = await readFile(join(root, path), 'utf8');
+  const edited = edits.reduce(
+    (current, [snippet, replacement]) => replaceOnce(current, snippet, replacement, path),
+    text,
+  );
+  await writeFormatted(root, path, edited);
 }

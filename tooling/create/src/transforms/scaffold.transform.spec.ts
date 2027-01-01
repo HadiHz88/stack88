@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ProjectOptions } from '../project/project.types.js';
 import { fetchTemplate } from '../template/template.utils.js';
+import { DESKTOP_REPORT_LINE, DESKTOP_SHELL } from './desktop.constants.js';
 import {
   ERROR_CATALOGS,
   EXAMPLE_ERROR_CODES,
@@ -297,14 +298,40 @@ describe('scaffold', () => {
   });
 
   it('drops the desktop shell from a kept web app', async () => {
-    const { root, read } = await scaffolded({ apps: ['web'], desktop: false });
+    const { root, report, read } = await scaffolded({ apps: ['web'], desktop: false });
     const readme = await read('apps/web/README.md');
 
     expect(await exists(root, 'apps/web/src-tauri')).toBe(false);
+    expect(report.removed).toEqual(expect.arrayContaining([DESKTOP_SHELL, DESKTOP_REPORT_LINE]));
     expect(await read('apps/web/package.json')).not.toMatch(/desktop:|@tauri-apps\/cli/);
-    expect(readme).not.toMatch(/Desktop app \(Tauri\)|desktop:dev|src-tauri\/ /);
     expect(readme).toContain('## Docker');
     expect(await read('.github/workflows/ci.yml')).not.toContain('Build showcase');
     expect(await read('.claude/launch.json')).not.toContain('showcase');
   });
+
+  it.each([
+    { apps: ['api', 'web'], example: false },
+    { apps: ['api', 'web'], example: true },
+    { apps: ['api', 'mobile'], example: false },
+    { apps: ['showcase'], example: false },
+  ] as const)(
+    'leaves no trace of the desktop app: $apps, example $example',
+    async ({ apps, example }) => {
+      const { root, read } = await scaffolded({ apps, example, desktop: false });
+      const files = (await listFiles(root)).filter(
+        (file) => !/^(?:pnpm-lock\.yaml|\.agents\/|packages\/ui\/src\/icons\.ts)/.test(file),
+      );
+      const traces = await Promise.all(
+        files.map(async (file) =>
+          /tauri|desktop(?!Icon)|mac-window|VITE_WEB_URL|\bbearer\b|two-factor-challenge/i.test(
+            await read(file),
+          )
+            ? [file]
+            : [],
+        ),
+      );
+
+      expect(traces.flat()).toEqual([]);
+    },
+  );
 });

@@ -1,32 +1,23 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
-import { CliError } from '../cli/cli.error.js';
+import type { AppName } from '../project/project.types.js';
+import { DESKTOP_API_EDITS } from './desktop-api.constants.js';
+import { DESKTOP_WEB_EDITS, DESKTOP_WEB_PATHS } from './desktop-web.constants.js';
 import {
   DESKTOP_DEV_DEPENDENCY,
-  DESKTOP_README_HEADING,
-  DESKTOP_README_LINES,
+  DESKTOP_REPORT_LINE,
+  DESKTOP_ROOT_EDITS,
   DESKTOP_SCRIPTS,
   DESKTOP_SHELL,
   WEB_MANIFEST,
-  WEB_README,
 } from './desktop.constants.js';
-import { asObject, editJson, removeIfPresent, writeFormatted } from './tree.utils.js';
+import type { SnippetEdits } from './transforms.types.js';
+import { asObject, editJson, editSnippets, removeIfPresent } from './tree.utils.js';
 
-function withoutDesktopSection(readme: string): string {
-  const start = readme.indexOf(DESKTOP_README_HEADING);
-  if (start === -1) {
-    throw new CliError(`The template changed: ${WEB_README} has no "${DESKTOP_README_HEADING}".`);
-  }
-  const next = readme.indexOf('\n## ', start + DESKTOP_README_HEADING.length);
-  const end = next === -1 ? readme.length : next + 1;
-
-  return `${readme.slice(0, start)}${readme.slice(end)}`.replace(DESKTOP_README_LINES, '');
+async function applyEdits(root: string, files: SnippetEdits): Promise<void> {
+  await Promise.all(Object.entries(files).map(([path, edits]) => editSnippets(root, path, edits)));
 }
 
-export async function dropDesktop(root: string): Promise<{ removed: string[]; edited: string[] }> {
-  await removeIfPresent(root, DESKTOP_SHELL);
-
+async function dropFromWeb(root: string): Promise<void> {
+  await Promise.all(DESKTOP_WEB_PATHS.map((path) => removeIfPresent(root, path)));
   await editJson(root, WEB_MANIFEST, (manifest) => {
     const scripts = asObject(manifest['scripts'], `${WEB_MANIFEST} scripts`);
     for (const script of DESKTOP_SCRIPTS) {
@@ -36,9 +27,21 @@ export async function dropDesktop(root: string): Promise<{ removed: string[]; ed
       DESKTOP_DEV_DEPENDENCY
     ];
   });
+  await applyEdits(root, DESKTOP_WEB_EDITS);
+}
 
-  const readme = await readFile(join(root, WEB_README), 'utf8');
-  await writeFormatted(root, WEB_README, withoutDesktopSection(readme));
+export async function dropDesktop(
+  root: string,
+  apps: readonly AppName[],
+): Promise<{ removed: string[] }> {
+  await applyEdits(root, DESKTOP_ROOT_EDITS);
+  if (apps.includes('api')) {
+    await applyEdits(root, DESKTOP_API_EDITS);
+  }
+  if (apps.includes('web')) {
+    await dropFromWeb(root);
+    return { removed: [DESKTOP_SHELL, DESKTOP_REPORT_LINE] };
+  }
 
-  return { removed: [DESKTOP_SHELL], edited: [WEB_MANIFEST, WEB_README] };
+  return { removed: apps.includes('api') ? [DESKTOP_REPORT_LINE] : [] };
 }
