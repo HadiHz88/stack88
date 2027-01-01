@@ -51,6 +51,7 @@ Run with no directory and no flags but the template, and press Enter at every qu
 ```text title="node tooling/create/bin/create.js --template ."
 ◆ @stack88/create v0.14.0
 ? Project name: my-app
+? Name people will see: My App
 ? npm scope: @my-app
 ? Apps to keep (space toggles, enter confirms): api, web, mobile, showcase, infra
 ? Keep the Tauri desktop shell? Yes
@@ -60,7 +61,7 @@ Run with no directory and no flags but the template, and press Enter at every qu
 ? Initialize git and commit? Yes
 
 ~/stack88/my-app
-  name my-app, scope @my-app, from .
+  name my-app, shown as My App, scope @my-app, from .
   keeps api, web, mobile, showcase, infra
   desktop shell kept
   posts example left out
@@ -107,7 +108,7 @@ node tooling/create/bin/create.js ../api-web --template . --apps api,web --no-de
 
 ```text title="Output"
 ~/api-web
-  name api-web, scope @api-web, from .
+  name api-web, shown as Api Web, scope @api-web, from .
   keeps api, web, drops mobile, showcase, infra
   desktop shell dropped
   posts example left out
@@ -172,7 +173,7 @@ node tooling/create/bin/create.js ../site --template . --apps showcase -y
 
 ```text title="Output"
 ~/site
-  name site, scope @site, from .
+  name site, shown as Site, scope @site, from .
   keeps showcase, drops api, web, mobile, infra
   then nothing else
 …

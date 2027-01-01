@@ -8,6 +8,7 @@ const NODE = `${PROJECT_NODE_MAJOR}.1.0`;
 
 const project = {
   name: 'acme',
+  title: 'Acme',
   scope: '@acme',
   apps: ['api', 'web'],
   desktop: true,

@@ -12,6 +12,7 @@ function readArgs(argv: readonly string[]) {
       allowNegative: true,
       options: {
         name: { type: 'string' },
+        title: { type: 'string' },
         scope: { type: 'string' },
         apps: { type: 'string' },
         desktop: { type: 'boolean' },
@@ -50,6 +51,7 @@ export function parseCommand(argv: readonly string[]): CliCommand {
     args: {
       directory,
       name: values.name,
+      title: values.title,
       scope: values.scope,
       apps: values.apps === undefined ? undefined : parseApps(values.apps),
       desktop: values.desktop,

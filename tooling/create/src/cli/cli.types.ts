@@ -3,6 +3,7 @@ import type { AppName } from '../project/project.types.js';
 export type CreateArgs = {
   readonly directory: string | undefined;
   readonly name: string | undefined;
+  readonly title: string | undefined;
   readonly scope: string | undefined;
   readonly apps: readonly AppName[] | undefined;
   readonly desktop: boolean | undefined;

@@ -14,6 +14,7 @@ import {
 } from './example.constants.js';
 import { scaffold } from './scaffold.transform.js';
 import { TEMPLATE_ONLY_PATHS } from './template-only.constants.js';
+import { TITLE_SNIPPETS } from './title.constants.js';
 import { exists, listFiles } from './tree.utils.js';
 
 const TEMPLATE = resolve(import.meta.dirname, '../../../..');
@@ -26,6 +27,7 @@ async function scaffolded(project: Partial<ProjectOptions>) {
   await fetchTemplate(TEMPLATE, root, TEMPLATE);
   const options = {
     name: 'acme-app',
+    title: 'Acme App',
     scope: '@acme',
     apps: ALL_APPS,
     desktop: true,
@@ -79,6 +81,18 @@ describe('scaffold', () => {
     ]) {
       expect(await read(config)).not.toMatch(/apps\/docs|"docs"|Build docs|~\//);
     }
+  });
+
+  it('writes the title wherever people read the name', async () => {
+    const title = "Ben & Jerry's $& App";
+    const { read } = await scaffolded({ title });
+
+    for (const path of Object.keys(TITLE_SNIPPETS)) {
+      expect(await read(path)).toContain(
+        path.endsWith('.html') ? title.replace(/&/g, '&amp;') : title,
+      );
+    }
+    expect(await read('apps/mobile/app.json')).toContain('"slug": "acme-app"');
   });
 
   it('leaves no trace of the example unless it is asked for', async () => {
