@@ -62,7 +62,7 @@ src/
   routes/               URL structure only; routes compose features, they do not implement them
     __root.tsx          Router context type, <HeadContent />, <Outlet />, <AppToaster />, devtools in DEV
     _app.tsx            Authenticated shell + `beforeLoad` session guard + session error fallback
-    _app/index.tsx      `/` — prefetches `meQueryOptions`; `ProfileGreeting`, `ProfileCard`, `SignOutButton`
+    _app/index.tsx      `/` — `ProfileGreeting` and `HomeEmptyState`, the place for your product's first screen
     _app/settings.tsx   `/settings` — Profile tab (photo, name, email, account deletion) and `?tab=security` (password, two-step, passkeys, sessions)
     _app/admin.tsx      `/admin` — role-guarded (`admin`) user management view
     _app/posts/         `/posts` — list, reader, editor and the admins' categories (see Posts)

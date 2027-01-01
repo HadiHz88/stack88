@@ -3,6 +3,10 @@
   "loading": "Loading…",
   "retry": "Try again",
   "home": "Home",
+  "homeEmpty": {
+    "title": "Nothing here yet",
+    "body": "Your work will appear here once you get started."
+  },
   "posts": "Posts",
   "settings": "Settings",
   "admin": "Admin",

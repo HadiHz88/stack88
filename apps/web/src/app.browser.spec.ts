@@ -30,7 +30,7 @@ test('a visitor signs up, stays signed in and uploads a photo', async ({ page })
   await test.step('stay signed in after a refresh', async () => {
     await page.reload();
 
-    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
     await expect(page).toHaveURL('/');
   });
 

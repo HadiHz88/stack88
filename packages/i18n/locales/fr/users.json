@@ -9,8 +9,6 @@
     "email": "Adresse e-mail",
     "nameMin": "Saisissez votre nom.",
     "nameMax": "Le nom ne doit pas dépasser {max} caractères.",
-    "cardTitle": "Votre profil",
-    "memberSince": "Membre depuis le {date}",
     "loadError": "Impossible de charger votre profil.",
     "image": {
       "title": "Photo de profil",
