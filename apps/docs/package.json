@@ -18,10 +18,10 @@
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
-    "@iconify-json/simple-icons": "^1.2.107",
+    "@iconify-json/simple-icons": "^1.2.108",
     "@stack88/table": "workspace:*",
     "@stack88/ui": "workspace:*",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "astro-localized-routes": "^0.4.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
