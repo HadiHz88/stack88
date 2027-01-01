@@ -33,6 +33,9 @@ written to `../my-app`, and the clone can be deleted afterwards.
 The questions and flags are the same every way. With npm, `pnpm create @stack88 my-app` replaces all
 five lines.
 
+The scaffolder runs on Node 24 or later, but the project needs Node 26. On another version it says so
+before the first question, and you can switch once the files are written.
+
 ## The questions
 
 | It asks for             | Default                  | Flag                       | With `-y` |

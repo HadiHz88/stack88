@@ -16,6 +16,8 @@ export const APP_DESCRIPTIONS = {
   infra: 'Pulumi program',
 } as const;
 
+export const PROJECT_NODE_MAJOR = 26;
+
 export const NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 export const SCOPE_PATTERN = /^@[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
