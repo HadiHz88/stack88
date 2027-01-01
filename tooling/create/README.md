@@ -47,9 +47,13 @@ temporary directory, prints the report and deletes it.
    app.
 5. **Desktop shell** — `src-tauri/`, the `desktop:*` scripts, `@tauri-apps/cli` and the README
    section. The browser-safe desktop code in `apps/web/src` stays.
-6. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
+6. **Title** — the name people read, from `--title` or the kebab-case name as words (`my-app` gives
+   "My App"). `title.constants.ts` lists every place: `appName` in the catalogs, which the web app
+   and the emails use, the page title, authenticator apps and passkeys, the API docs, the desktop
+   and mobile app names, and the showcase's brand.
+7. **Rename** — `@stack88` → scope, `stack88_` → snake name (the database names), `stack88` →
    name, in every text file; changed files are reformatted because the line widths moved.
-7. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
+8. **Set up** — `.env` from each kept app's `.env.example` (with a fresh `BETTER_AUTH_SECRET`),
    `git init`, `pnpm install` (whose `prepare` script installs the pre-commit hook, so it needs the
    `.git` folder first), then one commit, made with `--no-verify`, when git knows who you are. That
    commit needs a lockfile in step with the trimmed, renamed workspace: without `--install` it runs

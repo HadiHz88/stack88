@@ -4,6 +4,7 @@ import { nextSteps } from './next-steps.utils.js';
 
 const project = {
   name: 'acme',
+  title: 'Acme',
   scope: '@acme',
   apps: ['api', 'web'],
   desktop: true,

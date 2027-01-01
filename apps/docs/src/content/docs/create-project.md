@@ -35,16 +35,17 @@ five lines.
 
 ## The questions
 
-| It asks for             | Default                  | Flag                       | With `-y` |
-| ----------------------- | ------------------------ | -------------------------- | --------- |
-| Project name            | `my-app`                 | the directory, or `--name` | required  |
-| npm scope               | `@` and the project name | `--scope @acme`            | the same  |
-| Apps to keep            | all five                 | `--apps api,web`           | all five  |
-| The Tauri desktop shell | yes                      | `--desktop`                | yes       |
-| The posts example       | no                       | `--example`                | no        |
-| `.env` files            | yes                      | `--env`                    | no        |
-| Installing dependencies | yes                      | `--install`                | no        |
-| Git and a first commit  | yes, or no inside a repo | `--git`                    | no        |
+| It asks for             | Default                     | Flag                       | With `-y` |
+| ----------------------- | --------------------------- | -------------------------- | --------- |
+| Project name            | `my-app`                    | the directory, or `--name` | required  |
+| The name people see     | the name as words, `My App` | `--title "My App"`         | the same  |
+| npm scope               | `@` and the project name    | `--scope @acme`            | the same  |
+| Apps to keep            | all five                    | `--apps api,web`           | all five  |
+| The Tauri desktop shell | yes                         | `--desktop`                | yes       |
+| The posts example       | no                          | `--example`                | no        |
+| `.env` files            | yes                         | `--env`                    | no        |
+| Installing dependencies | yes                         | `--install`                | no        |
+| Git and a first commit  | yes, or no inside a repo    | `--git`                    | no        |
 
 Each yes or no flag has an opposite, such as `--no-desktop`. A flag answers its question, so the
 scaffolder asks only what is left. It then shows a summary and asks for a last confirmation before
@@ -54,11 +55,16 @@ With `-y`, or without a terminal, as in CI and coding agents, it asks nothing. T
 what it does then: the project is the same, but nothing runs after the files are written unless you
 pass `--env`, `--install` or `--git`.
 
-### Name and scope
+### Name, title and scope
 
-Both are kebab-case. The name goes into the root `package.json` and the names of the databases. The
+The name and the scope are kebab-case. The name goes into the root `package.json` and the names of the databases. The
 scope replaces `@stack88` in every package name and import, so `@stack88/schemas` becomes
 `@my-app/schemas`. If you pass a directory, its name is the project name.
+
+The title is what people read: in the web app's header and page titles, in emails, in authenticator
+apps and passkey prompts, and as the name of the desktop and mobile apps. To change it later, edit
+`appName` in each `packages/i18n/locales/<locale>/common.json`, the `<title>` in
+`apps/web/index.html` and `AUTH_APP_NAME` in `apps/api/src/lib/better-auth/better-auth.constants.ts`.
 
 ### Apps
 

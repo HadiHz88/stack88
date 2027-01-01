@@ -18,4 +18,6 @@ export const APP_DESCRIPTIONS = {
 
 export const NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
+export const TITLE_PATTERN = /^[^\s"\\<>{}][^"\\<>{}\n]{0,49}$/;
+
 export const SCOPE_PATTERN = /^@[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;

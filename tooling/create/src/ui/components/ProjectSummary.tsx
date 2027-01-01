@@ -18,7 +18,7 @@ export function ProjectSummary({ target, project, setup, template }: ProjectSumm
     <Box flexDirection="column" marginTop={1}>
       <Text bold>{target}</Text>
       <Text>
-        {'  '}name {project.name}, scope {project.scope}, from {template}
+        {'  '}name {project.name}, shown as {project.title}, scope {project.scope}, from {template}
       </Text>
       <Text>
         {'  '}keeps <Text color="green">{project.apps.join(', ')}</Text>
