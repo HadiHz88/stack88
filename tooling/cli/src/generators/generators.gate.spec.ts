@@ -15,9 +15,9 @@ import { planWebFeature } from './web-feature/web-feature.generator.js';
 const exec = promisify(execFile);
 
 const INPUTS: readonly ApiDomainInput[] = [
-  { name: 'blog-posts', entity: undefined, table: true, owned: false },
-  { name: 'tags', entity: undefined, table: false, owned: false },
-  { name: 'bookmarks', entity: undefined, table: true, owned: true },
+  { name: 'sample-posts', entity: undefined, table: true, owned: false },
+  { name: 'sample-tags', entity: undefined, table: false, owned: false },
+  { name: 'sample-bookmarks', entity: undefined, table: true, owned: true },
 ];
 
 const source = await resolveWorkspace(import.meta.dirname);
@@ -112,7 +112,7 @@ describe.skipIf(!hasApi)('kit generate', () => {
     }
 
     if (hasWeb) {
-      const plan = await planWebFeature(workspace, { name: 'bookmarks', entity: undefined });
+      const plan = await planWebFeature(workspace, { name: 'sample-bookmarks', entity: undefined });
       await applyPlan(workspace.root, plan);
       written.push(...plan.map((change) => change.path));
     }
@@ -150,6 +150,6 @@ describe.skipIf(!hasApi)('kit generate', () => {
     await pnpm(['exec', 'depcruise', '--config', '.dependency-cruiser.js', ...directories]);
     await pnpm(['exec', 'knip', ...directories.flatMap((directory) => ['--workspace', directory])]);
 
-    expect(written).toContain('apps/api/src/database/schema/blog-posts.ts');
+    expect(written).toContain('apps/api/src/database/schema/sample-posts.ts');
   });
 });

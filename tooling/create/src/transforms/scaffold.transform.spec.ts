@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ProjectOptions } from '../project/project.types.js';
 import { fetchTemplate } from '../template/template.utils.js';
 import { DESKTOP_REPORT_LINE, DESKTOP_SHELL } from './desktop.constants.js';
+import { DOMAIN_SKILL, FEATURE_SKILL } from './dropped-skills.constants.js';
 import {
   ERROR_CATALOGS,
   EXAMPLE_ERROR_CODES,
@@ -287,23 +288,24 @@ describe('scaffold', () => {
   });
 
   it.each([
-    { apps: ['api', 'web'], kept: true },
-    { apps: ['api', 'mobile'], kept: false },
-    { apps: ['web'], kept: false },
-  ] as const)('explains how to generate web pages only with both apps: $apps', async (choice) => {
-    const { root, read } = await scaffolded({ apps: choice.apps });
-    const guides = [
-      'AGENTS.md',
-      '.agents/skills/add-feature/SKILL.md',
-      '.agents/skills/add-api-domain/SKILL.md',
-    ];
+    { apps: ['api', 'web'], guides: ['AGENTS.md', DOMAIN_SKILL, FEATURE_SKILL] },
+    { apps: ['api', 'mobile'], guides: [] },
+    { apps: ['web'], guides: [] },
+  ] as const)(
+    'explains how to generate web pages only with both apps: $apps',
+    async ({ apps, guides }) => {
+      const { root, read } = await scaffolded({ apps });
+      const mentions = await Promise.all(
+        ['AGENTS.md', DOMAIN_SKILL, FEATURE_SKILL].map(async (path) =>
+          (await exists(root, path)) && (await read(path)).includes('generate web-feature')
+            ? [path]
+            : [],
+        ),
+      );
 
-    for (const path of guides) {
-      if (await exists(root, path)) {
-        expect((await read(path)).includes('generate web-feature')).toBe(choice.kept);
-      }
-    }
-  });
+      expect(mentions.flat()).toEqual(guides);
+    },
+  );
 
   it('keeps a skill while an app it serves is kept, and its lock entry with it', async () => {
     const { root, json } = await scaffolded({ apps: ['web'] });

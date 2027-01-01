@@ -2,98 +2,98 @@
 
 exports[`planApiDomain > writes the domain whose records belong to a user 1`] = `
 {
-  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Body, Controller, Param, Query } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.controller.ts": "import { Body, Controller, Param, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiNotFoundResponse, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
-import { blogPostsContract } from '@stack88/contracts';
+import { samplePostsContract } from '@stack88/contracts';
 import type {
-  BlogPostListQuery,
-  BlogPostParams,
-  CreateBlogPostInput,
-  UpdateBlogPostInput,
+  CreateSamplePostInput,
+  SamplePostListQuery,
+  SamplePostParams,
+  UpdateSamplePostInput,
 } from '@stack88/schemas';
 
 import { Session } from '../../core/auth/auth.decorators.js';
 import type { AuthSession } from '../../core/auth/auth.types.js';
 import { Endpoint } from '../../core/http/endpoint.decorators.js';
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
 @Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
-export class BlogPostsController {
-  constructor(private readonly blogPostsService: BlogPostsService) {}
+export class SamplePostsController {
+  constructor(private readonly samplePostsService: SamplePostsService) {}
 
-  @Endpoint(blogPostsContract.list, {
-    summary: 'List your blog posts',
-    response: 'One page of your blog posts.',
+  @Endpoint(samplePostsContract.list, {
+    summary: 'List your sample posts',
+    response: 'One page of your sample posts.',
   })
   list(
     @Session() session: AuthSession,
-    @Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery,
+    @Query({ schema: samplePostsContract.list.query }) query: SamplePostListQuery,
   ) {
-    return this.blogPostsService.list(session.user.id, query);
+    return this.samplePostsService.list(session.user.id, query);
   }
 
-  @Endpoint(blogPostsContract.get, {
-    summary: 'Get one of your blog posts',
-    response: 'The blog post.',
+  @Endpoint(samplePostsContract.get, {
+    summary: 'Get one of your sample posts',
+    response: 'The sample post.',
   })
-  @ApiNotFoundResponse({ description: 'You have no blog post with this id.' })
+  @ApiNotFoundResponse({ description: 'You have no sample post with this id.' })
   get(
     @Session() session: AuthSession,
-    @Param({ schema: blogPostsContract.get.params }) params: BlogPostParams,
+    @Param({ schema: samplePostsContract.get.params }) params: SamplePostParams,
   ) {
-    return this.blogPostsService.get(session.user.id, params.id);
+    return this.samplePostsService.get(session.user.id, params.id);
   }
 
-  @Endpoint(blogPostsContract.create, {
-    summary: 'Add to your blog posts',
-    response: 'The new blog post.',
+  @Endpoint(samplePostsContract.create, {
+    summary: 'Add to your sample posts',
+    response: 'The new sample post.',
   })
   create(
     @Session() session: AuthSession,
-    @Body({ schema: blogPostsContract.create.body }) body: CreateBlogPostInput,
+    @Body({ schema: samplePostsContract.create.body }) body: CreateSamplePostInput,
   ) {
-    return this.blogPostsService.create(session.user.id, body);
+    return this.samplePostsService.create(session.user.id, body);
   }
 
-  @Endpoint(blogPostsContract.update, {
-    summary: 'Change one of your blog posts',
-    response: 'The changed blog post.',
+  @Endpoint(samplePostsContract.update, {
+    summary: 'Change one of your sample posts',
+    response: 'The changed sample post.',
   })
-  @ApiNotFoundResponse({ description: 'You have no blog post with this id.' })
+  @ApiNotFoundResponse({ description: 'You have no sample post with this id.' })
   update(
     @Session() session: AuthSession,
-    @Param({ schema: blogPostsContract.update.params }) params: BlogPostParams,
-    @Body({ schema: blogPostsContract.update.body }) body: UpdateBlogPostInput,
+    @Param({ schema: samplePostsContract.update.params }) params: SamplePostParams,
+    @Body({ schema: samplePostsContract.update.body }) body: UpdateSamplePostInput,
   ) {
-    return this.blogPostsService.update(session.user.id, params.id, body);
+    return this.samplePostsService.update(session.user.id, params.id, body);
   }
 
-  @Endpoint(blogPostsContract.remove, {
-    summary: 'Delete one of your blog posts',
-    response: 'The deleted blog post.',
+  @Endpoint(samplePostsContract.remove, {
+    summary: 'Delete one of your sample posts',
+    response: 'The deleted sample post.',
   })
-  @ApiNotFoundResponse({ description: 'You have no blog post with this id.' })
+  @ApiNotFoundResponse({ description: 'You have no sample post with this id.' })
   remove(
     @Session() session: AuthSession,
-    @Param({ schema: blogPostsContract.remove.params }) params: BlogPostParams,
+    @Param({ schema: samplePostsContract.remove.params }) params: SamplePostParams,
   ) {
-    return this.blogPostsService.remove(session.user.id, params.id);
+    return this.samplePostsService.remove(session.user.id, params.id);
   }
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.e2e.spec.ts": "import { beforeAll, describe, expect, it } from 'vitest';
+  "apps/api/src/api/sample-posts/sample-posts.e2e.spec.ts": "import { beforeAll, describe, expect, it } from 'vitest';
 
-import { blogPostPageSchema, blogPostSchema } from '@stack88/schemas';
+import { samplePostPageSchema, samplePostSchema } from '@stack88/schemas';
 
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
 import { signUp } from '../../test/test-auth.utils.js';
 import { WEB_JSON_HEADERS } from '../../test/test.constants.js';
 
-describe('BlogPosts (e2e)', () => {
+describe('SamplePosts (e2e)', () => {
   let api: TestApp;
   let ada: string;
   let grace: string;
@@ -121,20 +121,20 @@ describe('BlogPosts (e2e)', () => {
   }
 
   async function create(cookie: string, name: string) {
-    const response = await send('POST', '/v1/blog-posts', cookie, { name });
+    const response = await send('POST', '/v1/sample-posts', cookie, { name });
     expect(response.statusCode).toBe(201);
-    return blogPostSchema.parse(response.json());
+    return samplePostSchema.parse(response.json());
   }
 
   it('answers 401 without a session', async () => {
-    const response = await api.adapter.inject({ method: 'GET', url: '/v1/blog-posts' });
+    const response = await api.adapter.inject({ method: 'GET', url: '/v1/sample-posts' });
 
     expect(response.statusCode).toBe(401);
   });
 
   it('creates, reads, changes and deletes', async () => {
     const { id } = await create(ada, 'First');
-    const url = \`/v1/blog-posts/\${id}\`;
+    const url = \`/v1/sample-posts/\${id}\`;
 
     const changed = await send('PATCH', url, ada, { name: 'Renamed' });
     expect(changed.json()).toMatchObject({ id, name: 'Renamed' });
@@ -145,15 +145,15 @@ describe('BlogPosts (e2e)', () => {
   });
 
   it('rejects a blank name', async () => {
-    expect((await send('POST', '/v1/blog-posts', ada, { name: '  ' })).statusCode).toBe(400);
+    expect((await send('POST', '/v1/sample-posts', ada, { name: '  ' })).statusCode).toBe(400);
   });
 
   it('keeps one user out of what belongs to another', async () => {
     const mine = await create(ada, 'Private');
-    const url = \`/v1/blog-posts/\${mine.id}\`;
+    const url = \`/v1/sample-posts/\${mine.id}\`;
 
-    const list = await send('GET', '/v1/blog-posts', grace);
-    expect(blogPostPageSchema.parse(list.json())).toMatchObject({ items: [], total: 0 });
+    const list = await send('GET', '/v1/sample-posts', grace);
+    expect(samplePostPageSchema.parse(list.json())).toMatchObject({ items: [], total: 0 });
 
     const attempts = await Promise.all([
       send('GET', url, grace),
@@ -165,9 +165,9 @@ describe('BlogPosts (e2e)', () => {
   });
 });
 ",
-  "apps/api/src/api/blog-posts/blog-posts.mapper.spec.ts": "import { describe, expect, it } from 'vitest';
+  "apps/api/src/api/sample-posts/sample-posts.mapper.spec.ts": "import { describe, expect, it } from 'vitest';
 
-import { toBlogPost } from './blog-posts.mapper.js';
+import { toSamplePost } from './sample-posts.mapper.js';
 
 const row = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
@@ -177,9 +177,9 @@ const row = {
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 };
 
-describe('toBlogPost', () => {
+describe('toSamplePost', () => {
   it('writes the dates as ISO strings and leaves the owner out', () => {
-    expect(toBlogPost(row)).toEqual({
+    expect(toSamplePost(row)).toEqual({
       id: row.id,
       name: 'Example',
       createdAt: '2026-08-25T10:00:00.000Z',
@@ -188,16 +188,16 @@ describe('toBlogPost', () => {
   });
 
   it('refuses a row the contract would reject', () => {
-    expect(() => toBlogPost({ ...row, name: '' })).toThrow('name');
+    expect(() => toSamplePost({ ...row, name: '' })).toThrow('name');
   });
 });
 ",
-  "apps/api/src/api/blog-posts/blog-posts.mapper.ts": "import { blogPostSchema, type BlogPost } from '@stack88/schemas';
+  "apps/api/src/api/sample-posts/sample-posts.mapper.ts": "import { samplePostSchema, type SamplePost } from '@stack88/schemas';
 
-import type { BlogPostRow } from './blog-posts.types.js';
+import type { SamplePostRow } from './sample-posts.types.js';
 
-export function toBlogPost(row: BlogPostRow): BlogPost {
-  return blogPostSchema.parse({
+export function toSamplePost(row: SamplePostRow): SamplePost {
+  return samplePostSchema.parse({
     id: row.id,
     name: row.name,
     createdAt: row.createdAt.toISOString(),
@@ -205,27 +205,27 @@ export function toBlogPost(row: BlogPostRow): BlogPost {
   });
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.module.ts": "import { Module } from '@nestjs/common';
 
-import { BlogPostsController } from './blog-posts.controller.js';
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsController } from './sample-posts.controller.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
 @Module({
-  controllers: [BlogPostsController],
-  providers: [BlogPostsService],
+  controllers: [SamplePostsController],
+  providers: [SamplePostsService],
 })
-export class BlogPostsModule {}
+export class SamplePostsModule {}
 ",
-  "apps/api/src/api/blog-posts/blog-posts.service.ts": "import { Injectable, NotFoundException } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.service.ts": "import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq } from 'drizzle-orm';
 
 import type {
-  BlogPost,
-  BlogPostListQuery,
-  BlogPostPage,
-  CreateBlogPostInput,
-  UpdateBlogPostInput,
+  CreateSamplePostInput,
+  SamplePost,
+  SamplePostListQuery,
+  SamplePostPage,
+  UpdateSamplePostInput,
 } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
@@ -235,98 +235,98 @@ import {
   pageWindow,
   toPage,
 } from '../../database/pagination.utils.js';
-import { blogPosts } from '../../database/schema/blog-posts.js';
-import { toBlogPost } from './blog-posts.mapper.js';
+import { samplePosts } from '../../database/schema/sample-posts.js';
+import { toSamplePost } from './sample-posts.mapper.js';
 
-// Every query names the owner, so a blog post of someone else answers 404, like one that
+// Every query names the owner, so a sample post of someone else answers 404, like one that
 // never existed.
 @Injectable()
-export class BlogPostsService {
+export class SamplePostsService {
   constructor(@InjectDrizzle() private readonly db: DrizzleDb) {}
 
-  async list(userId: string, query: BlogPostListQuery): Promise<BlogPostPage> {
-    const where = and(eq(blogPosts.userId, userId), containsFilter(blogPosts.name, query.q));
-    const sortColumns = { name: blogPosts.name, createdAt: blogPosts.createdAt };
+  async list(userId: string, query: SamplePostListQuery): Promise<SamplePostPage> {
+    const where = and(eq(samplePosts.userId, userId), containsFilter(samplePosts.name, query.q));
+    const sortColumns = { name: samplePosts.name, createdAt: samplePosts.createdAt };
     const { limit, offset } = pageWindow(query);
     const [rows, total] = await Promise.all([
       this.db
         .select()
-        .from(blogPosts)
+        .from(samplePosts)
         .where(where)
-        .orderBy(...orderBySort(query.sort, sortColumns, blogPosts.id))
+        .orderBy(...orderBySort(query.sort, sortColumns, samplePosts.id))
         .limit(limit)
         .offset(offset),
-      this.db.$count(blogPosts, where),
+      this.db.$count(samplePosts, where),
     ]);
 
     return toPage(
-      rows.map((row) => toBlogPost(row)),
+      rows.map((row) => toSamplePost(row)),
       total,
       query,
     );
   }
 
-  async get(userId: string, id: string): Promise<BlogPost> {
+  async get(userId: string, id: string): Promise<SamplePost> {
     const [row] = await this.db
       .select()
-      .from(blogPosts)
-      .where(and(eq(blogPosts.id, id), eq(blogPosts.userId, userId)));
+      .from(samplePosts)
+      .where(and(eq(samplePosts.id, id), eq(samplePosts.userId, userId)));
     if (!row) {
       throw new NotFoundException();
     }
 
-    return toBlogPost(row);
+    return toSamplePost(row);
   }
 
-  async create(userId: string, input: CreateBlogPostInput): Promise<BlogPost> {
+  async create(userId: string, input: CreateSamplePostInput): Promise<SamplePost> {
     const [row] = await this.db
-      .insert(blogPosts)
+      .insert(samplePosts)
       .values({ ...input, userId })
       .returning();
     if (!row) {
-      throw new Error('Insert into blog_posts returned no row.');
+      throw new Error('Insert into sample_posts returned no row.');
     }
 
-    return toBlogPost(row);
+    return toSamplePost(row);
   }
 
-  async update(userId: string, id: string, input: UpdateBlogPostInput): Promise<BlogPost> {
+  async update(userId: string, id: string, input: UpdateSamplePostInput): Promise<SamplePost> {
     const [row] = await this.db
-      .update(blogPosts)
+      .update(samplePosts)
       .set(input)
-      .where(and(eq(blogPosts.id, id), eq(blogPosts.userId, userId)))
+      .where(and(eq(samplePosts.id, id), eq(samplePosts.userId, userId)))
       .returning();
     if (!row) {
       throw new NotFoundException();
     }
 
-    return toBlogPost(row);
+    return toSamplePost(row);
   }
 
-  async remove(userId: string, id: string): Promise<BlogPost> {
+  async remove(userId: string, id: string): Promise<SamplePost> {
     const [row] = await this.db
-      .delete(blogPosts)
-      .where(and(eq(blogPosts.id, id), eq(blogPosts.userId, userId)))
+      .delete(samplePosts)
+      .where(and(eq(samplePosts.id, id), eq(samplePosts.userId, userId)))
       .returning();
     if (!row) {
       throw new NotFoundException();
     }
 
-    return toBlogPost(row);
+    return toSamplePost(row);
   }
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.types.ts": "import type { blogPosts } from '../../database/schema/blog-posts.js';
+  "apps/api/src/api/sample-posts/sample-posts.types.ts": "import type { samplePosts } from '../../database/schema/sample-posts.js';
 
-export type BlogPostRow = typeof blogPosts.$inferSelect;
+export type SamplePostRow = typeof samplePosts.$inferSelect;
 ",
-  "apps/api/src/database/schema/blog-posts.ts": "import { index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+  "apps/api/src/database/schema/sample-posts.ts": "import { index, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
 import { timestamps, uuidPrimaryKey } from './columns.js';
 import { users } from './users.js';
 
-export const blogPosts = pgTable(
-  'blog_posts',
+export const samplePosts = pgTable(
+  'sample_posts',
   {
     id: uuidPrimaryKey(),
     userId: uuid('user_id')
@@ -335,88 +335,92 @@ export const blogPosts = pgTable(
     name: text('name').notNull(),
     ...timestamps(),
   },
-  (table) => [index('blog_posts_user_id_idx').on(table.userId)],
+  (table) => [index('sample_posts_user_id_idx').on(table.userId)],
 );
 ",
-  "packages/contracts/src/blog-posts.contract.ts": "import {
-  blogPostListQuerySchema,
-  blogPostPageSchema,
-  blogPostParamsSchema,
-  blogPostSchema,
-  createBlogPostSchema,
-  updateBlogPostSchema,
+  "packages/contracts/src/sample-posts.contract.ts": "import {
+  createSamplePostSchema,
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostParamsSchema,
+  samplePostSchema,
+  updateSamplePostSchema,
 } from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 
-export const blogPostsContract = {
+export const samplePostsContract = {
   list: defineEndpoint({
     method: 'GET',
-    path: '/v1/blog-posts',
-    query: blogPostListQuerySchema,
-    response: blogPostPageSchema,
+    path: '/v1/sample-posts',
+    query: samplePostListQuerySchema,
+    response: samplePostPageSchema,
   }),
   get: defineEndpoint({
     method: 'GET',
-    path: '/v1/blog-posts/:id',
-    params: blogPostParamsSchema,
-    response: blogPostSchema,
+    path: '/v1/sample-posts/:id',
+    params: samplePostParamsSchema,
+    response: samplePostSchema,
   }),
   create: defineEndpoint({
     method: 'POST',
-    path: '/v1/blog-posts',
-    body: createBlogPostSchema,
-    response: blogPostSchema,
+    path: '/v1/sample-posts',
+    body: createSamplePostSchema,
+    response: samplePostSchema,
   }),
   update: defineEndpoint({
     method: 'PATCH',
-    path: '/v1/blog-posts/:id',
-    params: blogPostParamsSchema,
-    body: updateBlogPostSchema,
-    response: blogPostSchema,
+    path: '/v1/sample-posts/:id',
+    params: samplePostParamsSchema,
+    body: updateSamplePostSchema,
+    response: samplePostSchema,
   }),
   remove: defineEndpoint({
     method: 'DELETE',
-    path: '/v1/blog-posts/:id',
-    params: blogPostParamsSchema,
-    response: blogPostSchema,
+    path: '/v1/sample-posts/:id',
+    params: samplePostParamsSchema,
+    response: samplePostSchema,
   }),
 } as const;
 ",
-  "packages/schemas/src/blog-post.constants.ts": "export const BLOG_POST_NAME_MIN_LENGTH = 1;
-export const BLOG_POST_NAME_MAX_LENGTH = 120;
-export const BLOG_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
-export const BLOG_POST_DEFAULT_SORT = '-createdAt';
+  "packages/schemas/src/sample-post.constants.ts": "export const SAMPLE_POST_NAME_MIN_LENGTH = 1;
+export const SAMPLE_POST_NAME_MAX_LENGTH = 120;
+export const SAMPLE_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
+export const SAMPLE_POST_DEFAULT_SORT = '-createdAt';
 ",
-  "packages/schemas/src/blog-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
+  "packages/schemas/src/sample-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
 
-import { blogPostListQuerySchema, blogPostPageSchema, blogPostSchema } from './blog-post.schema.js';
 import { PAGE_SIZE_DEFAULT } from './page.constants.js';
+import {
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostSchema,
+} from './sample-post.schema.js';
 
-const validBlogPost = {
+const validSamplePost = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
   name: 'Example',
   createdAt: '2026-08-25T10:00:00.000Z',
   updatedAt: '2026-08-25T10:00:00.000Z',
 };
 
-describe('blogPostSchema', () => {
-  it('accepts a well-formed blog post', () => {
-    expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
+describe('samplePostSchema', () => {
+  it('accepts a well-formed sample post', () => {
+    expect(samplePostSchema.parse(validSamplePost)).toEqual(validSamplePost);
   });
 
   it('rejects a blank name', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '   ' })).toThrow();
+    expect(() => samplePostSchema.parse({ ...validSamplePost, name: '   ' })).toThrow();
   });
 
   it('rejects a non-uuid id', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, id: 'blog_post_1' })).toThrow();
+    expect(() => samplePostSchema.parse({ ...validSamplePost, id: 'sample_post_1' })).toThrow();
   });
 });
 
-describe('blogPostListQuerySchema', () => {
+describe('samplePostListQuerySchema', () => {
   it('defaults to the first page, newest first', () => {
-    expect(blogPostListQuerySchema.parse({})).toEqual({
+    expect(samplePostListQuerySchema.parse({})).toEqual({
       page: 1,
       pageSize: PAGE_SIZE_DEFAULT,
       sort: '-createdAt',
@@ -424,127 +428,127 @@ describe('blogPostListQuerySchema', () => {
   });
 
   it('rejects a sort key outside the allowed fields', () => {
-    expect(() => blogPostListQuerySchema.parse({ sort: 'id' })).toThrow();
+    expect(() => samplePostListQuerySchema.parse({ sort: 'id' })).toThrow();
   });
 });
 
-describe('blogPostPageSchema', () => {
+describe('samplePostPageSchema', () => {
   it('accepts an empty page', () => {
     const empty = { items: [], total: 0, page: 1, pageSize: PAGE_SIZE_DEFAULT };
 
-    expect(blogPostPageSchema.parse(empty)).toEqual(empty);
+    expect(samplePostPageSchema.parse(empty)).toEqual(empty);
   });
 });
 ",
-  "packages/schemas/src/blog-post.schema.ts": "import { z } from 'zod';
+  "packages/schemas/src/sample-post.schema.ts": "import { z } from 'zod';
 
-import {
-  BLOG_POST_DEFAULT_SORT,
-  BLOG_POST_NAME_MAX_LENGTH,
-  BLOG_POST_NAME_MIN_LENGTH,
-  BLOG_POST_SORT_FIELDS,
-} from './blog-post.constants.js';
 import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
+import {
+  SAMPLE_POST_DEFAULT_SORT,
+  SAMPLE_POST_NAME_MAX_LENGTH,
+  SAMPLE_POST_NAME_MIN_LENGTH,
+  SAMPLE_POST_SORT_FIELDS,
+} from './sample-post.constants.js';
 
-export const blogPostSchema = z.object({
+export const samplePostSchema = z.object({
   id: z.uuid(),
-  name: z.string().trim().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  name: z.string().trim().min(SAMPLE_POST_NAME_MIN_LENGTH).max(SAMPLE_POST_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 
-export const blogPostListQuerySchema = pageQuerySchema.extend({
-  sort: sortSchema(BLOG_POST_SORT_FIELDS).default(BLOG_POST_DEFAULT_SORT),
+export const samplePostListQuerySchema = pageQuerySchema.extend({
+  sort: sortSchema(SAMPLE_POST_SORT_FIELDS).default(SAMPLE_POST_DEFAULT_SORT),
 });
 
-export const blogPostPageSchema = pageSchema(blogPostSchema);
+export const samplePostPageSchema = pageSchema(samplePostSchema);
 
-export const createBlogPostSchema = blogPostSchema.pick({ name: true });
+export const createSamplePostSchema = samplePostSchema.pick({ name: true });
 
-export const updateBlogPostSchema = createBlogPostSchema.partial();
+export const updateSamplePostSchema = createSamplePostSchema.partial();
 
-export const blogPostParamsSchema = z.object({ id: z.uuid() });
+export const samplePostParamsSchema = z.object({ id: z.uuid() });
 ",
-  "packages/schemas/src/blog-post.types.ts": "import type { z } from 'zod';
+  "packages/schemas/src/sample-post.types.ts": "import type { z } from 'zod';
 
 import type {
-  blogPostListQuerySchema,
-  blogPostPageSchema,
-  blogPostParamsSchema,
-  blogPostSchema,
-  createBlogPostSchema,
-  updateBlogPostSchema,
-} from './blog-post.schema.js';
+  createSamplePostSchema,
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostParamsSchema,
+  samplePostSchema,
+  updateSamplePostSchema,
+} from './sample-post.schema.js';
 
-export type BlogPost = z.infer<typeof blogPostSchema>;
+export type SamplePost = z.infer<typeof samplePostSchema>;
 
-export type BlogPostListQuery = z.infer<typeof blogPostListQuerySchema>;
+export type SamplePostListQuery = z.infer<typeof samplePostListQuerySchema>;
 
-export type BlogPostPage = z.infer<typeof blogPostPageSchema>;
+export type SamplePostPage = z.infer<typeof samplePostPageSchema>;
 
-export type CreateBlogPostInput = z.infer<typeof createBlogPostSchema>;
+export type CreateSamplePostInput = z.infer<typeof createSamplePostSchema>;
 
-export type UpdateBlogPostInput = z.infer<typeof updateBlogPostSchema>;
+export type UpdateSamplePostInput = z.infer<typeof updateSamplePostSchema>;
 
-export type BlogPostParams = z.infer<typeof blogPostParamsSchema>;
+export type SamplePostParams = z.infer<typeof samplePostParamsSchema>;
 ",
 }
 `;
 
 exports[`planApiDomain > writes the skeleton domain 1`] = `
 {
-  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
-import { blogPostsContract } from '@stack88/contracts';
-import type { BlogPostListQuery } from '@stack88/schemas';
+import { samplePostsContract } from '@stack88/contracts';
+import type { SamplePostListQuery } from '@stack88/schemas';
 
 import { Endpoint } from '../../core/http/endpoint.decorators.js';
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
 @Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
-export class BlogPostsController {
-  constructor(private readonly blogPostsService: BlogPostsService) {}
+export class SamplePostsController {
+  constructor(private readonly samplePostsService: SamplePostsService) {}
 
-  @Endpoint(blogPostsContract.list, {
-    summary: 'List blog posts',
-    response: 'One page of blog posts.',
+  @Endpoint(samplePostsContract.list, {
+    summary: 'List sample posts',
+    response: 'One page of sample posts.',
   })
-  list(@Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery) {
-    return this.blogPostsService.list(query);
+  list(@Query({ schema: samplePostsContract.list.query }) query: SamplePostListQuery) {
+    return this.samplePostsService.list(query);
   }
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.module.ts": "import { Module } from '@nestjs/common';
 
-import { BlogPostsController } from './blog-posts.controller.js';
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsController } from './sample-posts.controller.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
 @Module({
-  controllers: [BlogPostsController],
-  providers: [BlogPostsService],
+  controllers: [SamplePostsController],
+  providers: [SamplePostsService],
 })
-export class BlogPostsModule {}
+export class SamplePostsModule {}
 ",
-  "apps/api/src/api/blog-posts/blog-posts.service.spec.ts": "import { Test } from '@nestjs/testing';
+  "apps/api/src/api/sample-posts/sample-posts.service.spec.ts": "import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
-describe('BlogPostsService', () => {
-  let service: BlogPostsService;
+describe('SamplePostsService', () => {
+  let service: SamplePostsService;
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
-      providers: [BlogPostsService],
+      providers: [SamplePostsService],
     }).compile();
 
-    service = moduleRef.get(BlogPostsService);
+    service = moduleRef.get(SamplePostsService);
   });
 
-  it('starts with an empty page of blog posts', () => {
+  it('starts with an empty page of sample posts', () => {
     expect(service.list({ page: 2, pageSize: 10, sort: '-createdAt' })).toEqual({
       items: [],
       total: 0,
@@ -554,64 +558,68 @@ describe('BlogPostsService', () => {
   });
 });
 ",
-  "apps/api/src/api/blog-posts/blog-posts.service.ts": "import { Injectable } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.service.ts": "import { Injectable } from '@nestjs/common';
 
-import type { BlogPostListQuery, BlogPostPage } from '@stack88/schemas';
+import type { SamplePostListQuery, SamplePostPage } from '@stack88/schemas';
 
 @Injectable()
-export class BlogPostsService {
-  list({ page, pageSize }: BlogPostListQuery): BlogPostPage {
+export class SamplePostsService {
+  list({ page, pageSize }: SamplePostListQuery): SamplePostPage {
     return { items: [], total: 0, page, pageSize };
   }
 }
 ",
-  "packages/contracts/src/blog-posts.contract.ts": "import { blogPostListQuerySchema, blogPostPageSchema } from '@stack88/schemas';
+  "packages/contracts/src/sample-posts.contract.ts": "import { samplePostListQuerySchema, samplePostPageSchema } from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 
-export const blogPostsContract = {
+export const samplePostsContract = {
   list: defineEndpoint({
     method: 'GET',
-    path: '/v1/blog-posts',
-    query: blogPostListQuerySchema,
-    response: blogPostPageSchema,
+    path: '/v1/sample-posts',
+    query: samplePostListQuerySchema,
+    response: samplePostPageSchema,
   }),
 } as const;
 ",
-  "packages/schemas/src/blog-post.constants.ts": "export const BLOG_POST_NAME_MIN_LENGTH = 1;
-export const BLOG_POST_NAME_MAX_LENGTH = 120;
-export const BLOG_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
-export const BLOG_POST_DEFAULT_SORT = '-createdAt';
+  "packages/schemas/src/sample-post.constants.ts": "export const SAMPLE_POST_NAME_MIN_LENGTH = 1;
+export const SAMPLE_POST_NAME_MAX_LENGTH = 120;
+export const SAMPLE_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
+export const SAMPLE_POST_DEFAULT_SORT = '-createdAt';
 ",
-  "packages/schemas/src/blog-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
+  "packages/schemas/src/sample-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
 
-import { blogPostListQuerySchema, blogPostPageSchema, blogPostSchema } from './blog-post.schema.js';
 import { PAGE_SIZE_DEFAULT } from './page.constants.js';
+import {
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostSchema,
+} from './sample-post.schema.js';
 
-const validBlogPost = {
+const validSamplePost = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
   name: 'Example',
   createdAt: '2026-08-25T10:00:00.000Z',
   updatedAt: '2026-08-25T10:00:00.000Z',
 };
 
-describe('blogPostSchema', () => {
-  it('accepts a well-formed blog post', () => {
-    expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
+describe('samplePostSchema', () => {
+  it('accepts a well-formed sample post', () => {
+    expect(samplePostSchema.parse(validSamplePost)).toEqual(validSamplePost);
   });
 
   it('rejects a blank name', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '   ' })).toThrow();
+    expect(() => samplePostSchema.parse({ ...validSamplePost, name: '   ' })).toThrow();
   });
 
   it('rejects a non-uuid id', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, id: 'blog_post_1' })).toThrow();
+    expect(() => samplePostSchema.parse({ ...validSamplePost, id: 'sample_post_1' })).toThrow();
   });
 });
 
-describe('blogPostListQuerySchema', () => {
+describe('samplePostListQuerySchema', () => {
   it('defaults to the first page, newest first', () => {
-    expect(blogPostListQuerySchema.parse({})).toEqual({
+    expect(samplePostListQuerySchema.parse({})).toEqual({
       page: 1,
       pageSize: PAGE_SIZE_DEFAULT,
       sort: '-createdAt',
@@ -619,87 +627,87 @@ describe('blogPostListQuerySchema', () => {
   });
 
   it('rejects a sort key outside the allowed fields', () => {
-    expect(() => blogPostListQuerySchema.parse({ sort: 'id' })).toThrow();
+    expect(() => samplePostListQuerySchema.parse({ sort: 'id' })).toThrow();
   });
 });
 
-describe('blogPostPageSchema', () => {
+describe('samplePostPageSchema', () => {
   it('accepts an empty page', () => {
     const empty = { items: [], total: 0, page: 1, pageSize: PAGE_SIZE_DEFAULT };
 
-    expect(blogPostPageSchema.parse(empty)).toEqual(empty);
+    expect(samplePostPageSchema.parse(empty)).toEqual(empty);
   });
 });
 ",
-  "packages/schemas/src/blog-post.schema.ts": "import { z } from 'zod';
+  "packages/schemas/src/sample-post.schema.ts": "import { z } from 'zod';
 
-import {
-  BLOG_POST_DEFAULT_SORT,
-  BLOG_POST_NAME_MAX_LENGTH,
-  BLOG_POST_NAME_MIN_LENGTH,
-  BLOG_POST_SORT_FIELDS,
-} from './blog-post.constants.js';
 import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
+import {
+  SAMPLE_POST_DEFAULT_SORT,
+  SAMPLE_POST_NAME_MAX_LENGTH,
+  SAMPLE_POST_NAME_MIN_LENGTH,
+  SAMPLE_POST_SORT_FIELDS,
+} from './sample-post.constants.js';
 
-export const blogPostSchema = z.object({
+export const samplePostSchema = z.object({
   id: z.uuid(),
-  name: z.string().trim().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  name: z.string().trim().min(SAMPLE_POST_NAME_MIN_LENGTH).max(SAMPLE_POST_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 
-export const blogPostListQuerySchema = pageQuerySchema.extend({
-  sort: sortSchema(BLOG_POST_SORT_FIELDS).default(BLOG_POST_DEFAULT_SORT),
+export const samplePostListQuerySchema = pageQuerySchema.extend({
+  sort: sortSchema(SAMPLE_POST_SORT_FIELDS).default(SAMPLE_POST_DEFAULT_SORT),
 });
 
-export const blogPostPageSchema = pageSchema(blogPostSchema);
+export const samplePostPageSchema = pageSchema(samplePostSchema);
 ",
-  "packages/schemas/src/blog-post.types.ts": "import type { z } from 'zod';
+  "packages/schemas/src/sample-post.types.ts": "import type { z } from 'zod';
 
 import type {
-  blogPostListQuerySchema,
-  blogPostPageSchema,
-  blogPostSchema,
-} from './blog-post.schema.js';
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostSchema,
+} from './sample-post.schema.js';
 
-export type BlogPost = z.infer<typeof blogPostSchema>;
+export type SamplePost = z.infer<typeof samplePostSchema>;
 
-export type BlogPostListQuery = z.infer<typeof blogPostListQuerySchema>;
+export type SamplePostListQuery = z.infer<typeof samplePostListQuerySchema>;
 
-export type BlogPostPage = z.infer<typeof blogPostPageSchema>;
+export type SamplePostPage = z.infer<typeof samplePostPageSchema>;
 ",
 }
 `;
 
 exports[`planApiDomain > writes the table-backed domain 1`] = `
 {
-  "apps/api/src/api/blog-posts/blog-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.controller.ts": "import { Controller, Query } from '@nestjs/common';
 import { ApiCookieAuth, ApiUnauthorizedResponse } from '@nestjs/swagger';
 
-import { blogPostsContract } from '@stack88/contracts';
-import type { BlogPostListQuery } from '@stack88/schemas';
+import { samplePostsContract } from '@stack88/contracts';
+import type { SamplePostListQuery } from '@stack88/schemas';
 
 import { Endpoint } from '../../core/http/endpoint.decorators.js';
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
 @Controller()
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'No session cookie, or it has expired.' })
-export class BlogPostsController {
-  constructor(private readonly blogPostsService: BlogPostsService) {}
+export class SamplePostsController {
+  constructor(private readonly samplePostsService: SamplePostsService) {}
 
-  @Endpoint(blogPostsContract.list, {
-    summary: 'List blog posts',
-    response: 'One page of blog posts.',
+  @Endpoint(samplePostsContract.list, {
+    summary: 'List sample posts',
+    response: 'One page of sample posts.',
   })
-  list(@Query({ schema: blogPostsContract.list.query }) query: BlogPostListQuery) {
-    return this.blogPostsService.list(query);
+  list(@Query({ schema: samplePostsContract.list.query }) query: SamplePostListQuery) {
+    return this.samplePostsService.list(query);
   }
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.mapper.spec.ts": "import { describe, expect, it } from 'vitest';
+  "apps/api/src/api/sample-posts/sample-posts.mapper.spec.ts": "import { describe, expect, it } from 'vitest';
 
-import { toBlogPost } from './blog-posts.mapper.js';
+import { toSamplePost } from './sample-posts.mapper.js';
 
 const row = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
@@ -708,9 +716,9 @@ const row = {
   updatedAt: new Date('2026-08-25T11:30:00.000Z'),
 };
 
-describe('toBlogPost', () => {
+describe('toSamplePost', () => {
   it('writes the dates as ISO strings', () => {
-    expect(toBlogPost(row)).toEqual({
+    expect(toSamplePost(row)).toEqual({
       id: row.id,
       name: 'Example',
       createdAt: '2026-08-25T10:00:00.000Z',
@@ -719,16 +727,16 @@ describe('toBlogPost', () => {
   });
 
   it('refuses a row the contract would reject', () => {
-    expect(() => toBlogPost({ ...row, name: '' })).toThrow('name');
+    expect(() => toSamplePost({ ...row, name: '' })).toThrow('name');
   });
 });
 ",
-  "apps/api/src/api/blog-posts/blog-posts.mapper.ts": "import { blogPostSchema, type BlogPost } from '@stack88/schemas';
+  "apps/api/src/api/sample-posts/sample-posts.mapper.ts": "import { samplePostSchema, type SamplePost } from '@stack88/schemas';
 
-import type { BlogPostRow } from './blog-posts.types.js';
+import type { SamplePostRow } from './sample-posts.types.js';
 
-export function toBlogPost(row: BlogPostRow): BlogPost {
-  return blogPostSchema.parse({
+export function toSamplePost(row: SamplePostRow): SamplePost {
+  return samplePostSchema.parse({
     id: row.id,
     name: row.name,
     createdAt: row.createdAt.toISOString(),
@@ -736,21 +744,21 @@ export function toBlogPost(row: BlogPostRow): BlogPost {
   });
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.module.ts": "import { Module } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.module.ts": "import { Module } from '@nestjs/common';
 
-import { BlogPostsController } from './blog-posts.controller.js';
-import { BlogPostsService } from './blog-posts.service.js';
+import { SamplePostsController } from './sample-posts.controller.js';
+import { SamplePostsService } from './sample-posts.service.js';
 
 @Module({
-  controllers: [BlogPostsController],
-  providers: [BlogPostsService],
+  controllers: [SamplePostsController],
+  providers: [SamplePostsService],
 })
-export class BlogPostsModule {}
+export class SamplePostsModule {}
 ",
-  "apps/api/src/api/blog-posts/blog-posts.service.ts": "import { Injectable } from '@nestjs/common';
+  "apps/api/src/api/sample-posts/sample-posts.service.ts": "import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 
-import type { BlogPostListQuery, BlogPostPage } from '@stack88/schemas';
+import type { SamplePostListQuery, SamplePostPage } from '@stack88/schemas';
 
 import type { DrizzleDb } from '../../database/database.types.js';
 import {
@@ -759,97 +767,101 @@ import {
   pageWindow,
   toPage,
 } from '../../database/pagination.utils.js';
-import { blogPosts } from '../../database/schema/blog-posts.js';
-import { toBlogPost } from './blog-posts.mapper.js';
+import { samplePosts } from '../../database/schema/sample-posts.js';
+import { toSamplePost } from './sample-posts.mapper.js';
 
 @Injectable()
-export class BlogPostsService {
+export class SamplePostsService {
   constructor(@InjectDrizzle() private readonly db: DrizzleDb) {}
 
-  async list(query: BlogPostListQuery): Promise<BlogPostPage> {
-    const where = containsFilter(blogPosts.name, query.q);
-    const sortColumns = { name: blogPosts.name, createdAt: blogPosts.createdAt };
+  async list(query: SamplePostListQuery): Promise<SamplePostPage> {
+    const where = containsFilter(samplePosts.name, query.q);
+    const sortColumns = { name: samplePosts.name, createdAt: samplePosts.createdAt };
     const { limit, offset } = pageWindow(query);
     const [rows, total] = await Promise.all([
       this.db
         .select()
-        .from(blogPosts)
+        .from(samplePosts)
         .where(where)
-        .orderBy(...orderBySort(query.sort, sortColumns, blogPosts.id))
+        .orderBy(...orderBySort(query.sort, sortColumns, samplePosts.id))
         .limit(limit)
         .offset(offset),
-      this.db.$count(blogPosts, where),
+      this.db.$count(samplePosts, where),
     ]);
 
     return toPage(
-      rows.map((row) => toBlogPost(row)),
+      rows.map((row) => toSamplePost(row)),
       total,
       query,
     );
   }
 }
 ",
-  "apps/api/src/api/blog-posts/blog-posts.types.ts": "import type { blogPosts } from '../../database/schema/blog-posts.js';
+  "apps/api/src/api/sample-posts/sample-posts.types.ts": "import type { samplePosts } from '../../database/schema/sample-posts.js';
 
-export type BlogPostRow = typeof blogPosts.$inferSelect;
+export type SamplePostRow = typeof samplePosts.$inferSelect;
 ",
-  "apps/api/src/database/schema/blog-posts.ts": "import { pgTable, text } from 'drizzle-orm/pg-core';
+  "apps/api/src/database/schema/sample-posts.ts": "import { pgTable, text } from 'drizzle-orm/pg-core';
 
 import { timestamps, uuidPrimaryKey } from './columns.js';
 
-export const blogPosts = pgTable('blog_posts', {
+export const samplePosts = pgTable('sample_posts', {
   id: uuidPrimaryKey(),
   name: text('name').notNull(),
   ...timestamps(),
 });
 ",
-  "packages/contracts/src/blog-posts.contract.ts": "import { blogPostListQuerySchema, blogPostPageSchema } from '@stack88/schemas';
+  "packages/contracts/src/sample-posts.contract.ts": "import { samplePostListQuerySchema, samplePostPageSchema } from '@stack88/schemas';
 
 import { defineEndpoint } from './endpoint.factory.js';
 
-export const blogPostsContract = {
+export const samplePostsContract = {
   list: defineEndpoint({
     method: 'GET',
-    path: '/v1/blog-posts',
-    query: blogPostListQuerySchema,
-    response: blogPostPageSchema,
+    path: '/v1/sample-posts',
+    query: samplePostListQuerySchema,
+    response: samplePostPageSchema,
   }),
 } as const;
 ",
-  "packages/schemas/src/blog-post.constants.ts": "export const BLOG_POST_NAME_MIN_LENGTH = 1;
-export const BLOG_POST_NAME_MAX_LENGTH = 120;
-export const BLOG_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
-export const BLOG_POST_DEFAULT_SORT = '-createdAt';
+  "packages/schemas/src/sample-post.constants.ts": "export const SAMPLE_POST_NAME_MIN_LENGTH = 1;
+export const SAMPLE_POST_NAME_MAX_LENGTH = 120;
+export const SAMPLE_POST_SORT_FIELDS = ['name', 'createdAt'] as const;
+export const SAMPLE_POST_DEFAULT_SORT = '-createdAt';
 ",
-  "packages/schemas/src/blog-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
+  "packages/schemas/src/sample-post.schema.spec.ts": "import { describe, expect, it } from 'vitest';
 
-import { blogPostListQuerySchema, blogPostPageSchema, blogPostSchema } from './blog-post.schema.js';
 import { PAGE_SIZE_DEFAULT } from './page.constants.js';
+import {
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostSchema,
+} from './sample-post.schema.js';
 
-const validBlogPost = {
+const validSamplePost = {
   id: '5f7c1f6e-9c3b-4a2e-8c1d-2f4b6a8e0d13',
   name: 'Example',
   createdAt: '2026-08-25T10:00:00.000Z',
   updatedAt: '2026-08-25T10:00:00.000Z',
 };
 
-describe('blogPostSchema', () => {
-  it('accepts a well-formed blog post', () => {
-    expect(blogPostSchema.parse(validBlogPost)).toEqual(validBlogPost);
+describe('samplePostSchema', () => {
+  it('accepts a well-formed sample post', () => {
+    expect(samplePostSchema.parse(validSamplePost)).toEqual(validSamplePost);
   });
 
   it('rejects a blank name', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, name: '   ' })).toThrow();
+    expect(() => samplePostSchema.parse({ ...validSamplePost, name: '   ' })).toThrow();
   });
 
   it('rejects a non-uuid id', () => {
-    expect(() => blogPostSchema.parse({ ...validBlogPost, id: 'blog_post_1' })).toThrow();
+    expect(() => samplePostSchema.parse({ ...validSamplePost, id: 'sample_post_1' })).toThrow();
   });
 });
 
-describe('blogPostListQuerySchema', () => {
+describe('samplePostListQuerySchema', () => {
   it('defaults to the first page, newest first', () => {
-    expect(blogPostListQuerySchema.parse({})).toEqual({
+    expect(samplePostListQuerySchema.parse({})).toEqual({
       page: 1,
       pageSize: PAGE_SIZE_DEFAULT,
       sort: '-createdAt',
@@ -857,54 +869,54 @@ describe('blogPostListQuerySchema', () => {
   });
 
   it('rejects a sort key outside the allowed fields', () => {
-    expect(() => blogPostListQuerySchema.parse({ sort: 'id' })).toThrow();
+    expect(() => samplePostListQuerySchema.parse({ sort: 'id' })).toThrow();
   });
 });
 
-describe('blogPostPageSchema', () => {
+describe('samplePostPageSchema', () => {
   it('accepts an empty page', () => {
     const empty = { items: [], total: 0, page: 1, pageSize: PAGE_SIZE_DEFAULT };
 
-    expect(blogPostPageSchema.parse(empty)).toEqual(empty);
+    expect(samplePostPageSchema.parse(empty)).toEqual(empty);
   });
 });
 ",
-  "packages/schemas/src/blog-post.schema.ts": "import { z } from 'zod';
+  "packages/schemas/src/sample-post.schema.ts": "import { z } from 'zod';
 
-import {
-  BLOG_POST_DEFAULT_SORT,
-  BLOG_POST_NAME_MAX_LENGTH,
-  BLOG_POST_NAME_MIN_LENGTH,
-  BLOG_POST_SORT_FIELDS,
-} from './blog-post.constants.js';
 import { pageQuerySchema, pageSchema, sortSchema } from './page.schema.js';
+import {
+  SAMPLE_POST_DEFAULT_SORT,
+  SAMPLE_POST_NAME_MAX_LENGTH,
+  SAMPLE_POST_NAME_MIN_LENGTH,
+  SAMPLE_POST_SORT_FIELDS,
+} from './sample-post.constants.js';
 
-export const blogPostSchema = z.object({
+export const samplePostSchema = z.object({
   id: z.uuid(),
-  name: z.string().trim().min(BLOG_POST_NAME_MIN_LENGTH).max(BLOG_POST_NAME_MAX_LENGTH),
+  name: z.string().trim().min(SAMPLE_POST_NAME_MIN_LENGTH).max(SAMPLE_POST_NAME_MAX_LENGTH),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
 
-export const blogPostListQuerySchema = pageQuerySchema.extend({
-  sort: sortSchema(BLOG_POST_SORT_FIELDS).default(BLOG_POST_DEFAULT_SORT),
+export const samplePostListQuerySchema = pageQuerySchema.extend({
+  sort: sortSchema(SAMPLE_POST_SORT_FIELDS).default(SAMPLE_POST_DEFAULT_SORT),
 });
 
-export const blogPostPageSchema = pageSchema(blogPostSchema);
+export const samplePostPageSchema = pageSchema(samplePostSchema);
 ",
-  "packages/schemas/src/blog-post.types.ts": "import type { z } from 'zod';
+  "packages/schemas/src/sample-post.types.ts": "import type { z } from 'zod';
 
 import type {
-  blogPostListQuerySchema,
-  blogPostPageSchema,
-  blogPostSchema,
-} from './blog-post.schema.js';
+  samplePostListQuerySchema,
+  samplePostPageSchema,
+  samplePostSchema,
+} from './sample-post.schema.js';
 
-export type BlogPost = z.infer<typeof blogPostSchema>;
+export type SamplePost = z.infer<typeof samplePostSchema>;
 
-export type BlogPostListQuery = z.infer<typeof blogPostListQuerySchema>;
+export type SamplePostListQuery = z.infer<typeof samplePostListQuerySchema>;
 
-export type BlogPostPage = z.infer<typeof blogPostPageSchema>;
+export type SamplePostPage = z.infer<typeof samplePostPageSchema>;
 ",
 }
 `;

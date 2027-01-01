@@ -25,10 +25,11 @@ function updated(plan: FilePlan, path: string): string {
   return change.content;
 }
 
+// The plan reads this project, so each name here is one a real domain is unlikely to have.
 describe.skipIf(!hasApi)('planApiDomain', () => {
   it('writes the skeleton domain', async () => {
     const plan = await planApiDomain(workspace, {
-      name: 'blog-posts',
+      name: 'sample-posts',
       entity: undefined,
       table: false,
       owned: false,
@@ -42,7 +43,7 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
 
   it('writes the table-backed domain', async () => {
     const plan = await planApiDomain(workspace, {
-      name: 'blog-posts',
+      name: 'sample-posts',
       entity: undefined,
       table: true,
       owned: false,
@@ -50,41 +51,41 @@ describe.skipIf(!hasApi)('planApiDomain', () => {
 
     expect(created(plan)).toMatchSnapshot();
     expect(updated(plan, 'apps/api/src/database/schema/index.ts')).toContain(
-      "export { blogPosts } from './blog-posts.js';",
+      "export { samplePosts } from './sample-posts.js';",
     );
   });
 
   it('writes the domain whose records belong to a user', async () => {
     const plan = await planApiDomain(workspace, {
-      name: 'blog-posts',
+      name: 'sample-posts',
       entity: undefined,
       table: true,
       owned: true,
     });
 
     expect(created(plan)).toMatchSnapshot();
-    expect(updated(plan, 'packages/schemas/src/index.ts')).toContain('UpdateBlogPostInput');
+    expect(updated(plan, 'packages/schemas/src/index.ts')).toContain('UpdateSamplePostInput');
   });
 
   it('wires the new domain into the shared indexes and AppModule', async () => {
     const plan = await planApiDomain(workspace, {
-      name: 'news',
-      entity: 'story',
+      name: 'oxen',
+      entity: 'ox',
       table: false,
       owned: false,
     });
 
     expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
-      "export { storyListQuerySchema, storyPageSchema, storySchema } from './story.schema.js';",
+      "export { oxListQuerySchema, oxPageSchema, oxSchema } from './ox.schema.js';",
     );
     expect(updated(plan, 'packages/schemas/src/index.ts')).toContain(
-      "export type { Story, StoryListQuery, StoryPage } from './story.types.js';",
+      "export type { Ox, OxListQuery, OxPage } from './ox.types.js';",
     );
     expect(updated(plan, 'packages/contracts/src/index.ts')).toContain(
-      "export { newsContract } from './news.contract.js';",
+      "export { oxenContract } from './oxen.contract.js';",
     );
     expect(updated(plan, 'apps/api/src/app.module.ts')).toMatch(
-      /import \{ NewsModule \} from '\.\/api\/news\/news\.module\.js';[\s\S]*UsersModule,[\s\S]*\n\s+NewsModule,\n\s+\],/,
+      /import \{ OxenModule \} from '\.\/api\/oxen\/oxen\.module\.js';[\s\S]*UsersModule,[\s\S]*\n\s+OxenModule,\n\s+\],/,
     );
   });
 
