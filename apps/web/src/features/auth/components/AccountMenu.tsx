@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { SUPPORTED_LOCALES } from '@stack88/i18n';
+import { HAS_LOCALE_CHOICE, SUPPORTED_LOCALES } from '@stack88/i18n';
 import {
   Avatar,
   Menu,
@@ -63,21 +63,23 @@ export function AccountMenu() {
             </MenuRadioItem>
           </MenuRadioGroup>
         </MenuGroup>
-        <MenuGroup>
-          <MenuGroupLabel>{t('language')}</MenuGroupLabel>
-          <MenuRadioGroup onValueChange={vm.changeLocale} value={vm.locale}>
-            {SUPPORTED_LOCALES.map((code) => (
-              <MenuRadioItem
-                icon={<TranslateIcon aria-hidden="true" />}
-                key={code}
-                lang={code}
-                value={code}
-              >
-                {localeEndonym(code)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-        </MenuGroup>
+        {HAS_LOCALE_CHOICE ? (
+          <MenuGroup>
+            <MenuGroupLabel>{t('language')}</MenuGroupLabel>
+            <MenuRadioGroup onValueChange={vm.changeLocale} value={vm.locale}>
+              {SUPPORTED_LOCALES.map((code) => (
+                <MenuRadioItem
+                  icon={<TranslateIcon aria-hidden="true" />}
+                  key={code}
+                  lang={code}
+                  value={code}
+                >
+                  {localeEndonym(code)}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </MenuGroup>
+        ) : null}
         <MenuSeparator />
         <MenuItem disabled={vm.isSigningOut} onClick={vm.signOut} tone="danger">
           <SignOutIcon aria-hidden="true" />

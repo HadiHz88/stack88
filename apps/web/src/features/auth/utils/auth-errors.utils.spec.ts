@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
+
 import { AuthRequestError } from '$/features/auth/model/auth-request.error';
 import { TOTP_UNAVAILABLE_CODE } from '$/features/auth/model/two-factor.constants';
 import { i18n } from '$/lib/i18n/i18n';
+import { I18N_RESOURCES } from '$/lib/i18n/i18n.constants';
 
 import { authErrorField, authErrorMessage, socialErrorKey } from './auth-errors.utils';
 
@@ -21,22 +24,33 @@ describe('socialErrorKey', () => {
 });
 
 describe('authErrorMessage', () => {
-  it('translates a known code in the active language', async () => {
-    const error = new AuthRequestError({ code: 'INVALID_PASSWORD', message: 'Invalid password' });
+  it.each(SUPPORTED_LOCALES)(
+    'translates a known code when %s is the active language',
+    async (locale) => {
+      await i18n.changeLanguage(locale);
 
-    expect(authErrorMessage(error)).toBe('This password is incorrect.');
+      expect(authErrorMessage(new AuthRequestError({ code: 'INVALID_PASSWORD' }))).toBe(
+        I18N_RESOURCES[locale].auth.errors.invalidPassword,
+      );
+    },
+  );
 
-    await i18n.changeLanguage('fr');
+  it.each(SUPPORTED_LOCALES)(
+    'translates into %s when given it, whatever the active language',
+    (locale) => {
+      const { auth, common } = I18N_RESOURCES[locale];
 
-    expect(authErrorMessage(error)).toBe('Ce mot de passe est incorrect.');
-  });
-
-  it('translates into the locale it is given, whatever the active language', () => {
-    const error = new AuthRequestError({ code: 'INVALID_PASSWORD', message: 'Invalid password' });
-
-    expect(authErrorMessage(error, 'fr')).toBe('Ce mot de passe est incorrect.');
-    expect(authErrorMessage(new AuthRequestError({ status: 429 }), 'fr')).not.toMatch(/attempts/);
-  });
+      expect(authErrorMessage(new AuthRequestError({ code: 'INVALID_PASSWORD' }), locale)).toBe(
+        auth.errors.invalidPassword,
+      );
+      expect(authErrorMessage(new AuthRequestError({ code: TOTP_UNAVAILABLE_CODE }), locale)).toBe(
+        auth.errors.totpUnavailable,
+      );
+      expect(authErrorMessage(new AuthRequestError({ status: 429 }), locale)).toBe(
+        common.errors.tooManyRequests,
+      );
+    },
+  );
 
   it('asks the user to wait when rate limited', () => {
     expect(authErrorMessage(new AuthRequestError({ status: 429 }))).toBe(
@@ -62,13 +76,6 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage(new Error('The API did not return a setup'))).toBe(
       'Something went wrong. Please try again.',
     );
-  });
-
-  it('explains that authenticator apps are off, in every language', () => {
-    const error = new AuthRequestError({ code: TOTP_UNAVAILABLE_CODE });
-
-    expect(authErrorMessage(error)).toBe('Authenticator apps are not available on this service.');
-    expect(authErrorMessage(error, 'ar')).toBe('تطبيقات المصادقة غير متاحة في هذه الخدمة.');
   });
 
   it('reports an unreachable server as a network error', () => {

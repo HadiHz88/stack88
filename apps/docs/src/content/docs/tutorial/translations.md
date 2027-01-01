@@ -12,7 +12,8 @@ read the same catalogs, so the copy for notes is written once, here, before eith
 
 The catalogs are split into namespaces, one JSON file per namespace per locale: `common`, `auth`,
 `users`, `emails` and `errors`. A feature with a dozen strings of its own gets its own namespace
-rather than a corner of `common`. Create `notes.json` in each of the three locale folders.
+rather than a corner of `common`. Create `notes.json` in each of the three locale folders, or in the ones your
+project has: skip a language you left out when you created it.
 
 ### English
 

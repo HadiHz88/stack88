@@ -25,7 +25,7 @@ jobs:
           - name: new project
             flags: ''
           - name: new project (api, web)
-            flags: --apps api,web --no-desktop
+            flags: --apps api,web --languages en --no-desktop
     # As in ci.yml: a back-merge from master would repeat the push run on the same commit.
     if: >-
       github.event_name != 'pull_request' ||

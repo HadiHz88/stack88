@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 
-import { parseApps } from '../project/project.utils.js';
+import { parseApps, parseLanguages } from '../project/project.utils.js';
 import { CliError } from './cli.error.js';
 import type { CliCommand } from './cli.types.js';
 
@@ -15,6 +15,7 @@ function readArgs(argv: readonly string[]) {
         title: { type: 'string' },
         scope: { type: 'string' },
         apps: { type: 'string' },
+        languages: { type: 'string' },
         desktop: { type: 'boolean' },
         example: { type: 'boolean' },
         env: { type: 'boolean' },
@@ -54,6 +55,7 @@ export function parseCommand(argv: readonly string[]): CliCommand {
       title: values.title,
       scope: values.scope,
       apps: values.apps === undefined ? undefined : parseApps(values.apps),
+      languages: values.languages === undefined ? undefined : parseLanguages(values.languages),
       desktop: values.desktop,
       example: values.example,
       env: values.env,

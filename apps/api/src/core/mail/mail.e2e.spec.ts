@@ -1,13 +1,13 @@
 import { Mailer, type MailSendOptions } from '@nestjs/mail';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import arCommon from '@stack88/i18n/locales/ar/common.json' with { type: 'json' };
-import frCommon from '@stack88/i18n/locales/fr/common.json' with { type: 'json' };
+import { localeDirection, SUPPORTED_LOCALES } from '@stack88/i18n';
 
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
 import { signUp } from '../../test/test-auth.utils.js';
 import { WEB_JSON_HEADERS, WEB_ORIGIN } from '../../test/test.constants.js';
+import { APP_CATALOGS } from '../i18n/i18n.constants.js';
 import { MailOutboxService } from './mail-outbox.service.js';
 
 const EMAIL = 'ada@example.com';
@@ -70,19 +70,17 @@ describe('Auth emails (e2e)', () => {
     expect(answer).not.toBe('still waiting');
   });
 
-  it('writes in the language the request asks for', async () => {
-    const message = await requestPasswordReset('fr-FR,fr;q=0.9,en;q=0.8');
+  it.each(SUPPORTED_LOCALES)('writes in %s when the request asks for it', async (locale) => {
+    const { common, emails } = APP_CATALOGS[locale];
+
+    const message = await requestPasswordReset(`${locale}-LB,${locale};q=0.9,en;q=0.8`);
 
     expect(message).toMatchObject({
       to: EMAIL,
-      subject: `Réinitialisez votre mot de passe ${frCommon.appName}`,
+      subject: emails.resetPassword.subject.replace('{appName}', common.appName),
     });
-  });
-
-  it('writes Arabic right to left', async () => {
-    const message = await requestPasswordReset('ar-LB,ar;q=0.9');
-
-    expect(message?.subject).toBe(`أعد تعيين كلمة مرور ${arCommon.appName}`);
-    expect(String(message?.html)).toContain('<html dir="rtl" lang="ar">');
+    expect(String(message?.html)).toContain(
+      `<html dir="${localeDirection(locale)}" lang="${locale}">`,
+    );
   });
 });

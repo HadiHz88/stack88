@@ -2,6 +2,7 @@
 import { getLocalizedPath } from 'virtual:astro-localized-routes';
 
 import LocaleSwitcher from '$/components/LocaleSwitcher.astro';
+import { HAS_LOCALE_CHOICE } from '$/i18n/i18n.constants';
 import type { Locale } from '$/i18n/i18n.types';
 import { getMessages } from '$/i18n/messages.utils';
 
@@ -36,6 +37,6 @@ const t = getMessages(locale);
       </span>
       <span class="type-brand max-sm:sr-only">{t['common:brand']()}</span>
     </a>
-    <LocaleSwitcher locale={locale} />
+    {HAS_LOCALE_CHOICE && <LocaleSwitcher locale={locale} />}
   </div>
 </header>

@@ -230,8 +230,8 @@ the upgrade path is keyset (cursor) paging on the same sort columns.
 
 ## Errors
 
-Every error the filter writes carries a `message` in the request's `Accept-Language` (en, fr or
-ar, English otherwise). The thrower's own text never reaches the client: `message` always comes
+Every error the filter writes carries a `message` in the request's `Accept-Language` (one of
+`SUPPORTED_LOCALES`, English otherwise). The thrower's own text never reaches the client: `message` always comes
 from the `errors` namespace of `@stack88/i18n`.
 
 - **`errorCode`** is `HttpExceptionOptions.errorCode`, then `body.errorCode`, then the code of the
@@ -252,7 +252,7 @@ from the `errors` namespace of `@stack88/i18n`.
 
 - **A new code** goes in `ERROR_CODES` (`@stack88/schemas`) and in `errors.codes` of every
   locale. `errors.codes.${ErrorCode}` is a typed `i18n.t()` key, so a code without its English copy
-  fails typecheck, and `catalogs.spec.ts` catches a missing fr or ar copy.
+  fails typecheck, and `catalogs.spec.ts` catches one missing in another locale.
 - **Validation:** the global `I18nStandardSchemaValidationPipe` (`core/pipes/validation.factory.ts`)
   translates each Zod issue from `errors.validation`, trying `<code>.<format>`, `<code>.<origin>`,
   `<code>`, then the shared `invalid` (`core/pipes/validation.utils.ts`). Counted messages (`too_small.string`) get `{count}`
@@ -545,7 +545,7 @@ them to `@nestjs/mail`'s `Mailer`, which sends through `LogMailTransport` or, wi
 
 - **Language:** each email is written in the best match of the request's `Accept-Language`. The web
   and mobile auth clients send the language the person picked, so an email follows the app, not
-  the browser. Arabic emails are laid out right to left.
+  the browser. Right-to-left languages get a right-to-left layout.
 - **Templates** (`core/mail/templates/*.email.tsx`) take every string already translated, so the
   copy stays in `@stack88/i18n`'s `emails.json` and a template never calls `I18nService`. They
   default-export the component and set `PreviewProps` from the English catalog because

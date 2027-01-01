@@ -4,19 +4,27 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale.constants.js';
 import { isLocale, localeDirection, matchLocale } from './locale.utils.js';
 
 describe('@stack88/i18n locale helpers', () => {
-  it('validates and matches supported locales from BCP-47 tags', () => {
-    expect(SUPPORTED_LOCALES).toEqual(['en', 'fr', 'ar']);
-    expect(DEFAULT_LOCALE).toBe('en');
-    expect(isLocale('en')).toBe(true);
-    expect(isLocale('de')).toBe(false);
-    expect(matchLocale('fr-CA')).toBe('fr');
-    expect(matchLocale('EN_us')).toBe('en');
-    expect(matchLocale('es-ES')).toBeUndefined();
-    expect(matchLocale(undefined)).toBeUndefined();
-    expect(matchLocale('ar-LB')).toBe('ar');
+  it('falls back to a locale the project ships', () => {
+    expect(SUPPORTED_LOCALES).toContain(DEFAULT_LOCALE);
   });
 
-  it('reads Arabic right to left and every other locale left to right', () => {
+  it.each(SUPPORTED_LOCALES)(
+    'matches %s from BCP-47 tags, whatever their region or case',
+    (code) => {
+      expect(isLocale(code)).toBe(true);
+      expect(matchLocale(code)).toBe(code);
+      expect(matchLocale(`${code}-CA`)).toBe(code);
+      expect(matchLocale(`${code.toUpperCase()}_us`)).toBe(code);
+    },
+  );
+
+  it('matches no locale the project does not ship', () => {
+    expect(isLocale('xx')).toBe(false);
+    expect(matchLocale('xx-ES')).toBeUndefined();
+    expect(matchLocale(undefined)).toBeUndefined();
+  });
+
+  it('reads Arabic right to left, and English and French left to right', () => {
     expect(localeDirection('ar')).toBe('rtl');
     expect(localeDirection('en')).toBe('ltr');
     expect(localeDirection('fr')).toBe('ltr');

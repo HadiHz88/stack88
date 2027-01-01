@@ -102,7 +102,7 @@ Take role names from `@stack88/schemas`, never string literals. The guard only h
 
    Take the icon from `@stack88/ui/icons`. Pass `exact` only for `/`. `to` is type-checked against the route tree, so build once after adding the route.
 
-2. Add the label key to `common` in all three locales (`packages/i18n/locales/{en,fr,ar}/common.json`, see `add-i18n-keys`); `HeaderNav` calls `useTranslation()` with the default namespace, `common`.
+2. Add the label key to `common` in every locale (`packages/i18n/locales/<locale>/common.json`, see `add-i18n-keys`); `HeaderNav` calls `useTranslation()` with the default namespace, `common`.
 3. For a role-guarded page, show the link only for that role, like the admin link: `HeaderNav` takes `isAdmin`, which `Header` passes down from `apps/web/src/routes/_app.tsx` (`session.user.role === ADMIN_ROLE`). Add a prop the same way for another role. `HeaderNav` is in `shared/`, so it never imports a feature.
 
 ### `apps/mobile/src/features/<domain>/` (alias: `@/*`, never `../`)

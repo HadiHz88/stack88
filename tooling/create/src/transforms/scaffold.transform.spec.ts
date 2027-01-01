@@ -13,6 +13,7 @@ import {
   EXAMPLE_PATHS,
   EXAMPLE_REPORT_LINE,
 } from './example.constants.js';
+import { LANGUAGE_FOLDERS, LOCALE_LISTS } from './languages.constants.js';
 import { scaffold } from './scaffold.transform.js';
 import { TEMPLATE_ONLY_PATHS } from './template-only.constants.js';
 import { TITLE_SNIPPETS } from './title.constants.js';
@@ -31,6 +32,7 @@ async function scaffolded(project: Partial<ProjectOptions>) {
     title: 'Acme App',
     scope: '@acme',
     apps: ALL_APPS,
+    languages: ['en', 'fr', 'ar'] as const,
     desktop: true,
     example: false,
     ...project,
@@ -159,6 +161,53 @@ describe('scaffold', () => {
 
     expect(migrations.toSorted().slice(-EXAMPLE_MIGRATIONS.length)).toEqual(
       EXAMPLE_MIGRATIONS.map((path) => basename(path)),
+    );
+  });
+
+  it.each([
+    { languages: ['en'], dropped: ['fr', 'ar'], example: true },
+    { languages: ['en', 'fr'], dropped: ['ar'], example: false },
+    { languages: ['en', 'ar'], dropped: ['fr'], example: false },
+  ] as const)(
+    'leaves no trace of the languages it drops: $dropped',
+    async ({ languages, dropped, example }) => {
+      const { root, read, json } = await scaffolded({ languages, example });
+      const code = (await listFiles(root)).filter((file) =>
+        /^(?:apps|packages)\/.*\.(?:[mc]?[jt]sx?|json|astro)$/.test(file),
+      );
+      const trace = new RegExp(
+        dropped
+          .flatMap((language) => [
+            `locales/${language}/`,
+            `setLocale\\('${language}'`,
+            `^ *${language}: `,
+          ])
+          .join('|'),
+        'm',
+      );
+      const traces = await Promise.all(
+        code.map(async (file) => (trace.test(await read(file)) ? [file] : [])),
+      );
+
+      expect(traces.flat()).toEqual([]);
+      for (const folder of LANGUAGE_FOLDERS) {
+        expect((await readdir(join(root, folder))).toSorted()).toEqual([...languages].toSorted());
+      }
+      expect(await json('apps/showcase/project.inlang/settings.json')).toMatchObject({
+        locales: languages,
+      });
+      const list = `= [${languages.map((language) => `'${language}'`).join(', ')}] as const;`;
+      for (const path of LOCALE_LISTS) {
+        expect(await read(path)).toContain(list);
+      }
+    },
+  );
+
+  it('drops languages and apps together', async () => {
+    const { read } = await scaffolded({ languages: ['en'], apps: ['showcase'], desktop: false });
+
+    expect(await read('apps/showcase/src/i18n/routes.constants.ts')).toContain(
+      "'/posts/[slug]': {}",
     );
   });
 

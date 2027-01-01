@@ -1,21 +1,26 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
+
 import { getLocale, i18n, setLocale } from './i18n';
+import { I18N_RESOURCES } from './i18n.constants';
 
 afterEach(async () => {
   await setLocale('en');
 });
 
 describe('web i18next instance', () => {
-  it('defaults to English and switches to French with single-brace interpolation', async () => {
+  it('defaults to English', () => {
     expect(getLocale()).toBe('en');
     expect(i18n.t('signedIn.greeting', { ns: 'auth', name: 'Ada' })).toBe('Hello Ada.');
+  });
 
-    await setLocale('fr');
-    expect(getLocale()).toBe('fr');
-    expect(i18n.t('signedIn.greeting', { ns: 'auth', name: 'Ada' })).toBe('Bonjour Ada.');
-    expect(i18n.t('forgotPassword.sentBody', { ns: 'auth', email: 'ada@example.com' })).toContain(
-      'ada@example.com',
+  it.each(SUPPORTED_LOCALES)('switches to %s with single-brace interpolation', async (locale) => {
+    await setLocale(locale);
+
+    expect(getLocale()).toBe(locale);
+    expect(i18n.t('signedIn.greeting', { ns: 'auth', name: 'Ada' })).toBe(
+      I18N_RESOURCES[locale].auth.signedIn.greeting.replace('{name}', 'Ada'),
     );
   });
 

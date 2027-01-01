@@ -7,8 +7,7 @@ import {
   SEGMENT_OPTIONS,
   SHARE_ACCESS_OPTIONS,
 } from '$/features/ui-catalog/model/ui-catalog.constants';
-import { LocaleSwitcher } from '$/shared/components/LocaleSwitcher';
-import { ThemeToggle } from '$/shared/components/ThemeToggle';
+import { HeaderSettings } from '$/shared/components/layout/HeaderSettings';
 
 type Segment = (typeof SEGMENT_OPTIONS)[number];
 
@@ -19,8 +18,7 @@ export function ControlSpecimen() {
   return (
     <Card>
       <SpecimenRow label="segmented · sm">
-        <ThemeToggle />
-        <LocaleSwitcher />
+        <HeaderSettings />
       </SpecimenRow>
       <SpecimenRow label="segmented · md">
         <SegmentedControl<Segment> aria-label="Range" onValueChange={setRange} value={range}>

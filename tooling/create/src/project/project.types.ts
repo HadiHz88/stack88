@@ -1,12 +1,15 @@
-import type { APP_NAMES } from './project.constants.js';
+import type { APP_NAMES, LANGUAGES } from './project.constants.js';
 
 export type AppName = (typeof APP_NAMES)[number];
+
+export type Language = (typeof LANGUAGES)[number];
 
 export type ProjectOptions = {
   readonly name: string;
   readonly title: string;
   readonly scope: string;
   readonly apps: readonly AppName[];
+  readonly languages: readonly Language[];
   readonly desktop: boolean;
   readonly example: boolean;
 };

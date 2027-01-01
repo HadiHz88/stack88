@@ -2,8 +2,14 @@ import { basename, resolve } from 'node:path';
 
 import { CliError } from '../cli/cli.error.js';
 import type { CreateArgs } from '../cli/cli.types.js';
-import { APP_DESCRIPTIONS, APP_NAMES } from '../project/project.constants.js';
-import type { ProjectOptions, SetupOptions } from '../project/project.types.js';
+import {
+  APP_DESCRIPTIONS,
+  APP_NAMES,
+  BASE_LANGUAGE,
+  LANGUAGE_NAMES,
+  LANGUAGES,
+} from '../project/project.constants.js';
+import type { Language, ProjectOptions } from '../project/project.types.js';
 import {
   checked,
   normalizeScope,
@@ -13,19 +19,7 @@ import {
   validateTitle,
 } from '../project/project.utils.js';
 import { askConfirm, askMany, askText } from '../ui/terminal.js';
-
-async function answer<T>(
-  given: T | undefined,
-  prompting: boolean,
-  ask: () => Promise<T>,
-  fallback: T,
-): Promise<T> {
-  if (given !== undefined) {
-    return given;
-  }
-
-  return prompting ? ask() : fallback;
-}
+import { answer } from './answer.utils.js';
 
 export async function collectTarget(
   args: CreateArgs,
@@ -91,6 +85,16 @@ async function collectNames(
   return { name, title, scope };
 }
 
+async function askLanguages(): Promise<Language[]> {
+  const optional = LANGUAGES.filter((language) => language !== BASE_LANGUAGE);
+  const chosen = await askMany(
+    'Languages besides English (space toggles, enter confirms):',
+    optional.map((language) => ({ value: language, hint: LANGUAGE_NAMES[language] })),
+  );
+
+  return [BASE_LANGUAGE, ...chosen];
+}
+
 export async function collectProject(
   args: CreateArgs,
   prompting: boolean,
@@ -101,9 +105,11 @@ export async function collectProject(
   const apps = await answer(
     args.apps,
     prompting,
-    () => askMany('Apps to keep (space toggles, enter confirms):', choices),
+    () =>
+      askMany('Apps to keep (space toggles, enter confirms):', choices, 'Keep at least one app.'),
     [...APP_NAMES],
   );
+  const languages = await answer(args.languages, prompting, askLanguages, [...LANGUAGES]);
   const desktop =
     apps.includes('web') &&
     (await answer(
@@ -122,38 +128,5 @@ export async function collectProject(
       false,
     ));
 
-  return { ...names, apps, desktop, example };
-}
-
-export async function collectSetup(
-  args: CreateArgs,
-  prompting: boolean,
-  hasRepository: boolean,
-  insideRepository: boolean,
-): Promise<SetupOptions> {
-  const env = await answer(
-    args.env,
-    prompting,
-    () => askConfirm('Write .env files with a fresh auth secret?', true),
-    false,
-  );
-  const install = await answer(
-    args.install,
-    prompting,
-    () => askConfirm('Install dependencies with pnpm?', true),
-    false,
-  );
-  const git =
-    !hasRepository &&
-    (await answer(
-      args.git,
-      prompting,
-      () =>
-        insideRepository
-          ? askConfirm('This is inside a git repository. Create another one here?', false)
-          : askConfirm('Initialize git and commit?', true),
-      false,
-    ));
-
-  return { env, install, git };
+  return { ...names, apps, languages, desktop, example };
 }

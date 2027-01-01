@@ -2,15 +2,15 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import arErrors from '@stack88/i18n/locales/ar/errors.json' with { type: 'json' };
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 import enErrors from '@stack88/i18n/locales/en/errors.json' with { type: 'json' };
-import frErrors from '@stack88/i18n/locales/fr/errors.json' with { type: 'json' };
 import { ERROR_CODES } from '@stack88/schemas';
 
 import { createInMemoryTestApp } from '../../test/test-app.factory.js';
 import type { TestApp } from '../../test/test-app.types.js';
 import { WEB_JSON_HEADERS } from '../../test/test.constants.js';
 import { AllowAnonymous } from '../auth/auth.decorators.js';
+import { APP_CATALOGS } from '../i18n/i18n.constants.js';
 
 const postSchema = z.object({ title: z.string().min(3), email: z.email() });
 
@@ -24,10 +24,7 @@ class ValidationProbeController {
   }
 }
 
-const localized = [
-  ['fr', frErrors],
-  ['ar', arErrors],
-] as const;
+const localized = SUPPORTED_LOCALES.map((locale) => [locale, APP_CATALOGS[locale].errors] as const);
 
 describe('Localized error envelopes (e2e)', () => {
   let api: TestApp;
@@ -97,15 +94,18 @@ describe('Localized error envelopes (e2e)', () => {
     });
   });
 
-  it('translates a body the JSON parser rejects', async () => {
-    const response = await postInvalid({ 'accept-language': 'fr' }, '{"title":');
+  it.each(localized)(
+    'translates a body the JSON parser rejects into %s',
+    async (locale, catalog) => {
+      const response = await postInvalid({ 'accept-language': locale }, '{"title":');
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({
-      errorCode: ERROR_CODES.BAD_REQUEST,
-      message: frErrors.codes.BAD_REQUEST,
-    });
-  });
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({
+        errorCode: ERROR_CODES.BAD_REQUEST,
+        message: catalog.codes.BAD_REQUEST,
+      });
+    },
+  );
 
   it.each([
     ['an unsupported', { 'accept-language': 'de-DE,de;q=0.9' }],

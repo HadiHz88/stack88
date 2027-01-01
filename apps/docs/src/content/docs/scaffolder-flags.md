@@ -26,6 +26,12 @@ The same project without the desktop shell, and with the posts example to read:
 node tooling/create/bin/create.js ../my-app --template . -y --no-desktop --example
 ```
 
+An English-only project:
+
+```sh
+node tooling/create/bin/create.js ../my-app --template . -y --languages en
+```
+
 A look at what would happen, with nothing written:
 
 ```sh
@@ -54,6 +60,7 @@ Run with no directory and no flags but the template, and press Enter at every qu
 ? Name people will see: My App
 ? npm scope: @my-app
 ? Apps to keep (space toggles, enter confirms): api, web, mobile, showcase, infra
+? Languages besides English (space toggles, enter confirms): fr, ar
 ? Keep the Tauri desktop shell? Yes
 ? Include the posts example, a finished feature to read? No
 ? Write .env files with a fresh auth secret? Yes
@@ -63,6 +70,7 @@ Run with no directory and no flags but the template, and press Enter at every qu
 ~/stack88/my-app
   name my-app, shown as My App, scope @my-app, from .
   keeps api, web, mobile, showcase, infra
+  languages en, fr, ar
   desktop shell kept
   posts example left out
   then .env files, pnpm install, git
@@ -110,6 +118,7 @@ node tooling/create/bin/create.js ../api-web --template . --apps api,web --no-de
 ~/api-web
   name api-web, shown as Api Web, scope @api-web, from .
   keeps api, web, drops mobile, showcase, infra
+  languages en, fr, ar
   desktop shell dropped
   posts example left out
   then nothing else
@@ -175,6 +184,7 @@ node tooling/create/bin/create.js ../site --template . --apps showcase -y
 ~/site
   name site, shown as Site, scope @site, from .
   keeps showcase, drops api, web, mobile, infra
+  languages en, fr, ar
   then nothing else
 …
 Removed

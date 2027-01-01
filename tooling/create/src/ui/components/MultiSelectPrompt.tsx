@@ -11,18 +11,21 @@ type Choice<T extends string> = {
 type MultiSelectPromptProps<T extends string> = {
   readonly label: string;
   readonly choices: readonly Choice<T>[];
+  readonly refuseNone: string | undefined;
   readonly onSubmit: (values: T[]) => void;
 };
 
 export function MultiSelectPrompt<T extends string>({
   label,
   choices,
+  refuseNone,
   onSubmit,
 }: MultiSelectPromptProps<T>) {
   const { exit } = useApp();
   const [cursor, setCursor] = useState(0);
   const [selected, setSelected] = useState<readonly T[]>(choices.map((choice) => choice.value));
   const [submitted, setSubmitted] = useState(false);
+  const refused = selected.length === 0 && refuseNone !== undefined;
 
   useEffect(() => {
     if (submitted) {
@@ -42,7 +45,7 @@ export function MultiSelectPrompt<T extends string>({
             ? values.filter((value) => value !== current)
             : [...values, current],
         );
-      } else if (key.return && selected.length > 0) {
+      } else if (key.return && !refused) {
         onSubmit(choices.map((choice) => choice.value).filter((value) => selected.includes(value)));
         setSubmitted(true);
       }
@@ -55,7 +58,7 @@ export function MultiSelectPrompt<T extends string>({
       <Text>
         <Text color={ACCENT_COLOR}>? </Text>
         <Text bold>{label} </Text>
-        {submitted ? <Text color={ACCENT_COLOR}>{selected.join(', ')}</Text> : null}
+        {submitted ? <Text color={ACCENT_COLOR}>{selected.join(', ') || 'none'}</Text> : null}
       </Text>
       {submitted
         ? null
@@ -69,7 +72,7 @@ export function MultiSelectPrompt<T extends string>({
               <Text dimColor> {choice.hint}</Text>
             </Text>
           ))}
-      {submitted || selected.length > 0 ? null : <Text color="red">Keep at least one app.</Text>}
+      {refused ? <Text color="red">{refuseNone}</Text> : null}
     </Box>
   );
 }

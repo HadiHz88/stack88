@@ -2,6 +2,7 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
 import {
   apiErrorSchema,
   ERROR_CODES,
@@ -10,6 +11,7 @@ import {
   type ManagedUserPage,
 } from '@stack88/schemas';
 
+import { APP_CATALOGS } from '../../../core/i18n/i18n.constants.js';
 import type { DrizzleDb } from '../../../database/database.types.js';
 import { users } from '../../../database/schema/users.js';
 import { createInMemoryTestApp } from '../../../test/test-app.factory.js';
@@ -152,25 +154,28 @@ describe('Users administration (e2e)', () => {
     expect((await signIn('grace')).statusCode).toBe(200);
   });
 
-  it('refuses to let admins ban themselves or drop their own role, in the request language', async () => {
-    const selfBan = await send('admin', 'POST', '/v1/users/ban', {
-      payload: { userIds: [idOf('admin')] },
-      language: 'fr',
-    });
-    expect(selfBan.statusCode).toBe(400);
-    const selfBanError = apiErrorSchema.parse(selfBan.json());
-    expect(selfBanError.errorCode).toBe(ERROR_CODES.CANNOT_MODIFY_SELF);
-    expect(selfBanError.message).toContain('propre compte');
+  it.each(SUPPORTED_LOCALES)(
+    'refuses in %s to let admins ban themselves or drop their own role',
+    async (language) => {
+      const selfBan = await send('admin', 'POST', '/v1/users/ban', {
+        payload: { userIds: [idOf('admin')] },
+        language,
+      });
+      expect(selfBan.statusCode).toBe(400);
+      const selfBanError = apiErrorSchema.parse(selfBan.json());
+      expect(selfBanError.errorCode).toBe(ERROR_CODES.CANNOT_MODIFY_SELF);
+      expect(selfBanError.message).toBe(APP_CATALOGS[language].errors.codes.CANNOT_MODIFY_SELF);
 
-    const selfDemote = await send('admin', 'PUT', '/v1/users/role', {
-      payload: {
-        userIds: [idOf('admin')],
-        role: 'user',
-      },
-    });
-    expect(selfDemote.json()).toMatchObject({ errorCode: ERROR_CODES.CANNOT_MODIFY_SELF });
-    expect((await list('?role=admin')).total).toBe(1);
-  });
+      const selfDemote = await send('admin', 'PUT', '/v1/users/role', {
+        payload: {
+          userIds: [idOf('admin')],
+          role: 'user',
+        },
+      });
+      expect(selfDemote.json()).toMatchObject({ errorCode: ERROR_CODES.CANNOT_MODIFY_SELF });
+      expect((await list('?role=admin')).total).toBe(1);
+    },
+  );
 
   it('serves none of better-auth’s own user-management routes', async () => {
     const responses = await Promise.all([

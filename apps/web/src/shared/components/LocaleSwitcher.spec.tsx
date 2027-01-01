@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SUPPORTED_LOCALES } from '@stack88/i18n';
+
 import { i18n, setLocale } from '$/lib/i18n/i18n';
 
 import { LocaleSwitcher } from './LocaleSwitcher';
@@ -12,7 +14,7 @@ afterEach(async () => {
 });
 
 describe('LocaleSwitcher', () => {
-  it('switches from en to fr and back to en with updated active state', async () => {
+  it('switches to each language and back to en with updated active state', async () => {
     const user = userEvent.setup();
 
     render(
@@ -21,18 +23,12 @@ describe('LocaleSwitcher', () => {
       </I18nextProvider>,
     );
 
-    const enButton = screen.getByRole('button', { name: 'en' });
-    const frButton = screen.getByRole('button', { name: 'fr' });
+    for (const code of [...SUPPORTED_LOCALES, 'en']) {
+      await user.click(screen.getByRole('button', { name: code }));
 
-    expect(enButton).toHaveAttribute('aria-pressed', 'true');
-    expect(frButton).toHaveAttribute('aria-pressed', 'false');
-
-    await user.click(frButton);
-    expect(frButton).toHaveAttribute('aria-pressed', 'true');
-    expect(enButton).toHaveAttribute('aria-pressed', 'false');
-
-    await user.click(enButton);
-    expect(enButton).toHaveAttribute('aria-pressed', 'true');
-    expect(frButton).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getAllByRole('button', { pressed: true })).toEqual([
+        screen.getByRole('button', { name: code }),
+      ]);
+    }
   });
 });

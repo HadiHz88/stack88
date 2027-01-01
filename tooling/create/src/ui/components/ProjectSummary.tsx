@@ -24,6 +24,9 @@ export function ProjectSummary({ target, project, setup, template }: ProjectSumm
         {'  '}keeps <Text color="green">{project.apps.join(', ')}</Text>
         {dropped.length > 0 ? <Text dimColor>, drops {dropped.join(', ')}</Text> : null}
       </Text>
+      <Text>
+        {'  '}languages {project.languages.join(', ')}
+      </Text>
       {project.apps.includes('web') ? (
         <Text>
           {'  '}desktop shell {project.desktop ? 'kept' : 'dropped'}
