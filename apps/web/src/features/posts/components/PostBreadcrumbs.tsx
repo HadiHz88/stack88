@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 
 import { BreadcrumbItem, breadcrumbLinkVariants } from '@stack88/ui';
@@ -12,10 +12,10 @@ type Props = {
 };
 
 export function PostBreadcrumbs({ slug, current }: Props) {
-  const { data: post } = useQuery(postQueryOptions(slug));
+  const { data: post } = useSuspenseQuery(postQueryOptions(slug));
 
-  if (post === undefined || current === undefined) {
-    return <PostsBreadcrumbs current={current ?? post?.title} />;
+  if (current === undefined) {
+    return <PostsBreadcrumbs current={post.title} />;
   }
 
   return (

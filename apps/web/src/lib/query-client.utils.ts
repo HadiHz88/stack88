@@ -1,4 +1,5 @@
 import type { FetchQueryOptions, QueryClient, QueryKey } from '@tanstack/react-query';
+import { notFound } from '@tanstack/react-router';
 
 import { ApiError } from '@stack88/contracts/client';
 import { ERROR_CODES } from '@stack88/schemas';
@@ -14,6 +15,14 @@ export function isUnauthorizedError(error: unknown): boolean {
   return (
     error instanceof ApiError &&
     (error.status === HTTP_STATUS_UNAUTHORIZED || error.errorCode === ERROR_CODES.UNAUTHORIZED)
+  );
+}
+
+// A malformed id in the address is as missing as an unknown one, but the API answers it with a 400.
+function isMissingError(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.errorCode === ERROR_CODES.NOT_FOUND || error.errorCode === ERROR_CODES.VALIDATION_FAILED)
   );
 }
 
@@ -36,5 +45,21 @@ export async function prefetchQueryQuietly<TQueryFnData, TError, TData, TQueryKe
     await queryClient.query(options);
   } catch {
     // Component-level `useQuery` renders the error UI and retries if needed.
+  }
+}
+
+export async function queryOrNotFound<TQueryFnData, TError, TData, TQueryKey extends QueryKey>(
+  queryClient: QueryClient,
+  options: FetchQueryOptions<TQueryFnData, TError, TData, TQueryKey>,
+): Promise<TData> {
+  try {
+    return await queryClient.query(options);
+  } catch (error) {
+    if (isMissingError(error)) {
+      // TanStack Router shows its not-found page by throwing a NotFoundError object.
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
+      throw notFound();
+    }
+    throw error;
   }
 }

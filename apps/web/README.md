@@ -120,6 +120,9 @@ every dev and build run — commit it, never edit it.
    their ViewModel hooks and prefetch server data non-destructively in their `loader` via
    `prefetchQueryQuietly(...)` (`lib/query-client.utils.ts`). `_app/admin.tsx` adds a role guard in
    `beforeLoad` that redirects non-admins to `/`.
+   A page about one record loads it with `queryOrNotFound(...)` instead: an id that is unknown or
+   malformed shows the not-found page, any other failure the error page, and the components read the
+   record with `useSuspenseQuery`, so they have no loading or error branch of their own.
 4. Auth and account views (`SignInForm`, `SignUpForm`, `ForgotPasswordForm`, `ResetPasswordForm`,
    `UpdateProfileForm`, `ChangePasswordForm`, `ActiveSessionsCard`, `AdminUsersCard`) follow a
    per-use-case MVVM split: each hook owns `react-hook-form` + `zodResolver`, TanStack Query
@@ -188,8 +191,7 @@ editor and a small admin screen over the API's posts and categories.
 - **Slugs behind a segment:** a title makes the slug, so a post called "New" at `/posts/$slug` would
   be hidden by `/posts/new`. `view/` and `edit/` keep the two apart.
 - **Trails:** `PostsBreadcrumbs` puts Posts under Home, for the editor and the categories page.
-  `PostBreadcrumbs` adds the post's title, read from the same query as the page; until it loads, or
-  when it does not exist, the trail does without it.
+  `PostBreadcrumbs` adds the post's title, read from the same query as the page.
 - **One table, two endpoints:** `postsQueryOptions` picks `GET /v1/posts` or `/v1/posts/mine` from
   `scope` in the URL. Everything else about the table is the same (see Tables).
 - **Two features, one relation:** the editor and the filter need categories, and a feature never

@@ -100,7 +100,7 @@ A component that only shows one query can call it directly. In the
 [posts example](/docs/feature-anatomy/), `PostArticle` reads a post in one line:
 
 ```ts
-const { data: post, isPending, error } = useQuery(postQueryOptions(slug));
+const { data: post } = useSuspenseQuery(postQueryOptions(slug));
 ```
 
 State that is only about the display, such as whether a panel is open, can stay in the component too.
